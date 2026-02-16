@@ -1,4 +1,3 @@
-import { Product } from '../types';
 
 export interface RoomStyle {
   id: string;

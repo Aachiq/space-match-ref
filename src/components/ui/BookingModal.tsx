@@ -1,17 +1,14 @@
-import React, { useState, useEffect } from "react";
+"use client"
+
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
-  Calendar,
-  Clock,
   User,
-  Mail,
-  Phone,
-  MessageSquare,
   CheckCircle,
   Search,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 
 interface User {
   id: string;
@@ -76,9 +73,9 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [designerSearch, setDesignerSearch] = useState("");
   const [isLoadingDesigners, setIsLoadingDesigners] = useState(false);
 
-  const navigate = useNavigate();
+  const navigate = useRouter();
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://marahib-dashboard.vercel.app";
+  const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "https://marahib-dashboard.vercel.app";
 
   // Check for user authentication and pre-populate form
   useEffect(() => {
@@ -130,7 +127,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
             return; // Exit early since we have the data
           } catch (parseError) {
-            console.error('❌ BookingModal: Error parsing stored user data:', parseError);
+            console.error(' BookingModal: Error parsing stored user data:', parseError);
           }
         }
 
@@ -187,7 +184,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
           setUser(null);
         }
       } catch (error) {
-        console.error('💥 BookingModal: Error checking authentication:', error);
+        console.error(' BookingModal: Error checking authentication:', error);
         setIsAuthenticated(false);
         setUser(null);
       }
@@ -232,7 +229,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   if (step === 1 && !isAuthenticated) {
     const currentPath = window.location.pathname;
     const redirectUrl = `${currentPath}?open_modal=true`;
-    navigate(`/signin?redirect_to=${encodeURIComponent(redirectUrl)}`);
+    navigate.push(`/signin?redirect_to=${encodeURIComponent(redirectUrl)}`);
     return;
   }
 
@@ -307,7 +304,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('❌ BookingModal: Submission failed:', errorText);
+        console.error(' BookingModal: Submission failed:', errorText);
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
@@ -374,7 +371,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
         onClose();
       }, 3000);
     } catch (error) {
-      console.error("💥 BookingModal: Error submitting consultation:", error);
+      console.error(" BookingModal: Error submitting consultation:", error);
       setIsSubmitting(false);
       alert(
         "Sorry, there was an error submitting your consultation request. Please try again."

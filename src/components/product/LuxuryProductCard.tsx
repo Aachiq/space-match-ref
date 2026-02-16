@@ -1,12 +1,11 @@
-import React from "react";
+"use client"
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
-import { Product } from "../../types";
-import AddToCartButton from "../cart/AddToCartButton";
+import Link from "next/link";
+import { formatPrice } from "@/utils/helpers";
 
 interface LuxuryProductCardProps {
-  product: Product;
+  product: any;
   index?: number;
   showGradient?: boolean;
   showWishlist?: boolean;
@@ -20,22 +19,13 @@ interface LuxuryProductCardProps {
 const LuxuryProductCard: React.FC<LuxuryProductCardProps> = ({
   product,
   index = 0,
-  showGradient = false,
   showWishlist = false,
-  showRating = false,
-  showAddToCart = false,
-  variant = "minimal",
   className = "",
   useCustomImage = false,
 }) => {
   const productImage = useCustomImage
     ? "/louis-vuitton-blossom-stool-metal-by-tokujin-yoshioka--R96193_PM2_Front view copy copy.png"
-    : product.front_png;
-
-  const formatPrice = (price: number | string): string => {
-    if (isNaN(price) || price === 0) return "0";
-    return price.toLocaleString("en-US");
-  };
+    : product.front_png || "";
 
   const parsePrice = (price: string | number): number => {
     if (price === null || price === undefined || price === "") return 0;
@@ -66,7 +56,7 @@ const LuxuryProductCard: React.FC<LuxuryProductCardProps> = ({
       transition={{ duration: 0.6, delay: index * 0.1 }}
       className={`group relative overflow-hidden bg-white border border-gray-100 hover:border-gray-200 transition-all duration-300 ${className}`}
     >
-      <Link to={`/product/${product.id}`} className="block h-full">
+      <Link href={`/product/${product.id}`} className="block h-full">
         {/* Image Container - Pure White Background */}
         <div className="relative aspect-square overflow-hidden bg-white flex items-center justify-center p-8">
           <img

@@ -8,10 +8,10 @@ export interface Product {
   id: string;
   name: string;
   brand: string;
-  front_png: string;
-  side_png: string;
-  detail_png: string;
-  lifestyle_png: string;
+  front_png?: string;
+  side_png?: string;
+  detail_png?: string;
+  lifestyle_png?: string;
   designer: string;
   price: number | string;
   additional_images: string[];
@@ -48,6 +48,16 @@ export interface Product {
   finish?: string;
   shippingCost?: number;
   tags?: string[];
+  available_colors?: Color[];
+  front_image_url?: string | null,
+  side_image_url?: string | null,
+  detail_image_url?: string | null,
+  lifestyle_image_url?: string | null,
+
+  // Bestseller-specific fields
+  totalOrders?: number;
+  bestsellerRank?: number;
+  totalQuantitySold?: number;
 }
 
 export interface Color {

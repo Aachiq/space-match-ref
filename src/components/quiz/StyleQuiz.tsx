@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+"use client"
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronLeft, Sparkles, CheckCircle, User, Palette, Home, Target, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ChevronLeft, Sparkles, CheckCircle, Palette, Home, Target, X } from 'lucide-react';
+import Link from 'next/link';
 
 interface QuizQuestion {
   id: string;
@@ -413,13 +414,13 @@ const StyleQuiz: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              to="/furniture"
+              href="/furniture"
               className="bg-black text-white px-6 py-2 font-medium hover:bg-gray-900 transition-colors uppercase tracking-wide text-sm"
             >
               Shop Your Style
             </Link>
             <Link
-              to="/designers"
+              href="/designers"
               className="border border-black text-black px-6 py-2 font-medium hover:bg-black hover:text-white transition-colors uppercase tracking-wide text-sm"
             >
               Book Consultation

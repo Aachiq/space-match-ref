@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+"use client"
+import { createContext, useContext, useReducer, useEffect } from 'react';
 
 // Cart Types
-interface CartItem {
+export interface CartItem {
   id: string;
   type: 'product' | 'room-style' | 'designer-collection';
   productId?: string;
@@ -157,32 +158,9 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         addedAt: new Date()
       };
 
-      
-
-      // // Check if item already exists (same product, color, etc.)
-      // const existingItemIndex = state.items.findIndex(item => 
-      //   item.type === newItem.type &&
-      //   item.productId === newItem.productId &&
-      //   item.roomStyleId === newItem.roomStyleId &&
-      //   item.designerCollectionId === newItem.designerCollectionId &&
-      //   item.lookId === newItem.lookId &&
-      //   item.selectedColor?.name === newItem.selectedColor?.name
-      // );
 
       let newItems: CartItem[];
-      // if (existingItemIndex >= 0) {
-      //   // Update quantity of existing item
-      //   newItems = state.items.map((item, index) =>
-      //     index === existingItemIndex
-      //       ? { ...item, quantity: item.quantity + newItem.quantity }
-      //       : item
-      //   );
-      //   
-      // } else {
-        // Add new item
         newItems = [...state.items, newItem];
-        
-      // }
 
       const totals = calculateCartTotals(newItems);
       newState = {
@@ -199,7 +177,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         items: newItems,
         ...totals
       };
-      
+
       break;
     }
 

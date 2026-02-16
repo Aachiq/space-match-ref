@@ -1,4 +1,3 @@
-// services/profileService.ts
 export interface Profile {
   id: string;
   user_id: string;
@@ -27,7 +26,7 @@ class ProfileService {
 
    /* ---------- GET /api/profile ---------- */
   async getMyProfile(): Promise<Profile | null> {
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/profile`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profile`, {
       method: 'GET',
       headers: this.getAuthHeaders(),
     });
@@ -42,7 +41,7 @@ class ProfileService {
   /* ---------- PUT /api/profile/:userId ---------- */
   async updateProfile(userId: string, data: Partial<Profile>) {
     const res = await fetch(
-      `${import.meta.env.VITE_API_BASE_URL}/api/profile/${userId}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/profile/${userId}`,
       {
         method: 'PUT',
         headers: this.getAuthHeaders(),

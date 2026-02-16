@@ -1,0 +1,140 @@
+import NotFound from '@/app/not-found';
+import ProductDetails from '@/components/product/ProductDetails'
+import { getAllProductsService, getProductByIdService } from '@/services/product.service';
+import { IProductItemDetails, TransformedProduct } from '@/types/product.types';
+import { WEBSITE_URL } from '@/utils/constants';
+import { getProductColorHex } from '@/utils/helpers';
+import { generatePageMetadata } from '@/utils/seo';
+
+// handle color processing
+const processColors = (prod: IProductItemDetails) => {
+  if (prod.color && typeof prod.color === "string") {
+    const colorString = prod.color.trim();
+    if (colorString) {
+      const colorNames = colorString
+        .split(",")
+        .map((color: string) => color.trim())
+        .filter((color: string) => color.length > 0);
+
+      return colorNames.map((colorName: string) => ({
+        name: colorName,
+        hex: getProductColorHex(colorName),
+      }));
+    }
+  }
+
+  if (
+    Array.isArray(prod.colors) &&
+    prod.colors.length > 0
+  ) {
+    return prod.colors.map((color: string) => {
+      const cleanedColor = color.replace(/'/g, "").trim();
+      return {
+        name: cleanedColor,
+        hex: getProductColorHex(cleanedColor),
+      };
+    });
+  }
+
+  return [{ name: "Default", hex: "#000000" }];
+};
+
+interface IProductParams {
+  params: Promise<{
+    id: string
+  }>
+}
+
+export async function generateMetadata({params}: IProductParams) {
+
+  const { id } = await params;
+
+  // call virtualPostByID service
+  const productItemResult = await getProductByIdService(id);
+  if (productItemResult && productItemResult.product) {
+    const { product } = productItemResult;
+    const title = 'Product';
+    const description = `Explore the exquisite ${product.name} by ${product.brand || 'Unknown Designer'}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Marahb!`;
+    const imageUrl = product.image_url || "/default-og-image.jpg";
+    const url = `${WEBSITE_URL}/product/${id}`;
+
+    return generatePageMetadata(
+      title,
+      description,
+      url,
+      undefined,
+      imageUrl
+    );
+  }
+}
+
+export async function generateStaticParams() {
+  const products = await getAllProductsService();
+
+  return [
+    ...products.data.map(prod => ({
+      id: prod.id
+    })),
+  ]
+}
+
+export default async function page({ params }: IProductParams) {
+
+  const parmasUrl = await params;
+  const id = parmasUrl?.id;
+
+  if (!id) NotFound()
+
+  const json = await getProductByIdService(id);
+
+  // Transform the API data to match your Product interface
+  const transformedProduct: TransformedProduct = {
+    id: json.product.id,
+    name: json.product.name,
+    description: json.product.description,
+    price: json.product.price,
+    originalPrice: json.product.retail_price || undefined,
+    // Add new pricing fields for discount calculation
+    retail_price: json.product.wholesale_price,
+    vat_percent: json.product.vat_percent,
+    discount: json.product.discount,
+    designer: json.product.brand || "Unknown Designer",
+    category: json.product.room_type || json.product.category.toLowerCase(),
+    subcategory: json.product.subcategory,
+    images: [
+      json.product.front_png,
+      json.product.side_png,
+      json.product.back_png || json.product.detail_png,
+      json.product.lifestyle_png,
+    ].filter(Boolean),
+
+    colors: processColors(json.product),
+
+    materials: json.product.materials || "",
+    dimensions: {
+      length: json.product.dimensions_l || 0,
+      width: json.product.dimensions_w || 0,
+      height: json.product.dimensions_h || 0,
+    },
+    weight: json.product.weight || 0,
+    rating: 0,
+    reviews: 0, // Set reviews to 0 as requested
+    inStock: json.product.stock_quantity > 0,
+    stockQuantity: json.product.stock_quantity,
+    features: [],
+    warranty: json.product.warranty || "",
+    careInstructions: json.product.care_instructions || "",
+    assemblyRequired: json.product.assembly_required || false,
+    style: json.product.style || "",
+    roomType: json.product.room_type || "",
+    brand: json.product.brand || "",
+    sku: json.product.sku || "",
+    countryOfOrigin: json.product.country_of_origin || "",
+    finish: json.product.finish || "",
+    shippingCost: json.product.shipping_cost || 0,
+    isNew: json.product.new_in || false,
+    tags: json.product.tag ? [json.product.tag] : [],
+  };
+
+  return <ProductDetails product={transformedProduct} />
+}

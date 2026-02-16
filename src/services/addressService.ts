@@ -1,4 +1,3 @@
-// services/addressService.ts
 export interface Address {
   id: string;
   user_id: string;
@@ -48,7 +47,7 @@ class AddressService {
 
   // Get all addresses for the current user
   async getUserAddresses(): Promise<Address[]> {
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/addresses`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/addresses`, {
       method: 'GET',
       headers: this.getAuthHeaders(),
     });
@@ -63,7 +62,7 @@ class AddressService {
 
   // Get a specific address by ID
   async getAddress(id: string): Promise<Address> {
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/addresses/${id}`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/addresses/${id}`, {
       method: 'GET',
       headers: this.getAuthHeaders(),
     });
@@ -78,7 +77,7 @@ class AddressService {
 
   // Create a new address
   async createAddress(addressData: CreateAddressData): Promise<Address> {
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/addresses`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/addresses`, {
       method: 'POST',
       headers: this.getAuthHeaders(),
       body: JSON.stringify(addressData),
@@ -97,7 +96,7 @@ class AddressService {
   async updateAddress(addressData: UpdateAddressData): Promise<Address> {
     const { id, ...updateData } = addressData;
     
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/addresses/${id}`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/addresses/${id}`, {
       method: 'PUT',
       headers: this.getAuthHeaders(),
       body: JSON.stringify(updateData),
@@ -114,7 +113,7 @@ class AddressService {
 
   // Delete an address
   async deleteAddress(id: string): Promise<void> {
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/addresses/${id}`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/addresses/${id}`, {
       method: 'DELETE',
       headers: this.getAuthHeaders(),
     });
@@ -127,7 +126,7 @@ class AddressService {
 
   // Set an address as default
   async setDefaultAddress(id: string): Promise<Address> {
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/addresses/${id}/default`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/addresses/${id}/default`, {
       method: 'PUT',
       headers: this.getAuthHeaders(),
     });

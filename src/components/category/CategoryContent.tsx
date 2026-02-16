@@ -1,0 +1,945 @@
+"use client"
+
+import { Product } from "@/types";
+import { Category } from "@/utils/categoriesApi";
+import { AnimatePresence } from "framer-motion";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import ProductCard from "../product/ProductCard";
+import { motion } from "framer-motion";
+import { getAvailableCategories, getAvailableSubcategoriesForCategoryPage, getProductByCatgeoryColorHex, kebab } from "@/utils/helpers";
+import { ROOM_TYPE_MAPPING, roomTabs, subcategoryToCategory, subSubcategoriesMap } from "@/data/home";
+import { ProductSkeleton } from "./ProductSkeleton";
+
+interface ICategoryContentProps {
+  productsByCategory?: Product[];
+}
+
+export default function CategoryContent({ productsByCategory }: ICategoryContentProps) {
+  
+  const { roomType: category, subcategory, subsubcategory } = useParams();
+
+  const navigate = useRouter();
+  const searchParams = useSearchParams();
+
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>( productsByCategory || []);
+  const [allProducts, setAllProducts] = useState<Product[]>( productsByCategory || []);
+  const [sortBy, setSortBy] = useState("featured");
+  const [priceRange, setPriceRange] = useState("all");
+  const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
+  const [availableColors, setAvailableColors] = useState<string[]>([]);
+
+  // Pure server-side pagination: Server fetches and displays 100 items per page
+  const pageFromUrl = parseInt(searchParams.get('page') || '1', 10);
+  const [currentPage, setCurrentPage] = useState(pageFromUrl);
+  const [itemsPerPage] = useState(24);
+
+  // Server-side pagination metadata
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+
+  // New filter states
+  const [selectedRoomType, setSelectedRoomType] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedSubcategory, setSelectedSubcategory] = useState("all");
+  const [selectedSubSubcategory, setSelectedSubSubcategory] = useState("all");
+  const [showMoreFiltersModal, setShowMoreFiltersModal] = useState(false);
+  const [colorSearchQuery, setColorSearchQuery] = useState("");
+  const [tempSelectedColors, setTempSelectedColors] = useState<string[]>([]);
+  const [tempSortBy, setTempSortBy] = useState("featured");
+  const [tempSelectedCategory, setTempSelectedCategory] = useState("all");
+  const [tempSelectedSubcategory, setTempSelectedSubcategory] = useState("all");
+  const [tempSelectedSubSubcategory, setTempSelectedSubSubcategory] = useState("all");
+
+  const moreFiltersModalRef = useRef<HTMLDivElement>(null);
+
+
+  // Get available categories based on selected room type
+  const tempAvailableCategories = getAvailableCategories(selectedRoomType);
+
+  // Get available subcategories
+  const tempAvailableSubcategories = getAvailableSubcategoriesForCategoryPage(selectedRoomType, tempSelectedCategory, roomTabs, subcategoryToCategory);
+
+  const tempAvailableSubSubcategories = tempSelectedSubcategory !== "all"
+    ? (subSubcategoriesMap[tempSelectedSubcategory] || [])
+    : [];
+
+  // Transform API product to match Product interface
+  const transformProduct = (apiProduct: any): Product => {
+    let productColors = [];
+
+    if (apiProduct.color && typeof apiProduct.color === "string") {
+      const colorString = apiProduct.color.trim();
+      if (colorString) {
+        productColors = colorString
+          .split(",")
+          .map((color: string) => color.trim())
+          .filter((color: string) => color.length > 0);
+      }
+    } else if (apiProduct.colors && Array.isArray(apiProduct.colors)) {
+      productColors = apiProduct.colors;
+    } else if (apiProduct.available_colors && Array.isArray(apiProduct.available_colors)) {
+      productColors = apiProduct.available_colors;
+    }
+
+    productColors = productColors
+      .filter((color: string )=> color && color.toString().trim())
+      .map((color: string) => {
+        let cleanColor = color.toString();
+        cleanColor = cleanColor.replace(/^["']|["']$/g, "");
+        cleanColor = cleanColor.replace(/^["']|["']$/g, "");
+        return cleanColor.trim();
+      })
+      .filter((color: string) => color.length > 0);
+
+    const primaryImageUrl =
+      apiProduct.front_png ||
+      apiProduct.front_image_url ||
+      apiProduct.image_url ||
+      apiProduct.front_png?.image_url;
+
+    const additionalImages = [
+      apiProduct.side_image_url,
+      apiProduct.detail_image_url,
+      apiProduct.lifestyle_image_url,
+      apiProduct.angle_2_image,
+      apiProduct.angle_3_image,
+      apiProduct.lifestyle_image,
+      ...(apiProduct.additional_images || []),
+    ].filter(Boolean);
+
+    return {
+      id: apiProduct.id,
+      name: apiProduct.name,
+      brand: apiProduct.brand || "Unknown Brand",
+      front_png: primaryImageUrl || "",
+      additional_images: additionalImages,
+      designer: apiProduct.brand || "Unknown Designer",
+      price: apiProduct.price,
+      originalPrice: apiProduct.retail_price,
+      retail_price: apiProduct.retail_price,
+      vat_percent: apiProduct.vat_percent,
+      discount: apiProduct.discount,
+      currency: "AED",
+      images: [primaryImageUrl, ...additionalImages].filter(Boolean),
+      colors: productColors.map((color: string) => ({
+        name: color,
+        hex: getProductByCatgeoryColorHex(color),
+      })),
+      category: apiProduct.category?.toLowerCase() || "furniture",
+      subcategory: apiProduct.subcategory || "",
+      rating: 0,
+      reviews: 0,
+      stock: apiProduct.stock_quantity || apiProduct.total_inventory || 0,
+      description: apiProduct.description || "",
+      inStock: (apiProduct.stock_quantity || apiProduct.total_inventory || 0) > 0,
+      featured: false,
+      isNew: apiProduct.new_in || apiProduct.is_on_sale || false,
+      stockQuantity: apiProduct.stock_quantity || apiProduct.total_inventory || 0,
+      materials: apiProduct.materials || "",
+      dimensions: {
+        length: apiProduct.dimensions_l || 0,
+        width: apiProduct.dimensions_w || 0,
+        height: apiProduct.dimensions_h || 0,
+      },
+      weight: apiProduct.weight || 0,
+      features: [],
+      warranty: apiProduct.warranty || "",
+      careInstructions: apiProduct.care_instructions || "",
+      assemblyRequired: apiProduct.assembly_required || false,
+      style: apiProduct.style || "",
+      roomType: apiProduct.room_type || "",
+      sku: apiProduct.sku || "",
+      countryOfOrigin: apiProduct.country_of_origin || "",
+      finish: apiProduct.finish || "",
+      shippingCost: apiProduct.shipping_cost || 0,
+      tags: apiProduct.tag ? [apiProduct.tag] : [],
+    };
+  };
+
+  // this api-call 1
+  const fetchProductsFromNewAPI = async (roomType: string, subcategory?: string, subsubcategory?: string, page: number = 1) => {
+    try {
+      setLoading(true);
+      let baseUrl: string;
+
+      if (roomType === "all") {
+        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/all`;
+      } else if (subsubcategory) {
+        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/${roomType}/${subcategory}/${subsubcategory}`;
+      } else if (subcategory) {
+        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/${roomType}/${subcategory}`;
+      } else {
+        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/${roomType}`;
+      }
+
+      // Build query parameters with filters
+      const params = new URLSearchParams();
+      params.append('page', page.toString());
+      params.append('limit', itemsPerPage.toString());
+
+      // Add filter parameters
+      if (priceRange !== 'all') {
+        const [min, max] = priceRange.split('-');
+        if (min) params.append('priceMin', min);
+        if (max) params.append('priceMax', max);
+      }
+
+      if (selectedColors.length > 0) {
+        params.append('colors', selectedColors.join(','));
+      }
+
+      if (searchQuery.trim()) {
+        params.append('search', searchQuery.trim());
+      }
+
+      if (sortBy && sortBy !== 'featured') {
+        params.append('sortBy', sortBy);
+      }
+
+      // Add category filter
+      if (selectedCategory && selectedCategory !== 'all') {
+        params.append('category', selectedCategory);
+      }
+
+      const url = `${baseUrl}?${params.toString()}`;
+
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Response status: ${response.status} - ${response.statusText}`);
+      }
+
+      const json = await response.json();
+
+      if (json.result === "success" && json.data) {
+        const transformedProducts = json.data.map(transformProduct);
+        setAllProducts(transformedProducts);
+        setFilteredProducts(transformedProducts);
+
+        // Update server-side pagination metadata
+        if (json.meta) {
+          setTotalProducts(json.meta.total || 0);
+          setTotalPages(json.meta.totalPages || 0);
+          setHasMore(json.meta.hasMore || false);
+        }
+      } else {
+        setAllProducts([]);
+        setFilteredProducts([]);
+        setTotalProducts(0);
+        setTotalPages(0);
+        setHasMore(false);
+      }
+    } catch (error: any) {
+      console.error("Error fetching products:", error);
+      setAllProducts([]);
+      setFilteredProducts([]);
+      setTotalProducts(0);
+      setTotalPages(0);
+      setHasMore(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Initialize room type, category, subcategory, and subsubcategory from URL
+  useEffect(() => {
+    if (category && category !== 'all' && category !== 'new') {
+      const categoryValue = Array.isArray(category) ? category[0] : category || 'all';
+      setSelectedRoomType(categoryValue);
+    } else {
+      setSelectedRoomType('all');
+    }
+
+    if (subcategory) {
+      const subcategoryValue = Array.isArray(subcategory) ? subcategory[0] : subcategory;
+
+      const displaySubcategory = subcategoryValue
+        .split('-')
+        .map((word: string) => word === 'and' ? '&' : word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+      setSelectedSubcategory(displaySubcategory);
+
+      // Auto-set category based on the subcategory
+      const categoryForSubcat = subcategoryToCategory[displaySubcategory];
+      if (categoryForSubcat) {
+        setSelectedCategory(categoryForSubcat);
+      } else {
+        setSelectedCategory('all');
+      }
+    } else {
+      setSelectedSubcategory('all');
+      setSelectedCategory('all');
+    }
+
+    if (subsubcategory) {
+      const subSubCategoryValue = Array.isArray(subsubcategory) ? subsubcategory[0] : subsubcategory;
+
+      const displaySubSubcategory = subSubCategoryValue
+        .split('-')
+        .map((word: string) => word === 'and' ? '&' : word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+      setSelectedSubSubcategory(displaySubSubcategory);
+    } else {
+      setSelectedSubSubcategory('all');
+    }
+  }, [category, subcategory, subsubcategory]);
+
+  // Helper function to update URL with page parameter
+  const updateUrlWithPage = (page: number, path?: string) => {
+    const newPath = path || location.pathname;
+    const params = new URLSearchParams(location.search);
+
+    if (page > 1) {
+      params.set('page', page.toString());
+    } else {
+      params.delete('page'); // Remove page param if it's page 1
+    }
+
+    const queryString = params.toString();
+    navigate.push(`${newPath}${queryString ? `?${queryString}` : ''}`);
+  };
+
+  // Handle room type change
+  const handleRoomTypeChange = (newRoomType: string) => {
+    setSelectedRoomType(newRoomType);
+    setSelectedSubcategory('all');
+    setCurrentPage(1); // Reset to first page
+
+    // Update URL
+    navigate.push(`/category/${newRoomType}`);
+    // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
+  };
+
+  // Sync URL page parameter when currentPage changes
+  useEffect(() => {
+    updateUrlWithPage(currentPage);
+  }, [currentPage]);
+
+  // Sync currentPage with URL on mount and URL changes
+  useEffect(() => {
+    const pageFromUrl = parseInt(searchParams.get('page') || '1', 10);
+    if (pageFromUrl !== currentPage) {
+      setCurrentPage(pageFromUrl);
+    }
+  }, [searchParams]);
+
+  // Fetch products when component mounts, page changes, or filters change
+  useEffect(() => {
+    const roomTypeToFetch = Array.isArray(category) ? category[0] : category || 'all';;
+    const subcategoryToFetch = Array.isArray(subcategory) ? subcategory[0] : subcategory;
+    const subSubCategoryToFetch = Array.isArray(subsubcategory) ? subsubcategory[0] : subsubcategory;
+
+    fetchProductsFromNewAPI(roomTypeToFetch, subcategoryToFetch, subSubCategoryToFetch, currentPage);
+  }, [category, subcategory, subsubcategory, currentPage, priceRange, selectedColors, searchQuery, sortBy, selectedCategory]);
+
+  // Extract available colors from products
+  useEffect(() => {
+    if (allProducts.length > 0) {
+      const colors = new Set<string>();
+      allProducts.forEach((product) => {
+        if (product.colors && Array.isArray(product.colors)) {
+          product.colors.forEach((colorObj) => {
+            if (colorObj && colorObj.name && colorObj.name.trim()) {
+              colors.add(colorObj.name.trim());
+            }
+          });
+        }
+      });
+      setAvailableColors(Array.from(colors).sort());
+    } else {
+      setAvailableColors([]);
+    }
+  }, [allProducts]);
+
+  // CLIENT-SIDE FILTERING REMOVED - Now handled by server-side filtering
+  // All filters (price, color, search, sorting) are sent to the API
+  // The API returns pre-filtered and sorted results, so no client-side processing needed
+
+  // Pure server-side pagination: Display all products from the current page
+  const currentProducts = filteredProducts;
+
+  // Scroll to top when page changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
+  // Close modal when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (moreFiltersModalRef.current && !moreFiltersModalRef.current.contains(event.target as Node)) {
+        setShowMoreFiltersModal(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Handle more filters apply
+  const handleApplyMoreFilters = () => {
+    setSelectedColors(tempSelectedColors);
+    setSortBy(tempSortBy);
+    setSelectedCategory(tempSelectedCategory);
+    setSelectedSubcategory(tempSelectedSubcategory);
+    setSelectedSubSubcategory(tempSelectedSubSubcategory);
+    setCurrentPage(1); // Reset to first page
+
+    // Update URL based on subcategory and subsubcategory
+    if (tempSelectedSubcategory === 'all') {
+      navigate.push(`/category/${selectedRoomType}`);
+    } else if (tempSelectedSubSubcategory === 'all') {
+      const kebabSubcat = kebab(tempSelectedSubcategory);
+      navigate.push(`/category/${selectedRoomType}/${kebabSubcat}`);
+    } else {
+      const kebabSubcat = kebab(tempSelectedSubcategory);
+      const kebabSubSubcat = kebab(tempSelectedSubSubcategory);
+      navigate.push(`/category/${selectedRoomType}/${kebabSubcat}/${kebabSubSubcat}`);
+    }
+
+    setShowMoreFiltersModal(false);
+    // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
+  };
+
+  // Handle more filters clear
+  const handleClearMoreFilters = () => {
+    setTempSelectedColors([]);
+    setTempSortBy("featured");
+    setTempSelectedCategory("all");
+    setTempSelectedSubcategory("all");
+    setTempSelectedSubSubcategory("all");
+  };
+
+  // Open more filters modal
+  const handleOpenMoreFilters = () => {
+    setTempSelectedColors([...selectedColors]);
+    setTempSortBy(sortBy);
+    setTempSelectedCategory(selectedCategory);
+    setTempSelectedSubcategory(selectedSubcategory);
+    setTempSelectedSubSubcategory(selectedSubSubcategory);
+    setColorSearchQuery("");
+    setShowMoreFiltersModal(true);
+  };
+
+  // Filter colors based on search
+  const filteredColors = availableColors.filter(color =>
+    color.toLowerCase().includes(colorSearchQuery.toLowerCase())
+  );
+
+  const getCategoryDisplayName = () => {
+    if (selectedRoomType === "all") {
+      return "All Products";
+    }
+    if (selectedRoomType && ROOM_TYPE_MAPPING[selectedRoomType]) {
+      return ROOM_TYPE_MAPPING[selectedRoomType];
+    }
+    if (currentCategory) {
+      return currentCategory.name;
+    }
+    return selectedRoomType
+      ? selectedRoomType.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
+      : "Products";
+  };
+
+  const getSubcategoryDisplayName = () => {
+    if (selectedSubcategory && selectedSubcategory !== 'all') {
+      return selectedSubcategory;
+    }
+    return null;
+  };
+
+  return (
+     <div className="py-12 bg-primary-50">
+      <div className="container-custom">
+        {/* Title */}
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <h1 className="font-hatton text-4xl md:text-5xl mb-4">
+            {getSubcategoryDisplayName() || getCategoryDisplayName()}
+          </h1>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            {selectedRoomType === "all"
+              ? "Explore our complete collection of exceptional furniture and home decor pieces from all room types and categories."
+              : `Discover our curated collection of exceptional ${(
+                  getSubcategoryDisplayName() || getCategoryDisplayName()
+                ).toLowerCase()} pieces, each handpicked for its outstanding design and quality craftsmanship.`}
+          </p>
+        </motion.div>
+
+        {/* FILTERS SECTION */}
+        <div className="bg-white p-6 rounded-lg shadow-sm mb-8">
+          {/* Main Filters Row */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            {/* Search - 5 columns */}
+            <div className="md:col-span-5">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setCurrentPage(1); // Reset to page 1 when searching
+                  }}
+                  className="w-full px-4 py-2.5 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                />
+                <svg
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Room Type - 2 columns */}
+            <div className="md:col-span-2">
+              <select
+                value={selectedRoomType}
+                onChange={(e) => handleRoomTypeChange(e.target.value)}
+                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+              >
+                <option value="all">All Rooms</option>
+                {Object.entries(ROOM_TYPE_MAPPING).map(([key, value]) => (
+                  <option key={key} value={key}>{value}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Price Range - 2 columns */}
+            <div className="md:col-span-2">
+              <select
+                value={priceRange}
+                onChange={(e) => {
+                  setPriceRange(e.target.value);
+                  setCurrentPage(1); // Reset to page 1 when price changes
+                }}
+                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+              >
+                <option value="all">All Prices</option>
+                <option value="0-1000">Under 1,000 AED</option>
+                <option value="1000-3000">1,000 - 3,000 AED</option>
+                <option value="3000-5000">3,000 - 5,000 AED</option>
+                <option value="5000-">Over 5,000 AED</option>
+              </select>
+            </div>
+
+            {/* More Filters Button - 2 columns */}
+            <div className="md:col-span-2">
+              <button
+                onClick={handleOpenMoreFilters}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors border border-gray-300"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                More Filters
+                {(selectedColors.length > 0 || sortBy !== "featured" || selectedCategory !== "all" || selectedSubcategory !== "all" || selectedSubSubcategory !== "all") && (
+                  <span className="bg-primary-500 text-white text-xs px-2 py-0.5 rounded-full">
+                    {[
+                      selectedColors.length > 0 ? 1 : 0,
+                      sortBy !== "featured" ? 1 : 0,
+                      selectedCategory !== "all" ? 1 : 0,
+                      selectedSubcategory !== "all" ? 1 : 0,
+                      selectedSubSubcategory !== "all" ? 1 : 0
+                    ].reduce((a, b) => a + b, 0)}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* Clear Filters Button - Always visible */}
+            <div className="md:col-span-1">
+              <button
+                onClick={() => {
+                  setSortBy("featured");
+                  setPriceRange("all");
+                  setSelectedColors([]);
+                  setSearchQuery("");
+                  // setSelectedRoomType('all');
+                  setSelectedCategory('all');
+                  setSelectedSubcategory('all');
+                  setSelectedSubSubcategory('all');
+                  setCurrentPage(1);
+                  navigate.push(`/category/${selectedRoomType}`);
+                  // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
+                }}
+                disabled={sortBy === "featured" && priceRange === "all" && selectedColors.length === 0 && !searchQuery.trim() && selectedRoomType === 'all' && selectedCategory === 'all' && selectedSubcategory === 'all' && selectedSubSubcategory === 'all'}
+                className={`w-full px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
+                  sortBy === "featured" && priceRange === "all" && selectedColors.length === 0 && !searchQuery.trim() && selectedRoomType === 'all' && selectedCategory === 'all' && selectedSubcategory === 'all' && selectedSubSubcategory === 'all'
+                    ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                    : "bg-white text-gray-700 hover:text-gray-900 border-gray-300 hover:border-gray-400"
+                }`}
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* More Filters Modal */}
+        <AnimatePresence>
+          {showMoreFiltersModal && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setShowMoreFiltersModal(false)}
+                className="fixed inset-0 bg-black bg-opacity-70 z-[100]"
+              />
+
+              {/* Modal */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="fixed top-[100px] bottom-4 left-0 right-0 z-[101] flex items-center justify-center p-4 sm:p-6"
+              >
+                <div ref={moreFiltersModalRef} className="bg-white rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] max-w-4xl w-full max-h-full overflow-hidden flex flex-col">
+                  {/* Header */}
+                  <div className="px-4 sm:px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                    <h2 className="text-lg sm:text-xl font-semibold">More Filters</h2>
+                    <button
+                      onClick={() => setShowMoreFiltersModal(false)}
+                      className="text-gray-400 hover:text-gray-600 p-1"
+                    >
+                      <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* Content */}
+                  <div className="px-4 sm:px-6 py-4 sm:py-6 overflow-y-auto flex-1">
+                    <div className="space-y-6 sm:space-y-8">
+                      {/* Sort By Section */}
+                      <div>
+                        <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">Sort By</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                          {[
+                            { value: "featured", label: "Featured" },
+                            { value: "price-low", label: "Price: Low to High" },
+                            { value: "price-high", label: "Price: High to Low" },
+                            { value: "newest", label: "Newest" }
+                          ].map((option) => (
+                            <button
+                              key={option.value}
+                              onClick={() => setTempSortBy(option.value)}
+                              className={`px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border-2 text-sm font-medium transition-colors ${
+                                tempSortBy === option.value
+                                  ? "border-primary-500 bg-primary-50 text-primary-700"
+                                  : "border-gray-200 hover:border-gray-300 text-gray-700"
+                              }`}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Category Section */}
+                      {selectedRoomType !== 'all' && tempAvailableCategories.length > 0 && (
+                        <div>
+                          <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">Category</h3>
+                          <select
+                            value={tempSelectedCategory}
+                            onChange={(e) => {
+                              setTempSelectedCategory(e.target.value);
+                              setTempSelectedSubcategory('all'); // Reset subcategory when category changes
+                              setTempSelectedSubSubcategory('all'); // Reset subsubcategory when category changes
+                            }}
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                          >
+                            <option value="all">All Categories</option>
+                            {tempAvailableCategories.map((cat) => (
+                              <option key={cat.id} value={cat.name}>{cat.name}</option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {/* Subcategory Section */}
+                      {selectedRoomType !== 'all' && tempAvailableSubcategories.length > 0 && (
+                        <div>
+                          <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">Subcategory</h3>
+                          <select
+                            value={tempSelectedSubcategory}
+                            onChange={(e) => {
+                              setTempSelectedSubcategory(e.target.value);
+                              setTempSelectedSubSubcategory('all'); // Reset subsubcategory when subcategory changes
+                            }}
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                          >
+                            <option value="all">All Subcategories</option>
+                            {tempAvailableSubcategories.map((subcat) => (
+                              <option key={subcat} value={subcat}>{subcat}</option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {/* SubSubcategory Section */}
+                      {tempSelectedSubcategory !== 'all' && tempAvailableSubSubcategories.length > 0 && (
+                        <div>
+                          <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">Sub-Subcategory</h3>
+                          <select
+                            value={tempSelectedSubSubcategory}
+                            onChange={(e) => setTempSelectedSubSubcategory(e.target.value)}
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                          >
+                            <option value="all">All Sub-Subcategories</option>
+                            {tempAvailableSubSubcategories.map((subsubcat) => (
+                              <option key={subsubcat} value={subsubcat}>{subsubcat}</option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {/* Colors Section */}
+                      <div>
+                        <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">Colors</h3>
+
+                        {/* Search Bar */}
+                        <div className="relative mb-4">
+                          <input
+                            type="text"
+                            placeholder="Search colors..."
+                            value={colorSearchQuery}
+                            onChange={(e) => setColorSearchQuery(e.target.value)}
+                            className="w-full px-3 sm:px-4 py-2 sm:py-2.5 pl-9 sm:pl-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                          />
+                          <svg
+                            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                            />
+                          </svg>
+                        </div>
+
+                        {/* Horizontal Scrollable Color Row */}
+                        <div className="relative">
+                          {filteredColors.length > 0 ? (
+                            <div className="relative group">
+                              {/* Left Arrow */}
+                              <button
+                                onClick={() => {
+                                  const container = document.getElementById('color-scroll-container');
+                                  if (container) container.scrollBy({ left: -200, behavior: 'smooth' });
+                                }}
+                                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100"
+                                aria-label="Scroll left"
+                              >
+                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                </svg>
+                              </button>
+
+                              {/* Scrollable Container */}
+                              <div
+                                id="color-scroll-container"
+                                className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+                                style={{ scrollbarWidth: 'thin' }}
+                              >
+                                {filteredColors.map((color) => (
+                                  <label
+                                    key={color}
+                                    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors border border-gray-200 flex-shrink-0 whitespace-nowrap"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={tempSelectedColors.includes(color)}
+                                      onChange={(e) => {
+                                        if (e.target.checked) {
+                                          setTempSelectedColors([...tempSelectedColors, color]);
+                                        } else {
+                                          setTempSelectedColors(tempSelectedColors.filter(c => c !== color));
+                                        }
+                                      }}
+                                      className="w-4 h-4 text-primary-600 rounded focus:ring-2 focus:ring-primary-500"
+                                    />
+                                    <div
+                                      className="w-4 h-4 rounded-full border-2 border-gray-300 flex-shrink-0"
+                                      style={{ backgroundColor: getProductByCatgeoryColorHex(color) }}
+                                    />
+                                    <span className="text-sm font-medium text-gray-700">{color}</span>
+                                  </label>
+                                ))}
+                              </div>
+
+                              {/* Right Arrow */}
+                              <button
+                                onClick={() => {
+                                  const container = document.getElementById('color-scroll-container');
+                                  if (container) container.scrollBy({ left: 200, behavior: 'smooth' });
+                                }}
+                                className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100"
+                                aria-label="Scroll right"
+                              >
+                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                </svg>
+                              </button>
+                            </div>
+                          ) : (
+                            <p className="text-gray-500 text-sm text-center py-4">No colors found</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200 flex items-center justify-between bg-gray-50">
+                    <button
+                      onClick={handleClearMoreFilters}
+                      className="text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors"
+                    >
+                      Clear All
+                    </button>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <button
+                        onClick={() => setShowMoreFiltersModal(false)}
+                        className="px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleApplyMoreFilters}
+                        className="px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors"
+                      >
+                        Apply Filters
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
+        {/* Products Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {loading
+            ? Array.from({ length: 8 }, (_, index) => (
+                <ProductSkeleton key={`skeleton-${index}`} />
+              ))
+            : currentProducts.map((product: Product, index) => (
+                <motion.div
+                  key={product.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <ProductCard
+                    product={product}
+                    showAddToCart={true}
+                    showWishlist={true}
+                  />
+                </motion.div>
+              ))}
+        </div>
+
+        {/* No Products Found */}
+        {filteredProducts.length === 0 && !loading && (
+          <div className="text-center py-12">
+            <h3 className="text-xl font-medium mb-2">No products found</h3>
+            <p className="text-gray-600">
+              Please try adjusting your filters or check back later for new arrivals.
+            </p>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {!loading && filteredProducts.length > 0 && totalPages > 1 && (
+          <div className="mt-12 flex flex-col items-center gap-4">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  currentPage === 1
+                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    : "bg-white text-gray-700 hover:bg-primary-500 hover:text-white border border-gray-300"
+                }`}
+              >
+                Previous
+              </button>
+
+              <div className="flex items-center gap-1">
+                {/* Show numbered page buttons */}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                  const showPage =
+                    pageNum === 1 ||
+                    pageNum === totalPages ||
+                    (pageNum >= currentPage - 1 && pageNum <= currentPage + 1);
+
+                  const showEllipsisBefore = pageNum === currentPage - 2 && currentPage > 3;
+                  const showEllipsisAfter = pageNum === currentPage + 2 && currentPage < totalPages - 2;
+
+                  if (showEllipsisBefore || showEllipsisAfter) {
+                    return (
+                      <span key={pageNum} className="px-2 text-gray-400">
+                        ...
+                      </span>
+                    );
+                  }
+
+                  if (!showPage) return null;
+
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`min-w-[40px] h-10 rounded-lg font-medium transition-colors ${
+                        currentPage === pageNum
+                          ? "bg-primary-500 text-white"
+                          : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-300"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  currentPage === totalPages
+                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    : "bg-white text-gray-700 hover:bg-primary-500 hover:text-white border border-gray-300"
+                }`}
+              >
+                Next
+              </button>
+            </div>
+
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

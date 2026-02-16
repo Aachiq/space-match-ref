@@ -6,7 +6,7 @@ interface StockInfo {
   productName: string;
   requestedQuantity: number;
   availableStock: number;
-  sufficient: any;
+  sufficient?: any;
 }
 
 interface StockErrorModalProps {

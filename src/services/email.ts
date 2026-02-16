@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+import { API_BACKEND } from "@/utils/constants";
 
 // Welcome Email for Account Creation
 export async function sendAccountCreationEmail({
@@ -8,7 +8,7 @@ export async function sendAccountCreationEmail({
   email: string;
   firstName: string;
 }) {
-  const res = await fetch(`${API_BASE}/api/send-email`, {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -39,7 +39,7 @@ export async function sendNewsletterEmail({
 }) {
   const userName = name || email.split('@')[0];
   
-  const res = await fetch(`${API_BASE}/api/send-email`, {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -71,7 +71,7 @@ export async function sendVirtualStoresEmail({
 }) {
   const userName = name || email.split('@')[0];
     
-  const res = await fetch(`${API_BASE}/api/send-email`, {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -104,7 +104,7 @@ export async function sendDesignersEmail({
 }) {
   const userName = name || email.split('@')[0];
     
-  const res = await fetch(`${API_BASE}/api/send-email`, {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -137,7 +137,7 @@ export async function sendRoomStylesEmail({
 }) {
   const userName = name || email.split('@')[0];
     
-  const res = await fetch(`${API_BASE}/api/send-email`, {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -176,7 +176,7 @@ export async function sendContactFormEmail({
 }) {
   const fullName = `${firstName} ${lastName}`;
   
-  const res = await fetch(`${API_BASE}/api/send-email`, {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

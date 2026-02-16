@@ -1,5 +1,3 @@
-// components/SupportTicketModal.tsx
-import { FC } from 'react';
 import { Bell, FileText, Send, X } from 'lucide-react';
 
 interface Props {
@@ -17,7 +15,7 @@ interface Props {
   categories: string[];
 }
 
-export const SupportTicketModal: FC<Props> = ({
+export const SupportTicketModal = ({
   visible,
   onClose,
   ticketData,
@@ -25,7 +23,7 @@ export const SupportTicketModal: FC<Props> = ({
   onSubmit,
   isSubmitting,
   categories,
-}) => {
+}: Props) => {
   if (!visible) return null;
 
   return (

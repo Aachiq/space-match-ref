@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useReducer, useEffect, useState } from 'react';
+"use client"
+import { createContext, useContext, useReducer, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
+import { API_BACKEND } from '@/utils/constants';
 
 // Wishlist Types
 interface WishlistItem {
@@ -11,9 +13,9 @@ interface WishlistItem {
   look_id?: string;  // Changed from lookId
   name: string;
   designer: string;
-  price: number;
+  price: number | string;
   originalPrice?: number;
-  image: string;
+  image: string | null;
   selectedColor?: {
     name: string;
     hex: string;
@@ -60,8 +62,6 @@ type WishlistAction =
 
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
-
 function wishlistReducer(state: WishlistState, action: WishlistAction): WishlistState {
   switch (action.type) {
     case 'SET_ITEMS': {
@@ -77,7 +77,6 @@ function wishlistReducer(state: WishlistState, action: WishlistAction): Wishlist
       // Check if item already exists
       const exists = state.items.some(item => item.id === action.payload.id);
       if (exists) {
-        
         return state;
       }
 
@@ -86,7 +85,6 @@ function wishlistReducer(state: WishlistState, action: WishlistAction): Wishlist
         items: [...state.items, action.payload],
         itemCount: state.itemCount + 1,
       };
-      
       return newState;
     }
 
@@ -97,7 +95,6 @@ function wishlistReducer(state: WishlistState, action: WishlistAction): Wishlist
         items: newItems,
         itemCount: newItems.length,
       };
-      
       return newState;
     }
 
@@ -149,7 +146,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return;
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/wishlist`, {
+      const response = await fetch(`${API_BACKEND}/api/wishlist`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -164,7 +161,6 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           addedAt: new Date(item.created_at),
         }));
         dispatch({ type: 'SET_ITEMS', payload: items });
-        
       } else {
         console.error('Failed to fetch wishlist');
         dispatch({ type: 'SET_ITEMS', payload: [] });
@@ -208,7 +204,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return { success: false, requiresAuth: true };
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/wishlist`, {
+      const response = await fetch(`${API_BACKEND}/api/wishlist`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -225,7 +221,6 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           addedAt: new Date(data.item.created_at),
         };
         dispatch({ type: 'ADD_ITEM', payload: newItem });
-        
         return { success: true };
       } else if (data.alreadyExists) {
         return { success: false, error: 'Item already in wishlist' };
@@ -252,12 +247,10 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return;
       }
 
-      
-
       // Optimistically update UI first
       dispatch({ type: 'REMOVE_ITEM', payload: itemId });
 
-      const response = await fetch(`${API_BASE_URL}/api/wishlist?id=${itemId}`, {
+      const response = await fetch(`${API_BACKEND}/api/wishlist?id=${itemId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -266,7 +259,6 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       });
 
       if (response.ok) {
-        
       } else {
         console.error('Failed to remove, reverting...');
         // If failed, refresh to get correct state
@@ -293,7 +285,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return;
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/wishlist/clear`, {
+      const response = await fetch(`${API_BACKEND}/api/wishlist/clear`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -322,8 +314,6 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       type = 'product';
     }
 
-    
-
     const found = wishlist.items.some(item => {
       switch (type) {
         case 'product':
@@ -343,7 +333,6 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     });
 
-    
     return found;
   };
 

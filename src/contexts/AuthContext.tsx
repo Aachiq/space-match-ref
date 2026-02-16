@@ -1,5 +1,20 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { redirect } from "react-router-dom";
+"use client"
+
+import { createContext, useContext, useEffect, useState } from "react";
+
+// localStorage Wrapper to prevent call Loclastore in render run
+const safeLocalStorage = {
+  getItem: (key: string) => {
+    if (typeof window === "undefined") return null; // server-side: return null
+    return localStorage.getItem(key);
+  },
+  setItem: (key: string, value: string) => {
+    if (typeof window !== "undefined") localStorage.setItem(key, value);
+  },
+  removeItem: (key: string) => {
+    if (typeof window !== "undefined") localStorage.removeItem(key);
+  },
+};
 
 interface User {
   id: string;
@@ -45,33 +60,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [authToken, setAuthToken] = useState<string | null>(null);
 
   // Keep environment variable but add fallback
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+  const API_BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
 
   // Helper function to clear all auth data
   const clearAuthData = () => {
-    
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("user");
+    safeLocalStorage.removeItem("access_token");
+    safeLocalStorage.removeItem("user");
     setUser(null);
     setAuthToken(null);
   };
 
-  // Helper function to check if we have a valid token
-  const hasValidToken = () => {
-    const token = localStorage.getItem("access_token");
-    return !!token;
-  };
-
-  // Initialize authToken from localStorage
-  useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    setAuthToken(token);
-  }, []);
-
-  // Check if user is authenticated
+    // Check if user is authenticated
   const checkAuth = async () => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = safeLocalStorage.getItem("access_token");
       
       // If no token, immediately clear everything and stop loading
       if (!token) {
@@ -81,7 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         return;
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      const response = await fetch(`${API_BACKEND_URL}/api/auth/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -90,10 +92,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       if (response.ok) {
         const data = await response.json();
-        
         setUser(data.user || data.data);
       } else {
-        
         clearAuthData();
       }
     } catch (error) {
@@ -105,6 +105,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // Initialize authToken from localStorage
+  useEffect(() => {
+    const token = safeLocalStorage.getItem("access_token");
+    setAuthToken(token);
+  }, []);
+
   // Initial auth check
   useEffect(() => {
     checkAuth();
@@ -114,16 +120,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       
-      
       if (e.key === 'access_token') {
         if (e.oldValue && !e.newValue) {
           // Token was removed
-          
           setUser(null);
           setAuthToken(null);
         } else if (!e.oldValue && e.newValue) {
           // Token was added
-          
           checkAuth();
         }
       }
@@ -134,7 +137,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Also create a custom event for same-tab changes
     const handleCustomStorageChange = (e: CustomEvent) => {
-      
       handleStorageChange(e.detail);
     };
 
@@ -148,10 +150,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Override localStorage.removeItem to trigger custom event
   useEffect(() => {
-    const originalRemoveItem = localStorage.removeItem;
+    const originalRemoveItem = safeLocalStorage.removeItem;
     
-    localStorage.removeItem = function(key: string) {
-      const oldValue = localStorage.getItem(key);
+    safeLocalStorage.removeItem = function(key: string) {
+      const oldValue = safeLocalStorage.getItem(key);
       originalRemoveItem.call(this, key);
       
       // Dispatch custom event for same-tab detection
@@ -161,118 +163,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     return () => {
-      localStorage.removeItem = originalRemoveItem;
+      safeLocalStorage.removeItem = originalRemoveItem;
     };
   }, []);
 
-  // Force checkAuth whenever isAuthenticated is accessed and there's a mismatch
-  const getIsAuthenticated = () => {
-    const hasToken = !!localStorage.getItem('access_token');
-    const hasUser = !!user;
-    
-    
-    
-    // If there's a mismatch, force a recheck
-    if (hasToken !== !!authToken || (hasToken && !hasUser)) {
-      
-      checkAuth();
-    }
-    
-    return hasToken;
-  };
-
-  const signIn = async (email: string, password: string) => {
-    try {
-      
-      
-
-      // Construct the full URL
-      const apiUrl = API_BASE_URL ? `${API_BASE_URL}/api/auth/login` : '/api/auth/login';
-      
-
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      
-      
-
-      const result = await response.json();
-      
-
-      // Check if the API request failed
-      if (!response.ok) {
-        console.error("❌ AuthContext: API request failed");
-        return {
-          success: false,
-          error: result.error || `HTTP ${response.status}: Request failed`,
-        };
-      }
-
-      // Check if the API returned an error (even with 200 status)
-      if (result.error) {
-        console.error("❌ AuthContext: API returned error:", result.error);
-        return {
-          success: false,
-          error: result.error,
-        };
-      }
-
-      // Check if we have the required data - be flexible about field names
-      const userData = result.user;
-      const token = result.token || result.access_token;
-      
-      if (!userData || !token) {
-        console.error("❌ AuthContext: Missing user or token in response");
-        
-        
-        
-        return {
-          success: false,
-          error: "Invalid response from server - missing user or token",
-        };
-      }
-
-      
-
-      // Store authentication data in localStorage
-      localStorage.setItem("access_token", token);
-      localStorage.setItem("user", JSON.stringify(userData));
-
-      // Update auth context state
-      setUser(userData);
-      setAuthToken(token);
-
-      // Return success format that SignInPage expects
-      return {
-        success: true,
-        error: null, // Explicitly null for success
-        user: userData,
-        token: token,
-      };
-
-    } catch (error) {
-      console.error("💥 AuthContext: Network/parsing error:", error);
-      console.error("💥 Error details:", {
-        name: error.name,
-        message: error.message,
-        stack: error.stack,
-      });
-      return {
-        success: false,
-        error: `Network error: ${error.message}`,
-      };
-    }
-  };
-
   const signUp = async (email: string, password: string, userData: any) => {
     try {
-      const apiUrl = API_BASE_URL ? `${API_BASE_URL}/api/auth/signup` : '/api/auth/signup';
-      
+      const apiUrl = API_BACKEND_URL ? `${API_BACKEND_URL}/api/auth/signup` : '/api/auth/signup';
+
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: {
@@ -298,8 +196,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       // Store token if provided
       if (data.token) {
-        localStorage.setItem("access_token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
+        safeLocalStorage.setItem("access_token", data.token);
+        safeLocalStorage.setItem("user", JSON.stringify(data.user));
         setAuthToken(data.token);
       }
 
@@ -310,10 +208,85 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  const signIn = async (email: string, password: string) => {
+    try {
+
+      // Construct the full URL
+      const apiUrl = API_BACKEND_URL ? `${API_BACKEND_URL}/api/auth/login` : '/api/auth/login';
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const result = await response.json();
+
+      // Check if the API request failed
+      if (!response.ok) {
+        console.error(" AuthContext: API request failed");
+        return {
+          success: false,
+          error: result.error || `HTTP ${response.status}: Request failed`,
+        };
+      }
+
+      // Check if the API returned an error (even with 200 status)
+      if (result.error) {
+        console.error(" AuthContext: API returned error:", result.error);
+        return {
+          success: false,
+          error: result.error,
+        };
+      }
+
+      // Check if we have the required data - be flexible about field names
+      const userData = result.user;
+      const token = result.token || result.access_token;
+      
+      if (!userData || !token) {
+        console.error(" AuthContext: Missing user or token in response");
+        return {
+          success: false,
+          error: "Invalid response from server - missing user or token",
+        };
+      }
+
+      // Store authentication data in localStorage
+      safeLocalStorage.setItem("access_token", token);
+      safeLocalStorage.setItem("user", JSON.stringify(userData));
+
+      // Update auth context state
+      setUser(userData);
+      setAuthToken(token);
+
+      // Return success format that SignInPage expects
+      return {
+        success: true,
+        error: null, // Explicitly null for success
+        user: userData,
+        token: token,
+      };
+
+    } catch (error) {
+      console.error(" AuthContext: Network/parsing error:", error);
+      // console.error(" Error details:", {
+      //   name: error.name,
+      //   message: error.message,
+      //   stack: error.stack,
+      // });
+      return {
+        success: false,
+        error: `Network error: ${error}`,
+      };
+    }
+  };
+
   // Google OAuth - just initiates the flow, token gets saved in callback
   const signInWithGoogle = async () => {
     try {
-      const apiUrl = API_BASE_URL ? `${API_BASE_URL}/api/auth/google` : '/api/auth/google';
+      const apiUrl = API_BACKEND_URL ? `${API_BACKEND_URL}/api/auth/google` : '/api/auth/google';
       
       const response = await fetch(apiUrl, {
         method: "POST",
@@ -344,14 +317,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const signOut = async () => {
+  const signOut = async ():  Promise<Response | undefined> => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = safeLocalStorage.getItem("access_token");
 
       if (token) {
-        const apiUrl = API_BASE_URL ? `${API_BASE_URL}/api/auth/logout` : '/api/auth/logout';
+        const apiUrl = API_BACKEND_URL ? `${API_BACKEND_URL}/api/auth/logout` : '/api/auth/logout';
         
-        await fetch(apiUrl, {
+        const signoutRes = await fetch(apiUrl, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -359,6 +332,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           },
           credentials: "include",
         });
+        return signoutRes;
       }
     } catch (error) {
       console.error("Logout error:", error);
@@ -377,7 +351,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     signUp,
     signInWithGoogle,
     signOut,
-    isAuthenticated: getIsAuthenticated(),
+    isAuthenticated: isAuthenticated,
+    // isAuthenticated: getIsAuthenticated(),
     checkAuth,
   };
 

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+"use client"
+import { useState } from 'react';
 
 interface GoogleSignInProps {
   onSuccess?: () => void;
@@ -19,7 +20,7 @@ const GoogleSignIn: React.FC<GoogleSignInProps> = ({
     setLoading(true);
     
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/auth/google`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/google`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

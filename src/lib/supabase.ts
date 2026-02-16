@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 // Create a mock client if environment variables are not set
 let supabase;
@@ -43,7 +43,7 @@ if (supabaseUrl && supabaseAnonKey) {
     range: () => mockQueryBuilder,
     single: () => Promise.resolve({ data: null, error: { message: 'Supabase not configured' } }),
     maybeSingle: () => Promise.resolve({ data: null, error: { message: 'Supabase not configured' } }),
-    then: (resolve) => resolve({ data: [], error: null })
+    then: (resolve: any) => resolve({ data: [], error: null })
   };
 
   supabase = {

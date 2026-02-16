@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+"use client"
+
+import { useState } from 'react';
 import { X, Lock, Shield, CreditCard } from 'lucide-react';
 import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY!);
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
 const CARD_ELEMENT_OPTIONS = {
     style: {
@@ -45,7 +47,7 @@ const AddCardForm: React.FC<AddCardFormProps> = ({ onSuccess, onCancel }) => {
             const token = localStorage.getItem('access_token');
             
             // Step 1: Create SetupIntent on backend
-            const setupResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/create-setup-intent`, {
+            const setupResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/create-setup-intent`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -85,7 +87,7 @@ const AddCardForm: React.FC<AddCardFormProps> = ({ onSuccess, onCancel }) => {
                 const paymentMethodId = setupIntent.payment_method as string;
                 
                 // Call backend to retrieve payment method details and save to database
-                const saveResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/save-payment-method`, {
+                const saveResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/save-payment-method`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,

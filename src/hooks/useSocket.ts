@@ -1,4 +1,3 @@
-// hooks/useSocket.ts - Fixed version to prevent infinite reconnections
 import { useEffect, useRef, useState, useCallback } from "react";
 import io, { Socket } from "socket.io-client";
 
@@ -58,7 +57,7 @@ export const useSocket = (
 
   // Main socket connection effect - now with empty dependency array
   useEffect(() => {
-    const socketUrl = import.meta.env.VITE_SOCKET_URL;
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
     
 
     // Prevent multiple connections
@@ -109,7 +108,7 @@ export const useSocket = (
     });
 
     socket.on("connect_error", (error) => {
-      console.error("❌ [Socket] Connection error:", error);
+      console.error(" [Socket] Connection error:", error);
       setIsConnected(false);
     });
 
@@ -186,7 +185,7 @@ export const useSocket = (
         socketRef.current.emit("send-message", messageData);
       }
     } else {
-      console.error("❌ [Socket] Not connected, cannot send message");
+      console.error(" [Socket] Not connected, cannot send message");
       const error = { error: "Not connected to server" };
       callbacksRef.current.onMessageError?.(error);
       callback?.(error);
@@ -198,7 +197,7 @@ export const useSocket = (
       
       socketRef.current.emit("join-consultation", data);
     } else {
-      console.error("❌ [Socket] Not connected, cannot join consultation");
+      console.error(" [Socket] Not connected, cannot join consultation");
     }
   }, [isConnected]);
 
@@ -207,7 +206,7 @@ export const useSocket = (
       
       socketRef.current.emit("leave-consultation", data);
     } else {
-      console.error("❌ [Socket] Not connected, cannot leave consultation");
+      console.error(" [Socket] Not connected, cannot leave consultation");
     }
   }, [isConnected]);
 

@@ -1,3 +1,7 @@
+"use client"
+
+import { useAuth } from '@/contexts/AuthContext';
+import { paymentService } from '@/services/paymentService';
 import {
     CardNumberElement,
     CardExpiryElement,
@@ -5,10 +9,8 @@ import {
     useStripe,
     useElements,
 } from '@stripe/react-stripe-js';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
-import { paymentService } from '../../services/paymentService';
 
 const CARD_ELEMENT_OPTIONS = {
     style: {
@@ -33,7 +35,7 @@ interface SavedPaymentMethod {
 }
 
 export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> = ({ onPaySubmit, amount }) => {
-    const navigate = useNavigate();
+    const navigate = useRouter();
     const stripe = useStripe();
     const elements = useElements();
 
@@ -97,7 +99,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
             if (!useNewCard && selectedSavedCard) {
                 const savedCard = savedCards.find(card => card.id === selectedSavedCard);
                 if (!savedCard || !savedCard.stripe_payment_method_id) {
-                    setStatus('❌ Invalid saved card selected');
+                    setStatus(' Invalid saved card selected');
                     setIsProcessing(false);
                     return;
                 }
@@ -113,7 +115,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                 });
 
                 if (result.error) {
-                    setStatus(`❌ ${result.error.message}`);
+                    setStatus(` ${result.error.message}`);
                     setIsProcessing(false);
                     return;
                 }
@@ -121,7 +123,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
             }
 
             // NEW: Send saveCard flag to backend
-            const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/create-payment-intent`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/create-payment-intent`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -138,10 +140,10 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
             if (data.requiresAction) {
                 const confirmResult = await stripe.confirmCardPayment(data.clientSecret);
                 if (confirmResult.error) {
-                    setStatus(`❌ ${confirmResult.error.message}`);
+                    setStatus(` ${confirmResult.error.message}`);
                     setIsProcessing(false);
                 } else if (confirmResult.paymentIntent.status === 'succeeded') {
-                    setStatus('✅ Payment succeeded!');
+                    setStatus('Payment succeeded!');
                     
                     // NEW: Save payment method to database if requested
                     if (useNewCard && saveCard && data.paymentMethod) {
@@ -153,7 +155,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                     }, 500);
                 }
             } else if (data.success) {
-                setStatus('✅ Payment succeeded!');
+                setStatus(' Payment succeeded!');
                 
                 // NEW: Save payment method to database if requested
                 if (useNewCard && saveCard && data.paymentMethod) {
@@ -164,12 +166,12 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                     onPaySubmit();
                 }, 500);
             } else {
-                setStatus(`❌ ${data.error}`);
+                setStatus(` ${data.error}`);
                 setIsProcessing(false);
             }
         } catch (error: any) {
             console.error('Payment error:', error);
-            setStatus(`❌ ${error.message || 'Payment failed'}`);
+            setStatus(` ${error.message || 'Payment failed'}`);
             setIsProcessing(false);
         }
     };

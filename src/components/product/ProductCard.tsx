@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+"use client"
+import { useState } from "react";
 import { Heart, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import AddToCartButton from "../cart/AddToCartButton";
@@ -7,6 +7,7 @@ import { Product } from "../../types";
 import { useWishlist } from "../../contexts/WishlistContext";
 import { useAuth } from "../../contexts/AuthContext";
 import WishlistAuthModal from "../wishlist/WishlistAuthModal";
+import Link from "next/link";
 
 interface ProductCardProps {
   product: Product;
@@ -70,11 +71,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const hasDiscount = discountPercent > 0;
   const discountPercentage = product.discount;
 
-  
-  
-  
   // Get the primary image for display
-  const primaryImage = product.front_png || product.images?.[0] || "";
+const primaryImage = product.front_png || product.images?.[0] || '';
 
   const handleWishlistToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -119,7 +117,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       } else {
         await addToWishlist({
           type: "product",
-          productId: product.id,
+          product_id: product.id,
           name: product.name,
           designer: product.designer,
           price: product.price,
@@ -152,7 +150,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
       try {
         const result = await addToWishlist(pendingWishlistItem, true); // Use skipAuthCheck=true
         if (result.success) {
-          
         } else {
           console.error('Failed to add item after login:', result.error);
         }
@@ -180,7 +177,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       >
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden rounded-t-lg bg-gray-50">
-          <Link to={`/product/${product.id}`}>
+          <Link href={`/product/${product.id}`}>
             <img
               src={primaryImage}
               alt={product.name}
@@ -234,7 +231,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <div className="p-4 space-y-3 flex flex-col flex-1">
           {/* Product Info */}
           <div>
-            <Link to={`/product/${product.id}`}>
+            <Link href={`/product/${product.id}`}>
               <h3 className="font-medium text-gray-900 hover:text-primary-600 transition-colors truncate">
                 {product.name.length > 30
                   ? `${product.name.substring(0, 30)}...`

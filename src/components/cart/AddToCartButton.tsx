@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+"use client"
+
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Check, Heart, Plus, Minus } from 'lucide-react';
+import { ShoppingCart, Check, Plus, Minus } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
-import { Product, Color } from '../../types';
+import { Color } from '../../types';
 import WishlistButton from './WishlistButton';
+import { TransformedProduct } from '@/types/product.types';
 
 interface AddToCartButtonProps {
-  product: Product;
+  product: TransformedProduct;
   selectedColor?: Color;
   quantity?: number;
   variant?: 'primary' | 'secondary' | 'icon';
@@ -168,8 +171,13 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
               productId: product.id,
               name: product.name,
               designer: product.designer,
-              price: product.price,
-              ...(product.originalPrice && product.originalPrice > product.price && { originalPrice: product.originalPrice }),
+              price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+              originalPrice:
+                product.originalPrice && product.originalPrice > product.price
+                  ? typeof product.originalPrice === 'string'
+                    ? parseFloat(product.originalPrice)
+                    : product.originalPrice
+                  : undefined,
               image: product.images[0],
               selectedColor: selectedColor || product.colors[0],
               category: product.category,
@@ -261,8 +269,13 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
             productId: product.id,
             name: product.name,
             designer: product.designer,
-            price: product.price,
-            ...(product.originalPrice && product.originalPrice > product.price && { originalPrice: product.originalPrice }),
+            price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+            originalPrice:
+              product.originalPrice && product.originalPrice > product.price
+                ? typeof product.originalPrice === 'string'
+                  ? parseFloat(product.originalPrice)
+                  : product.originalPrice
+                : undefined,
             image: product.images[0],
             selectedColor: selectedColor || product.colors[0],
             category: product.category,

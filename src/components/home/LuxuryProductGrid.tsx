@@ -1,72 +1,50 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import { featuredProducts } from "../../data/products";
+"use client"
+import { useEffect, useState } from "react";
 import LuxuryProductCard from "../product/LuxuryProductCard";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { parsePrice } from "@/utils/helpers";
+import { IBestSellerProduct } from "@/types/product.types";
 
+interface LuxuryProductGridProps {
+  bestSellerProds: IBestSellerProduct[];
+}
 
-const LuxuryProductGrid: React.FC = () => {
-  const [products, setProducts] = useState([]);
+const LuxuryProductGrid = ({ bestSellerProds }: LuxuryProductGridProps) => {
+  const [products, setProducts] = useState<IBestSellerProduct[]>([]);
 
-  const parsePrice = (price: string | number): number => {
-    if (price === null || price === undefined || price === "") return 0;
-    if (typeof price === "number") return price;
-    if (typeof price === "string") {
-      const parsed = parseFloat(price.replace(/,/g, ""));
-      return isNaN(parsed) ? 0 : parsed;
-    }
-    return 0;
-  };
+  const getProcucts = async (productData: IBestSellerProduct[] | []) => {
 
-  const formatPrice = (price: number): string => {
-    if (isNaN(price) || price === 0) return "0";
-    return price.toLocaleString("en-US");
-  };
+    // Parse and format prices for all products
+    const processedProducts = productData.map((product: any) => ({
+      ...product,
+      price: parsePrice(product.price),
+      originalPrice: product.originalPrice
+        ? parsePrice(product.originalPrice)
+        : null,
+      retail_price: product.retail_price,
+      vat_percent: product.vat_percent,
+      discount: product.discount,
+      // Ensure other required fields are present
+      images: product.images || [
+        product.image_url || product.front_png || "",
+      ],
+      colors:
+        product.colors || product.color
+          ? [{ name: product.color || "Default", hex: "#000000" }]
+          : [{ name: "Default", hex: "#000000" }],
+      rating: product.rating || 4.5,
+      reviews: product.reviews || 12,
+      stock: product.stock_quantity || product.stock || 10,
+      designer: product.brand || product.vendor?.business_name || "Designer",
+      inStock: (product.stock_quantity || product.stock || 10) > 0,
+    }));
 
-  const getProcucts = async () => {
-    const url = `${import.meta.env.VITE_API_BASE_URL}/api/products/bestsellers`;
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`Response status: ${response.status}`);
-      }
-
-      const json = await response.json();
-
-      // Parse and format prices for all products
-      const processedProducts = json.data.map((product: any) => ({
-        ...product,
-        price: parsePrice(product.price),
-        originalPrice: product.originalPrice
-          ? parsePrice(product.originalPrice)
-          : null,
-        retail_price: product.retail_price,
-        vat_percent: product.vat_percent,
-        discount: product.discount,
-        // Ensure other required fields are present
-        images: product.images || [
-          product.image_url || product.front_png || "",
-        ],
-        colors:
-          product.colors || product.color
-            ? [{ name: product.color || "Default", hex: "#000000" }]
-            : [{ name: "Default", hex: "#000000" }],
-        rating: product.rating || 4.5,
-        reviews: product.reviews || 12,
-        stock: product.stock_quantity || product.stock || 10,
-        designer: product.brand || product.vendor?.business_name || "Designer",
-        inStock: (product.stock_quantity || product.stock || 10) > 0,
-      }));
-
-      setProducts(processedProducts);
-      
-    } catch (error) {
-      console.error(error.message);
-    }
+    setProducts(processedProducts);
   };
 
   useEffect(() => {
-    getProcucts();
+    getProcucts(bestSellerProds);
   }, []);
 
   return (
@@ -88,7 +66,7 @@ const LuxuryProductGrid: React.FC = () => {
       {/* Bouton mobile */}
       <div className="md:hidden text-center mt-8">
         <Link
-          to="/category/all"
+          href="/category/all"
           className="inline-flex items-center bg-black text-white px-6 py-3 font-light hover:bg-gray-900 transition-colors"
         >
           View All Products

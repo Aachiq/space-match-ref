@@ -1,3 +1,4 @@
+"use client"
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, User, Eye, EyeOff, ArrowRight, Heart } from 'lucide-react';
@@ -11,12 +12,12 @@ interface WishlistAuthModalProps {
   itemName?: string;
 }
 
-const WishlistAuthModal: React.FC<WishlistAuthModalProps> = ({ 
+const WishlistAuthModal = ({ 
   isOpen, 
   onClose, 
   onSuccess,
   itemName
-}) => {
+}: WishlistAuthModalProps ) => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);

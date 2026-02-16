@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
 
 export interface ApiResponse<T> {
   result: string;
@@ -133,7 +133,7 @@ async function apiRequest<T>(endpoint: string, options?: RequestInit): Promise<T
     
     return data;
   } catch (error) {
-    console.error(`❌ API request failed for ${endpoint}:`, error);
+    console.error(` API request failed for ${endpoint}:`, error);
     throw error;
   }
 }
@@ -187,7 +187,7 @@ export async function fetchProductsByCategory(category: string): Promise<Product
     
     return Array.isArray(data) ? data : [];
   } catch (error) {
-    console.error('❌ Error fetching products:', error);
+    console.error(' Error fetching products:', error);
     if (error instanceof ApiError && error.status === 404) {
       throw new ApiError('Products not found for this category');
     }
@@ -316,7 +316,7 @@ export function useProducts() {
       
       setProducts(data);
     } catch (err) {
-      console.error('❌ useProducts error:', err);
+      console.error(' useProducts error:', err);
       const errorMessage = err instanceof Error ? err.message : 'Failed to load products';
       setError(errorMessage);
       setProducts([]);

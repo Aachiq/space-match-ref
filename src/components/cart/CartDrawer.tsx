@@ -1,3 +1,4 @@
+"use client"
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -13,13 +14,13 @@ import {
   ChevronUp,
   Star,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../contexts/CartContext";
 import { useAuth } from "../../contexts/AuthContext";
 import AuthCheckModal from "../AuthCheckModal";
 import { designerRoomStyles } from "../../data/roomStyles";
 import { designerProjects } from "../../data/designerProjects";
 import { featuredProducts } from "../../data/products";
+import { useRouter } from "next/navigation";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ interface CartDrawerProps {
 const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
   const { cart, removeFromCart, updateQuantity } = useCart();
   const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
+  const routerClient = useRouter();
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -77,7 +78,7 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
     // If authenticated, proceed directly to checkout
     setIsCheckingOut(true);
     onClose(); // Close the drawer
-    navigate("/checkout");
+    routerClient.push("/checkout");
     setIsCheckingOut(false);
   };
 
@@ -88,20 +89,12 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
     // Small delay to ensure modal closes, then proceed to checkout
     setTimeout(() => {
       onClose(); // Close the drawer
-      navigate("/checkout");
+      routerClient.push("/checkout");
     }, 100);
   };
 
   const handleAuthClose = () => {
     setShowAuthModal(false);
-  };
-
-  const handleRemoveItem = (itemId: string) => {
-    removeFromCart(itemId);
-  };
-
-  const handleUpdateQuantity = (itemId: string, newQuantity: number) => {
-    updateQuantity(itemId, newQuantity);
   };
 
   const parsePrice = (price: string | number): number => {
@@ -355,14 +348,13 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                                   >
                                     <div className="p-4 space-y-3">
                                       {/* Features/What's Included */}
-                                      {getItemDetails(item)?.features && (
+                                      {itemDetails?.features && (
                                         <div>
                                           <h5 className="font-medium text-gray-900 text-xs mb-2 uppercase tracking-wide">
                                             What's Included:
                                           </h5>
                                           <ul className="space-y-1">
-                                            {getItemDetails(item)
-                                              ?.features.slice(0, 4)
+                                            {itemDetails?.features.slice(0, 4)
                                               .map(
                                                 (
                                                   feature: string,
@@ -377,11 +369,11 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                                                   </li>
                                                 )
                                               )}
-                                            {getItemDetails(item)?.features
+                                            {itemDetails?.features
                                               .length > 4 && (
                                               <li className="text-xs text-gray-500 italic">
                                                 +{" "}
-                                                {getItemDetails(item)?.features
+                                                {itemDetails?.features
                                                   .length - 4}{" "}
                                                 more features
                                               </li>
@@ -451,14 +443,14 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                                       )}
 
                                       {/* Designer Note */}
-                                      {getItemDetails(item)?.designerNote && (
+                                      {itemDetails?.designer && (
                                         <div className="bg-blue-50 p-3 rounded">
                                           <h5 className="font-medium text-gray-900 text-xs mb-1 uppercase tracking-wide">
                                             Designer's Note:
                                           </h5>
                                           <p className="text-xs text-gray-700 italic">
                                             "
-                                            {getItemDetails(item)?.designerNote}
+                                            {itemDetails?.designer}
                                             "
                                           </p>
                                         </div>

@@ -1,0 +1,533 @@
+"use client"
+import { profileService } from "@/services/profileService";
+import { Camera, CheckCircle, CreditCard, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Save, User } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+interface UserProfile {
+  business_name?: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  profile_image_url: string;
+  preferences: {
+    emailNotifications: boolean;
+    smsNotifications: boolean;
+    marketingEmails: boolean;
+    orderUpdates: boolean;
+  };
+}
+
+export default function page() {
+  const navigate = useRouter();
+  const pathname = usePathname();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const [profileData, setProfileData] = useState<UserProfile>({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    dateOfBirth: "",
+    profile_image_url: "",
+    preferences: {
+      emailNotifications: true,
+      smsNotifications: false,
+      marketingEmails: false,
+      orderUpdates: true,
+    },
+  });
+
+  const [originalData, setOriginalData] = useState<UserProfile>(profileData);
+
+
+  useEffect(() => {
+    const load = async () => {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        navigate.push('/signin', { state: { message: 'Please sign in' } });
+        return;
+      }
+
+      // fetch auth user
+      const authRes = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/me`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!authRes.ok) {
+        localStorage.removeItem('access_token');
+        navigate.push('/signin');
+        return;
+      }
+      const authUser = await authRes.json();
+      setCurrentUser(authUser.user);
+
+      // fetch profile row
+      const row = await profileService.getMyProfile();
+
+      const initial: UserProfile = {
+        firstName: row?.business_name?.split(' ')[0] ?? authUser.user?.user_metadata?.first_name ?? '',
+        lastName: row?.business_name?.split(' ').slice(1).join(' ') ?? authUser.user?.user_metadata?.last_name ?? '',
+        email: authUser.user?.email ?? '',
+        phone: row?.phone ?? authUser.user?.user_metadata?.phone ?? '',
+        dateOfBirth: row?.dateOfBirth ?? authUser.user?.user_metadata?.date_of_birth ?? '',
+        profile_image_url: row?.profile_image_url ?? authUser.user?.user_metadata?.profile_image_url ?? '',
+        preferences: {
+          emailNotifications: true,
+          smsNotifications: false,
+          marketingEmails: false,
+          orderUpdates: true,
+        },
+      };
+
+      setProfileData(initial);
+      setOriginalData(initial);
+    };
+
+    load();
+  }, [navigate]);
+
+
+  const sidebarItems = [
+    { id: "overview", label: "Overview", icon: Home, path: "/dashboard" },
+    {
+      id: "orders",
+      label: "My Orders",
+      icon: Package,
+      path: "/dashboard/orders",
+    },
+    {
+      id: "wishlist",
+      label: "Wishlist",
+      icon: Heart,
+      path: "/dashboard/wishlist",
+    },
+    {
+      id: "addresses",
+      label: "Addresses",
+      icon: MapPin,
+      path: "/dashboard/addresses",
+    },
+    {
+      id: "payment",
+      label: "Payment Methods",
+      icon: CreditCard,
+      path: "/dashboard/payment",
+    },
+    {
+      id: "profile",
+      label: "Profile Settings",
+      icon: User,
+      path: "/dashboard/profile",
+    },
+    {
+      id: "support",
+      label: "Help & Support",
+      icon: HelpCircle,
+      path: "/dashboard/support",
+    },
+    {
+      id: "consultations",
+      label: "Consultations Chat",
+      icon: MessageCircle,
+      path: "/dashboard/consultations",
+    },
+  ];
+
+  // Function to check if current path matches sidebar item
+  const isActiveRoute = (itemPath: string) => {
+    if (itemPath === "/dashboard") {
+      return pathname === "/dashboard" || pathname === "/dashboard/";
+    }
+    return pathname.startsWith(itemPath);
+  };
+
+  // Default avatar - a simple user icon as SVG data URI
+  const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23e5e7eb'/%3E%3Cpath d='M50 45c8.284 0 15-6.716 15-15s-6.716-15-15-15-15 6.716-15 15 6.716 15 15 15zm0 5c-13.807 0-25 11.193-25 25v15h50V75c0-13.807-11.193-25-25-25z' fill='%239ca3af'/%3E%3C/svg%3E";
+
+  // Check if data has changed
+  useEffect(() => {
+    const hasChanges =
+      JSON.stringify(profileData) !== JSON.stringify(originalData);
+    setHasUnsavedChanges(hasChanges);
+  }, [profileData, originalData]);
+
+  // Clear success message after 3 seconds
+  useEffect(() => {
+    if (successMessage) {
+      const timer = setTimeout(() => {
+        setSuccessMessage("");
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [successMessage]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, type } = e.target;
+
+    if (name.includes("preferences.")) {
+      const prefKey = name.split(".")[1] as keyof UserProfile["preferences"];
+      setProfileData((prev) => ({
+        ...prev,
+        preferences: {
+          ...prev.preferences,
+          [prefKey]: type === "checkbox" ? e.target.checked : value,
+        },
+      }));
+    } else {
+      setProfileData((prev) => ({
+        ...prev,
+        [name]: type === "checkbox" ? e.target.checked : value,
+      }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+
+    // Validation for required fields
+    if (
+      !profileData.firstName ||
+      !profileData.lastName ||
+      !profileData.email ||
+      !profileData.phone ||
+      !profileData.dateOfBirth
+    ) {
+      setSuccessMessage(""); // Clear any success message
+      alert("All fields except profile picture are required.");
+      setIsSaving(false);
+      return;
+    }
+
+    // Email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(profileData.email)) {
+      setSuccessMessage("");
+      alert("Please enter a valid email address.");
+      setIsSaving(false);
+      return;
+    }
+
+    // Phone format validation (basic example, adjust regex as needed)
+    const phoneRegex = /^\+?\d{10,15}$/;
+    if (!phoneRegex.test(profileData.phone)) {
+      setSuccessMessage("");
+      alert("Please enter a valid phone number (10-15 digits, optional +).");
+      setIsSaving(false);
+      return;
+    }
+
+    // Date of birth validation
+    const dob = new Date(profileData.dateOfBirth);
+    const today = new Date();
+    const minAgeDate = new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
+
+    if (isNaN(dob.getTime())) {
+      setSuccessMessage("");
+      alert("Please enter a valid date of birth.");
+      setIsSaving(false);
+      return;
+    }
+
+    if (dob > minAgeDate) {
+      setSuccessMessage("");
+      alert("You must be at least 18 years old.");
+      setIsSaving(false);
+      return;
+    }
+
+    try {
+      const profileId = currentUser.id;
+      await profileService.updateProfile(profileId, {
+        business_name: profileData.firstName + " " + profileData.lastName,
+        email: profileData.email,
+        phone: profileData.phone,
+        dateOfBirth: profileData.dateOfBirth,
+        profile_image_url: profileData.profile_image_url,
+      });
+      setOriginalData(profileData); // Update original data after successful save
+      setHasUnsavedChanges(false);
+      setSuccessMessage("Profile updated successfully!");
+    } catch (error) {
+      console.error("Error saving profile:", error);
+      alert("Failed to save profile. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setProfileData(originalData);
+    setHasUnsavedChanges(false);
+  };
+
+  const handleProfileImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setProfileData((prev) => ({
+          ...prev,
+          profile_image_url: event.target?.result as string,
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Replace the existing “if (!currentUser)” block
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="container-custom py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            {/* Sidebar skeleton */}
+            <div className="lg:col-span-1">
+              <div className="bg-white rounded-lg shadow-sm p-6 space-y-2">
+                {[...Array(8)].map((_, i) => (
+                  <div key={i} className="h-10 bg-gray-200 rounded-lg animate-pulse" />
+                ))}
+              </div>
+            </div>
+
+            {/* Main card skeleton */}
+            <div className="lg:col-span-3">
+              <div className="bg-white rounded-lg shadow-sm p-6 space-y-6">
+                {/* header */}
+                <div className="space-y-2">
+                  <div className="h-8 w-56 bg-gray-200 rounded animate-pulse" />
+                  <div className="h-5 w-80 bg-gray-200 rounded animate-pulse" />
+                </div>
+
+                {/* avatar row */}
+                <div className="flex items-center gap-6">
+                  <div className="w-20 h-20 bg-gray-200 rounded-full animate-pulse" />
+                  <div className="space-y-2">
+                    <div className="h-6 w-40 bg-gray-200 rounded animate-pulse" />
+                    <div className="h-4 w-56 bg-gray-200 rounded animate-pulse" />
+                  </div>
+                </div>
+
+                {/* 2-col inputs */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="space-y-2">
+                      <div className="h-5 w-28 bg-gray-200 rounded animate-pulse" />
+                      <div className="h-10 bg-gray-200 rounded-lg animate-pulse" />
+                    </div>
+                  ))}
+                </div>
+
+                {/* buttons */}
+                <div className="flex gap-4 pt-4">
+                  <div className="h-10 w-32 bg-gray-200 rounded-lg animate-pulse" />
+                  <div className="h-10 w-24 bg-gray-200 rounded-lg animate-pulse" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="container-custom py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <nav className="space-y-2">
+                {sidebarItems.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={item.path}
+                    className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${isActiveRoute(item.path)
+                      ? "bg-black text-white"
+                      : "text-gray-700 hover:bg-gray-100"
+                      }`}
+                  >
+                    <item.icon className="w-4 h-4 mr-3" />
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="lg:col-span-3">
+            <div className="space-y-6">
+              {/* Success Message */}
+              {successMessage && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <p className="text-green-700 font-medium">
+                      {successMessage}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit}>
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <div className="mb-6">
+                    <h1 className="font-serif text-2xl text-gray-900">
+                      Profile Settings
+                    </h1>
+                    <p className="text-gray-600">
+                      Manage your personal information and preferences
+                    </p>
+                  </div>
+                  <h3 className="font-medium text-gray-900 mb-6">
+                    Profile Information
+                  </h3>
+
+                  {/* Avatar Upload */}
+                  <div className="flex items-center gap-6 mb-6">
+                    <div className="relative">
+                      <img
+                        src={profileData.profile_image_url || DEFAULT_AVATAR}
+                        alt="Profile"
+                        className="w-20 h-20 rounded-full object-cover"
+                      />
+                      <label className="absolute bottom-0 right-0 bg-black text-white p-2 rounded-full cursor-pointer hover:bg-gray-900 transition-colors">
+                        <Camera className="w-4 h-4" />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProfileImageUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-gray-900">
+                        Profile Picture
+                      </h4>
+                      <p className="text-sm text-gray-600">
+                        Upload a new profile picture
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        First Name *
+                      </label>
+                      <input
+                        type="text"
+                        name="firstName"
+                        value={profileData.firstName}
+                        onChange={handleInputChange}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Last Name *
+                      </label>
+                      <input
+                        type="text"
+                        name="lastName"
+                        value={profileData.lastName}
+                        onChange={handleInputChange}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Email *
+                      </label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={profileData.email}
+                        onChange={handleInputChange}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Phone *
+                      </label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={profileData.phone}
+                        onChange={handleInputChange}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                        required
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Date of Birth *
+                      </label>
+                      <input
+                        type="date"
+                        name="dateOfBirth"
+                        value={profileData.dateOfBirth}
+                        onChange={handleInputChange}
+                        max={new Date().toISOString().split("T")[0]} // Prevent future dates
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                        required
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 flex gap-4">
+                    <button
+                      type="submit"
+                      disabled={!hasUnsavedChanges || isSaving}
+                      className="bg-black text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-900 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-2"
+                    >
+                      {isSaving ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          Save Changes
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCancel}
+                      disabled={!hasUnsavedChanges}
+                      className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

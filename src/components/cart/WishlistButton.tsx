@@ -1,6 +1,7 @@
+"use client"
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Check } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useWishlist } from '../../contexts/WishlistContext';
 
 interface WishlistButtonProps {
@@ -77,13 +78,13 @@ const WishlistButton: React.FC<WishlistButtonProps> = ({
         const wishlistItem = useWishlist().wishlist.items.find(wItem => {
           switch (item.type) {
             case 'product':
-              return wItem.productId === itemId;
+              return wItem.product_id === itemId;
             case 'room-style':
-              return wItem.roomStyleId === itemId;
+              return wItem.room_style_id === itemId;
             case 'designer-collection':
-              return wItem.designerCollectionId === itemId;
+              return wItem.designer_collection_id === itemId;
             case 'design-look':
-              return wItem.lookId === itemId;
+              return wItem.look_id === itemId;
             default:
               return false;
           }

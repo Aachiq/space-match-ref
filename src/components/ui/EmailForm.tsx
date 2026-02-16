@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+"use client"
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, CheckCircle, AlertCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -63,7 +64,6 @@ const EmailForm: React.FC<EmailFormProps> = ({ onSuccess }) => {
           email: email.toLowerCase().trim()
         });
 
-        
         setStatus('success');
         setEmail('');
         setConsent(false);

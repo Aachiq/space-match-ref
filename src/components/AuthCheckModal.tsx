@@ -1,9 +1,10 @@
+"use client"
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, User, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import GoogleSignIn from '../components/auth/GoogleSignIn';
+import GoogleSignIn from './auth/GoogleSignIn';
+import { useRouter } from 'next/navigation';
 
 interface AuthCheckModalProps {
   isOpen: boolean;
@@ -26,7 +27,7 @@ const AuthCheckModal: React.FC<AuthCheckModalProps> = ({
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isClosing, setIsClosing] = useState(false);
-  const navigate = useNavigate();
+  const routerClient = useRouter();
   
   const [formData, setFormData] = useState({
     email: '',
@@ -76,7 +77,6 @@ const AuthCheckModal: React.FC<AuthCheckModalProps> = ({
           return;
         }
 
-        
         const { error } = await signUp(formData.email, formData.password, {
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -84,11 +84,9 @@ const AuthCheckModal: React.FC<AuthCheckModalProps> = ({
         });
 
         if (error) {
-          
           setError(error);
           setIsLoading(false);
         } else {
-          
           setSuccessMessage('Account created successfully! Redirecting to checkout...');
           
           // Force check auth status after signup
@@ -98,19 +96,16 @@ const AuthCheckModal: React.FC<AuthCheckModalProps> = ({
           setTimeout(() => {
             setIsLoading(false);
             onSuccess(); // Call success callback
-            navigate('/checkout'); // Direct navigation
+            routerClient.push('/checkout'); // Direct navigation
           }, 1500);
         }
       } else {
-        
         const { error } = await signIn(formData.email, formData.password);
         
         if (error) {
-          
           setError(error);
           setIsLoading(false);
         } else {
-          
           setSuccessMessage('Sign in successful! Redirecting to checkout...');
           
           // Force check auth status after signin
@@ -120,7 +115,7 @@ const AuthCheckModal: React.FC<AuthCheckModalProps> = ({
           setTimeout(() => {
             setIsLoading(false);
             onSuccess(); // Call success callback
-            navigate('/checkout'); // Direct navigation
+            routerClient.push('/checkout'); // Direct navigation
           }, 1500);
         }
       }
