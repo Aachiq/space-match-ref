@@ -21,7 +21,12 @@ export async function generateMetadata() {
 
 export default async function RootPage() {
 
-  const bestSellerProducts = await getBestSellersProductsService();
+  let bestSellerProducts;
+  try {
+    bestSellerProducts = await getBestSellersProductsService();
+  } catch {
+    bestSellerProducts = { data: [] };
+  }
   return (
     <div className="bg-white">
       <Hero />
