@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ['https://*.replit.dev', 'https://*.spock.replit.dev', 'https://*.kirk.replit.dev', 'https://*.picard.replit.dev'],
+  allowedDevOrigins: ['*.replit.dev', '*.spock.replit.dev', '*.kirk.replit.dev', '*.picard.replit.dev'],
   turbopack: {},
   typescript: {
     ignoreBuildErrors: true,

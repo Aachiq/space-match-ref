@@ -79,10 +79,9 @@ export default function NewsLetter() {
                     className="max-w-2xl mx-auto text-center"
                 >
                     <div className="mb-8">
-                        <Sparkles className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-                        <h2 className="font-serif text-3xl md:text-4xl mb-4">Stay Inspired</h2>
-                        <p className="text-gray-600 text-lg">
-                            Be the first to discover new collections, exclusive offers, and design inspiration from marahb.
+                        <h2 className="font-serif text-2xl md:text-3xl tracking-wide uppercase mb-4">Stay Inspired</h2>
+                        <p className="text-gray-500 text-sm tracking-wide">
+                            Be the first to discover new collections, exclusive offers, and design inspiration from Marahb.
                         </p>
                     </div>
 
