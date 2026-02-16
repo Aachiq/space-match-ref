@@ -4,22 +4,25 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        serif: ['Playfair Display', 'serif'],
+        sans: ['var(--font-inter)', 'Inter', 'Helvetica Neue', 'Helvetica', 'sans-serif'],
+        serif: ['var(--font-playfair)', 'Playfair Display', 'Georgia', 'serif'],
         hatton: ['Hatton', 'serif'],
-        didot: ['Didot', 'Times New Roman', 'Times', 'serif'],
+        didot: ['var(--font-playfair)', 'Playfair Display', 'Georgia', 'serif'],
       },
       colors: {
         primary: {
-          50: '#F8F8F8',    // Light gray
-          100: '#FFFFFF',   // White
-          200: '#F5F5F5',   // Very light gray
-          300: '#E5E5E5',   // Light gray
-          400: '#A3A3A3',   // Medium gray
-          500: '#737373',   // Dark gray
-          600: '#525252',   // Darker gray
-          700: '#404040',   // Very dark gray
+          50: '#F8F8F8',
+          100: '#FFFFFF',
+          200: '#F5F5F5',
+          300: '#E5E5E5',
+          400: '#A3A3A3',
+          500: '#737373',
+          600: '#525252',
+          700: '#404040',
         },
+      },
+      maxWidth: {
+        'site': '1400px',
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',

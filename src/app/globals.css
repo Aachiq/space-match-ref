@@ -1,44 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: 'Hatton';
-  src: url('https://fonts.cdnfonts.com/s/86895/PP Hatton Medium 500.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Didot';
-  src: local('Didot'), local('Didot Regular'), local('GillSans'), local('Optima');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Didot';
-  src: local('Didot Bold'), local('Didot-Bold'), local('GillSans-Bold'), local('Optima-Bold');
-  font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-
 @layer base {
   html {
     @apply antialiased;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-white text-gray-900 font-sans;
+    @apply bg-white text-[#111111] font-sans;
   }
 
   h1, h2, h3, h4, h5 {
-    @apply font-didot text-gray-900;
+    @apply font-serif text-[#111111];
   }
 
   p, span, a, button {
@@ -47,44 +22,60 @@
 }
 
 @layer components {
+  .container-luxury {
+    @apply mx-auto w-full max-w-site;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
   .container-custom {
-    @apply px-4 mx-auto max-w-7xl sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-site;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .section-spacing {
+    padding-top: 120px;
+    padding-bottom: 120px;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-3 text-sm font-medium text-white bg-black border border-transparent rounded-none hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black transition-all duration-300;
+    @apply inline-flex items-center justify-center px-8 py-3 text-sm font-medium text-white bg-black border border-transparent hover:bg-gray-900 focus:outline-none transition-all duration-300 uppercase tracking-wider;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-8 py-3 text-sm font-medium text-black bg-white border border-black rounded-none hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black transition-all duration-300;
+    @apply inline-flex items-center justify-center px-8 py-3 text-sm font-medium text-black bg-white border border-black hover:bg-gray-50 focus:outline-none transition-all duration-300 uppercase tracking-wider;
   }
 
-  /* Minimal Navigation Styles */
+  .btn-outline {
+    @apply inline-flex items-center justify-center px-7 py-3 text-xs font-medium text-[#111] bg-transparent border border-[#111] hover:bg-[#111] hover:text-white focus:outline-none transition-all duration-300 uppercase tracking-[0.1em];
+  }
+
   .nav-link-minimal {
-    @apply relative px-3 py-2 text-sm font-medium text-gray-700 hover:text-black transition-all duration-300 uppercase tracking-wide cursor-pointer;
+    @apply relative py-2 text-[13px] font-medium text-[#111] hover:text-black transition-all duration-300 uppercase;
+    letter-spacing: 0.08em;
   }
 
   .nav-link-minimal::after {
     content: '';
-    @apply absolute bottom-0 left-1/2 w-0 h-0.5 bg-black transition-all duration-300 transform -translate-x-1/2;
+    @apply absolute bottom-0 left-1/2 w-0 h-[1px] bg-black transition-all duration-300 transform -translate-x-1/2;
   }
 
   .nav-link-minimal:hover::after {
     @apply w-full;
   }
 
-  /* Minimal Icon Buttons */
   .icon-button-minimal {
-    @apply p-2.5 text-gray-600 hover:text-black transition-all duration-200;
+    @apply p-2.5 text-[#111] hover:text-black transition-all duration-200;
   }
 
   .nav-link {
-    @apply relative px-4 py-2 text-sm font-medium text-gray-900 hover:text-black transition-colors uppercase tracking-wide;
+    @apply relative px-4 py-2 text-sm font-medium text-[#111] hover:text-black transition-colors uppercase tracking-wide;
   }
 
   .nav-link::after {
     content: '';
-    @apply absolute bottom-0 left-0 w-0 h-0.5 bg-black transition-all duration-300;
+    @apply absolute bottom-0 left-0 w-0 h-[1px] bg-black transition-all duration-300;
   }
 
   .nav-link:hover::after {
@@ -118,7 +109,6 @@
     overflow: hidden;
   }
 
-  /* Hide scrollbar for horizontal scroll */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -128,7 +118,6 @@
     display: none;
   }
 
-  /* Lulu & Georgia inspired animations */
   @keyframes fadeInUp {
     from {
       opacity: 0;
@@ -159,49 +148,27 @@
     animation: slideIn 0.5s ease-out;
   }
 
-  /* Styles pour la grille Louis Vuitton */
-
-  /* Custom scrollbar */
   ::-webkit-scrollbar {
-    width: 8px;
+    width: 6px;
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-gray-100;
+    @apply bg-gray-50;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-gray-400 rounded-full;
+    @apply bg-gray-300 rounded-full;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-500;
+    @apply bg-gray-400;
   }
 
-  /* Swiper customization */
-  .swiper-pagination-bullet {
-    @apply bg-gray-400 opacity-50;
-  }
-
-  .swiper-pagination-bullet-active {
-    @apply bg-black opacity-100;
-  }
-
-  /* Mobile Navigation Styles */
   .mobile-nav-item {
-    @apply block py-3 text-sm font-medium text-gray-900 uppercase tracking-wide hover:text-gray-600 transition-colors duration-200;
+    @apply block py-3 text-sm font-medium text-[#111] uppercase tracking-wide hover:text-gray-600 transition-colors duration-200;
   }
 
   .mobile-nav-subitem {
-    @apply block py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200 font-normal;
-  }
-
-  /* Didot-specific styling classes */
-  .beige-text {
-    @apply bg-gradient-to-r from-stone-700 via-stone-800 to-stone-700 bg-clip-text text-transparent;
-  }
-
-  .beige-accent {
-    @apply bg-gradient-to-br from-stone-50/80 to-stone-100/80;
+    @apply block py-2 text-sm text-[#666] hover:text-[#111] transition-colors duration-200 font-normal;
   }
 }

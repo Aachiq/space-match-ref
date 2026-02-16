@@ -1,16 +1,14 @@
 "use client"
-import { AlertCircle, CheckCircle, Loader2, Sparkles } from "lucide-react";
-import FramerMotion from "../common/FramerMotion";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { API_BACKEND } from "@/utils/constants";
 
 export default function NewsLetter() {
-
-    // Newsletter form state
     const [email, setEmail] = useState('');
     const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
     const [newsletterMessage, setNewsletterMessage] = useState('');
-    // Newsletter form handler
+
     const handleNewsletterSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -43,15 +41,8 @@ export default function NewsLetter() {
 
             if (data.success) {
                 setNewsletterStatus('success');
-                setNewsletterMessage(data.message || 'Successfully subscribed! Check your email for a welcome message.');
+                setNewsletterMessage(data.message || 'Successfully subscribed!');
                 setEmail('');
-
-                // Track successful subscription (optional analytics)
-                if (typeof window !== 'undefined' && (window as any).gtag) {
-                    (window as any).gtag('event', 'sign_up', {
-                        method: 'newsletter'
-                    });
-                }
             } else {
                 throw new Error(data.error || 'Subscription failed');
             }
@@ -70,23 +61,24 @@ export default function NewsLetter() {
     };
 
     return (
-        <section className="py-16 bg-white">
-            <div className="container-custom">
-                <FramerMotion
+        <section className="section-spacing bg-white">
+            <div className="container-luxury">
+                <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="max-w-2xl mx-auto text-center"
+                    transition={{ duration: 0.6 }}
+                    className="max-w-xl mx-auto text-center"
                 >
-                    <div className="mb-8">
-                        <h2 className="font-serif text-2xl md:text-3xl tracking-wide uppercase mb-4">Stay Inspired</h2>
-                        <p className="text-gray-500 text-sm tracking-wide">
-                            Be the first to discover new collections, exclusive offers, and design inspiration from Marahb.
-                        </p>
-                    </div>
+                    <h2 className="font-serif text-2xl md:text-3xl tracking-wide uppercase mb-4">
+                        Stay Inspired
+                    </h2>
+                    <p className="text-[#666] text-sm tracking-wide mb-8">
+                        Be the first to discover new collections, exclusive offers, and design inspiration.
+                    </p>
 
-                    <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto space-y-4">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                    <form onSubmit={handleNewsletterSubmit} className="space-y-4">
+                        <div className="flex flex-col sm:flex-row gap-3">
                             <input
                                 type="email"
                                 value={email}
@@ -95,31 +87,29 @@ export default function NewsLetter() {
                                     resetNewsletterStatus();
                                 }}
                                 placeholder="Enter your email address"
-                                className="flex-1 px-4 py-3 border border-gray-300 focus:outline-none focus:border-black text-gray-900"
+                                className="flex-1 px-4 py-3 border border-[#e5e5e5] focus:outline-none focus:border-[#111] text-sm text-[#111] placeholder:text-[#999]"
                                 required
                                 disabled={newsletterStatus === 'loading'}
                             />
                             <button
                                 type="submit"
                                 disabled={newsletterStatus === 'loading' || newsletterStatus === 'success'}
-                                className="bg-black text-white px-8 py-3 font-medium hover:bg-gray-900 
-                           transition-colors uppercase tracking-wide disabled:opacity-50 
-                           disabled:cursor-not-allowed flex items-center justify-center"
+                                className="bg-[#111] text-white px-8 py-3 text-xs font-medium uppercase tracking-[0.1em] hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
                             >
-                                {newsletterStatus === 'loading' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                {newsletterStatus === 'loading' && <Loader2 className="w-3 h-3 mr-2 animate-spin" />}
                                 {newsletterStatus === 'loading' ? 'Subscribing...' : 'Subscribe'}
                             </button>
                         </div>
 
-                        {/* Status Messages */}
                         {newsletterMessage && (
-                            <FramerMotion
-                                initial={{ opacity: 0, y: 10 }}
+                            <motion.div
+                                initial={{ opacity: 0, y: 5 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className={`p-3 rounded-lg flex items-center gap-2 text-sm ${newsletterStatus === 'success'
-                                    ? 'bg-green-50 text-green-700 border border-green-200'
-                                    : 'bg-red-50 text-red-700 border border-red-200'
-                                    }`}
+                                className={`p-3 flex items-center gap-2 text-sm ${
+                                    newsletterStatus === 'success'
+                                        ? 'bg-green-50 text-green-700 border border-green-200'
+                                        : 'bg-red-50 text-red-700 border border-red-200'
+                                }`}
                             >
                                 {newsletterStatus === 'success' ? (
                                     <CheckCircle className="w-4 h-4 flex-shrink-0" />
@@ -127,14 +117,10 @@ export default function NewsLetter() {
                                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                                 )}
                                 <span>{newsletterMessage}</span>
-                            </FramerMotion>
+                            </motion.div>
                         )}
                     </form>
-
-                    <p className="text-sm text-gray-500 mt-4">
-                        Join over 50,000 design enthusiasts. Unsubscribe at any time.
-                    </p>
-                </FramerMotion>
+                </motion.div>
             </div>
         </section>
     )

@@ -1,0 +1,345 @@
+Here is the **single merged, clean, production-level prompt for Replit** to redesign both the homepage and the header with mega menu to match The Design House Dubai exactly:
+
+---
+
+## Prompt for Replit (Plan Mode)
+
+Redesign the **Marahb website homepage and header navigation** to match **The Design House Dubai** exactly in layout, spacing, typography, mega menu, and luxury minimalist style. This applies to **homepage only and header globally**.
+
+---
+
+# 1. Global Design System
+
+Apply a luxury minimalist design system across the homepage.
+
+### Layout
+
+* Max container width: `1400px`
+* Centered layout
+* Container padding: `0 40px`
+* Section vertical spacing: `100px–140px`
+* Grid gap: `32px–40px`
+
+### Typography
+
+* Headings: serif font (Playfair Display or similar)
+* Body: clean sans-serif (Inter / Helvetica / Neue Haas Grotesk)
+* Text color primary: `#111`
+* Text secondary: `#666`
+
+### Colors
+
+* Background: `#ffffff`
+* Borders: `#e5e5e5`
+* Buttons:
+
+  * background: black
+  * text: white
+  * or transparent with 1px border
+
+### General rules
+
+* Remove heavy shadows
+* Remove heavy borders
+* Increase whitespace everywhere
+* Focus on elegance and simplicity
+
+---
+
+# 2. Header Navigation (Mega Menu Required)
+
+Redesign header to match The Design House Dubai exactly.
+
+### Header layout
+
+* Logo left
+* Menu centered horizontally
+* Icons right (search, account, wishlist, cart)
+* Header height: `70px`
+
+### Menu item style
+
+* Uppercase text
+* Font size: `13px–14px`
+* Letter spacing: `0.08em`
+* Font weight: `500`
+* Spacing between menu items: `32px–40px`
+
+Example menu items:
+
+* NEW ARRIVALS
+* THE EDIT
+* LIVING
+* BEDROOM
+* DINING
+* RUGS
+* FABRICS
+* MORE
+
+---
+
+# 3. Mega Menu Dropdown
+
+On hover of items like LIVING or BEDROOM, show full-width mega menu.
+
+### Mega menu container
+
+* Full width
+* Background white
+* Padding: `40px 80px`
+* Grid layout: 4 columns
+
+### Column structure example
+
+Column 1:
+
+* Title: SOFAS
+* List of links vertically
+
+Column 2:
+
+* Title: SHOP ITEMS
+* List of links vertically
+
+Column 3:
+
+* Category image
+* Image label below
+
+Column 4:
+
+* Category image
+* Image label below
+
+### Styling
+
+Column titles:
+
+* Uppercase
+* Font size: 12px
+* Letter spacing: 0.1em
+* Border bottom
+
+Links:
+
+* Font size: 14px
+* Margin: 8px 0
+
+Images:
+
+* Aspect ratio: 4:3
+* object-fit: cover
+
+### Behavior
+
+* Show on hover
+* Smooth fade animation (200ms)
+* No flickering
+* Mobile: accordion menu
+
+---
+
+# 4. Homepage Sections (Match Structure Exactly)
+
+---
+
+## Hero Section
+
+* Full width hero image
+* Height: `75vh–85vh`
+* Centered button overlay
+* Button style:
+
+  * transparent or black
+  * thin border
+  * uppercase text
+
+---
+
+## Shop by Collection Section
+
+Grid layout:
+
+Desktop:
+
+* 3 columns
+* Large landscape images
+
+Card structure:
+
+* Image
+* Category name
+* Small bordered button below
+
+Image ratio:
+
+* 4:3 or 16:10
+
+Hover:
+
+* slight zoom (scale 1.03)
+
+---
+
+## Favorites / Product Section
+
+Product grid layout:
+
+Desktop:
+
+* 4 columns
+
+Card structure:
+
+* Product image
+* Product name
+* Price
+* Button ("View options")
+
+Remove shadows
+Increase spacing
+
+---
+
+## Featured Collection Section
+
+Two column layout:
+
+* Text left
+* Image right
+
+Large whitespace
+Minimal black button
+
+---
+
+## How We Work Section
+
+3 cards horizontal:
+
+Each card:
+
+* Title
+* Description
+* Link
+
+Minimal bordered cards
+
+---
+
+## Our Story Section
+
+Two column layout:
+
+* Image left
+* Text right
+
+Large whitespace
+
+---
+
+## Instagram / Gallery Section
+
+Grid layout:
+
+* 4–6 columns desktop
+* Square images
+
+---
+
+## Newsletter Section
+
+Minimal centered layout:
+
+* Heading
+* Email input
+* Black subscribe button
+
+---
+
+## Footer
+
+4 column layout:
+
+* Logo and description
+* Shop links
+* Customer service links
+* Contact info
+
+Newsletter bar above footer
+
+---
+
+# 5. Spacing Rules (Critical)
+
+Apply everywhere:
+
+* Section padding: `padding-top: 120px; padding-bottom: 120px`
+* Grid gap: `32px–40px`
+* Container padding: `0 40px`
+* Large whitespace between sections
+
+---
+
+# 6. Components to Create
+
+Refactor homepage using reusable components:
+
+* Header
+* MegaMenu
+* HeroSection
+* CollectionGrid
+* ProductGrid
+* FeaturedSection
+* ServicesSection
+* StorySection
+* GallerySection
+* NewsletterSection
+* Footer
+
+---
+
+# 7. Responsive Behavior
+
+Desktop:
+
+* Full mega menu
+* 3–4 column grids
+
+Tablet:
+
+* 2 column grids
+
+Mobile:
+
+* 1 column grids
+* Accordion menu
+
+---
+
+# 8. Technical Requirements
+
+Use current stack (Next.js / React).
+
+Ensure:
+
+* clean component structure
+* reusable components
+* responsive layout
+* smooth hover animations
+* pixel-perfect spacing
+
+---
+
+# 9. Final Goal
+
+The Marahb homepage and header must visually match The Design House Dubai in:
+
+* layout
+* mega menu
+* spacing
+* typography
+* hierarchy
+* luxury minimalist appearance
+
+Do not keep current Marahb layout. Fully redesign homepage and header to match reference style.

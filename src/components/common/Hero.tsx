@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 export default function Hero() {
   return (
-    <section className="relative w-full h-[85vh] min-h-[500px] max-h-[900px] overflow-hidden bg-black">
+    <section className="relative w-full h-[80vh] min-h-[500px] max-h-[900px] overflow-hidden">
       <Image
         src="/home/hero.jpg"
         alt="Luxury living room"
@@ -14,7 +14,7 @@ export default function Hero() {
         className="object-cover w-full h-full"
         sizes="100vw"
       />
-      <div className="absolute inset-0 bg-black/20" />
+      <div className="absolute inset-0 bg-black/15" />
       <div className="absolute inset-0 flex items-end justify-center pb-16 md:pb-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -23,7 +23,7 @@ export default function Hero() {
         >
           <Link
             href="/category/all"
-            className="inline-block bg-white text-black px-10 py-4 text-sm font-medium tracking-[0.2em] uppercase hover:bg-gray-100 transition-colors duration-300"
+            className="inline-block bg-transparent text-white px-7 py-3 text-xs font-medium tracking-[0.15em] uppercase border border-white/80 hover:bg-white hover:text-[#111] transition-all duration-300"
           >
             Shop the Collection
           </Link>

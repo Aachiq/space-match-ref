@@ -1,4 +1,3 @@
-
 "use client"
 import { useState } from 'react';
 import { Mail, Phone, Instagram, Facebook, Twitter, Youtube, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
@@ -7,15 +6,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 export default function Footer() {
-
    const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || ''; 
 
-  // Newsletter form state
     const [email, setEmail] = useState('');
     const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
     const [newsletterMessage, setNewsletterMessage] = useState('');
 
-   // Newsletter form handler
     const handleNewsletterSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       
@@ -48,15 +44,8 @@ export default function Footer() {
   
         if (data.success) {
           setNewsletterStatus('success');
-          setNewsletterMessage(data.message || 'Successfully subscribed! Check your email for a welcome message.');
+          setNewsletterMessage(data.message || 'Successfully subscribed!');
           setEmail('');
-          
-          // Track successful subscription (optional analytics)
-          if (typeof window !== 'undefined' && (window as any).gtag) {
-            (window as any).gtag('event', 'sign_up', {
-              method: 'newsletter'
-            });
-          }
         } else {
           throw new Error(data.error || 'Subscription failed');
         }
@@ -75,190 +64,152 @@ export default function Footer() {
     };
 
   return (
-    <footer className="bg-white border-t border-gray-200">
-      <div className="container-custom py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          {/* Company info */}
-          <div className="space-y-6">
-            <div>
+    <footer>
+      <div className="bg-[#111] text-white py-12">
+        <div className="container-luxury text-center">
+          <h3 className="font-serif text-xl md:text-2xl tracking-wide uppercase mb-4">
+            Join Our Newsletter
+          </h3>
+          <p className="text-white/60 text-sm mb-6 max-w-md mx-auto">
+            Subscribe for exclusive offers, design tips, and new arrivals.
+          </p>
+          <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
+            <input
+              type="email"
+              value={email}
+              placeholder="Your email address"
+              onChange={(e) => {
+                setEmail(e.target.value);
+                resetNewsletterStatus();
+              }}
+              className="flex-1 px-4 py-3 bg-transparent border border-white/30 text-white text-sm placeholder:text-white/40 focus:outline-none focus:border-white"
+              disabled={newsletterStatus === 'loading'}
+              required
+            />
+            <button 
+              type="submit"
+              disabled={newsletterStatus === 'loading' || newsletterStatus === 'success'}
+              className="px-8 py-3 bg-white text-[#111] text-xs font-medium uppercase tracking-[0.1em] hover:bg-white/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+            >
+              {newsletterStatus === 'loading' && <Loader2 className="w-3 h-3 mr-2 animate-spin" />}
+              {newsletterStatus === 'loading' ? 'Sending...' : 'Subscribe'}
+            </button>
+          </form>
+          {newsletterMessage && (
+            <motion.div
+              initial={{ opacity: 0, y: -5 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`mt-3 p-2 text-xs flex items-center justify-center gap-2 max-w-md mx-auto ${
+                newsletterStatus === 'success' 
+                  ? 'text-green-300' 
+                  : 'text-red-300'
+              }`}
+            >
+              {newsletterStatus === 'success' ? (
+                <CheckCircle className="w-3 h-3 shrink-0" />
+              ) : (
+                <AlertCircle className="w-3 h-3 shrink-0" />
+              )}
+              <span>{newsletterMessage}</span>
+            </motion.div>
+          )}
+        </div>
+      </div>
+
+      <div className="bg-white border-t border-[#e5e5e5]">
+        <div className="container-luxury py-16">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div className="space-y-5">
               <Image 
                 width={128}
                 height={64}
                 src="/Design sans titre.png" 
                 alt="Marahb" 
-                className="h-12 md:h-16 w-auto object-contain"
+                className="h-12 w-auto object-contain"
               />
-            </div>
-            <p className="text-gray-600 max-w-xs leading-relaxed">
-              Curating the finest furniture designs from around the world, bringing elegance and sophistication to your home.
-            </p>
-            <div className="flex space-x-4">
-              <a href="#" className="p-2 text-gray-400 hover:text-black transition-colors">
-                <Instagram size={20} />
-              </a>
-              <a href="#" className="p-2 text-gray-400 hover:text-black transition-colors">
-                <Facebook size={20} />
-              </a>
-              <a href="#" className="p-2 text-gray-400 hover:text-black transition-colors">
-                <Twitter size={20} />
-              </a>
-              <a href="#" className="p-2 text-gray-400 hover:text-black transition-colors">
-                <Youtube size={20} />
-              </a>
-            </div>
-          </div>
-
-          {/* Shop */}
-          <div className="space-y-6">
-            <h4 className="font-medium text-black text-sm uppercase tracking-wide">Shop</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/category/living-room" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Living Room
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/bedroom" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Bedroom
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/dining" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Dining
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/office" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Office
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/kitchen" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Kitchen
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/entryway" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Entryway
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/outdoor" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Outdoor
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/toilet" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Toilet
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Customer Service */}
-          <div className="space-y-6">
-            <h4 className="font-medium text-black text-sm uppercase tracking-wide">Customer Service</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/about#contact" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/shipping-delivery" className="text-gray-600 hover:text-black transition-colors text-sm">
-                  Shipping & Delivery
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div className="space-y-6">
-            <h4 className="font-medium text-black text-sm uppercase tracking-wide">Contact</h4>
-            <div className="space-y-4">
-              <div className="flex items-center">
-                <Mail size={16} className="text-gray-400 mr-3" />
-                <span className="text-gray-600 text-sm">contact@marahb.ae</span>
-              </div>
-              <div className="flex items-center">
-                <Phone size={16} className="text-gray-400 mr-3" />
-                <span className="text-gray-600 text-sm">+971 55 274 2424</span>
-              </div>
-            </div>
-            <div className="pt-4">
-              <h5 className="text-sm font-medium mb-4 text-black uppercase tracking-wide">Newsletter</h5>
-              
-              {/* Newsletter form */}
-              <div className="space-y-3">
-                <form onSubmit={handleNewsletterSubmit} className="space-y-2">
-                  <input
-                    type="email"
-                    value={email}
-                    placeholder="Your email"
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      resetNewsletterStatus();
-                    }}
-                    className="w-full px-4 py-2 text-sm border border-gray-300 focus:outline-none focus:border-black"
-                    disabled={newsletterStatus === 'loading'}
-                    required
-                  />
-                  <button 
-                    type="submit"
-                    disabled={newsletterStatus === 'loading' || newsletterStatus === 'success'}
-                    className="w-full px-6 py-2 bg-black text-white hover:bg-gray-900 transition-colors 
-                            text-sm font-medium uppercase tracking-wide disabled:opacity-50 
-                            disabled:cursor-not-allowed flex items-center justify-center"
-                  >
-                    {newsletterStatus === 'loading' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
-                    {newsletterStatus === 'loading' ? 'Sending...' : 'Subscribe'}
-                  </button>
-                </form>
-
-                {/* Status message */}
-                {newsletterMessage && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`p-2 rounded text-xs flex items-center gap-2 ${
-                      newsletterStatus === 'success' 
-                        ? 'bg-green-50 text-green-700 border border-green-200' 
-                        : 'bg-red-50 text-red-700 border border-red-200'
-                    }`}
-                  >
-                    {newsletterStatus === 'success' ? (
-                      <CheckCircle className="w-3 h-3 shrink-0" />
-                    ) : (
-                      <AlertCircle className="w-3 h-3 shrink-0" />
-                    )}
-                    <span className="leading-tight">{newsletterMessage}</span>
-                  </motion.div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom section */}
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="text-center md:text-left">
-              <p className="text-gray-600 text-sm">
-                © {new Date().getFullYear()} Marahb. All rights reserved. All prices include VAT.
+              <p className="text-[#666] text-sm leading-relaxed max-w-xs">
+                Curating the finest furniture designs from around the world, bringing elegance and sophistication to your home.
               </p>
+              <div className="flex space-x-3 pt-2">
+                <a href="#" className="p-1.5 text-[#999] hover:text-[#111] transition-colors">
+                  <Instagram size={18} />
+                </a>
+                <a href="#" className="p-1.5 text-[#999] hover:text-[#111] transition-colors">
+                  <Facebook size={18} />
+                </a>
+                <a href="#" className="p-1.5 text-[#999] hover:text-[#111] transition-colors">
+                  <Twitter size={18} />
+                </a>
+                <a href="#" className="p-1.5 text-[#999] hover:text-[#111] transition-colors">
+                  <Youtube size={18} />
+                </a>
+              </div>
             </div>
-            
-            <div className="flex items-center space-x-8">
-              <div className="flex space-x-6 text-sm">
-                <Link href="/privacy-policy" className="text-gray-600 hover:text-black transition-colors">
+
+            <div className="space-y-5">
+              <h4 className="text-[#111] text-xs font-medium uppercase tracking-[0.1em]">Shop</h4>
+              <ul className="space-y-3">
+                {[
+                  { name: 'Living Room', href: '/category/living-room' },
+                  { name: 'Bedroom', href: '/category/bedroom' },
+                  { name: 'Dining', href: '/category/dining-room' },
+                  { name: 'Office', href: '/category/office' },
+                  { name: 'Kitchen', href: '/category/kitchen' },
+                  { name: 'Outdoor', href: '/category/outdoor' },
+                ].map((item) => (
+                  <li key={item.name}>
+                    <Link href={item.href} className="text-[#666] hover:text-[#111] transition-colors text-sm">
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-5">
+              <h4 className="text-[#111] text-xs font-medium uppercase tracking-[0.1em]">Customer Service</h4>
+              <ul className="space-y-3">
+                {[
+                  { name: 'Contact Us', href: '/about#contact' },
+                  { name: 'FAQ', href: '/faq' },
+                  { name: 'Shipping & Delivery', href: '/shipping-delivery' },
+                  { name: 'Privacy Policy', href: '/privacy-policy' },
+                  { name: 'Terms of Service', href: '/terms-of-service' },
+                ].map((item) => (
+                  <li key={item.name}>
+                    <Link href={item.href} className="text-[#666] hover:text-[#111] transition-colors text-sm">
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-5">
+              <h4 className="text-[#111] text-xs font-medium uppercase tracking-[0.1em]">Contact</h4>
+              <div className="space-y-3">
+                <div className="flex items-center">
+                  <Mail size={14} className="text-[#999] mr-3" />
+                  <span className="text-[#666] text-sm">contact@marahb.ae</span>
+                </div>
+                <div className="flex items-center">
+                  <Phone size={14} className="text-[#999] mr-3" />
+                  <span className="text-[#666] text-sm">+971 55 274 2424</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-14 pt-8 border-t border-[#e5e5e5]">
+            <div className="flex flex-col md:flex-row justify-between items-center space-y-3 md:space-y-0">
+              <p className="text-[#999] text-xs">
+                &copy; {new Date().getFullYear()} Marahb. All rights reserved. All prices include VAT.
+              </p>
+              <div className="flex space-x-6 text-xs">
+                <Link href="/privacy-policy" className="text-[#999] hover:text-[#111] transition-colors">
                   Privacy Policy
                 </Link>
-                <Link href="/terms-of-service" className="text-gray-600 hover:text-black transition-colors">
+                <Link href="/terms-of-service" className="text-[#999] hover:text-[#111] transition-colors">
                   Terms of Service
                 </Link>
               </div>
