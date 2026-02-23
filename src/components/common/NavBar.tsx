@@ -34,6 +34,7 @@ interface Notification {
   created_at: string;
 }
 
+// Helper function to format notification message
 const formatNotificationMessage = (raw: string): JSX.Element => {
   try {
     const { sender_name, message } = JSON.parse(raw);
@@ -46,7 +47,7 @@ const formatNotificationMessage = (raw: string): JSX.Element => {
       </>
     );
   } catch {
-    return <>{raw}</>;
+    return <>{raw}</>;;
   }
 };
 
@@ -65,7 +66,6 @@ export default function NavBar() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [mobileAccordion, setMobileAccordion] = useState<string | null>(null);
   const routerClient = useRouter();
 
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -83,23 +83,28 @@ export default function NavBar() {
     (notif: Notification) => {
       setNotifications(prev => {
         const alreadyHas = prev.some(n => n.id === notif.id);
-        if (alreadyHas) return prev;
+        if (alreadyHas) return prev;          // nothing to do
 
-        const next = [notif, ...prev];
-        setUnreadNotifications(next.length);
+        const next = [notif, ...prev];        // new list
+        setUnreadNotifications(next.length);  // derive count from the list
         return next;
       });
+
+      //setUnreadNotifications((prev) => prev + 1);
     }
   );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
+      // user menu
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowUserMenu(false);
       }
+      // cart drawer
       if (cartDrawerRef.current && !cartDrawerRef.current.contains(event.target as Node)) {
         setIsCartOpen(false);
       }
+      // 🔽 notifications dropdown
       if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) {
         setShowNotifications(false);
       }
@@ -109,6 +114,7 @@ export default function NavBar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Add useEffect for notifications
   useEffect(() => {
     if (user?.id) {
       fetchNotifications();
@@ -122,6 +128,7 @@ export default function NavBar() {
     }
   }, [user?.id, isConnected, socket]);
 
+  // Add fetchNotifications function
   const fetchNotifications = async () => {
     if (!user?.id) return;
 
@@ -148,6 +155,7 @@ export default function NavBar() {
     }
   };
 
+  // Add markAsRead function
   const markAsRead = async (id: string) => {
     try {
       const response = await fetch(
@@ -165,7 +173,7 @@ export default function NavBar() {
       if (response.ok) {
         setNotifications((prev) => prev.filter((n) => n.id !== id));
         setUnreadNotifications((prev) => prev - 1);
-        return true;
+        return true; // Return success status
       } else {
         console.error('Error marking as read - Response not OK:', response.status);
         return false;
@@ -176,6 +184,7 @@ export default function NavBar() {
     }
   };
 
+  // Add markAllAsRead function
   const markAllAsRead = async () => {
     try {
       const response = await fetch(
@@ -223,19 +232,24 @@ export default function NavBar() {
     };
   }, []);
 
+  // Handle auth loading state with more conservative approach
   useEffect(() => {
+    // Wait for auth to be properly initialized
     const timer = setTimeout(() => {
       setAuthInitialized(true);
-    }, 1000);
+    }, 1000); // Give more time for auth context to fully initialize
 
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
+    // Only stop loading after auth is initialized and we have a clear state
     if (authInitialized) {
       if (isAuthenticated === true && user) {
+        // User is definitely authenticated
         setIsAuthLoading(false);
       } else if (isAuthenticated === false && user === null) {
+        // Wait a bit more to ensure this isn't a transitional state
         const timer = setTimeout(() => {
           setIsAuthLoading(false);
         }, 300);
@@ -279,6 +293,7 @@ export default function NavBar() {
       setIsSigningOut(true);
       const res = await signOut();
 
+      // redirect to signin
       // @ts-ignore
       if(res?.ok){
         routerClient.push('/signin')
@@ -291,6 +306,7 @@ export default function NavBar() {
     }
   };
 
+  // Loading spinner component
   const UserLoadingSpinner = () => (
     <div className="icon-button-minimal flex items-center space-x-1">
       <Loader2 size={18} className="animate-spin text-gray-400" />
@@ -590,425 +606,465 @@ export default function NavBar() {
     setActiveFurnitureTab("living-room");
   }, []);
 
-  const megaMenuCategories: Record<string, { key: keyof typeof roomTabs; image: string }> = {
-    living: { key: "living-room", image: "/home/living room.jpeg" },
-    bedroom: { key: "bedroom", image: "/home/bedroom.jpeg" },
-    dining: { key: "dining-room", image: "/home/dining room.jpeg" },
-    office: { key: "office", image: "/home/office.webp" },
-    outdoor: { key: "outdoor", image: "/home/outdoor.jpeg" },
-  };
-
-  const menuItems = [
-    { label: "NEW ARRIVALS", href: "/new", megaMenu: false },
-    { label: "LIVING", href: "/category/living-room", megaMenu: true, megaKey: "living" },
-    { label: "BEDROOM", href: "/category/bedroom", megaMenu: true, megaKey: "bedroom" },
-    { label: "DINING", href: "/category/dining-room", megaMenu: true, megaKey: "dining" },
-    { label: "OFFICE", href: "/category/office", megaMenu: true, megaKey: "office" },
-    { label: "OUTDOOR", href: "/category/outdoor", megaMenu: true, megaKey: "outdoor" },
-    { label: "DESIGNERS", href: "/designers", megaMenu: false },
-    { label: "ABOUT", href: "/about", megaMenu: false },
-  ];
-
-  const renderMegaMenu = (megaKey: string) => {
-    const config = megaMenuCategories[megaKey];
-    if (!config) return null;
-    const tabData = roomTabs[config.key];
-    if (!tabData) return null;
-
-    const half = Math.ceil(tabData.items.length / 2);
-    const col1 = tabData.items.slice(0, half);
-    const col2 = tabData.items.slice(half);
-
-    return (
-      <div
-        className="fixed left-0 right-0 bg-white z-40"
-        style={{
-          top: "auto",
-          paddingTop: "40px",
-          paddingBottom: "40px",
-          paddingLeft: "80px",
-          paddingRight: "80px",
-          opacity: activeCategory === megaKey ? 1 : 0,
-          transition: "opacity 200ms ease",
-          pointerEvents: activeCategory === megaKey ? "auto" : "none",
-          borderTop: "1px solid #f0f0f0",
-        }}
-        onMouseEnter={handleDropdownEnter}
-        onMouseLeave={handleDropdownLeave}
-      >
-        <div className="grid grid-cols-4 gap-8 max-w-[1400px] mx-auto">
-          <div>
-            <h4
-              className="text-xs font-medium uppercase mb-4 pb-2"
-              style={{ letterSpacing: "0.1em", borderBottom: "1px solid #e5e5e5" }}
-            >
-              {tabData.title} — Furniture
-            </h4>
-            <ul className="space-y-0">
-              {col1.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    href={item.link}
-                    className="block text-sm text-gray-600 hover:text-black transition-colors"
-                    style={{ margin: "8px 0", fontSize: "14px" }}
-                    onClick={() => setActiveCategory(null)}
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4
-              className="text-xs font-medium uppercase mb-4 pb-2"
-              style={{ letterSpacing: "0.1em", borderBottom: "1px solid #e5e5e5" }}
-            >
-              {tabData.title} — Decor
-            </h4>
-            <ul className="space-y-0">
-              {col2.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    href={item.link}
-                    className="block text-sm text-gray-600 hover:text-black transition-colors"
-                    style={{ margin: "8px 0", fontSize: "14px" }}
-                    onClick={() => setActiveCategory(null)}
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={tabData.shopAllLink}
-              className="inline-block mt-4 text-xs font-medium uppercase tracking-wider text-black hover:underline"
-              onClick={() => setActiveCategory(null)}
-            >
-              Shop All {tabData.title} →
-            </Link>
-          </div>
-
-          <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
-            <Image
-              src={config.image}
-              alt={tabData.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 1400px) 25vw, 350px"
-            />
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/40 to-transparent p-4">
-              <span className="text-white text-sm font-medium uppercase tracking-wider">
-                {tabData.title}
-              </span>
-            </div>
-          </div>
-
-          <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
-            <Image
-              src={config.image}
-              alt={`${tabData.title} Collection`}
-              fill
-              className="object-cover"
-              style={{ objectPosition: "center right" }}
-              sizes="(max-width: 1400px) 25vw, 350px"
-            />
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/40 to-transparent p-4">
-              <span className="text-white text-sm font-medium uppercase tracking-wider">
-                {tabData.title} Collection
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white">
-        {/* Slim announcement bar */}
-        <div className="bg-black text-white" style={{ padding: "6px 0" }}>
-          <div className="container-luxury text-center">
-            <p className="text-[10px] font-medium tracking-wider uppercase">
+      <header className="sticky top-0 z-50 bg-white border-b border-gray-100">
+        {/* Top banner */}
+        <div className="bg-black text-white py-2">
+          <div className="container-custom text-center">
+            <p className="text-xs font-medium tracking-wider uppercase">
               Free shipping on orders over{" "}
-              <Image width={14} height={14} src="/ed.png" className="w-[14px] inline-block" alt="" /> 500
+              <Image width={20} height={20} src="/ed.png" className="w-[20px] inline-block" alt="" /> 500
             </p>
           </div>
         </div>
 
-        {/* Main navigation - 70px height */}
-        <div style={{ height: "70px" }} className="relative">
-          <div className="container-luxury h-full">
-            <div className="flex items-center justify-between h-full">
-              {/* Left: Logo */}
-              <div className="flex-shrink-0">
-                <Link href="/" className="flex items-center">
+        {/* Main navigation */}
+        <div className="py-4">
+          <div className="container-custom">
+            <div className="flex items-center justify-between">
+              {/* Mobile menu button */}
+              <div className="flex items-center lg:hidden">
+                <button
+                  className="p-2 text-gray-600 hover:text-black transition-colors duration-200"
+                  onClick={toggleMenu}
+                >
+                  {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
+              </div>
+
+              {/* Logo */}
+              <div className="flex-1 lg:flex-none lg:mr-8">
+                <Link href="/" className="flex justify-center lg:justify-start">
                   <Image
-                    width={120}
-                    height={48}
+                    width={128}
+                    height={64}
                     src="/Design sans titre.png"
                     alt="Marahb"
-                    className="h-10 w-auto object-contain"
+                    className="h-12 md:h-16 w-auto object-contain"
                   />
                 </Link>
               </div>
 
-              {/* Center: Desktop Menu */}
-              <nav className="hidden lg:flex items-center justify-center flex-1" style={{ gap: "36px" }}>
-                {menuItems.map((item) => (
-                  <div
-                    key={item.label}
-                    className="relative"
-                    onMouseEnter={() => item.megaMenu && item.megaKey ? handleCategoryHover(item.megaKey) : undefined}
-                    onMouseLeave={() => item.megaMenu ? handleCategoryLeave() : undefined}
-                  >
-                    <Link
-                      href={item.href}
-                      className="nav-link-minimal"
-                      style={{
-                        fontSize: "13px",
-                        fontWeight: 500,
-                        letterSpacing: "0.08em",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {item.label}
-                    </Link>
+              {/* Desktop navigation - Minimal */}
+              <nav className="hidden lg:flex items-center space-x-8 flex-1">
+                {/* NEW Menu - Simplifié */}
+                <div
+                  className="relative nav-link-minimal group"
+                  onMouseEnter={() => handleCategoryHover("new")}
+                  onMouseLeave={handleCategoryLeave}
+                >
+                  <div className="cursor-pointer flex items-center">
+                    <Sparkles size={14} className="mr-1.5 text-gray-400" />
+                    New
                   </div>
-                ))}
-              </nav>
+                  {activeCategory === "new" && (
+                    <div
+                      className="absolute left-0 mt-6 w-80 bg-white shadow-lg border border-gray-100 z-50"
+                      onMouseEnter={handleDropdownEnter}
+                      onMouseLeave={handleDropdownLeave}
+                    >
+                      <div className="p-8">
+                        <div className="space-y-6">
+                          {/* Bestsellers */}
+                          <div>
+                            <h3 className="font-medium text-gray-900 mb-4 text-sm uppercase tracking-wide">
+                              Popular
+                            </h3>
+                            <div className="space-y-3">
+                              <Link
+                                href="/category/bestsellers"
+                                className="block text-sm text-gray-600 hover:text-black transition-colors"
+                              >
+                                Bestsellers
+                              </Link>
+                              <Link
+                                href="/new"
+                                className="block text-sm text-gray-600 hover:text-black transition-colors"
+                              >
+                                New Arrivals
+                              </Link>
+                            </div>
+                          </div>
 
-              {/* Right: Icons */}
-              <div className="flex items-center" style={{ gap: "4px" }}>
-                {/* Search */}
-                <Link href="/" className="icon-button-minimal hidden lg:flex">
-                  <Search size={20} strokeWidth={1.5} />
+                          {/* Collections */}
+                          <div>
+                            <h3 className="font-medium text-gray-900 mb-4 text-sm uppercase tracking-wide">
+                              Collections
+                            </h3>
+                            <div className="space-y-3">
+                              <Link
+                                href="/category/living-room"
+                                className="block text-sm text-gray-600 hover:text-black transition-colors"
+                              >
+                                Majlis Collection
+                              </Link>
+                              <Link
+                                href="/category/summer"
+                                className="block text-sm text-gray-600 hover:text-black transition-colors"
+                              >
+                                Summer Collection
+                              </Link>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* FURNITURE Menu - Horizontal Tab Style */}
+                <div
+                  className="relative nav-link-minimal group"
+                  onMouseEnter={() => handleCategoryHover("furniture")}
+                  onMouseLeave={handleCategoryLeave}
+                >
+                  <Link href="/home" className="cursor-pointer">
+                    Home
+                  </Link>
+                  {activeCategory === "furniture" && (
+                    <div
+                      className="absolute left-0 mt-6 w-[900px] bg-white shadow-lg border border-gray-100 z-50"
+                      onMouseEnter={handleDropdownEnter}
+                      onMouseLeave={handleDropdownLeave}
+                    >
+                      {/* Horizontal tab bar */}
+                      <div className="border-b border-gray-200">
+                        <div className="flex space-x-8 px-8 pt-6">
+                          {Object.keys(roomTabs).map((key) => (
+                            <button
+                              key={key}
+                              onClick={() => setActiveFurnitureTab(key)}
+                              className={`pb-4 text-sm font-medium transition-colors ${activeFurnitureTab === key
+                                ? "text-gray-900 border-b-2 border-gray-900"
+                                : "text-gray-600 hover:text-gray-900"
+                                }`}
+                            >
+                              {roomTabs[key as keyof typeof roomTabs].title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 3-column grid (identical layout) */}
+                      <div className="p-8">
+                        <div className="flex justify-between items-center mb-8">
+                          <h2 className="text-2xl font-medium text-gray-900">
+                            {
+                              roomTabs[
+                                activeFurnitureTab as keyof typeof roomTabs
+                              ].title
+                            }
+                          </h2>
+                          <Link
+                            href={
+                              roomTabs[
+                                activeFurnitureTab as keyof typeof roomTabs
+                              ].shopAllLink
+                            }
+                            className="text-sm text-gray-600 hover:text-black transition-colors underline"
+                          >
+                            Shop All
+                          </Link>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-x-16 gap-y-8">
+                          {roomTabs[
+                            activeFurnitureTab as keyof typeof roomTabs
+                          ].items.map(({ name, link }) => (
+                            <div key={name}>
+                              <Link
+                                href={link}
+                                className="block text-gray-700 hover:text-black transition-colors py-1"
+                              >
+                                {name}
+                              </Link>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <Link href="/designers" className="nav-link-minimal">
+                  Designers
                 </Link>
 
-                {/* Notifications */}
-                {isAuthenticated && (
-                  <div className="relative" ref={notifDropdownRef}>
-                    <button
-                      className="icon-button-minimal relative"
-                      onClick={() => setShowNotifications(!showNotifications)}
-                    >
-                      <Bell size={20} strokeWidth={1.5} />
-                      {unreadNotifications > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center font-medium">
-                          {unreadNotifications > 9 ? "9+" : unreadNotifications}
-                        </span>
-                      )}
-                    </button>
+                <Link
+                  href="/designer-room-styles"
+                  className="nav-link-minimal flex items-center"
+                >
+                  Room Styles
+                </Link>
 
-                    {showNotifications && (
-                      <div className="absolute right-0 mt-2 w-80 bg-white border border-gray-100 shadow-sm z-50 max-h-96 overflow-y-auto">
-                        <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-                          <h3 className="text-sm font-medium text-gray-900">Notifications</h3>
-                          {notifications.length > 0 && (
-                            <button
-                              onClick={markAllAsRead}
-                              className="text-xs text-gray-500 hover:text-black transition-colors"
-                            >
-                              Mark all read
-                            </button>
-                          )}
-                        </div>
-                        {notifications.length === 0 ? (
-                          <div className="p-6 text-center">
-                            <Bell size={24} className="mx-auto text-gray-300 mb-2" />
-                            <p className="text-sm text-gray-500">No new notifications</p>
-                          </div>
-                        ) : (
-                          <div>
-                            {notifications.map((notif) => (
-                              <div
-                                key={notif.id}
-                                className="px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer"
-                                onClick={async () => {
-                                  const success = await markAsRead(notif.id);
-                                  if (success && notif.consultation_id) {
-                                    routerClient.push(`/dashboard/consultations?id=${notif.consultation_id}`);
-                                    setShowNotifications(false);
-                                  }
-                                }}
-                              >
-                                <p className="text-sm">{formatNotificationMessage(notif.message)}</p>
-                                <p className="text-xs text-gray-400 mt-1">
-                                  {new Date(notif.created_at).toLocaleDateString()}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
+                <Link
+                  href="/virtual-stores"
+                  className="nav-link-minimal text-nowrap"
+                >
+                  Virtual Stores
+                </Link>
 
-                {/* Account */}
-                <div className="relative" ref={dropdownRef}>
+                <Link href="/about" className="nav-link-minimal">
+                  About
+                </Link>
+              </nav>
+
+              {/* Right side actions */}
+              <div className="flex items-center space-x-2">
+                {/* Updated Wishlist Link with Count */}
+                {/* <Link href="/dashboard/wishlist" className="icon-button-minimal relative">
+                  <Heart size={18} />
+                  {wishlist.itemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
+                      {wishlist.itemCount > 99 ? "99+" : wishlist.itemCount}
+                    </span>
+                  )}
+                </Link> */}
+
+                {/* User Authentication with Loading State */}
+                <div className="relative">
                   {isAuthLoading ? (
                     <UserLoadingSpinner />
                   ) : isAuthenticated ? (
                     <button
-                      className="icon-button-minimal"
                       onClick={() => setShowUserMenu(!showUserMenu)}
+                      className="icon-button-minimal flex items-center space-x-1"
                     >
-                      <User size={20} strokeWidth={1.5} />
+                      <User size={18} />
+                      {user?.user_metadata?.first_name && (
+                        <span className="hidden md:block text-sm font-medium">
+                          {user.user_metadata.first_name}
+                        </span>
+                      )}
                     </button>
                   ) : (
                     <Link href="/signin" className="icon-button-minimal">
-                      <User size={20} strokeWidth={1.5} />
+                      <User size={18} />
                     </Link>
                   )}
-                  {showUserMenu && isAuthenticated && <UserDropdown />}
+
+                  {showUserMenu && isAuthenticated && !isAuthLoading && (
+                    <div ref={dropdownRef}>
+                      <UserDropdown />
+                    </div>
+                  )}
                 </div>
 
-                {/* Wishlist */}
-                <Link href="/wishlist" className="icon-button-minimal relative">
-                  <Heart size={20} strokeWidth={1.5} />
-                  {wishlist.itemCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center font-medium">
-                      {wishlist.itemCount > 9 ? "9+" : wishlist.itemCount}
-                    </span>
-                  )}
-                </Link>
+                {/* Notification Bell - Now aligned with other icons */}
+                {isAuthenticated && <div className="relative" ref={notifDropdownRef}>
+                  <button
+                    className="icon-button-minimal relative"
+                    onClick={() => setShowNotifications(!showNotifications)}
+                  >
+                    <Bell size={18} />
+                    {unreadNotifications > 0 && (
+                      <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
+                        {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                      </span>
+                    )}
+                  </button>
+                  {showNotifications && (
+                    <div className="absolute right-0 mt-2 w-80 bg-white shadow-lg rounded-md py-2 z-50">
+                      <div className="flex justify-between items-center px-4 py-2">
+                        <span className="font-medium">Notifications</span>
+                        {unreadNotifications > 0 && (
+                          <button onClick={markAllAsRead} className="text-sm text-blue-600">
+                            Mark all as read
+                          </button>
 
-                {/* Cart */}
+                        )}
+                      </div>
+                      <div className="max-h-64 overflow-y-auto">
+                        {notifications.length === 0 ? (
+                          <div className="px-4 py-2 text-center text-gray-500">
+                            No new notifications
+                          </div>
+                        ) : (
+                          notifications.map((notif) => (
+                            <div key={notif.id} className="px-4 py-2 hover:bg-gray-100">
+                              <p className="text-sm">{formatNotificationMessage(notif.message)}</p>
+                              <p className="text-xs text-gray-500">
+                                {new Date(notif.created_at).toLocaleString()}
+                              </p>
+                              <button
+                                className="text-xs text-blue-600"
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  const ok = await markAsRead(notif.id);
+                                  if (ok && notif.consultation_id) {   // ➜ use the column
+                                    routerClient.push(`/dashboard/consultations?consultation_id=${notif.consultation_id}&message_id=${notif.message_id}`);
+                                  }
+                                  setShowNotifications(false);
+                                }}
+                              >
+                                Mark as read
+                              </button>
+                            </div>
+                          ))
+                        )}</div>
+                    </div>
+                  )}
+                </div>}
+
                 <button
+                  onClick={() => setIsCartOpen(true)}
                   className="icon-button-minimal relative"
-                  onClick={() => setIsCartOpen(!isCartOpen)}
                 >
-                  <ShoppingCart size={20} strokeWidth={1.5} />
+                  <ShoppingCart size={18} />
                   {cart.itemCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center font-medium">
-                      {cart.itemCount > 9 ? "9+" : cart.itemCount}
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white text-xs rounded-full flex items-center justify-center font-medium">
+                      {cart.itemCount > 99 ? "99+" : cart.itemCount}
                     </span>
                   )}
                 </button>
 
-                {/* Mobile menu button */}
-                <button
-                  className="icon-button-minimal lg:hidden"
-                  onClick={toggleMenu}
-                >
-                  {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
-                </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Mega Menu Dropdowns */}
-        <div className="hidden lg:block">
-          {Object.keys(megaMenuCategories).map((key) => (
-            <div key={key}>
-              {activeCategory === key && renderMegaMenu(key)}
-            </div>
-          ))}
-        </div>
-
-        {/* Mobile Menu */}
+        {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="lg:hidden fixed inset-0 z-50" style={{ top: "auto" }}>
-            <div className="absolute inset-0 bg-black/30" onClick={toggleMenu} />
-            <div
-              className="absolute top-0 left-0 bottom-0 w-full max-w-sm bg-white overflow-y-auto"
-              style={{ paddingTop: "0" }}
-            >
-              <div className="flex items-center justify-between p-4 border-b border-gray-100">
-                <Link href="/" onClick={toggleMenu}>
-                  <Image
-                    width={100}
-                    height={40}
-                    src="/Design sans titre.png"
-                    alt="Marahb"
-                    className="h-8 w-auto object-contain"
-                  />
-                </Link>
-                <button onClick={toggleMenu} className="p-2 text-gray-600 hover:text-black">
-                  <X size={22} />
-                </button>
+          <div className="lg:hidden bg-white border-t border-gray-100">
+            <div className="py-6 px-4 space-y-6">
+              {/* Mobile Search */}
+              <div className="relative">
+                <Search
+                  size={16}
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                />
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 focus:outline-none focus:border-black text-sm"
+                />
               </div>
 
-              <div className="p-4 space-y-1">
-                {menuItems.map((item) => {
-                  const hasMega = item.megaMenu && item.megaKey;
-                  const megaConfig = hasMega ? megaMenuCategories[item.megaKey!] : null;
-                  const tabData = megaConfig ? roomTabs[megaConfig.key] : null;
-                  const isOpen = mobileAccordion === item.label;
-
-                  return (
-                    <div key={item.label}>
-                      <div className="flex items-center justify-between">
-                        <Link
-                          href={item.href}
-                          className="flex-1 py-3 text-sm font-medium uppercase tracking-wider text-gray-900 hover:text-black"
-                          style={{ letterSpacing: "0.08em", fontSize: "13px" }}
-                          onClick={toggleMenu}
-                        >
-                          {item.label}
-                        </Link>
-                        {hasMega && tabData && (
-                          <button
-                            className="p-3 text-gray-400 hover:text-black"
-                            onClick={() => setMobileAccordion(isOpen ? null : item.label)}
-                          >
-                            <svg
-                              className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
-
-                      {hasMega && tabData && isOpen && (
-                        <div className="pl-4 pb-3 space-y-1">
-                          {tabData.items.map((subItem) => (
-                            <Link
-                              key={subItem.name}
-                              href={subItem.link}
-                              className="block py-1.5 text-sm text-gray-500 hover:text-black transition-colors"
-                              onClick={toggleMenu}
-                            >
-                              {subItem.name}
-                            </Link>
-                          ))}
-                          <Link
-                            href={tabData.shopAllLink}
-                            className="block pt-2 text-xs font-medium uppercase tracking-wider text-black"
-                            onClick={toggleMenu}
-                          >
-                            Shop All {tabData.title} →
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+              <div
+                className="mobile-nav-item flex items-center"
+                onClick={toggleMenu}
+              >
+                <Sparkles size={16} className="mr-2 text-gray-400" />
+                New
               </div>
 
+              <div className="py-3 border-b border-gray-100">
+                <h3 className="font-medium text-sm mb-3 text-gray-900 uppercase tracking-wide">
+                  Categories
+                </h3>
+                <div className="space-y-2 pl-3">
+                  <Link
+                    href="/home"
+                    className="mobile-nav-subitem"
+                    onClick={toggleMenu}
+                  >
+                    Home
+                  </Link>
+                  <Link
+                    href="/category/furniture/office-desks"
+                    className="mobile-nav-subitem"
+                    onClick={toggleMenu}
+                  >
+                    Office Furniture
+                  </Link>
+                  <Link
+                    href="/category/lighting"
+                    className="mobile-nav-subitem"
+                    onClick={toggleMenu}
+                  >
+                    Lighting
+                  </Link>
+                  <Link
+                    href="/category/decor-accessories"
+                    className="mobile-nav-subitem"
+                    onClick={toggleMenu}
+                  >
+                    Decor & Accessories
+                  </Link>
+                  <Link
+                    href="/category/outdoor"
+                    className="mobile-nav-subitem"
+                    onClick={toggleMenu}
+                  >
+                    Outdoor
+                  </Link>
+                </div>
+              </div>
+
+              <Link
+                href="/virtual-stores"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
+                Virtual Stores
+              </Link>
+
+              <Link
+                href="/designer-room-styles"
+                className="mobile-nav-item flex items-center"
+                onClick={toggleMenu}
+              >
+                <Package size={16} className="mr-2 text-gray-400" />
+                Room Styles
+              </Link>
+
+              <Link
+                href="/designers"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
+                Designers
+              </Link>
+
+              <Link
+                href="/about"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
+                About
+              </Link>
+
+              {/* Mobile Auth Links with Loading State */}
               <MobileUserSection />
+
+              {/* Mobile Cart Button */}
+              <button
+                onClick={() => {
+                  setIsCartOpen(true);
+                  toggleMenu();
+                }}
+                className="mobile-nav-item flex items-center w-full"
+              >
+                <ShoppingCart size={16} className="mr-2 text-gray-400" />
+                Cart ({cart.itemCount})
+              </button>
+
+              {/* Mobile Wishlist Button */}
+              <Link
+                href="/dashboard/wishlist"
+                className="mobile-nav-item flex items-center"
+                onClick={toggleMenu}
+              >
+                <Heart size={16} className="mr-2 text-gray-400" />
+                Wishlist ({wishlist.itemCount})
+              </Link>
+
+              {/* Mobile Lead Magnet Link */}
+              <div className="border-t border-gray-100 pt-6">
+                <Link
+                  href="/launch"
+                  className="mobile-nav-subitem flex items-center"
+                  onClick={toggleMenu}
+                >
+                  <Shield size={16} className="mr-2 text-gray-400" />
+                  Lead Magnet
+                </Link>
+              </div>
             </div>
           </div>
         )}
       </header>
-
-      {/* Mega menu overlay */}
-      {activeCategory && Object.keys(megaMenuCategories).includes(activeCategory) && (
-        <div
-          className="fixed inset-0 bg-black/10 z-30 hidden lg:block"
-          style={{ top: "110px" }}
-          onClick={() => setActiveCategory(null)}
-        />
-      )}
 
       {/* Cart Drawer */}
       <div ref={cartDrawerRef}>
@@ -1016,4 +1072,5 @@ export default function NavBar() {
       </div>
     </>
   );
-}
+};
+ 
