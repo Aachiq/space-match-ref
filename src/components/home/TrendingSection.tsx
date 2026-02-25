@@ -103,7 +103,7 @@ export default function TrendingSection() {
                 <p className="text-sm text-gray-500 mb-3">AED {product.price}</p>
                 <Link
                   href={`/product/${product.id}`}
-                  className="inline-block w-full text-center border border-gray-900 text-gray-900 text-xs font-medium py-2 px-4 uppercase tracking-widest hover:bg-gray-900 hover:text-white transition-all duration-200"
+                  className="inline-block w-full text-center bg-gray-900 text-white text-xs font-medium py-2 px-4 uppercase tracking-widest border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
                 >
                   View Product
                 </Link>

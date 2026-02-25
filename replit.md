@@ -4,17 +4,16 @@
 Marahb is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-02-25: Homepage and NavBar second-pass improvements:
+  - NavBar replaced with new version: Shop (megamenu), Virtual Stores, Custom Projects, Smart AI Design, MORE dropdown (About, How To Work With Us, FAQ, Contact). Socket.io dependency removed from NavBar; notifications now use `getNotificationsService` helper (`src/services/notification.service.ts`)
+  - Categories section: each card is now a clickable Link to `/category/[slug]`
+  - Luxury Favorites rebuilt as infinite circular slider (4 visible at a time, left/right arrows)
+  - Product card buttons inverted: black bg + white text by default, white bg + black text on hover (LuxuryFavorites & TrendingSection)
+  - Why Shop With Us: icons switched to filled style; "Dedicated Support Team" icon changed to BotMessageSquare
+  - AI Transform section: now full viewport width (no container wrapper)
+  - Spacing between AI section and Our Partners reduced
+  - Partners marquee fixed: uses 2 copies + -50% translate for seamless loop (`partners-marquee-track` CSS class)
 - 2026-02-25: Completely rebuilt homepage from scratch with 10 sections
-  - Section 1: Full-screen hero with video background (`/videos/home hero video.mp4`)
-  - Section 2: Category slider (8 categories, horizontally scrollable)
-  - Section 3: Luxury Favorites with tab filter (Living Room / Bedroom / Dining Room / Office), 3×3 grid
-  - Section 4: Trending Now with tabs (New Arrivals / Best Seller / Most Popular), 4-column grid
-  - Section 5: Virtual Showroom iframe (kept from original)
-  - Section 6: Why Shop With Us — 4 value cards with lucide icons
-  - Section 7: AI space transformation — split dark/image card
-  - Section 8: Partners marquee with infinite scroll animation
-  - Section 9: Closing CTA video (`/videos/home contact section video.mp4`)
-  - Section 10: Newsletter bar (dark, restyled — functionality preserved)
 - 2026-02-25: Added Playfair Display font via next/font/google + tailwind `font-playfair` class
 - 2026-02-16: Imported from GitHub and configured for Replit environment
 

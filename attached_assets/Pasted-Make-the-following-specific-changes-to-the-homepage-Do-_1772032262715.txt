@@ -1,0 +1,56 @@
+Make the following specific changes to the homepage. Do not touch anything else — especially the navbar, footer, newsletter section, hero section, virtual store section, or the Our Categories section which was manually rebuilt and pushed.
+
+---
+
+**1. Our Categories — links only**
+
+The categories section was manually rebuilt. Do not change its layout, design, or code in any way. The only change needed: make each category card a clickable link that navigates to `/category/[slug]`.
+---
+
+**2. Luxury Favorites — rebuild as infinite slider**
+
+Remove the current grid layout entirely. Replace it with a horizontal product slider with the following behavior:
+
+- Shows **4 product cards** at a time on desktop
+- Has **left and right arrow buttons** to navigate
+- Sliding is **infinite/circular** — after the last product (9th), the next slide shows the 1st again. Going left from the 1st shows the 9th. The user can slide in both directions endlessly
+- Smooth CSS transition between slides
+- The 9 products per category remain the same static data already in the component — do not change the data
+- The filter tabs (Living Room / Bedroom / Dining Room / Office) stay exactly as they are
+- The "View All" button below stays exactly as it is
+
+---
+
+**3. Product card buttons — invert colors**
+
+On ALL product cards across the entire homepage (Luxury Favorites section and Trending section):
+
+- Default state: **black background, white text**
+- Hover state: **white background, black text, black border**
+
+Currently it is the opposite — fix it.
+
+---
+
+**4. Why Shop With Us — icons**
+
+- Switch all 4 icons from outlined to **filled style**
+- The "Dedicated Support Team" icon (currently a headset or phone): replace it with a **robot/AI assistant with microphone icon** — use the best available filled icon from lucide-react or any icon library already in the project that fits this concept (try `BotMessageSquare`, `Bot`, or similar)
+
+---
+
+**5. Transform Your Space with AI — full width**
+
+The two-column card in this section is currently constrained to a container width. Make it stretch to **full viewport width** — remove any max-width or container padding wrapping this card specifically. The content inside (left dark panel + right image) should span edge to edge across the screen.
+
+---
+
+**6. Reduce whitespace between Transform with AI and Our Partners**
+
+There is too much vertical space between the bottom of the "Transform Your Space with AI" section and the "Our Partners" section. Reduce the margin/padding between these two sections — bring them visually closer together. but keep room to breath of course.
+
+---
+
+**7. Our Partners marquee — fix seamless loop bug**
+
+There is a visual gap after the last logo where no logos appear until the animation resets. Fix the infinite scroll so it is truly seamless with no empty gap at any point during the loop.

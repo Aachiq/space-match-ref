@@ -7,11 +7,9 @@ const logos = [
   "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/df01a164-fd54-4b53-90a3-65977e05f25c/geometry_logo__1763644333570.png",
 ];
 
-const allLogos = [...logos, ...logos, ...logos];
-
 export default function PartnersMarquee() {
   return (
-    <section className="py-20 bg-white border-t border-gray-100">
+    <section className="pt-8 pb-20 bg-white border-t border-gray-100">
       <div className="container-custom mb-12 text-center">
         <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
           Our Partners
@@ -19,9 +17,9 @@ export default function PartnersMarquee() {
       </div>
 
       <div className="relative overflow-hidden">
-        <div className="flex items-center gap-16 marquee-track">
-          {allLogos.map((src, i) => (
-            <div key={i} className="flex-shrink-0 h-16 flex items-center">
+        <div className="flex items-center partners-marquee-track">
+          {[...logos, ...logos].map((src, i) => (
+            <div key={i} className="flex-shrink-0 h-16 flex items-center px-12">
               <img
                 src={src}
                 alt={`Partner ${(i % logos.length) + 1}`}

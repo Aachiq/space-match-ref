@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Product = {
   id: string;
@@ -65,6 +66,77 @@ const tabs = [
   { key: "office", label: "Office", products: office, href: "/category/office" },
 ];
 
+const VISIBLE = 4;
+
+function InfiniteSlider({ products }: { products: Product[] }) {
+  const [index, setIndex] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const goTo = (dir: 1 | -1) => {
+    if (isAnimating) return;
+    setIsAnimating(true);
+    setIndex((prev) => {
+      const next = (prev + dir + products.length) % products.length;
+      return next;
+    });
+    setTimeout(() => setIsAnimating(false), 350);
+  };
+
+  const visibleProducts = Array.from({ length: VISIBLE }, (_, i) => {
+    return products[(index + i) % products.length];
+  });
+
+  return (
+    <div className="relative">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 transition-all duration-300">
+        {visibleProducts.map((product, i) => (
+          <div
+            key={`${product.id}-${i}`}
+            className="group bg-[#fafaf8] border border-gray-100 hover:border-[#d6ac60]/30 transition-all duration-300"
+          >
+            <div className="relative aspect-square overflow-hidden bg-gray-50">
+              <Image
+                src={product.front_png}
+                alt={product.name}
+                fill
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                sizes="(max-width: 640px) 50vw, 25vw"
+              />
+            </div>
+            <div className="p-4">
+              <h3 className="font-medium text-gray-900 tracking-wide text-sm mb-1 truncate">
+                {product.name}
+              </h3>
+              <p className="text-sm text-gray-500 mb-3">AED {product.price}</p>
+              <Link
+                href={`/product/${product.id}`}
+                className="inline-block w-full text-center bg-gray-900 text-white text-xs font-medium py-2 px-4 uppercase tracking-widest border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
+              >
+                View Product
+              </Link>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <button
+        onClick={() => goTo(-1)}
+        aria-label="Previous"
+        className="absolute -left-5 top-1/2 -translate-y-1/2 w-10 h-10 bg-white border border-gray-200 flex items-center justify-center shadow-sm hover:border-[#d6ac60] transition-colors duration-200 z-10"
+      >
+        <ChevronLeft size={20} className="text-gray-700" />
+      </button>
+      <button
+        onClick={() => goTo(1)}
+        aria-label="Next"
+        className="absolute -right-5 top-1/2 -translate-y-1/2 w-10 h-10 bg-white border border-gray-200 flex items-center justify-center shadow-sm hover:border-[#d6ac60] transition-colors duration-200 z-10"
+      >
+        <ChevronRight size={20} className="text-gray-700" />
+      </button>
+    </div>
+  );
+}
+
 export default function LuxuryFavorites() {
   const [activeTab, setActiveTab] = useState("living-room");
   const current = tabs.find((t) => t.key === activeTab)!;
@@ -93,35 +165,8 @@ export default function LuxuryFavorites() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {current.products.map((product) => (
-            <div
-              key={product.id}
-              className="group bg-[#fafaf8] border border-gray-100 hover:border-[#d6ac60]/30 transition-all duration-300"
-            >
-              <div className="relative aspect-square overflow-hidden bg-gray-50">
-                <Image
-                  src={product.front_png}
-                  alt={product.name}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-              </div>
-              <div className="p-4">
-                <h3 className="font-medium text-gray-900 tracking-wide text-sm mb-1 truncate">
-                  {product.name}
-                </h3>
-                <p className="text-sm text-gray-500 mb-3">AED {product.price}</p>
-                <Link
-                  href={`/product/${product.id}`}
-                  className="inline-block w-full text-center border border-gray-900 text-gray-900 text-xs font-medium py-2 px-4 uppercase tracking-widest hover:bg-gray-900 hover:text-white transition-all duration-200"
-                >
-                  View Product
-                </Link>
-              </div>
-            </div>
-          ))}
+        <div className="px-6">
+          <InfiniteSlider products={current.products} />
         </div>
 
         <div className="mt-12 text-center">

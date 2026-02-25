@@ -207,6 +207,17 @@
     width: max-content;
   }
 
+  @keyframes partners-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .partners-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: partners-scroll 20s linear infinite;
+  }
+
   /* Didot-specific styling classes */
   .beige-text {
     @apply bg-gradient-to-r from-stone-700 via-stone-800 to-stone-700 bg-clip-text text-transparent;
@@ -215,4 +226,19 @@
   .beige-accent {
     @apply bg-gradient-to-br from-stone-50/80 to-stone-100/80;
   }
+}
+
+
+/* Animation for infinite scroll */
+
+@keyframes scroll {
+0% { transform: translateX(0); }
+100% { transform: translateX(calc(-320px * 8 - 1.5rem * 8)); }
+}
+
+.animate-infinite-scroll {
+animation: scroll 40s linear infinite;
+}
+.animate-infinite-scroll:hover {
+animation-play-state: paused;
 }

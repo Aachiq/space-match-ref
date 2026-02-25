@@ -1,11 +1,13 @@
+import FramerMotion from "@/components/common/FramerMotion";
 import Link from "next/link";
 import Image from "next/image";
 import { generatePageMetadata } from "@/utils/seo";
-import { Trophy, Bot, ShieldCheck, MessageCircle } from "lucide-react";
+import { Trophy, BotMessageSquare, ShieldCheck, Bot } from "lucide-react";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";
 import TrendingSection from "@/components/home/TrendingSection";
 import PartnersMarquee from "@/components/home/PartnersMarquee";
 import NewsletterBar from "@/components/home/NewsletterBar";
+import { roomTypes } from "@/data";
 
 export async function generateMetadata() {
   return generatePageMetadata(
@@ -14,17 +16,6 @@ export async function generateMetadata() {
     "/",
   );
 }
-
-const categories = [
-  { label: "Living Room", slug: "living-room", image: "https://images.unsplash.com/photo-1631679706909-1844bbd07221?q=80&w=1092&auto=format&fit=crop" },
-  { label: "Bedroom", slug: "bedroom", image: "https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=880&auto=format&fit=crop" },
-  { label: "Dining Room", slug: "dining-room", image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?q=80&w=1632&auto=format&fit=crop" },
-  { label: "Office", slug: "office", image: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1170&auto=format&fit=crop" },
-  { label: "Kitchen", slug: "kitchen", image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=1568&auto=format&fit=crop" },
-  { label: "Entryway", slug: "entryway", image: "https://images.unsplash.com/photo-1600494448868-9fbd1ac2d9f5?q=80&w=1074&auto=format&fit=crop" },
-  { label: "Outdoor", slug: "outdoor", image: "https://images.unsplash.com/photo-1467385829985-2b0fb82b5193?q=80&w=1171&auto=format&fit=crop" },
-  { label: "Toilet", slug: "toilet", image: "https://images.unsplash.com/photo-1631889993959-41b4e9c6e3c5?q=80&w=1074&auto=format&fit=crop" },
-];
 
 const whyValues = [
   {
@@ -43,13 +34,14 @@ const whyValues = [
     desc: "Fully protected and guaranteed transactions with every order.",
   },
   {
-    icon: MessageCircle,
+    icon: BotMessageSquare,
     title: "Dedicated Support Team",
     desc: "24/7 personalized assistance whenever you need it.",
   },
 ];
 
 export default function RootPage() {
+  const duplicatedRoomTypes = [...roomTypes, ...roomTypes];
   return (
     <div className="bg-white">
 
@@ -74,46 +66,38 @@ export default function RootPage() {
         </div>
       </section>
 
-      {/* SECTION 2 — Our Categories */}
-      <section className="py-20 bg-[#faf9f7]">
-        <div className="container-custom">
-          <div className="text-center mb-12">
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900 mb-4">
-              Our Categories
-            </h2>
-            <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">
-              Discover our curated collections across all your favourite brands
-            </p>
+      {/* SECTION 2 --- CATEGORIES SECTION --- */}
+      <FramerMotion className="py-20 overflow-hidden bg-white">
+          <div className="text-center mb-12 px-4">
+              <h2 className="text-3xl md:text-5xl font-serif text-gray-800 mb-4">Our Categories</h2>
+              <p className="text-gray-500 italic text-sm">Discover our curated collections</p>
           </div>
 
-          <div className="overflow-x-auto pb-4 -mx-4 px-4">
-            <div className="flex gap-4" style={{ width: "max-content" }}>
-              {categories.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/category/${cat.slug}`}
-                  className="group relative block flex-shrink-0 w-56 md:w-64 aspect-[3/4] overflow-hidden bg-gray-100"
-                >
-                  <Image
-                    src={cat.image}
-                    alt={cat.label}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="256px"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="text-white font-medium text-sm tracking-wide uppercase group-hover:text-[#d6ac60] transition-colors duration-200">
-                      {cat.label}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+          {/* Slider Container */}
+          <div className="relative flex">
+              <div className="flex gap-6 animate-infinite-scroll whitespace-nowrap">
+                  {duplicatedRoomTypes.map((cat, index) => (
+                      <Link
+                          key={`${cat.id}-${index}`}
+                          href={`/${cat.slug}`}
+                          className="w-[280px] md:w-[320px] flex-shrink-0 group cursor-pointer"
+                      >
+                          <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
+                              <img
+                                  src={cat.image}
+                                  alt={cat.name}
+                                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                              />
+                          </div>
+                          <h3 className="mt-4 text-center font-serif text-xl text-gray-800">
+                              {cat.name}
+                          </h3>
+                      </Link>
+                  ))}
+              </div>
           </div>
-        </div>
-      </section>
-
+      </FramerMotion>
+      
       {/* SECTION 3 — Luxury Favorites */}
       <LuxuryFavorites />
 
@@ -155,7 +139,7 @@ export default function RootPage() {
             {whyValues.map(({ icon: Icon, title, desc }) => (
               <div key={title} className="text-center group">
                 <div className="inline-flex items-center justify-center w-14 h-14 border border-[#d6ac60]/40 mb-5 group-hover:border-[#d6ac60] group-hover:bg-[#d6ac60]/5 transition-all duration-300">
-                  <Icon className="w-6 h-6 text-[#d6ac60]" strokeWidth={1.5} />
+                  <Icon className="w-6 h-6 text-[#d6ac60]" fill="currentColor" strokeWidth={0} />
                 </div>
                 <h3 className="font-semibold text-gray-900 text-sm tracking-wide uppercase mb-2">
                   {title}
@@ -168,38 +152,36 @@ export default function RootPage() {
       </section>
 
       {/* SECTION 7 — Transform Your Space with AI */}
-      <section className="py-20 bg-white">
-        <div className="container-custom">
-          <div className="text-center mb-12">
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
-              Transform Your Space with AI
-            </h2>
+      <section className="pt-20 pb-8 bg-white">
+        <div className="container-custom mb-12 text-center">
+          <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
+            Transform Your Space with AI
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 w-full">
+          <div className="bg-[#111110] p-10 md:p-14 flex flex-col justify-center">
+            <h3 className="font-playfair text-3xl md:text-4xl font-semibold text-[#d6ac60] leading-tight mb-6">
+              Unleash Your Vision: Instant AI Room Transformation
+            </h3>
+            <p className="text-gray-400 text-sm leading-relaxed mb-8">
+              Experience intelligent design. Upload your space, and our AI will expertly analyze,
+              recommend the finest products and decor — the perfect, personalized interior tailored to your style.
+            </p>
+            <Link
+              href="/category/all"
+              className="self-start border border-[#d6ac60] text-white px-8 py-3 text-sm font-medium uppercase tracking-widest hover:bg-[#d6ac60] hover:text-gray-900 transition-all duration-300"
+            >
+              Design Your Space Now
+            </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 border border-gray-200 overflow-hidden">
-            <div className="bg-[#111110] p-10 md:p-14 flex flex-col justify-center">
-              <h3 className="font-playfair text-3xl md:text-4xl font-semibold text-[#d6ac60] leading-tight mb-6">
-                Unleash Your Vision: Instant AI Room Transformation
-              </h3>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8">
-                Experience intelligent design. Upload your space, and our AI will expertly analyze,
-                recommend the finest products and decor — the perfect, personalized interior tailored to your style.
-              </p>
-              <Link
-                href="/category/all"
-                className="self-start border border-[#d6ac60] text-white px-8 py-3 text-sm font-medium uppercase tracking-widest hover:bg-[#d6ac60] hover:text-gray-900 transition-all duration-300"
-              >
-                Design Your Space Now
-              </Link>
-            </div>
-            <div className="relative min-h-[320px] md:min-h-0">
-              <Image
-                src="https://resources.spacely.ai/content/images/size/w1200/2025/05/Marketing-Chat-Living-Room-Color-CTA.png"
-                alt="AI Room Design"
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-            </div>
+          <div className="relative min-h-[320px] md:min-h-0">
+            <Image
+              src="https://resources.spacely.ai/content/images/size/w1200/2025/05/Marketing-Chat-Living-Room-Color-CTA.png"
+              alt="AI Room Design"
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 50vw"
+            />
           </div>
         </div>
       </section>
