@@ -1,0 +1,36 @@
+"use client";
+
+const logos = [
+  "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/2292dd22-0ebd-4849-bb19-200ccbb93739/heveya_logo_1771855055420.png",
+  "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/e6d311c7-16a3-4e90-8e47-f920805b4303/logo_1763644100388.svg",
+  "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/8760e486-7a70-42e6-9656-6c2fc403bb4f/image_from_ios__1__1764068907826.jpg",
+  "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/df01a164-fd54-4b53-90a3-65977e05f25c/geometry_logo__1763644333570.png",
+];
+
+const allLogos = [...logos, ...logos, ...logos];
+
+export default function PartnersMarquee() {
+  return (
+    <section className="py-20 bg-white border-t border-gray-100">
+      <div className="container-custom mb-12 text-center">
+        <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
+          Our Partners
+        </h2>
+      </div>
+
+      <div className="relative overflow-hidden">
+        <div className="flex items-center gap-16 marquee-track">
+          {allLogos.map((src, i) => (
+            <div key={i} className="flex-shrink-0 h-16 flex items-center">
+              <img
+                src={src}
+                alt={`Partner ${(i % logos.length) + 1}`}
+                className="h-12 w-auto object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

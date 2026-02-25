@@ -196,6 +196,17 @@
     @apply block py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200 font-normal;
   }
 
+  /* Marquee animation for partner logos */
+  @keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-33.333%); }
+  }
+
+  .marquee-track {
+    animation: marquee-scroll 25s linear infinite;
+    width: max-content;
+  }
+
   /* Didot-specific styling classes */
   .beige-text {
     @apply bg-gradient-to-r from-stone-700 via-stone-800 to-stone-700 bg-clip-text text-transparent;

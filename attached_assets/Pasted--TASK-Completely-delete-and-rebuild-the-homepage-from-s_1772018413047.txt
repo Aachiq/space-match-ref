@@ -1,0 +1,243 @@
+**TASK: Completely delete and rebuild the homepage from scratch. Do not keep any existing homepage code. The navbar and footer already exist — do not touch them.**
+
+The overall brand aesthetic is luxury home furniture — warm neutrals, cream, off-white, and deep charcoal. The brand accent color is **#d6ac60** (warm gold). Use this color sparingly but intentionally — on section titles, hover states, underlines, CTA borders, icon accents, and active states. Do NOT overuse it. Section titles should use an elegant serif font (try Playfair Display from Google Fonts). Body and UI text stays in the existing sans-serif.
+
+The reference screenshots I'm attaching show layout and section structure ONLY. Do not replicate their visual style — build a premium, modern version with your own aesthetic judgment.
+
+---
+
+## SECTION 1 — Hero (Full Screen Video Background)
+
+- Full viewport height (`100vh`), full width
+- Background: looping muted autoplay video. The video file path will be `/public/videos/home hero video.mp4` — reference it as a local file. Add a dark overlay (rgba black, ~40% opacity) over the video so the CTA button is readable
+- No headline or subheadline. Just a single CTA button centered slightly toward the bottom third of the section
+- CTA button text: **"Shop Now"** — links to `/category/all`
+- Button style: elegant, minimal — consider an outlined button with white text and a subtle gold (#d6ac60) border or hover fill
+- Video must loop seamlessly, be muted, and autoplay. Add `playsinline` attribute for mobile
+
+---
+
+## SECTION 2 — Our Categories
+
+- Section title: **"Our Categories"** — serif font, centered
+- Subtitle: **"Discover our curated collections across all your favourite brands"** — centered, muted, smaller text
+- Layout: horizontal slider showing 4 cards at a time on desktop, scrollable. Each card is a category tile
+- On hover: card image scales up slightly (1.05) with a smooth CSS transition and a subtle overlay appears with the category name more prominent
+- Each card links to `/category/[slug]`
+
+**Categories (in order):**
+1. Living Room — image: `https://images.unsplash.com/photo-1631679706909-1844bbd07221?q=80&w=1092&auto=format&fit=crop` — links to `/category/living-room`
+2. Bedroom — image: `https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=880&auto=format&fit=crop` — links to `/category/bedroom`
+3. Dining Room — image: `https://images.unsplash.com/photo-1617806118233-18e1de247200?q=80&w=1632&auto=format&fit=crop` — links to `/category/dining-room`
+4. Office — image: `https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1170&auto=format&fit=crop` — links to `/category/office`
+5. Kitchen — image: `https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=1568&auto=format&fit=crop` — links to `/category/kitchen`
+6. Entryway — image: `https://images.unsplash.com/photo-1600494448868-9fbd1ac2d9f5?q=80&w=1074&auto=format&fit=crop` — links to `/category/entryway`
+7. Outdoor — image: `https://images.unsplash.com/photo-1467385829985-2b0fb82b5193?q=80&w=1171&auto=format&fit=crop` — links to `/category/outdoor`
+8. Toilet — image: `https://images.unsplash.com/photo-1631889993959-41b4e9c6e3c5?q=80&w=1074&auto=format&fit=crop` — links to `/category/toilet`
+
+---
+
+## SECTION 3 — Luxury Favorites
+
+- Title on the LEFT: **"Luxury Favorites"** — serif font, gold (#d6ac60) or dark
+- Filter tabs on the TOP RIGHT: **Living Room | Bedroom | Dining Room | Office** — clicking each tab switches the displayed products. Active tab has a gold underline or border
+- Display: **9 products in a 3×3 grid**
+- Each product card shows:
+  - Product image (use `front_png` field)
+  - Product name
+  - Price formatted as "AED [price]"
+  - A "View Product" button that links to `/product/[id]`
+- Below the grid: a centered **"View All"** button that links to the category page based on active tab:
+  - Living Room → `/category/living-room`
+  - Bedroom → `/category/bedroom`
+  - Dining Room → `/category/dining-room`
+  - Office → `/category/office`
+
+**Static product data — use this exactly:**
+
+### Living Room (9 products):
+```js
+[
+  { id: "dc45a514-730f-4a0e-9d99-da4fb3555cbe", name: "ISCHIA", price: "24,020", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/dc45a514-730f-4a0e-9d99-da4fb3555cbe/front_png.jpg" },
+  { id: "345d37b6-7394-41f5-be8f-7a9901e4a13d", name: "BOLOGNA", price: "8,785", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/345d37b6-7394-41f5-be8f-7a9901e4a13d/front_png.jpg" },
+  { id: "01fee1e6-638e-4e72-8d0c-ac8639e0010c", name: "BOLOGNA", price: "11,920", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/01fee1e6-638e-4e72-8d0c-ac8639e0010c/front_png.jpg" },
+  { id: "c55b0475-8837-42bf-8f87-4b3427709172", name: "FIRENZE", price: "37,555", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/c55b0475-8837-42bf-8f87-4b3427709172/front_png.jpg" },
+  { id: "bf9c66e1-3598-4dfd-bd11-8548b2b44fdc", name: "VENETIAN", price: "27,740", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/bf9c66e1-3598-4dfd-bd11-8548b2b44fdc/front_png.png" },
+  { id: "3ed2f5f8-3c8f-44b6-8e92-69221e167e09", name: "SAPIENZA", price: "11,385", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/3ed2f5f8-3c8f-44b6-8e92-69221e167e09/front_png.jpg" },
+  { id: "57487788-b3fa-4091-a941-5da60dd904bc", name: "CALATAFAMI", price: "23,735", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/57487788-b3fa-4091-a941-5da60dd904bc/front_png.jpg" },
+  { id: "e74bb9a2-ffa9-4da4-acb7-44abd28eb030", name: "SETTEMBRE", price: "15,085", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/e74bb9a2-ffa9-4da4-acb7-44abd28eb030/front_png.webp" },
+  { id: "7a72ef55-0676-4ced-a1e6-8487ee84b120", name: "SERENA", price: "34,755", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/7a72ef55-0676-4ced-a1e6-8487ee84b120/front_png.jpg" }
+]
+```
+
+### Bedroom (9 products):
+```js
+[
+  { id: "0a1be4a7-0601-46c3-904f-f91174be8415", name: "Heveya® Linen Pillow Cases - Natural", price: "190", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/0a1be4a7-0601-46c3-904f-f91174be8415/front.jpg?v=1770617714091" },
+  { id: "8c1f65e9-65a0-4b62-b15d-01b249450f7d", name: "Heveya® Linen Pillow Cases - White", price: "190", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/8c1f65e9-65a0-4b62-b15d-01b249450f7d/front.jpg?v=1770617880289" },
+  { id: "0699fd82-299f-4649-ac34-e4b03fcff9b9", name: "Heveya® Linen Flat Sheet Set - Queen, Natural", price: "520", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/0699fd82-299f-4649-ac34-e4b03fcff9b9/front.jpg?v=1770621449068" },
+  { id: "0b912224-11c5-4f35-97c2-386796e12ab4", name: "Heveya® Linen Flat Sheet Set - Queen, White", price: "520", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/0b912224-11c5-4f35-97c2-386796e12ab4/front.jpg?v=1770621410885" },
+  { id: "8823dcba-35ed-4ad9-a162-968dc38d49f6", name: "Heveya® Linen Fitted Sheet - King, Natural", price: "620", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/8823dcba-35ed-4ad9-a162-968dc38d49f6/front.jpg?v=1770621857531" },
+  { id: "94efec82-442f-4464-9a97-65f9b95721a2", name: "Heveya® Linen Fitted Sheet - Super King, Natural", price: "680", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/94efec82-442f-4464-9a97-65f9b95721a2/front.jpg?v=1770621961019" },
+  { id: "3959693c-1ee3-4098-9f8d-e5d3f1d41718", name: "Heveya® Linen Fitted Sheet - Queen, Natural", price: "600", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/3959693c-1ee3-4098-9f8d-e5d3f1d41718/front.jpg?v=1770622045589" },
+  { id: "e710f251-510d-441f-b0fb-93c9a8d6a9e1", name: "Heveya® Linen Fitted Sheet - King, White", price: "620", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/e710f251-510d-441f-b0fb-93c9a8d6a9e1/front.jpg?v=1770622162660" },
+  { id: "5b58e649-f93c-4887-881d-89dfebe089c8", name: "Heveya® Linen Fitted Sheet - Super King, White", price: "680", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/5b58e649-f93c-4887-881d-89dfebe089c8/front.jpg?v=1770622244381" }
+]
+```
+
+### Dining Room (9 products):
+```js
+[
+  { id: "dbb89999-382a-4e0a-b0ec-70feb59f4740", name: "MARCHE", price: "13,775", front_png: "https://blossomhome.ae/wp-content/uploads/2025/02/KT-8033.jpg" },
+  { id: "c2332bb9-d967-455d-b176-8160b9953932", name: "AFFRESCO", price: "10,875", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/c2332bb9-d967-455d-b176-8160b9953932/front.png?v=1762284126311" },
+  { id: "9d59957f-a917-4f3d-9eae-e1061fada8da", name: "SELVA", price: "26,430", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/9d59957f-a917-4f3d-9eae-e1061fada8da/front.png?v=1762284268634" },
+  { id: "20eb51e6-943b-434e-8334-d14dede798fc", name: "SELVA", price: "22,270", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/20eb51e6-943b-434e-8334-d14dede798fc/front_png.jpg" },
+  { id: "11aed3eb-ef9a-45c4-bba6-881798405c74", name: "SELVA", price: "26,430", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/11aed3eb-ef9a-45c4-bba6-881798405c74/front_png.jpg" },
+  { id: "04202192-eb56-4cd7-af2e-7219f5f3c77c", name: "SELVA", price: "14,615", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/04202192-eb56-4cd7-af2e-7219f5f3c77c/front_png.jpg" },
+  { id: "69076ca4-2219-47de-b4f4-77117ae38e78", name: "MOSAICO", price: "23,785", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/69076ca4-2219-47de-b4f4-77117ae38e78/front_png.png" },
+  { id: "eb2fa943-406d-412d-8d6a-0d42d84e441d", name: "ARDESIA", price: "12,765", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/eb2fa943-406d-412d-8d6a-0d42d84e441d/front_png.jpg" },
+  { id: "07cb1c0b-b210-40a6-a119-45b8790541d0", name: "SMERALDO", price: "13,415", front_png: "https://blossomhome.ae/wp-content/uploads/2025/02/KT-6063.png" }
+]
+```
+
+### Office (9 products):
+```js
+[
+  { id: "fc1700cc-274c-4125-a27c-2bf90c65702e", name: "SPLENDORE", price: "3,575", front_png: "https://blossomhome.ae/wp-content/uploads/2024/11/IMG_9904-%E6%8B%B7%E8%B4%9D-scaled.jpg" },
+  { id: "3a927755-a269-400f-8177-479d1752d660", name: "SCACCHI", price: "565", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/3a927755-a269-400f-8177-479d1752d660/front_png.jpg" },
+  { id: "d26fa79e-99c4-4559-ba6f-31c52f22234c", name: "FIORINA", price: "995", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/d26fa79e-99c4-4559-ba6f-31c52f22234c/front.png?v=1762311017435" },
+  { id: "8cd9a016-4a9e-4e03-978f-3a8fb8b409c3", name: "MELANIA", price: "695", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/8cd9a016-4a9e-4e03-978f-3a8fb8b409c3/front.png?v=1762311230389" },
+  { id: "24830f28-94cd-413d-a2aa-57992e6ac7d3", name: "VIVIDIA", price: "925", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/24830f28-94cd-413d-a2aa-57992e6ac7d3/front.png?v=1762311441482" },
+  { id: "caf00138-a009-4d09-96d8-c35bc2518838", name: "AMBRETTA", price: "910", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/caf00138-a009-4d09-96d8-c35bc2518838/front.png?v=1762312164083" },
+  { id: "a92828ea-8778-4f9b-b39b-98d13021d992", name: "RIVIERA", price: "900", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/a92828ea-8778-4f9b-b39b-98d13021d992/front.png?v=1762312303901" },
+  { id: "8e92736a-a544-4cc5-81b3-2e31fbfe581a", name: "ACCIORA", price: "210", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/8e92736a-a544-4cc5-81b3-2e31fbfe581a/front.png?v=1762319029562" },
+  { id: "ab248c0c-0c27-4e16-8e18-814029d587fa", name: "Vluv Kapsul Sova Balance Stool", price: "795", front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/70b080c9-8e7e-4ad1-807b-dfce563699a8/products/ab248c0c-0c27-4e16-8e18-814029d587fa/front.webp?v=1760688899434" }
+]
+```
+
+---
+
+## SECTION 4 — Trending
+
+- Three tabs: **New Arrivals | Best Seller | Most Popular** — active tab has gold (#d6ac60) underline
+- Display: 4 product cards in a row
+- Each card shows:
+  - Product image
+  - Product name
+  - Price formatted as "AED [price]"
+  - Star rating: if `discount > 0`, show a gold discount badge (e.g. "10% OFF") in the top-left corner. If `discount` is 0, show nothing
+  - 5 yellow stars (static, decorative)
+  - A "View Product" button linking to `/product/[id]`
+
+**Static data for all 3 tabs:**
+
+```js
+// New Arrivals
+[
+  { id: "dc45a514-730f-4a0e-9d99-da4fb3555cbe", name: "ISCHIA", price: "24,020", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/dc45a514-730f-4a0e-9d99-da4fb3555cbe/front_png.jpg" },
+  { id: "8823dcba-35ed-4ad9-a162-968dc38d49f6", name: "Heveya® Linen Fitted Sheet - King, Natural", price: "620", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/8823dcba-35ed-4ad9-a162-968dc38d49f6/front.jpg?v=1770621857531" },
+  { id: "9d59957f-a917-4f3d-9eae-e1061fada8da", name: "SELVA", price: "26,430", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/9d59957f-a917-4f3d-9eae-e1061fada8da/front.png?v=1762284268634" },
+  { id: "24830f28-94cd-413d-a2aa-57992e6ac7d3", name: "VIVIDIA", price: "925", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/24830f28-94cd-413d-a2aa-57992e6ac7d3/front.png?v=1762311441482" }
+]
+
+// Best Seller
+[
+  { id: "bf9c66e1-3598-4dfd-bd11-8548b2b44fdc", name: "VENETIAN", price: "27,740", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/bf9c66e1-3598-4dfd-bd11-8548b2b44fdc/front_png.png" },
+  { id: "0699fd82-299f-4649-ac34-e4b03fcff9b9", name: "Heveya® Linen Flat Sheet - Queen, Natural", price: "520", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/0699fd82-299f-4649-ac34-e4b03fcff9b9/front.jpg?v=1770621449068" },
+  { id: "69076ca4-2219-47de-b4f4-77117ae38e78", name: "MOSAICO", price: "23,785", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/69076ca4-2219-47de-b4f4-77117ae38e78/front_png.png" },
+  { id: "ab248c0c-0c27-4e16-8e18-814029d587fa", name: "Vluv Kapsul Sova Balance Stool", price: "795", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/70b080c9-8e7e-4ad1-807b-dfce563699a8/products/ab248c0c-0c27-4e16-8e18-814029d587fa/front.webp?v=1760688899434" }
+]
+
+// Most Popular
+[
+  { id: "7a72ef55-0676-4ced-a1e6-8487ee84b120", name: "SERENA", price: "34,755", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/7a72ef55-0676-4ced-a1e6-8487ee84b120/front_png.jpg" },
+  { id: "94efec82-442f-4464-9a97-65f9b95721a2", name: "Heveya® Linen Fitted Sheet - Super King, Natural", price: "680", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/94efec82-442f-4464-9a97-65f9b95721a2/front.jpg?v=1770621961019" },
+  { id: "c2332bb9-d967-455d-b176-8160b9953932", name: "AFFRESCO", price: "10,875", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/c2332bb9-d967-455d-b176-8160b9953932/front.png?v=1762284126311" },
+  { id: "caf00138-a009-4d09-96d8-c35bc2518838", name: "AMBRETTA", price: "910", discount: 0, front_png: "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/caf00138-a009-4d09-96d8-c35bc2518838/front.png?v=1762312164083" }
+]
+```
+
+---
+
+## SECTION 5 — Virtual Store
+
+**Do not rebuild this section.** It already exists in the current homepage. Keep it exactly as it is. Only adjust its surrounding spacing/padding if needed to match the flow of the new page design.
+
+---
+
+## SECTION 6 — Why Shop With Us
+
+- Title: **"Why Shop With Us"** — centered, serif font
+- 4 value cards in a row (2×2 on mobile), each with an icon, a bold title, and a short description
+- Use elegant minimal icons (lucide or similar)
+
+**Values:**
+1. 🏆 **Curated Luxury Brands** — Handpicked, premium, and verified sellers.
+2. 🤖 **AI-Powered Experience** — Advanced AI and augmented reality for intelligent discovery.
+3. 🔒 **Secure & Trusted Payments** — Fully protected and guaranteed transactions.
+4. 💬 **Dedicated Support Team** — 24/7 personalized assistance.
+
+---
+
+## SECTION 7 — Transform Your Space with AI
+
+- Section title above the card: **"Transform Your Space with AI"** — centered, serif font
+- The content is a large two-column card:
+  - **Left side** (dark background, near-black): 
+    - Headline in gold (#d6ac60): **"Unleash Your Vision: Instant AI Room Transformation"**
+    - Body text: *"Experience intelligent design. Upload your space, and our AI will expertly analyze, recommend the finest products and decor — the perfect, personalized interior tailored to your style."*
+    - CTA button: **"Design Your Space Now"** — outlined, gold border, white text. Links to `/category/all`
+  - **Right side**: image — `https://resources.spacely.ai/content/images/size/w1200/2025/05/Marketing-Chat-Living-Room-Color-CTA.png`
+- The card should have a subtle rounded border and feel premium
+
+---
+
+## SECTION 8 — Our Partners
+
+- Title: **"Our Partners"** — centered, serif font
+- Infinite auto-scrolling logo strip (marquee/ticker animation, left to right, continuous loop, no pause on hover)
+- Logos display at a consistent height (~60px), grayscale filter, full opacity on hover
+
+**Partner logos (use as `<img>` tags):**
+```
+https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/2292dd22-0ebd-4849-bb19-200ccbb93739/heveya_logo_1771855055420.png
+https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/e6d311c7-16a3-4e90-8e47-f920805b4303/logo_1763644100388.svg
+https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/8760e486-7a70-42e6-9656-6c2fc403bb4f/image_from_ios__1__1764068907826.jpg
+https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/df01a164-fd54-4b53-90a3-65977e05f25c/geometry_logo__1763644333570.png
+```
+Duplicate the logos in the strip to ensure seamless infinite scroll.
+
+---
+
+## SECTION 9 — Closing CTA (Full Screen Video Background)
+
+- Same full-width layout as the hero, but NOT full viewport height — use around 60–70vh
+- Background: looping muted autoplay video. File path: `/public/videos/home contact section video.mp4`
+- Dark overlay (~45% opacity) over the video
+- A single CTA button **centered in the middle of the section** (not bottom-aligned like the hero)
+- CTA text: **"How to Work With Us"** — links to `/how-it-works`
+- Button style: same elegant outlined style as the hero CTA
+
+---
+
+## SECTION 10 — Newsletter Bar
+
+This section already exists in the old homepage with working logic (email input + submission). Keep the existing functionality exactly as it is — do not rewrite it.
+Visually, restyle it to match the new homepage design:
+
+- Dark background (near-black or deep charcoal) — full width, no rounded corners
+- Two-column layout: text on the left, email input + button on the right, vertically centered
+- Left side: bold uppercase heading "BE THE FIRST TO KNOW!" with a smaller subtext below: "discover new collections, exclusive offers, and design inspiration from marahb."
+- Right side: a clean email input field (light border, dark background, white text) next to a "SUBSCRIBE" button styled in gold (#d6ac60) with dark text
+- Generous padding, feels like a premium band not a generic footer bar
+
+## GENERAL NOTES
+
+- Do NOT use any placeholder services (placehold.co, picsum, etc.) — all images are provided above as real URLs
+- All prices display as "AED [price]"
+- Ensure the page is fully responsive — mobile, tablet, desktop
+- Use smooth transitions and subtle hover animations throughout
+- Maintain consistent section padding (generous whitespace — this is a luxury brand)
+- The Playfair Display font should only be used for section titles and major headings, not body text
+- Do NOT modify the navbar, footer, or any page other than the homepage
+- After building, test that all image URLs load correctly and all links point to the correct routes

@@ -6,6 +6,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
         serif: ['Playfair Display', 'serif'],
+        playfair: ['var(--font-playfair)', 'Playfair Display', 'serif'],
         hatton: ['Hatton', 'serif'],
         didot: ['Didot', 'Times New Roman', 'Times', 'serif'],
       },
