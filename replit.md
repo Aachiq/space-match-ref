@@ -7,10 +7,10 @@ Marahb is a luxury furniture and home decor e-commerce frontend built with Next.
 - 2026-02-25: Homepage and NavBar second-pass improvements:
   - NavBar replaced with new version: Shop (megamenu), Virtual Stores, Custom Projects, Smart AI Design, MORE dropdown (About, How To Work With Us, FAQ, Contact). Socket.io dependency removed from NavBar; notifications now use `getNotificationsService` helper (`src/services/notification.service.ts`)
   - Categories section: each card is now a clickable Link to `/category/[slug]`
-  - Luxury Favorites rebuilt as infinite circular slider (4 visible at a time, left/right arrows)
+  - Luxury Favorites: full-width infinite slider with smooth CSS transform 400ms transition, 4 tall portrait-ratio cards, centered chevron arrows
   - Product card buttons inverted: black bg + white text by default, white bg + black text on hover (LuxuryFavorites & TrendingSection)
-  - Why Shop With Us: icons switched to filled style; "Dedicated Support Team" icon changed to BotMessageSquare
-  - AI Transform section: now full viewport width (no container wrapper)
+  - Why Shop With Us: horizontal trust-badge strip (icon left, text right), stroked icons (Crown, Cpu, ShieldCheck, Headphones), no fill
+  - AI Transform section: full viewport width, min-h-[520px], increased padding
   - Spacing between AI section and Our Partners reduced
   - Partners marquee fixed: uses 2 copies + -50% translate for seamless loop (`partners-marquee-track` CSS class)
 - 2026-02-25: Completely rebuilt homepage from scratch with 10 sections

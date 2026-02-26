@@ -2,7 +2,7 @@ import FramerMotion from "@/components/common/FramerMotion";
 import Link from "next/link";
 import Image from "next/image";
 import { generatePageMetadata } from "@/utils/seo";
-import { Trophy, BotMessageSquare, ShieldCheck, Bot } from "lucide-react";
+import { Crown, Cpu, ShieldCheck, Headphones } from "lucide-react";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";
 import TrendingSection from "@/components/home/TrendingSection";
 import PartnersMarquee from "@/components/home/PartnersMarquee";
@@ -19,12 +19,12 @@ export async function generateMetadata() {
 
 const whyValues = [
   {
-    icon: Trophy,
+    icon: Crown,
     title: "Curated Luxury Brands",
     desc: "Handpicked, premium, and verified sellers offering only the finest pieces.",
   },
   {
-    icon: Bot,
+    icon: Cpu,
     title: "AI-Powered Experience",
     desc: "Advanced AI and augmented reality for intelligent, personalized discovery.",
   },
@@ -34,7 +34,7 @@ const whyValues = [
     desc: "Fully protected and guaranteed transactions with every order.",
   },
   {
-    icon: BotMessageSquare,
+    icon: Headphones,
     title: "Dedicated Support Team",
     desc: "24/7 personalized assistance whenever you need it.",
   },
@@ -46,7 +46,7 @@ export default function RootPage() {
     <div className="bg-white">
 
       {/* SECTION 1 — Hero */}
-      <section className="relative w-full h-screen overflow-hidden">
+      <section className="relative w-full h-[80vh] overflow-hidden">
         <video
           src="/videos/home hero video.mp4"
           autoPlay
@@ -117,7 +117,7 @@ export default function RootPage() {
           </div>
           <div className="border border-gray-200 overflow-hidden">
             <iframe
-              src="https://360-test-rho.vercel.app/4/"
+              src="https://360-test-rho.vercel.app/2/"
               width="100%"
               height="500"
               allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
@@ -128,23 +128,21 @@ export default function RootPage() {
       </section>
 
       {/* SECTION 6 — Why Shop With Us */}
-      <section className="py-20 bg-[#faf9f7]">
+      <section className="py-14 bg-[#faf9f7] border-y border-gray-100">
         <div className="container-custom">
-          <div className="text-center mb-14">
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
-              Why Shop With Us
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900 text-center mb-10">
+            Why Shop With Us
+          </h2>
+          <div className="flex flex-col sm:flex-row sm:flex-nowrap items-start sm:items-center justify-between gap-8 sm:gap-4">
             {whyValues.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="text-center group">
-                <div className="inline-flex items-center justify-center w-14 h-14 border border-[#d6ac60]/40 mb-5 group-hover:border-[#d6ac60] group-hover:bg-[#d6ac60]/5 transition-all duration-300">
-                  <Icon className="w-6 h-6 text-[#d6ac60]" fill="currentColor" strokeWidth={0} />
+              <div key={title} className="flex items-center gap-4">
+                <Icon className="w-10 h-10 text-gray-700 flex-shrink-0" strokeWidth={1.5} />
+                <div>
+                  <h3 className="font-semibold text-gray-900 text-sm leading-tight">
+                    {title}
+                  </h3>
+                  <p className="text-gray-500 text-xs leading-relaxed mt-0.5">{desc}</p>
                 </div>
-                <h3 className="font-semibold text-gray-900 text-sm tracking-wide uppercase mb-2">
-                  {title}
-                </h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -158,12 +156,12 @@ export default function RootPage() {
             Transform Your Space with AI
           </h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 w-full">
-          <div className="bg-[#111110] p-10 md:p-14 flex flex-col justify-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 w-full min-h-[520px]">
+          <div className="bg-[#111110] p-10 md:p-16 lg:p-20 flex flex-col justify-center">
             <h3 className="font-playfair text-3xl md:text-4xl font-semibold text-[#d6ac60] leading-tight mb-6">
               Unleash Your Vision: Instant AI Room Transformation
             </h3>
-            <p className="text-gray-400 text-sm leading-relaxed mb-8">
+            <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-10">
               Experience intelligent design. Upload your space, and our AI will expertly analyze,
               recommend the finest products and decor — the perfect, personalized interior tailored to your style.
             </p>
