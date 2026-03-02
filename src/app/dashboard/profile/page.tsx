@@ -1,6 +1,6 @@
 "use client"
 import { profileService } from "@/services/profileService";
-import { Camera, CheckCircle, CreditCard, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Save, User } from "lucide-react";
+import { Building, Camera, CheckCircle, CreditCard, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Save, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -126,6 +126,12 @@ export default function page() {
       label: "Profile Settings",
       icon: User,
       path: "/dashboard/profile",
+    },
+    {
+      id: "company",
+      label: "Company Profile",
+      icon: Building,
+      path: "/dashboard/company-profile",
     },
     {
       id: "support",

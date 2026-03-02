@@ -6,7 +6,7 @@ export interface Profile {
   address: string | null;
   dateOfBirth: string | null;
   profile_image_url: string | null;
-  user_type: 'vendor' | 'designer' | 'admin' | 'customer';
+  user_type: 'vendor' | 'designer' | 'admin' | 'manager' | 'customer';
   commission_rate: number;
   status: string | null;
   location: string | null;

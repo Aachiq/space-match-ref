@@ -1,7 +1,7 @@
 "use client"
 
 import { SupportTicketModal } from "@/components/support/SupportTicketModal";
-import { Book, CheckCircle, ChevronDown, ChevronUp, CreditCard, FileText, Heart, HelpCircle, Home, Mail, MapPin, MessageCircle, Package, Phone, User } from "lucide-react";
+import { Book, Building, CheckCircle, ChevronDown, ChevronUp, CreditCard, FileText, Heart, HelpCircle, Home, Mail, MapPin, MessageCircle, Package, Phone, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -187,6 +187,12 @@ export default function page() {
       label: "Profile Settings",
       icon: User,
       path: "/dashboard/profile",
+    },
+    {
+      id: "company",
+      label: "Company Profile",
+      icon: Building,
+      path: "/dashboard/company-profile",
     },
     {
       id: "support",

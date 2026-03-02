@@ -1,7 +1,7 @@
 "use client"
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
-import { ArrowRight, CreditCard, Filter, Grid, Heart, HelpCircle, Home, List, MapPin, MessageCircle, Package, ShoppingCart, Trash2, User } from "lucide-react";
+import { ArrowRight, Building, CreditCard, Filter, Grid, Heart, HelpCircle, Home, List, MapPin, MessageCircle, Package, ShoppingCart, Trash2, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -177,8 +177,7 @@ export default function page() {
     { id: 'addresses', label: 'Addresses', icon: MapPin, path: '/dashboard/addresses' },
     { id: 'payment', label: 'Payment Methods', icon: CreditCard, path: '/dashboard/payment' },
     { id: 'profile', label: 'Profile Settings', icon: User, path: '/dashboard/profile' },
-    /* { id: 'notifications', label: 'Notifications', icon: Bell, path: '/dashboard/notifications' },
-    { id: 'security', label: 'Security', icon: Shield, path: '/dashboard/security' }, */
+    { id: 'company', label: 'Company Profile', icon: Building, path: '/dashboard/company-profile' },
     { id: 'support', label: 'Help & Support', icon: HelpCircle, path: '/dashboard/support' },
     { id: 'consultations', label: 'Consultations Chat', icon: MessageCircle, path: '/dashboard/consultations' },
   ];
