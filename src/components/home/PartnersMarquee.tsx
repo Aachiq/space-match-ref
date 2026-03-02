@@ -28,11 +28,11 @@ export default function PartnersMarquee() {
           }}
         >
           {repeated.map((src, i) => (
-            <div key={i} className="flex-shrink-0 h-16 flex items-center px-12">
+            <div key={i} className="flex-shrink-0 h-22 flex items-center px-12">
               <img
                 src={src}
                 alt={`Partner ${(i % logos.length) + 1}`}
-                className="h-12 w-auto object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                className="h-20 w-auto w-[150px] object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
               />
             </div>
           ))}

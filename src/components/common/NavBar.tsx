@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { useState, useEffect, useRef, JSX } from "react";
 import {
   Heart,
@@ -10,18 +10,19 @@ import {
   Shield,
   LogOut,
   Loader2,
-  Bell
+  Bell,
+  ChevronDown,
 } from "lucide-react";
 import { useCart } from "../../contexts/CartContext";
 import { useWishlist } from "../../contexts/WishlistContext";
 import { useAuth } from "../../contexts/AuthContext";
 import CartDrawer from "../cart/CartDrawer";
+// import { useSocket } from "../../hooks/useSocket";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { kebab } from "@/utils/helpers";
 import Image from "next/image";
 import { getNotificationsService } from "@/services/notification.service";
-
 
 interface Notification {
   id: string;
@@ -32,6 +33,7 @@ interface Notification {
   created_at: string;
 }
 
+// Helper function to format notification message
 const formatNotificationMessage = (raw: string): JSX.Element => {
   try {
     const { sender_name, message } = JSON.parse(raw);
@@ -87,6 +89,20 @@ const roomTabs = {
       "Books & Magazines",
       "Planters & Pots",
     ].map((name) => ({ name, link: `/category/living-room/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Sofas & Sectionals",
+        image: "/navbar/Living Room/living_room_1.webp",
+        link: "/category/living-room/sofas-sectionals",
+      },
+      {
+        id: 2,
+        name: "Coffee Tables",
+        image: "/navbar/Living Room/living_room_2.webp",
+        link: "/category/living-room/coffee-tables",
+      },
+    ],
   },
   bedroom: {
     title: "Bedroom",
@@ -110,6 +126,20 @@ const roomTabs = {
       "Curtains & Blinds",
       "Room Fragrance & Diffusers",
     ].map((name) => ({ name, link: `/category/bedroom/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Side Tables",
+        image: "/navbar/Bedroom/bedroom_1.webp",
+        link: "/category/bedroom/side-tables",
+      },
+      {
+        id: 2,
+        name: "Beds",
+        image: "/navbar/Bedroom/bedroom_2.webp",
+        link: "/category/bedroom/beds",
+      },
+    ],
   },
   "dining-room": {
     title: "Dining Room",
@@ -133,6 +163,20 @@ const roomTabs = {
       "Curtains & Blinds",
       "Tabletop Decor",
     ].map((name) => ({ name, link: `/category/dining-room/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Dining Tables",
+        image: "/navbar/Dining Room/dinning_room_1.webp",
+        link: "/category/dining-room/dining-tables",
+      },
+      {
+        id: 2,
+        name: "Console Tables",
+        image: "/navbar/Dining Room/dinning_room_2.webp",
+        link: "/category/dining-room/console-tables",
+      },
+    ],
   },
   office: {
     title: "Office",
@@ -151,8 +195,22 @@ const roomTabs = {
       "Curtains & Blinds",
       "Home Office Accessories",
       "Books & Magazines",
-      "Sitting Ball"
+      "Sitting Ball",
     ].map((name) => ({ name, link: `/category/office/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Office Desks",
+        image: "/navbar/Office/office_1.webp",
+        link: "/category/office/office-desks",
+      },
+      {
+        id: 2,
+        name: "Office Chairs",
+        image: "/navbar/Office/office_2.webp",
+        link: "/category/office/office-chairs",
+      },
+    ],
   },
   kitchen: {
     title: "Kitchen",
@@ -167,6 +225,20 @@ const roomTabs = {
       "Recessed Lighting",
       "Decorative Trays",
     ].map((name) => ({ name, link: `/category/kitchen/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Bar Stools",
+        image: "/navbar/Kitchen/kitchen_1.webp",
+        link: "/category/kitchen/bar-stools",
+      },
+      {
+        id: 2,
+        name: "Small Appliances",
+        image: "/navbar/Kitchen/kitchen_2.webp",
+        link: "/category/kitchen/small-appliances",
+      },
+    ],
   },
   entryway: {
     title: "Entryway",
@@ -183,6 +255,20 @@ const roomTabs = {
       "Planters & Pots",
       "Room Fragrance & Diffusers",
     ].map((name) => ({ name, link: `/category/entryway/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Console Tables",
+        image: "/navbar/Entryway/entryway_1.webp",
+        link: "/category/entryway/console-tables",
+      },
+      {
+        id: 2,
+        name: "Entryway Benches",
+        image: "/navbar/Entryway/entryway_2.webp",
+        link: "/category/entryway/entryway-benches-shoe-racks",
+      },
+    ],
   },
   outdoor: {
     title: "Outdoor",
@@ -206,6 +292,20 @@ const roomTabs = {
       "Outdoor Cushions",
       "Outdoor Accessories & Covers",
     ].map((name) => ({ name, link: `/category/outdoor/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Outdoor Sofas",
+        image: "/navbar/Outdoor/outdoor_1.webp",
+        link: "/category/outdoor/outdoor-sofas-lounge-chairs",
+      },
+      {
+        id: 2,
+        name: "Daybeds & Loungers",
+        image: "/navbar/Outdoor/outdoor_2.webp",
+        link: "/category/outdoor/daybeds-sun-loungers",
+      },
+    ],
   },
   toilet: {
     title: "Toilet",
@@ -229,13 +329,28 @@ const roomTabs = {
       "Wall Art & Paintings",
       "Room Fragrance & Diffusers",
     ].map((name) => ({ name, link: `/category/toilet/${kebab(name)}` })),
+    suggestedSubCategories: [
+      {
+        id: 1,
+        name: "Vanity Units",
+        image: "/navbar/Toilet/toilet_1.webp",
+        link: "/category/toilet/vanity-units",
+      },
+      {
+        id: 2,
+        name: "Mirrors",
+        image: "/navbar/Toilet/toilet_2.webp",
+        link: "/category/toilet/mirrors",
+      },
+    ],
   },
 };
 
 export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [activeFurnitureTab, setActiveFurnitureTab] = useState<string>("bedroom");
+  const [activeFurnitureTab, setActiveFurnitureTab] =
+    useState<string>("bedroom");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -249,21 +364,50 @@ export default function NavBar() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const cartDrawerRef = useRef<HTMLDivElement>(null);
-  const notifDropdownRef = useRef<HTMLDivElement>(null);
 
   const { cart } = useCart();
   const { wishlist } = useWishlist();
   const { user, isAuthenticated, signOut } = useAuth();
 
+  const notifDropdownRef = useRef<HTMLDivElement>(null);
+
+  // const { socket, isConnected } = useSocket(
+  //   undefined, undefined, undefined, undefined, undefined,
+  //   (notif: Notification) => {
+  //     setNotifications(prev => {
+  //       const alreadyHas = prev.some(n => n.id === notif.id);
+  //       if (alreadyHas) return prev;          // nothing to do
+
+  //       const next = [notif, ...prev];        // new list
+  //       setUnreadNotifications(next.length);  // derive count from the list
+  //       return next;
+  //     });
+
+  //     //setUnreadNotifications((prev) => prev + 1);
+  //   }
+  // );
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      // user menu
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setShowUserMenu(false);
       }
-      if (cartDrawerRef.current && !cartDrawerRef.current.contains(event.target as Node)) {
+      // cart drawer
+      if (
+        cartDrawerRef.current &&
+        !cartDrawerRef.current.contains(event.target as Node)
+      ) {
         setIsCartOpen(false);
       }
-      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) {
+      // notifications dropdown
+      if (
+        notifDropdownRef.current &&
+        !notifDropdownRef.current.contains(event.target as Node)
+      ) {
         setShowNotifications(false);
       }
     };
@@ -272,16 +416,27 @@ export default function NavBar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Add useEffect for notifications
   useEffect(() => {
     if (user?.id) {
       fetchNotifications();
+
+      // if (isConnected && socket) {
+      //   socket.emit('join-user', { userId: user.id });
+      // }
+
       const interval = setInterval(fetchNotifications, 30000);
       return () => clearInterval(interval);
     }
-  }, [user?.id]);
+  }, [
+    user?.id,
+    // isConnected, socket
+  ]);
 
+  // Add fetchNotifications function
   const fetchNotifications = async () => {
     const token = localStorage.getItem("access_token");
+
     if (!user?.id || !token) return;
 
     const response = await getNotificationsService({ user, token });
@@ -291,75 +446,108 @@ export default function NavBar() {
       setNotifications(result.data || []);
       setUnreadNotifications(result.data?.length || 0);
     } else {
-      console.error("Error fetching notifications:", result?.error);
+      console.error("Error fetching notifications:", result.error);
     }
   };
 
+  // Add markAsRead function
   const markAsRead = async (id: string) => {
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/notifications`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("access_token")}`,
           },
           body: JSON.stringify({ id, userId: user?.id }),
-        }
+        },
       );
 
       if (response.ok) {
         setNotifications((prev) => prev.filter((n) => n.id !== id));
         setUnreadNotifications((prev) => prev - 1);
-        return true;
+        return true; // Return success status
       } else {
-        console.error('Error marking as read - Response not OK:', response.status);
+        console.error(
+          "Error marking as read - Response not OK:",
+          response.status,
+        );
         return false;
       }
     } catch (error) {
-      console.error('Error marking as read:', error);
+      console.error("Error marking as read:", error);
       return false;
     }
   };
 
+  // Add markAllAsRead function
   const markAllAsRead = async () => {
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/notifications`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("access_token")}`,
           },
           body: JSON.stringify({ all: true, userId: user?.id }),
-        }
+        },
       );
 
       if (response.ok) {
         setNotifications([]);
         setUnreadNotifications(0);
       } else {
-        console.error('Error marking all as read');
+        console.error("Error marking all as read");
       }
     } catch (error) {
-      console.error('Error marking all as read:', error);
+      console.error("Error marking all as read:", error);
     }
   };
 
   useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowUserMenu(false);
+      }
+      if (
+        cartDrawerRef.current &&
+        !cartDrawerRef.current.contains(event.target as Node)
+      ) {
+        setIsCartOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Handle auth loading state with more conservative approach
+  useEffect(() => {
+    // Wait for auth to be properly initialized
     const timer = setTimeout(() => {
       setAuthInitialized(true);
-    }, 1000);
+    }, 1000); // Give more time for auth context to fully initialize
+
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
+    // Only stop loading after auth is initialized and we have a clear state
     if (authInitialized) {
       if (isAuthenticated === true && user) {
+        // User is definitely authenticated
         setIsAuthLoading(false);
       } else if (isAuthenticated === false && user === null) {
+        // Wait a bit more to ensure this isn't a transitional state
         const timer = setTimeout(() => {
           setIsAuthLoading(false);
         }, 300);
@@ -371,7 +559,9 @@ export default function NavBar() {
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
   const handleCategoryHover = (category: string) => {
-    if (hoverTimeout) clearTimeout(hoverTimeout);
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+    }
     setActiveCategory(category);
   };
 
@@ -400,9 +590,11 @@ export default function NavBar() {
     try {
       setIsSigningOut(true);
       const res = await signOut();
+
+      // redirect to signin
       // @ts-ignore
       if (res?.ok) {
-        routerClient.push('/signin');
+        routerClient.push("/signin");
       }
       setShowUserMenu(false);
     } catch (error) {
@@ -412,6 +604,7 @@ export default function NavBar() {
     }
   };
 
+  // Loading spinner component
   const UserLoadingSpinner = () => (
     <div className="icon-button-minimal flex items-center space-x-1">
       <Loader2 size={18} className="animate-spin text-gray-400" />
@@ -443,6 +636,7 @@ export default function NavBar() {
         <Heart className="w-4 h-4 inline mr-2" />
         Wishlist ({wishlist.itemCount})
       </Link>
+
       <hr className="my-2" />
       <button
         onClick={handleSignOut}
@@ -532,7 +726,14 @@ export default function NavBar() {
           <div className="container-custom text-center">
             <p className="text-xs font-medium tracking-wider uppercase">
               Free shipping on orders over{" "}
-              <Image width={20} height={20} src="/ed.png" className="w-[20px] inline-block" alt="" /> 500
+              <Image
+                width={20}
+                height={20}
+                src="/ed.png"
+                className="w-[20px] inline-block"
+                alt=""
+              />{" "}
+              500
             </p>
           </div>
         </div>
@@ -564,21 +765,26 @@ export default function NavBar() {
                 </Link>
               </div>
 
-              {/* Desktop navigation */}
+              {/* Desktop navigation - Minimal */}
               <nav className="hidden lg:flex items-center space-x-8 flex-1">
-
-                {/* Shop / Furniture Megamenu */}
+                {/* FURNITURE Menu - Horizontal Tab Style */}
                 <div
                   className="relative nav-link-minimal group"
                   onMouseEnter={() => handleCategoryHover("furniture")}
                   onMouseLeave={handleCategoryLeave}
                 >
-                  <Link href="/home" className="cursor-pointer">
-                    Shop
-                  </Link>
+                  <div className="flex items-center space-x-1 cursor-pointer">
+                    <Link href="/" className="cursor-pointer">
+                      SHOP
+                    </Link>
+                    <ChevronDown
+                      size={14}
+                      className="group-hover:rotate-180 transition-transform duration-300"
+                    />
+                  </div>
                   {activeCategory === "furniture" && (
                     <div
-                      className="absolute -left-10 mt-6 w-[1300px] bg-white shadow-lg border border-gray-100 z-50"
+                      className="absolute -left-40 mt-10 w-[1500px] bg-white shadow-lg border border-gray-100 z-50"
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
                     >
@@ -589,10 +795,11 @@ export default function NavBar() {
                             <button
                               key={key}
                               onClick={() => setActiveFurnitureTab(key)}
-                              className={`pb-4 text-sm font-medium transition-colors ${activeFurnitureTab === key
-                                ? "text-gray-900 border-b-2 border-gray-900"
-                                : "text-gray-600 hover:text-gray-900"
-                                }`}
+                              className={`pb-4 text-sm font-medium transition-colors ${
+                                activeFurnitureTab === key
+                                  ? "text-gray-900 border-b-2 border-[#d6ac60]"
+                                  : "text-gray-600 hover:text-gray-900"
+                              }`}
                             >
                               {roomTabs[key as keyof typeof roomTabs].title}
                             </button>
@@ -600,14 +807,22 @@ export default function NavBar() {
                         </div>
                       </div>
 
-                      {/* 3-column grid */}
+                      {/* 3-column grid (identical layout) */}
                       <div className="p-7">
                         <div className="flex justify-between items-center mb-8">
                           <h2 className="text-2xl font-medium text-gray-900">
-                            {roomTabs[activeFurnitureTab as keyof typeof roomTabs].title}
+                            {
+                              roomTabs[
+                                activeFurnitureTab as keyof typeof roomTabs
+                              ].title
+                            }
                           </h2>
                           <Link
-                            href={roomTabs[activeFurnitureTab as keyof typeof roomTabs].shopAllLink}
+                            href={
+                              roomTabs[
+                                activeFurnitureTab as keyof typeof roomTabs
+                              ].shopAllLink
+                            }
                             className="text-sm text-gray-600 hover:text-black transition-colors underline"
                           >
                             Shop All
@@ -616,11 +831,13 @@ export default function NavBar() {
 
                         <div className="grid grid-cols-2 gap-y-1">
                           <div className="grid grid-cols-3 gap-x-6 gap-y-1 auto-rows-min">
-                            {roomTabs[activeFurnitureTab as keyof typeof roomTabs].items.map(({ name, link }) => (
+                            {roomTabs[
+                              activeFurnitureTab as keyof typeof roomTabs
+                            ].items.map(({ name, link }) => (
                               <Link
                                 key={name}
                                 href={link}
-                                className="block text-gray-700 hover:text-black transition-colors py-1 capitalize"
+                                className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
                               >
                                 {name}
                               </Link>
@@ -628,22 +845,60 @@ export default function NavBar() {
                           </div>
                           {/* show images */}
                           <div className="flex justify-between gap-3">
-                            <div>
-                              <img
-                                src="/cd27cf4a-12d4-491d-935f-1cec8e965403.jpg"
-                                className="h-[330px]"
+                            <Link
+                              href={`/category/${
+                                roomTabs[
+                                  activeFurnitureTab as keyof typeof roomTabs
+                                ].suggestedSubCategories[0].link
+                              }`}
+                              className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
+                            >
+                              <Image
+                                width={354}
+                                height={236}
+                                src={
+                                  roomTabs[
+                                    activeFurnitureTab as keyof typeof roomTabs
+                                  ].suggestedSubCategories[0].image
+                                }
+                                // className="h-[330px] "
                                 alt="Marahb"
                               />
-                              <h3 className="text-center capitalize text-lg p-1">Beds</h3>
-                            </div>
-                            <div>
-                              <img
-                                src="/cd27cf4a-12d4-491d-935f-1cec8e965403.jpg"
-                                className="h-[330px]"
+                              <h3 className="text-center capitalize text-lg p-1">
+                                {
+                                  roomTabs[
+                                    activeFurnitureTab as keyof typeof roomTabs
+                                  ].suggestedSubCategories[0].name
+                                }
+                              </h3>
+                            </Link>
+                            <Link
+                              href={`/category/${
+                                roomTabs[
+                                  activeFurnitureTab as keyof typeof roomTabs
+                                ].suggestedSubCategories[1].link
+                              }`}
+                              className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
+                            >
+                              <Image
+                                width={354}
+                                height={236}
+                                src={
+                                  roomTabs[
+                                    activeFurnitureTab as keyof typeof roomTabs
+                                  ].suggestedSubCategories[1].image
+                                }
+                                // className="h-[330px] "
                                 alt="Marahb"
                               />
-                              <h3 className="text-center capitalize text-lg p-1">Mirrors</h3>
-                            </div>
+                              <h3 className="text-center capitalize text-lg p-1">
+                                {
+                                  roomTabs[
+                                    activeFurnitureTab as keyof typeof roomTabs
+                                  ].suggestedSubCategories[1].name
+                                }
+                              </h3>
+                            </Link>
                           </div>
                         </div>
                       </div>
@@ -651,7 +906,10 @@ export default function NavBar() {
                   )}
                 </div>
 
-                <Link href="/virtual-stores" className="nav-link-minimal text-nowrap">
+                <Link
+                  href="/virtual-stores"
+                  className="nav-link-minimal text-nowrap"
+                >
                   Virtual Stores
                 </Link>
 
@@ -659,17 +917,32 @@ export default function NavBar() {
                   Custom Projects
                 </Link>
 
-                <Link href="/designer-room-styles" className="nav-link-minimal flex items-center">
+                <Link
+                  href="/designer-room-styles"
+                  className="nav-link-minimal flex items-center"
+                >
                   Smart AI Design
                 </Link>
+                <Link
+                  href="/designer-room-styles"
+                  className="nav-link-minimal flex items-center"
+                >
+                  Pro Space
+                </Link>
 
-                {/* MORE Dropdown */}
+                {/* ABOUT Dropdown */}
                 <div
                   className="relative nav-link-minimal"
                   onMouseEnter={() => handleCategoryHover("more")}
                   onMouseLeave={handleCategoryLeave}
                 >
-                  <span className="cursor-pointer">MORE</span>
+                  <div className="flex items-center space-x-1 cursor-pointer">
+                    <span>MORE</span>
+                    <ChevronDown
+                      size={14}
+                      className="group-hover:rotate-180 transition-transform duration-300"
+                    />
+                  </div>
 
                   {activeCategory === "more" && (
                     <div
@@ -684,12 +957,14 @@ export default function NavBar() {
                         >
                           About Us
                         </Link>
+
                         <Link
                           href="/"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
                           How To Work With Us
                         </Link>
+
                         <Link
                           href="/faq"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors"
@@ -697,7 +972,7 @@ export default function NavBar() {
                           FAQ
                         </Link>
                         <Link
-                          href="/contact"
+                          href="/about#contact"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
                           Contact Us
@@ -710,7 +985,17 @@ export default function NavBar() {
 
               {/* Right side actions */}
               <div className="flex items-center space-x-2">
-                {/* User Authentication */}
+                {/* Updated Wishlist Link with Count */}
+                {/* <Link href="/dashboard/wishlist" className="icon-button-minimal relative">
+                  <Heart size={18} />
+                  {wishlist.itemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
+                      {wishlist.itemCount > 99 ? "99+" : wishlist.itemCount}
+                    </span>
+                  )}
+                </Link> */}
+
+                {/* User Authentication with Loading State */}
                 <div className="relative">
                   {isAuthLoading ? (
                     <UserLoadingSpinner />
@@ -739,7 +1024,7 @@ export default function NavBar() {
                   )}
                 </div>
 
-                {/* Notification Bell */}
+                {/* Notification Bell - Now aligned with other icons */}
                 {isAuthenticated && (
                   <div className="relative" ref={notifDropdownRef}>
                     <button
@@ -749,7 +1034,9 @@ export default function NavBar() {
                       <Bell size={18} />
                       {unreadNotifications > 0 && (
                         <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
-                          {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                          {unreadNotifications > 99
+                            ? "99+"
+                            : unreadNotifications}
                         </span>
                       )}
                     </button>
@@ -758,7 +1045,10 @@ export default function NavBar() {
                         <div className="flex justify-between items-center px-4 py-2">
                           <span className="font-medium">Notifications</span>
                           {unreadNotifications > 0 && (
-                            <button onClick={markAllAsRead} className="text-sm text-blue-600">
+                            <button
+                              onClick={markAllAsRead}
+                              className="text-sm text-blue-600"
+                            >
                               Mark all as read
                             </button>
                           )}
@@ -770,8 +1060,13 @@ export default function NavBar() {
                             </div>
                           ) : (
                             notifications.map((notif) => (
-                              <div key={notif.id} className="px-4 py-2 hover:bg-gray-100">
-                                <p className="text-sm">{formatNotificationMessage(notif.message)}</p>
+                              <div
+                                key={notif.id}
+                                className="px-4 py-2 hover:bg-gray-100"
+                              >
+                                <p className="text-sm">
+                                  {formatNotificationMessage(notif.message)}
+                                </p>
                                 <p className="text-xs text-gray-500">
                                   {new Date(notif.created_at).toLocaleString()}
                                 </p>
@@ -781,7 +1076,10 @@ export default function NavBar() {
                                     e.stopPropagation();
                                     const ok = await markAsRead(notif.id);
                                     if (ok && notif.consultation_id) {
-                                      routerClient.push(`/dashboard/consultations?consultation_id=${notif.consultation_id}&message_id=${notif.message_id}`);
+                                      // ➜ use the column
+                                      routerClient.push(
+                                        `/dashboard/consultations?consultation_id=${notif.consultation_id}&message_id=${notif.message_id}`,
+                                      );
                                     }
                                     setShowNotifications(false);
                                   }}
@@ -830,6 +1128,14 @@ export default function NavBar() {
                 />
               </div>
 
+              {/* <div
+                className="mobile-nav-item flex items-center"
+                onClick={toggleMenu}
+              >
+                <Sparkles size={16} className="mr-2 text-gray-400" />
+                New
+              </div> */}
+
               <div className="py-3 border-b border-gray-100">
                 <h3 className="font-medium text-sm mb-3 text-gray-900 uppercase tracking-wide">
                   Categories
@@ -873,28 +1179,37 @@ export default function NavBar() {
                 </div>
               </div>
 
-              <Link href="/virtual-stores" className="mobile-nav-item" onClick={toggleMenu}>
+              <Link
+                href="/virtual-stores"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
                 Virtual Stores
               </Link>
 
-              <Link href="/designers" className="mobile-nav-item" onClick={toggleMenu}>
-                Custom Projects
+              {/* <Link
+                href="/designer-room-styles"
+                className="mobile-nav-item flex items-center"
+                onClick={toggleMenu}
+              >
+                <Package size={16} className="mr-2 text-gray-400" />
+                Room Styles
               </Link>
 
-              <Link href="/designer-room-styles" className="mobile-nav-item" onClick={toggleMenu}>
-                Smart AI Design
-              </Link>
+              <Link
+                href="/designers"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
+                Designers
+              </Link> */}
 
-              <Link href="/about" className="mobile-nav-item" onClick={toggleMenu}>
+              <Link
+                href="/about"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
                 About
-              </Link>
-
-              <Link href="/faq" className="mobile-nav-item" onClick={toggleMenu}>
-                FAQ
-              </Link>
-
-              <Link href="/contact" className="mobile-nav-item" onClick={toggleMenu}>
-                Contact
               </Link>
 
               {/* Mobile Auth Links with Loading State */}
@@ -922,6 +1237,7 @@ export default function NavBar() {
                 Wishlist ({wishlist.itemCount})
               </Link>
 
+              {/* Mobile Lead Magnet Link */}
               <div className="border-t border-gray-100 pt-6">
                 <Link
                   href="/launch"

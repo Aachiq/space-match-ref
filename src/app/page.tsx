@@ -1,13 +1,12 @@
 import FramerMotion from "@/components/common/FramerMotion";
 import Link from "next/link";
-import Image from "next/image";
 import { generatePageMetadata } from "@/utils/seo";
-import { Crown, Cpu, ShieldCheck, Headphones } from "lucide-react";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";
 import TrendingSection from "@/components/home/TrendingSection";
 import PartnersMarquee from "@/components/home/PartnersMarquee";
 import NewsletterBar from "@/components/home/NewsletterBar";
 import { roomTypes } from "@/data";
+import ShopWithUs from "@/components/home/ShopWithUs";
 
 export async function generateMetadata() {
   return generatePageMetadata(
@@ -17,38 +16,14 @@ export async function generateMetadata() {
   );
 }
 
-const whyValues = [
-  {
-    icon: Crown,
-    title: "Curated Luxury Brands",
-    desc: "Handpicked, premium, and verified sellers offering only the finest pieces.",
-  },
-  {
-    icon: Cpu,
-    title: "AI-Powered Experience",
-    desc: "Advanced AI and augmented reality for intelligent, personalized discovery.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Secure & Trusted Payments",
-    desc: "Fully protected and guaranteed transactions with every order.",
-  },
-  {
-    icon: Headphones,
-    title: "Dedicated Support Team",
-    desc: "24/7 personalized assistance whenever you need it.",
-  },
-];
-
 export default function RootPage() {
   const duplicatedRoomTypes = [...roomTypes, ...roomTypes];
   return (
     <div className="bg-white">
-
       {/* SECTION 1 — Hero */}
       <section className="relative w-full h-[80vh] overflow-hidden">
         <video
-          src="/videos/home hero video.mp4"
+          src="/videos/1 Pro.mp4"
           autoPlay
           muted
           loop
@@ -68,36 +43,40 @@ export default function RootPage() {
 
       {/* SECTION 2 --- CATEGORIES SECTION --- */}
       <FramerMotion className="py-20 overflow-hidden bg-white">
-          <div className="text-center mb-12 px-4">
-              <h2 className="text-3xl md:text-5xl font-serif text-gray-800 mb-4">Our Categories</h2>
-              <p className="text-gray-500 italic text-sm">Discover our curated collections</p>
-          </div>
+        <div className="text-center mb-12 px-4">
+          <h2 className="text-3xl md:text-5xl font-serif text-gray-800 mb-4">
+            Our Categories
+          </h2>
+          <p className="text-gray-500 italic text-sm">
+            Discover our curated collections
+          </p>
+        </div>
 
-          {/* Slider Container */}
-          <div className="relative flex">
-              <div className="flex gap-6 animate-infinite-scroll whitespace-nowrap">
-                  {duplicatedRoomTypes.map((cat, index) => (
-                      <Link
-                          key={`${cat.id}-${index}`}
-                          href={`/${cat.slug}`}
-                          className="w-[280px] md:w-[320px] flex-shrink-0 group cursor-pointer"
-                      >
-                          <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
-                              <img
-                                  src={cat.image}
-                                  alt={cat.name}
-                                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                              />
-                          </div>
-                          <h3 className="mt-4 text-center font-serif text-xl text-gray-800">
-                              {cat.name}
-                          </h3>
-                      </Link>
-                  ))}
-              </div>
+        {/* Slider Container */}
+        <div className="relative flex">
+          <div className="flex gap-6 animate-infinite-scroll whitespace-nowrap">
+            {duplicatedRoomTypes.map((cat, index) => (
+              <Link
+                key={`${cat.id}-${index}`}
+                href={`/${cat.slug}`}
+                className="w-[280px] md:w-[320px] flex-shrink-0 group cursor-pointer"
+              >
+                <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                </div>
+                <h3 className="mt-4 text-center font-serif text-xl text-gray-800">
+                  {cat.name}
+                </h3>
+              </Link>
+            ))}
           </div>
+        </div>
       </FramerMotion>
-      
+
       {/* SECTION 3 — Luxury Favorites */}
       <LuxuryFavorites />
 
@@ -112,7 +91,8 @@ export default function RootPage() {
               Virtual Showrooms
             </h2>
             <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">
-              Experience our furniture in immersive virtual environments. Step into luxury from anywhere.
+              Step into curated luxury where distinctive furniture and refined
+              accessories define elevated living today with style.
             </p>
           </div>
           <div className="border border-gray-200 overflow-hidden">
@@ -128,29 +108,10 @@ export default function RootPage() {
       </section>
 
       {/* SECTION 6 — Why Shop With Us */}
-      <section className="py-14 bg-[#faf9f7] border-y border-gray-100">
-        <div className="container-custom">
-          <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900 text-center mb-10">
-            Why Shop With Us
-          </h2>
-          <div className="flex flex-col sm:flex-row sm:flex-nowrap items-start sm:items-center justify-between gap-8 sm:gap-4">
-            {whyValues.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex items-center gap-4">
-                <Icon className="w-10 h-10 text-gray-700 flex-shrink-0" strokeWidth={1.5} />
-                <div>
-                  <h3 className="font-semibold text-gray-900 text-sm leading-tight">
-                    {title}
-                  </h3>
-                  <p className="text-gray-500 text-xs leading-relaxed mt-0.5">{desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ShopWithUs />
 
       {/* SECTION 7 — Transform Your Space with AI */}
-      <section className="pt-20 pb-8 bg-white">
+      {/* <section className="pt-20 bg-white">
         <div className="container-custom mb-12 text-center">
           <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
             Transform Your Space with AI
@@ -161,9 +122,10 @@ export default function RootPage() {
             <h3 className="font-playfair text-3xl md:text-4xl font-semibold text-[#d6ac60] leading-tight mb-6">
               Unleash Your Vision: Instant AI Room Transformation
             </h3>
-            <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-10">
-              Experience intelligent design. Upload your space, and our AI will expertly analyze,
-              recommend the finest products and decor — the perfect, personalized interior tailored to your style.
+            <p className="text-gray-400 text-sm md:text-[22px] leading-relaxed mb-14">
+              Experience intelligent design. Upload your space, and our AI will
+              expertly analyze, recommend the finest products and decor, the
+              perfect, personalized interior tailored to your style.
             </p>
             <Link
               href="/category/all"
@@ -182,15 +144,18 @@ export default function RootPage() {
             />
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* SECTION 8 — Our Partners */}
       <PartnersMarquee />
 
       {/* SECTION 9 — Closing CTA Video */}
-      <section className="relative w-full overflow-hidden" style={{ height: "65vh" }}>
+      <section
+        className="relative w-full overflow-hidden"
+        style={{ height: "65vh" }}
+      >
         <video
-          src="/videos/home contact section video.mp4"
+          src="/videos/2 Pro.mp4"
           autoPlay
           muted
           loop
@@ -210,7 +175,6 @@ export default function RootPage() {
 
       {/* SECTION 10 — Newsletter Bar */}
       <NewsletterBar />
-
     </div>
   );
 }
