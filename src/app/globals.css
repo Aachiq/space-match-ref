@@ -229,16 +229,16 @@
 }
 
 
-/* Animation for infinite scroll */
+/* Animation for favorites marquee */
 
-@keyframes scroll {
+@keyframes favorites-scroll {
 0% { transform: translateX(0); }
-100% { transform: translateX(calc(-320px * 8 - 1.5rem * 8)); }
+100% { transform: translateX(calc(-300px * 9 - 1.25rem * 9)); }
 }
 
-.animate-infinite-scroll {
-animation: scroll 40s linear infinite;
+.favorites-marquee {
+animation: favorites-scroll 50s linear infinite;
 }
-.animate-infinite-scroll:hover {
+.favorites-marquee:hover {
 animation-play-state: paused;
 }

@@ -5,6 +5,7 @@ import LuxuryFavorites from "@/components/home/LuxuryFavorites";
 import TrendingSection from "@/components/home/TrendingSection";
 import PartnersMarquee from "@/components/home/PartnersMarquee";
 import NewsletterBar from "@/components/home/NewsletterBar";
+import CategoriesSlider from "@/components/home/CategoriesSlider";
 import { roomTypes } from "@/data";
 import ShopWithUs from "@/components/home/ShopWithUs";
 
@@ -17,7 +18,6 @@ export async function generateMetadata() {
 }
 
 export default function RootPage() {
-  const duplicatedRoomTypes = [...roomTypes, ...roomTypes];
   return (
     <div className="bg-white">
       {/* SECTION 1 — Hero */}
@@ -52,29 +52,7 @@ export default function RootPage() {
           </p>
         </div>
 
-        {/* Slider Container */}
-        <div className="relative flex">
-          <div className="flex gap-6 animate-infinite-scroll whitespace-nowrap">
-            {duplicatedRoomTypes.map((cat, index) => (
-              <Link
-                key={`${cat.id}-${index}`}
-                href={`/${cat.slug}`}
-                className="w-[280px] md:w-[320px] flex-shrink-0 group cursor-pointer"
-              >
-                <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                </div>
-                <h3 className="mt-4 text-center font-serif text-xl text-gray-800">
-                  {cat.name}
-                </h3>
-              </Link>
-            ))}
-          </div>
-        </div>
+        <CategoriesSlider categories={roomTypes} />
       </FramerMotion>
 
       {/* SECTION 3 — Luxury Favorites */}

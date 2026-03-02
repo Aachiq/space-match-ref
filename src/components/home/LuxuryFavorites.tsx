@@ -1,8 +1,7 @@
 "use client";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Product = {
   id: string;
@@ -68,141 +67,67 @@ const tabs = [
   { key: "office", label: "Office", products: office, href: "/category/office" },
 ];
 
-function useVisible() {
-  const [visible, setVisible] = useState(4);
-  useEffect(() => {
-    const update = () => {
-      const w = window.innerWidth;
-      setVisible(w < 640 ? 1 : w < 1024 ? 2 : 4);
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-  return visible;
-}
-
-function InfiniteSlider({ products }: { products: Product[] }) {
-  const visible = useVisible();
-  const total = products.length;
-  const extended = [...products, ...products, ...products];
-  const [pos, setPos] = useState(total);
-  const [animate, setAnimate] = useState(true);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const cardPct = 100 / visible;
-
-  useEffect(() => {
-    setAnimate(false);
-    setPos(total);
-  }, [visible, total]);
-
-  const slide = useCallback((dir: 1 | -1) => {
-    setAnimate(true);
-    setPos((p) => p + dir);
-  }, []);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const handleEnd = () => {
-      if (pos >= total * 2) {
-        setAnimate(false);
-        setPos(pos - total);
-      } else if (pos < total) {
-        setAnimate(false);
-        setPos(pos + total);
-      }
-    };
-    el.addEventListener("transitionend", handleEnd);
-    return () => el.removeEventListener("transitionend", handleEnd);
-  }, [pos, total]);
-
-  const offset = -(pos * cardPct);
-
+function MarqueeTrack({ products }: { products: Product[] }) {
+  const doubled = [...products, ...products];
   return (
-    <div className="relative w-full px-5">
-      <div className="overflow-hidden">
-        <div
-          ref={trackRef}
-          className="flex"
-          style={{
-            transform: `translateX(${offset}%)`,
-            transition: animate ? "transform 400ms ease-in-out" : "none",
-          }}
-        >
-          {extended.map((product, i) => (
-            <div
-              key={`${product.id}-${i}`}
-              className="flex-shrink-0 px-2"
-              style={{ width: `${cardPct}%` }}
-            >
-              <div className="group flex flex-col items-center">
-                <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
-                  {product.discount && product.discount > 0 ? (
-                    <div className="absolute top-3 left-3 z-10 bg-[#d6ac60] text-white text-xs font-bold px-2 py-1 leading-tight">
-                      -{product.discount}%
-                    </div>
-                  ) : null}
-                  <button
-                    aria-label="Add to wishlist"
-                    className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-200 group/heart shadow-sm"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      className="w-4 h-4 text-gray-400 group-hover/heart:text-[#d6ac60] transition-colors duration-200"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                    </svg>
-                  </button>
-                  <Image
-                    src={product.front_png}
-                    alt={product.name}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  />
-                </div>
-                <div className="pt-4 pb-3 text-center w-full">
-                  <h3 className="font-medium text-gray-900 text-sm tracking-widest uppercase truncate">
-                    {product.name}
-                  </h3>
-                  <div className="flex items-center justify-center gap-2 mt-1">
-                    <p className="text-sm text-gray-900 font-medium">AED {product.price}</p>
-                    {product.originalPrice && (
-                      <p className="text-xs text-gray-400 line-through">AED {product.originalPrice}</p>
-                    )}
+    <div className="relative flex overflow-hidden">
+      <div className="flex gap-5 favorites-marquee whitespace-nowrap">
+        {doubled.map((product, i) => (
+          <div
+            key={`${product.id}-${i}`}
+            className="w-[260px] md:w-[300px] flex-shrink-0 group"
+          >
+            <div className="flex flex-col items-center">
+              <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+                {product.discount && product.discount > 0 ? (
+                  <div className="absolute top-3 left-3 z-10 bg-[#d6ac60] text-white text-xs font-bold px-2 py-1 leading-tight">
+                    -{product.discount}%
                   </div>
-                </div>
-                <Link
-                  href={`/product/${product.id}`}
-                  className="inline-block px-6 py-2.5 text-xs font-medium uppercase tracking-widest bg-gray-900 text-white border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
+                ) : null}
+                <button
+                  aria-label="Add to wishlist"
+                  className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-200 group/heart shadow-sm"
                 >
-                  View Product
-                </Link>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    className="w-4 h-4 text-gray-400 group-hover/heart:text-[#d6ac60] transition-colors duration-200"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                  </svg>
+                </button>
+                <Image
+                  src={product.front_png}
+                  alt={product.name}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 640px) 260px, 300px"
+                />
               </div>
+              <div className="pt-4 pb-3 text-center w-full">
+                <h3 className="font-medium text-gray-900 text-sm tracking-widest uppercase truncate">
+                  {product.name}
+                </h3>
+                <div className="flex items-center justify-center gap-2 mt-1">
+                  <p className="text-sm text-gray-900 font-medium">AED {product.price}</p>
+                  {product.originalPrice && (
+                    <p className="text-xs text-gray-400 line-through">AED {product.originalPrice}</p>
+                  )}
+                </div>
+              </div>
+              <Link
+                href={`/product/${product.id}`}
+                className="inline-block px-6 py-2.5 text-xs font-medium uppercase tracking-widest bg-gray-900 text-white border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
+              >
+                View Product
+              </Link>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
-
-      <button
-        onClick={() => slide(-1)}
-        aria-label="Previous"
-        className="absolute left-3 top-[45%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
-      >
-        <ChevronLeft size={18} className="text-gray-800" strokeWidth={1.5} />
-      </button>
-      <button
-        onClick={() => slide(1)}
-        aria-label="Next"
-        className="absolute right-3 top-[45%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
-      >
-        <ChevronRight size={18} className="text-gray-800" strokeWidth={1.5} />
-      </button>
     </div>
   );
 }
@@ -212,7 +137,7 @@ export default function LuxuryFavorites() {
   const current = tabs.find((t) => t.key === activeTab)!;
 
   return (
-    <section className="py-20 bg-white">
+    <section className="py-20 bg-white overflow-hidden">
       <div className="container-custom mb-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
@@ -236,7 +161,7 @@ export default function LuxuryFavorites() {
         </div>
       </div>
 
-      <InfiniteSlider key={activeTab} products={current.products} />
+      <MarqueeTrack key={activeTab} products={current.products} />
 
       <div className="mt-12 text-center">
         <Link

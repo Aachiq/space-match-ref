@@ -11,6 +11,9 @@ Marahb is a luxury furniture and home decor e-commerce frontend built with Next.
   - Components: `src/components/dashboard/CompanyOverview.tsx`, `BrandingSettings.tsx`, `TeamManagement.tsx`
   - Company Profile link added to all dashboard sidebars (Building icon)
   - `manager` role added to Profile type
+- 2026-03-02: Swapped slider behaviors between Categories and Luxury Favorites:
+  - Categories now uses arrow-based infinite slider (`CategoriesSlider.tsx`) — 4 visible, left/right chevrons, 400ms CSS transform transition
+  - Luxury Favorites now uses auto-scrolling continuous marquee (`favorites-marquee` CSS animation, 50s linear, pauses on hover)
 - 2026-02-25: Homepage and NavBar second-pass improvements:
   - NavBar replaced with new version: Shop (megamenu), Virtual Stores, Custom Projects, Smart AI Design, MORE dropdown (About, How To Work With Us, FAQ, Contact). Socket.io dependency removed from NavBar; notifications now use `getNotificationsService` helper (`src/services/notification.service.ts`)
   - Categories section: each card is now a clickable Link to `/category/[slug]`
