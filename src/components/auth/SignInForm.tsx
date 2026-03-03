@@ -129,7 +129,7 @@ export default function SignInForm() {
             <Image
               width={128}
               height={64}
-              src="/Design sans titre.png"
+              src="/spacematch.png"
               alt="Marahb"
               className="h-12 md:h-16 w-auto object-contain mx-auto"
             />

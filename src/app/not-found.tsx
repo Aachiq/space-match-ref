@@ -26,7 +26,7 @@ export default function NotFound() {
         >
           <Link href="/" className="inline-block">
             <Image
-              src="/Design sans titre.png"
+              src="/spacematch.png"
               width={192}
               height={96}
               alt="Marahb"
