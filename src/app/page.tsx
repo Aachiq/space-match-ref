@@ -11,8 +11,8 @@ import ShopWithUs from "@/components/home/ShopWithUs";
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Home | Marahb",
-    "Discover Marahb, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.",
+    "Home | Spacematch",
+    "Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.",
     "/",
   );
 }

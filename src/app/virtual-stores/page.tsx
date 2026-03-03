@@ -7,8 +7,8 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Virtual Stores List | Marahb",
-    "Explore virtual stores at Marahb, featuring immersive 3D environments where you can browse and visualize our luxury furniture collections.",
+    "Virtual Stores List | Spacematch",
+    "Explore virtual stores at Spacematch, featuring immersive 3D environments where you can browse and visualize our luxury furniture collections.",
     "/virtual-stores",
   );
 }

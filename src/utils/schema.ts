@@ -59,13 +59,13 @@ export type SchemaType = OrganizationSchema | WebsiteSchema;
 export const generateOrganizationSchema = (): OrganizationSchema => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Marahb',
+  name: 'Spacematch',
   url: WEBSITE_URL || 'https://www.marahb.ae/',
   logo: {
     '@type': 'ImageObject',
-    url: `${WEBSITE_URL}/image.png`,
+    url: `${WEBSITE_URL}/spacematch-logo.png`,
   },
-  description: 'Discover Marahb, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
+  description: 'Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: '+971 55 274 2424',
@@ -88,9 +88,9 @@ export const generateOrganizationSchema = (): OrganizationSchema => ({
 export const generateWebsiteSchema = (): WebsiteSchema => ({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'Marahb - Discover the Art of Refined Living',
+  name: 'Spacematch - Discover the Art of Refined Living',
   url: WEBSITE_URL || 'https://www.marahb.ae/',
-  description: 'Discover Marahb, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
+  description: 'Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
   potentialAction: {
     '@type': 'SearchAction',
     target: {
@@ -101,7 +101,7 @@ export const generateWebsiteSchema = (): WebsiteSchema => ({
   },
   publisher: {
     '@type': 'Organization',
-    name: 'Marahb',
+    name: 'Spacematch',
     logo: {
       '@type': 'ImageObject',
       url: `${WEBSITE_URL}/marahb-icon.jpeg`,

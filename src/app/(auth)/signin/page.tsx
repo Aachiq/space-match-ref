@@ -11,8 +11,8 @@ import { Suspense } from "react";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Sign In | Marahb",
-    "Sign in to your Marahb account to access exclusive luxury furniture collections, personalized recommendations, and virtual showrooms. Enjoy a seamless and secure login experience with email or Google authentication.",
+    "Sign In | Spacematch",
+    "Sign in to your Spacematch account to access exclusive luxury furniture collections, personalized recommendations, and virtual showrooms. Enjoy a seamless and secure login experience with email or Google authentication.",
     "/signin",
     "noindex, nofollow"
   );

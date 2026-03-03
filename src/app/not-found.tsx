@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 export async function generateMetadata() {
   generatePageMetadata(
-    "Page Not Found | Marahb",
+    "Page Not Found | Spacematch",
     "The page you are looking for does not exist.",
     undefined,              // no fixed path
     "noindex, nofollow"

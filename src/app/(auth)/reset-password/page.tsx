@@ -5,8 +5,8 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Reset Password | Marahb",
-    "Reset your password securely with our easy-to-use form. Enter your email, OTP code, and new password to regain access to your account. Your security is our priority at Marahb.",
+    "Reset Password | Spacematch",
+    "Reset your password securely with our easy-to-use form. Enter your email, OTP code, and new password to regain access to your account. Your security is our priority at Spacematch.",
     "/reset-password",
     "noindex, nofollow"
   );

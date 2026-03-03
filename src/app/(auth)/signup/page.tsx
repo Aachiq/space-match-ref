@@ -6,8 +6,8 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Sign Up | Marahb",
-    "Create your Marahb account to access exclusive luxury furniture collections, personalized recommendations, and virtual showrooms. Enjoy a seamless and secure sign-up experience with email or Google authentication.",
+    "Sign Up | Spacematch",
+    "Create your Spacematch account to access exclusive luxury furniture collections, personalized recommendations, and virtual showrooms. Enjoy a seamless and secure sign-up experience with email or Google authentication.",
     "/signup",
     "noindex, nofollow"
   );
