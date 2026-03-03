@@ -371,7 +371,7 @@ export default function NavBar() {
   const { user, isAuthenticated, signOut } = useAuth();
 
   const notifDropdownRef = useRef<HTMLDivElement>(null);
-
+  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
   // const { socket, isConnected } = useSocket(
   //   undefined, undefined, undefined, undefined, undefined,
   //   (notif: Notification) => {
@@ -467,7 +467,7 @@ export default function NavBar() {
       );
 
       if (response.ok) {
-        trackEvent('notification_opened', { notification_id: id });
+        trackEvent("notification_opened", { notification_id: id });
         setNotifications((prev) => prev.filter((n) => n.id !== id));
         setUnreadNotifications((prev) => prev - 1);
         return true;
@@ -500,7 +500,7 @@ export default function NavBar() {
       );
 
       if (response.ok) {
-        trackEvent('notifications_all_read', { count: notifications.length });
+        trackEvent("notifications_all_read", { count: notifications.length });
         setNotifications([]);
         setUnreadNotifications(0);
       } else {
@@ -594,7 +594,7 @@ export default function NavBar() {
       setIsSigningOut(true);
       const res = await signOut();
 
-      trackEvent('user_signed_out');
+      trackEvent("user_signed_out");
       resetUser();
       // @ts-ignore
       if (res?.ok) {
@@ -758,7 +758,13 @@ export default function NavBar() {
 
               {/* Logo */}
               <div className="flex-1 lg:flex-none lg:mr-8">
-                <Link href="/" onClick={() => trackEvent('logo_clicked', { location: 'header' })} className="flex justify-center lg:justify-start">
+                <Link
+                  href="/"
+                  onClick={() =>
+                    trackEvent("logo_clicked", { location: "header" })
+                  }
+                  className="flex justify-center lg:justify-start"
+                >
                   <Image
                     width={1640}
                     height={664}
@@ -912,26 +918,50 @@ export default function NavBar() {
 
                 <Link
                   href="/virtual-stores"
-                  onClick={() => trackEvent('nav_link_clicked', { link_text: 'Virtual Stores', link_url: '/virtual-stores' })}
+                  onClick={() =>
+                    trackEvent("nav_link_clicked", {
+                      link_text: "Virtual Stores",
+                      link_url: "/virtual-stores",
+                    })
+                  }
                   className="nav-link-minimal text-nowrap"
                 >
                   Virtual Stores
                 </Link>
 
-                <Link href="/designers" onClick={() => trackEvent('nav_link_clicked', { link_text: 'Custom Projects', link_url: '/designers' })} className="nav-link-minimal">
+                <Link
+                  href="/designers"
+                  onClick={() =>
+                    trackEvent("nav_link_clicked", {
+                      link_text: "Custom Projects",
+                      link_url: "/designers",
+                    })
+                  }
+                  className="nav-link-minimal"
+                >
                   Custom Projects
                 </Link>
 
                 <Link
                   href="/designer-room-styles"
-                  onClick={() => trackEvent('nav_link_clicked', { link_text: 'Smart AI Design', link_url: '/designer-room-styles' })}
+                  onClick={() =>
+                    trackEvent("nav_link_clicked", {
+                      link_text: "Smart AI Design",
+                      link_url: "/designer-room-styles",
+                    })
+                  }
                   className="nav-link-minimal flex items-center"
                 >
                   Smart AI Design
                 </Link>
                 <Link
                   href="/designer-room-styles"
-                  onClick={() => trackEvent('nav_link_clicked', { link_text: 'Pro Space', link_url: '/designer-room-styles' })}
+                  onClick={() =>
+                    trackEvent("nav_link_clicked", {
+                      link_text: "Pro Space",
+                      link_url: "/designer-room-styles",
+                    })
+                  }
                   className="nav-link-minimal flex items-center"
                 >
                   Pro Space
@@ -1103,7 +1133,10 @@ export default function NavBar() {
                 )}
 
                 <button
-                  onClick={() => { trackEvent('cart_opened', { item_count: cart.itemCount }); setIsCartOpen(true); }}
+                  onClick={() => {
+                    trackEvent("cart_opened", { item_count: cart.itemCount });
+                    setIsCartOpen(true);
+                  }}
                   className="icon-button-minimal relative"
                 >
                   <ShoppingCart size={18} />
@@ -1135,57 +1168,6 @@ export default function NavBar() {
                 />
               </div>
 
-              {/* <div
-                className="mobile-nav-item flex items-center"
-                onClick={toggleMenu}
-              >
-                <Sparkles size={16} className="mr-2 text-gray-400" />
-                New
-              </div> */}
-
-              <div className="py-3 border-b border-gray-100">
-                <h3 className="font-medium text-sm mb-3 text-gray-900 uppercase tracking-wide">
-                  Categories
-                </h3>
-                <div className="space-y-2 pl-3">
-                  <Link
-                    href="/home"
-                    className="mobile-nav-subitem"
-                    onClick={toggleMenu}
-                  >
-                    Home
-                  </Link>
-                  <Link
-                    href="/category/furniture/office-desks"
-                    className="mobile-nav-subitem"
-                    onClick={toggleMenu}
-                  >
-                    Office Furniture
-                  </Link>
-                  <Link
-                    href="/category/lighting"
-                    className="mobile-nav-subitem"
-                    onClick={toggleMenu}
-                  >
-                    Lighting
-                  </Link>
-                  <Link
-                    href="/category/decor-accessories"
-                    className="mobile-nav-subitem"
-                    onClick={toggleMenu}
-                  >
-                    Decor & Accessories
-                  </Link>
-                  <Link
-                    href="/category/outdoor"
-                    className="mobile-nav-subitem"
-                    onClick={toggleMenu}
-                  >
-                    Outdoor
-                  </Link>
-                </div>
-              </div>
-
               <Link
                 href="/virtual-stores"
                 className="mobile-nav-item"
@@ -1194,13 +1176,12 @@ export default function NavBar() {
                 Virtual Stores
               </Link>
 
-              {/* <Link
-                href="/designer-room-styles"
+              <Link
+                href="/designers-room-styles"
                 className="mobile-nav-item flex items-center"
                 onClick={toggleMenu}
               >
-                <Package size={16} className="mr-2 text-gray-400" />
-                Room Styles
+                Custom Projects
               </Link>
 
               <Link
@@ -1208,24 +1189,55 @@ export default function NavBar() {
                 className="mobile-nav-item"
                 onClick={toggleMenu}
               >
-                Designers
-              </Link> */}
-
-              <Link
-                href="/about"
-                className="mobile-nav-item"
-                onClick={toggleMenu}
-              >
-                About
+                Smart AI Design
               </Link>
+
+              <Link href="/" className="mobile-nav-item" onClick={toggleMenu}>
+                Pro Space
+              </Link>
+
+              {/* Mobile MOREé Dropdown */}
+              <div className="space-y-1">
+                <button
+                  onClick={() => setIsMobileMoreOpen(!isMobileMoreOpen)}
+                  className="mobile-nav-item flex items-center justify-between w-full"
+                >
+                  <span>More</span>
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-300 ${
+                      isMobileMoreOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isMobileMoreOpen && (
+                  <div className="pl-4 border-l border-gray-200 space-y-1 mt-1">
+                    <Link
+                      href="/about"
+                      className="mobile-nav-subitem"
+                      onClick={toggleMenu}
+                    >
+                      About Us
+                    </Link>
+                    <Link
+                      href="/faq"
+                      className="mobile-nav-subitem"
+                      onClick={toggleMenu}
+                    >
+                      FAQ
+                    </Link>
+                  </div>
+                )}
+              </div>
 
               {/* Mobile Auth Links with Loading State */}
               <MobileUserSection />
 
               {/* Mobile Cart Button */}
-              <button
+              {/* <button
                 onClick={() => {
-                  trackEvent('cart_opened', { item_count: cart.itemCount });
+                  trackEvent("cart_opened", { item_count: cart.itemCount });
                   setIsCartOpen(true);
                   toggleMenu();
                 }}
@@ -1233,20 +1245,20 @@ export default function NavBar() {
               >
                 <ShoppingCart size={16} className="mr-2 text-gray-400" />
                 Cart ({cart.itemCount})
-              </button>
+              </button> */}
 
               {/* Mobile Wishlist Button */}
-              <Link
+              {/* <Link
                 href="/dashboard/wishlist"
                 className="mobile-nav-item flex items-center"
                 onClick={toggleMenu}
               >
                 <Heart size={16} className="mr-2 text-gray-400" />
                 Wishlist ({wishlist.itemCount})
-              </Link>
+              </Link> */}
 
               {/* Mobile Lead Magnet Link */}
-              <div className="border-t border-gray-100 pt-6">
+              {/* <div className="border-t border-gray-100 pt-6">
                 <Link
                   href="/launch"
                   className="mobile-nav-subitem flex items-center"
@@ -1255,7 +1267,7 @@ export default function NavBar() {
                   <Shield size={16} className="mr-2 text-gray-400" />
                   Lead Magnet
                 </Link>
-              </div>
+              </div> */}
             </div>
           </div>
         )}
