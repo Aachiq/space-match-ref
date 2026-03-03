@@ -1179,14 +1179,10 @@ export default function NavBar() {
                 />
               </div>
 
-              <Link
-                href="/"
-                className="mobile-nav-item"
-                onClick={toggleMenu}
-              >
+              <Link href="#" className="mobile-nav-item" onClick={toggleMenu}>
                 Shop
               </Link>
-              
+
               <Link
                 href="/virtual-stores"
                 className="mobile-nav-item"
@@ -1211,7 +1207,11 @@ export default function NavBar() {
                 Smart AI Design
               </Link>
 
-              <Link href="/" className="mobile-nav-item" onClick={toggleMenu}>
+              <Link
+                href="/designers"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
                 Pro Space
               </Link>
 
