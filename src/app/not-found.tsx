@@ -26,11 +26,11 @@ export default function NotFound() {
         >
           <Link href="/" className="inline-block">
             <Image
-              src="/spacematch.png"
-              width={500}
-              height={500}
-              alt="Marahb"
-              className="h-20 md:h-24 w-auto mx-auto object-contain"
+              src="/spacematch-logo.png"
+              width={1640}
+              height={664}
+              alt="SpaceMatch"
+              className="h-16 md:h-20 w-auto mx-auto object-contain"
             />
           </Link>
         </FramerMotion>

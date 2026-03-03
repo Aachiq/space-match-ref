@@ -4,6 +4,8 @@
 Marahb is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-03-03: Logo replaced with new wide-format image (`spacematch-logo.png`, 1640x664) across all 8 occurrences (NavBar, Footer, SignIn, SignUp, ResetPassword, ForgetPassword, 404 page, order invoice)
+- 2026-03-03: Favicon configured via `icons.icon` metadata in layout.tsx pointing to `/favicon.png`
 - 2026-03-02: Company Profile page added at `/dashboard/company-profile`
   - Role-gated for admin/manager only (redirects others to /dashboard)
   - Three card sections: Company Overview (inline edit, logo upload), Branding Settings (color pickers, favicon upload, email signature), Team Management (CRUD with role selector)

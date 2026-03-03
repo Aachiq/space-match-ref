@@ -220,7 +220,7 @@ export default function page() {
       <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 20px; background: white; color: #333;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #000;">
           <div>
-            <img src="/spacematch.png" alt="Logo" style="height: 60px; margin-bottom: 15px;" />
+            <img src="/spacematch-logo.png" alt="Logo" style="height: 60px; margin-bottom: 15px;" />
             <p style="margin: 5px 0; color: #666; font-size: 14px;">Dubai, United Arab Emirates</p>
             <p style="margin: 5px 0; color: #666; font-size: 14px;">contact@marahb.ae</p>
             <p style="margin: 5px 0; color: #666; font-size: 14px;">+971 55 274 2424</p>

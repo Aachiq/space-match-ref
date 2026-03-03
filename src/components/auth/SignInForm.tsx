@@ -127,11 +127,11 @@ export default function SignInForm() {
         >
           <Link href="/" className="inline-block mb-8">
             <Image
-              width={500}
-              height={500}
-              src="/spacematch.png"
-              alt="Marahb"
-              className="h-20 md:h-24 w-auto object-contain mx-auto"
+              width={1640}
+              height={664}
+              src="/spacematch-logo.png"
+              alt="SpaceMatch"
+              className="h-16 md:h-20 w-auto object-contain mx-auto"
             />
           </Link>
           <h2 className="font-didot text-3xl text-gray-900 mb-2">
