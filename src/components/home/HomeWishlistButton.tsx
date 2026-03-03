@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { trackEvent } from "@/lib/analytics";
 import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";
@@ -122,12 +123,15 @@ export default function HomeWishlistButton({ product }: HomeWishlistButtonProps)
         </svg>
       </button>
 
-      <WishlistAuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={handleAuthSuccess}
-        itemName={product.name}
-      />
+      {showAuthModal && createPortal(
+        <WishlistAuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          onSuccess={handleAuthSuccess}
+          itemName={product.name}
+        />,
+        document.body
+      )}
     </>
   );
 }
