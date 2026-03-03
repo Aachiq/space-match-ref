@@ -589,6 +589,14 @@ export default function NavBar() {
     setHoverTimeout(timeout);
   };
 
+  const closeDropdown = () => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+    setActiveCategory(null);
+  };
+
   const handleSignOut = async () => {
     try {
       setIsSigningOut(true);
@@ -833,6 +841,7 @@ export default function NavBar() {
                                 activeFurnitureTab as keyof typeof roomTabs
                               ].shopAllLink
                             }
+                            onClick={closeDropdown}
                             className="text-sm text-gray-600 hover:text-black transition-colors underline"
                           >
                             Shop All
@@ -847,6 +856,7 @@ export default function NavBar() {
                               <Link
                                 key={name}
                                 href={link}
+                                onClick={closeDropdown}
                                 className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
                               >
                                 {name}
@@ -861,6 +871,7 @@ export default function NavBar() {
                                   activeFurnitureTab as keyof typeof roomTabs
                                 ].suggestedSubCategories[0].link
                               }`}
+                              onClick={closeDropdown}
                               className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
                             >
                               <Image
@@ -1168,6 +1179,14 @@ export default function NavBar() {
                 />
               </div>
 
+              <Link
+                href="/"
+                className="mobile-nav-item"
+                onClick={toggleMenu}
+              >
+                Shop
+              </Link>
+              
               <Link
                 href="/virtual-stores"
                 className="mobile-nav-item"
