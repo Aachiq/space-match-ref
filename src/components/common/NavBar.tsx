@@ -784,7 +784,7 @@ export default function NavBar() {
                   </div>
                   {activeCategory === "furniture" && (
                     <div
-                      className="absolute -left-40 mt-10 w-[1500px] bg-white shadow-lg border border-gray-100 z-50"
+                      className="fixed left-0 mt-10 w-screen bg-white shadow-lg border border-gray-100 z-50"
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
                     >
