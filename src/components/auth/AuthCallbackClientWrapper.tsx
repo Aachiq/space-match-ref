@@ -2,6 +2,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trackEvent, identifyUser } from "@/lib/analytics";
 
 export default function AuthCallbackClientWrapper() {
 
@@ -49,8 +50,10 @@ export default function AuthCallbackClientWrapper() {
 
           
 
-          // Force auth context to refresh
           await checkAuth();
+
+          trackEvent('user_signed_in', { method: 'google' });
+          identifyUser(userId);
 
           setStatus('success');
           setMessage('Authentication successful! Redirecting...');

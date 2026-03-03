@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation";
 import { kebab } from "@/utils/helpers";
 import Image from "next/image";
 import { getNotificationsService } from "@/services/notification.service";
+import { trackEvent, resetUser } from "@/lib/analytics";
 
 interface Notification {
   id: string;
@@ -466,9 +467,10 @@ export default function NavBar() {
       );
 
       if (response.ok) {
+        trackEvent('notification_opened', { notification_id: id });
         setNotifications((prev) => prev.filter((n) => n.id !== id));
         setUnreadNotifications((prev) => prev - 1);
-        return true; // Return success status
+        return true;
       } else {
         console.error(
           "Error marking as read - Response not OK:",
@@ -498,6 +500,7 @@ export default function NavBar() {
       );
 
       if (response.ok) {
+        trackEvent('notifications_all_read', { count: notifications.length });
         setNotifications([]);
         setUnreadNotifications(0);
       } else {
@@ -591,7 +594,8 @@ export default function NavBar() {
       setIsSigningOut(true);
       const res = await signOut();
 
-      // redirect to signin
+      trackEvent('user_signed_out');
+      resetUser();
       // @ts-ignore
       if (res?.ok) {
         routerClient.push("/signin");
@@ -754,7 +758,7 @@ export default function NavBar() {
 
               {/* Logo */}
               <div className="flex-1 lg:flex-none lg:mr-8">
-                <Link href="/" className="flex justify-center lg:justify-start">
+                <Link href="/" onClick={() => trackEvent('logo_clicked', { location: 'header' })} className="flex justify-center lg:justify-start">
                   <Image
                     width={1640}
                     height={664}
@@ -908,23 +912,26 @@ export default function NavBar() {
 
                 <Link
                   href="/virtual-stores"
+                  onClick={() => trackEvent('nav_link_clicked', { link_text: 'Virtual Stores', link_url: '/virtual-stores' })}
                   className="nav-link-minimal text-nowrap"
                 >
                   Virtual Stores
                 </Link>
 
-                <Link href="/designers" className="nav-link-minimal">
+                <Link href="/designers" onClick={() => trackEvent('nav_link_clicked', { link_text: 'Custom Projects', link_url: '/designers' })} className="nav-link-minimal">
                   Custom Projects
                 </Link>
 
                 <Link
                   href="/designer-room-styles"
+                  onClick={() => trackEvent('nav_link_clicked', { link_text: 'Smart AI Design', link_url: '/designer-room-styles' })}
                   className="nav-link-minimal flex items-center"
                 >
                   Smart AI Design
                 </Link>
                 <Link
                   href="/designer-room-styles"
+                  onClick={() => trackEvent('nav_link_clicked', { link_text: 'Pro Space', link_url: '/designer-room-styles' })}
                   className="nav-link-minimal flex items-center"
                 >
                   Pro Space
@@ -1096,7 +1103,7 @@ export default function NavBar() {
                 )}
 
                 <button
-                  onClick={() => setIsCartOpen(true)}
+                  onClick={() => { trackEvent('cart_opened', { item_count: cart.itemCount }); setIsCartOpen(true); }}
                   className="icon-button-minimal relative"
                 >
                   <ShoppingCart size={18} />
@@ -1218,6 +1225,7 @@ export default function NavBar() {
               {/* Mobile Cart Button */}
               <button
                 onClick={() => {
+                  trackEvent('cart_opened', { item_count: cart.itemCount });
                   setIsCartOpen(true);
                   toggleMenu();
                 }}

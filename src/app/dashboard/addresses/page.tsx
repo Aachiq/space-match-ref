@@ -5,6 +5,7 @@ import { AlertCircle, Building, CreditCard, Edit, Heart, HelpCircle, Home, MapPi
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function page() {
   const navigate = useRouter();
@@ -136,7 +137,6 @@ export default function page() {
 
     try {
       if (editingAddress) {
-        // Update existing address
         const updatedAddress = await addressService.updateAddress({
           ...formData,
           id: editingAddress.id
@@ -145,8 +145,8 @@ export default function page() {
           addr.id === updatedAddress.id ? updatedAddress : addr
         ));
       } else {
-        // Create new address
         const newAddress = await addressService.createAddress(formData);
+        trackEvent('address_added');
         setAddresses(prev => [...prev, newAddress]);
       }
       resetForm();
@@ -165,6 +165,7 @@ export default function page() {
 
     try {
       await addressService.deleteAddress(id);
+      trackEvent('address_deleted');
       setAddresses(prev => prev.filter(addr => addr.id !== id));
     } catch (err: any) {
       console.error('Error deleting address:', err);
@@ -174,6 +175,7 @@ export default function page() {
 
   const handleSetDefault = async (id: string) => {
     try {
+      trackEvent('address_set_default');
       const updatedAddress = await addressService.setDefaultAddress(id);
       setAddresses(prev => prev.map(addr => ({
         ...addr,

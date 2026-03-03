@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
+import { trackEvent, identifyUser } from "@/lib/analytics";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -79,10 +80,15 @@ export default function SignInForm() {
 
       // Simplified success check - just check if success is true and no error
       if (result?.success === true && !result?.error) {
+        trackEvent('user_signed_in', { method: 'email' });
+        if (result?.user?.id) {
+          identifyUser(result.user.id, { email: formData.email });
+        }
         const redirectTo = searchParams.get('redirect_to') || '/dashboard';
         navigate.push(redirectTo);
       } else {
         const errorMessage = result?.error || "Sign in failed - unknown error";
+        trackEvent('user_sign_in_failed', { error_message: errorMessage });
         console.error(" Sign in failed:", errorMessage);
         setError(errorMessage);
       }

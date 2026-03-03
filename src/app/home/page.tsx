@@ -8,7 +8,7 @@ import { getAllProductsService } from "@/services/product.service";
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Furniture | Marahb",
+    "Furniture | SpaceMatch",
     "Discover our curated selection of premium furniture pieces, each designed to transform your space into a sanctuary of style and comfort.",
     "/home",
   );
@@ -17,7 +17,6 @@ export async function generateMetadata() {
 export const revalidate = 60; // ISR: regenerate page every 60 seconds
 
 export default async function page() {
-
   const productsListResult = await getAllProductsService();
   return (
     <div className="min-h-screen bg-gray-50">
@@ -34,8 +33,9 @@ export default async function page() {
               Furniture Collections
             </h1>
             <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              Discover our curated selection of premium furniture pieces, each designed to transform
-              your space into a sanctuary of style and comfort.
+              Discover our curated selection of premium furniture pieces, each
+              designed to transform your space into a sanctuary of style and
+              comfort.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <div className="flex items-center text-gray-600">
@@ -44,7 +44,9 @@ export default async function page() {
               </div>
               <div className="hidden sm:block w-1 h-1 bg-gray-400 rounded-full" />
               <div className="text-gray-600">
-                <span className="font-medium">{roomTypes.length}+ Categories</span>
+                <span className="font-medium">
+                  {roomTypes.length}+ Categories
+                </span>
               </div>
               <div className="hidden sm:block w-1 h-1 bg-gray-400 rounded-full" />
               <div className="text-gray-600">
@@ -64,20 +66,22 @@ export default async function page() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="font-serif text-3xl md:text-4xl mb-4">Shop by Category</h2>
+            <h2 className="font-serif text-3xl md:text-4xl mb-4">
+              Shop by Category
+            </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Discover our carefully curated collections designed for every space in your home
+              Discover our carefully curated collections designed for every
+              space in your home
             </p>
           </FramerMotion>
 
           {/* call swiper component */}
-          <RoomTypeSwiper/>
+          <RoomTypeSwiper />
         </div>
       </section>
 
       {/* Call Client Wrapper */}
       <HomeWrapper initialProductsList={productsListResult?.data || []} />
     </div>
-
-  )
+  );
 }

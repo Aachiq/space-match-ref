@@ -37,3 +37,9 @@ externalPort = 80
 deploymentTarget = "autoscale"
 run = ["npm", "run", "start"]
 build = ["npm", "run", "build"]
+
+[userenv]
+
+[userenv.shared]
+NEXT_PUBLIC_POSTHOG_KEY = "phc_ezNMj33gt9rThCjf6bQgLEw3TJaNY9wN7xc3x6pLHxn"
+NEXT_PUBLIC_POSTHOG_HOST = "https://us.i.posthog.com"

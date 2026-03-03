@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
+import { trackEvent } from "@/lib/analytics";
 // import html2pdf from 'html2pdf.js';
 
 
@@ -142,6 +143,7 @@ export default function page() {
 
       if (response.ok) {
         const data = await response.json();
+        trackEvent('order_details_viewed', { order_id: referenceNumber });
         setSelectedOrderDetails(data.order);
         setShowOrderDetails(true);
       } else {
@@ -445,6 +447,7 @@ export default function page() {
           setShowOrderDetails(false);
         }
 
+        trackEvent('order_cancelled', { order_id: orderToCancel.reference_number });
         toast.success('Order cancelled successfully! Refund will be processed shortly.', {
           duration: 5000,
           position: 'top-center',

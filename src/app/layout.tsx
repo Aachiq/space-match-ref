@@ -7,6 +7,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { WishlistProvider } from "@/contexts/WishlistContext";
 import { LayoutGuard } from "@/components/common/LayoutGuard";
+import PostHogProvider from "@/components/providers/PostHogProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,23 +43,25 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
       >
-        <AuthProvider>
-          <CartProvider>
-            <WishlistProvider>
-              <div className="min-h-screen bg-white flex flex-col ">
-                <LayoutGuard>
-                  <NavBar />
-                </LayoutGuard>
-                <main className="flex-1">
-                  {children}
-                </main>
-                 <LayoutGuard>
-                  <Footer />
-                </LayoutGuard>
-              </div>
-            </WishlistProvider>
-          </CartProvider>
-        </AuthProvider>
+        <PostHogProvider>
+          <AuthProvider>
+            <CartProvider>
+              <WishlistProvider>
+                <div className="min-h-screen bg-white flex flex-col ">
+                  <LayoutGuard>
+                    <NavBar />
+                  </LayoutGuard>
+                  <main className="flex-1">
+                    {children}
+                  </main>
+                  <LayoutGuard>
+                    <Footer />
+                  </LayoutGuard>
+                </div>
+              </WishlistProvider>
+            </CartProvider>
+          </AuthProvider>
+        </PostHogProvider>
       </body>
     </html>
   );

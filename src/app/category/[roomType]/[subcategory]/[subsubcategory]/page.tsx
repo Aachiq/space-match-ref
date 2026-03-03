@@ -1,6 +1,13 @@
-import { getProductsBySubSubCategory, RoomType } from "@/services/product.service";
+import {
+  getProductsBySubSubCategory,
+  RoomType,
+} from "@/services/product.service";
 import { Suspense } from "react";
-import { getRoomTypeBySubCategory, kebab, SubCatWithSubSubCategoriesArray } from "@/utils/helpers";
+import {
+  getRoomTypeBySubCategory,
+  kebab,
+  SubCatWithSubSubCategoriesArray,
+} from "@/utils/helpers";
 import CategoryContent from "@/components/category/CategoryContent";
 import { generatePageMetadata } from "@/utils/seo";
 
@@ -9,7 +16,7 @@ interface ISubSubCategoryParams {
     roomType: RoomType;
     subcategory: string;
     subsubcategory: string;
-  }>
+  }>;
 }
 
 export async function generateMetadata({ params }: ISubSubCategoryParams) {
@@ -18,39 +25,41 @@ export async function generateMetadata({ params }: ISubSubCategoryParams) {
   const url = `/category/${roomType}/${subcategory}/${subsubcategory}`;
 
   return generatePageMetadata(
-    `${subcategory} Category | Marahb`,
+    `${subcategory} Category | SpaceMatch`,
     "Explore our curated collection of exceptional furniture and home decor pieces, handpicked for their outstanding design and quality craftsmanship.",
     `${url}`,
   );
 }
 
-
 export async function generateStaticParams() {
-
-  return SubCatWithSubSubCategoriesArray.flatMap(item => {
-    const roomType = getRoomTypeBySubCategory(item.subCategory) || 'living-room';
+  return SubCatWithSubSubCategoriesArray.flatMap((item) => {
+    const roomType =
+      getRoomTypeBySubCategory(item.subCategory) || "living-room";
 
     // return the mapped array for flatMap
-    return item.subSubCategories.map(subSubItem => ({
+    return item.subSubCategories.map((subSubItem) => ({
       subcategory: kebab(item.subCategory),
       subsubcategory: kebab(subSubItem),
-      roomType
-    })
-    )
-  })
+      roomType,
+    }));
+  });
 }
 
 export default async function page({ params }: ISubSubCategoryParams) {
   const { roomType, subcategory, subsubcategory } = await params;
 
   // fetch initial data by subCategory as ssr
-  const productsBySubSubCategory = await getProductsBySubSubCategory(roomType, subcategory, subsubcategory);
-  
+  const productsBySubSubCategory = await getProductsBySubSubCategory(
+    roomType,
+    subcategory,
+    subsubcategory,
+  );
+
   return (
     <>
       <Suspense fallback={<div>Loading...</div>}>
         <CategoryContent productsByCategory={productsBySubSubCategory.data} />
       </Suspense>
     </>
-  )
+  );
 }

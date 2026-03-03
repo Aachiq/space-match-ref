@@ -7,9 +7,8 @@ import TermsRelatedPolicies from "@/components/terms/TermsRelatedPolicies";
 import { generatePageMetadata } from "@/utils/seo";
 
 export async function generateMetadata() {
-
   return generatePageMetadata(
-    "Terms Of Service | Marahb",
+    "Terms Of Service | SpaceMatch",
     "Review the Terms of Service for vendors on the Marahb platform, outlining the rules and guidelines for using our services, including product listings, orders, payments, delivery, compliance, and more.",
     "/terms-of-services",
   );
@@ -28,17 +27,17 @@ const termsContentTable = [
   { id: "liability", name: "Product Liability" },
   { id: "warranties", name: "Warranties" },
   { id: "termination", name: "Termination" },
-  { id: "governing-law", name: "Governing Law" }
-]
+  { id: "governing-law", name: "Governing Law" },
+];
 
 export default function page() {
   return (
     <div className="bg-white">
       {/* Hero Section */}
       <HeroSection
-        title='Terms and Conditions'
-        description='Please read these terms carefully before using the Marahb platform. By accessing our services, you agree to be bound by these terms.'
-        updatedAt='Last Updated: January 1, 2025'
+        title="Terms and Conditions"
+        description="Please read these terms carefully before using the Marahb platform. By accessing our services, you agree to be bound by these terms."
+        updatedAt="Last Updated: January 1, 2025"
       />
 
       {/* Content */}
@@ -46,19 +45,19 @@ export default function page() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Table of Contents */}
-            <ContentTableSummary contents={termsContentTable}/>
+            <ContentTableSummary contents={termsContentTable} />
 
             {/* Main Content */}
-            <MainTerms/>
+            <MainTerms />
           </div>
         </div>
       </section>
 
       {/* Key Points */}
-      <TermsKeyPoints/>
+      <TermsKeyPoints />
 
       {/* Related Policies */}
-      <TermsRelatedPolicies/>
+      <TermsRelatedPolicies />
     </div>
-  )
+  );
 }

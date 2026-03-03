@@ -1,5 +1,6 @@
 "use client"
 import { useState } from 'react';
+import { trackEvent } from "@/lib/analytics";
 
 interface GoogleSignInProps {
   onSuccess?: () => void;
@@ -18,6 +19,7 @@ const GoogleSignIn: React.FC<GoogleSignInProps> = ({
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
+    trackEvent('google_sign_in_clicked', { variant });
     
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/google`, {

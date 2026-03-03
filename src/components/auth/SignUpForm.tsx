@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from 'framer-motion';
 import Image from "next/image";
+import { trackEvent, identifyUser } from "@/lib/analytics";
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -56,15 +57,18 @@ export default function SignUpForm() {
       });
 
       if (result.error) {
+        trackEvent('user_sign_up_failed', { error_message: result.error });
         setError(result.error);
       } else {
-        // 1. send the Brevo email
+        trackEvent('user_signed_up', { method: 'email' });
+        if (result?.user?.id) {
+          identifyUser(result.user.id, { email: formData.email, first_name: formData.firstName, last_name: formData.lastName });
+        }
         await sendAccountCreationEmail({
           email: formData.email,
           firstName: formData.firstName,
         });
-        // Redirect to dashboard after successful signup
-       navigate.push('/dashboard');
+        navigate.push('/dashboard');
       }
     } catch (err: any) {
       // 1.  let us SEE the error

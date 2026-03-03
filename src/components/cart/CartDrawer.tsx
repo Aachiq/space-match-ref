@@ -21,6 +21,7 @@ import { designerRoomStyles } from "../../data/roomStyles";
 import { designerProjects } from "../../data/designerProjects";
 import { featuredProducts } from "../../data/products";
 import { useRouter } from "next/navigation";
+import { trackEvent } from "@/lib/analytics";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -75,9 +76,9 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
       return;
     }
 
-    // If authenticated, proceed directly to checkout
+    trackEvent('checkout_started', { item_count: cart.items.length, cart_total: cart.total });
     setIsCheckingOut(true);
-    onClose(); // Close the drawer
+    onClose();
     routerClient.push("/checkout");
     setIsCheckingOut(false);
   };

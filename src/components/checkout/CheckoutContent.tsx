@@ -13,6 +13,7 @@ import { ArrowLeft, CheckCircle, ChevronDown, Edit, MapPin, Shield, Truck } from
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 
 export default function CheckoutContent() {
@@ -71,7 +72,12 @@ export default function CheckoutContent() {
     billingAddressSame: true
   });
 
-  // Check authentication on component mount
+  useEffect(() => {
+    if (isAuthenticated && cart.items.length > 0) {
+      trackEvent('checkout_started', { item_count: cart.items.length, cart_total: cart.total });
+    }
+  }, []);
+
   useEffect(() => {
     if (!loading && !isAuthenticated) {
       setShowAuthModal(true);

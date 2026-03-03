@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { X, Lock, Shield, CreditCard } from 'lucide-react';
 import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
+import { trackEvent } from '@/lib/analytics';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -106,7 +107,7 @@ const AddCardForm: React.FC<AddCardFormProps> = ({ onSuccess, onCancel }) => {
                 }
 
                 const result = await saveResponse.json();
-                console.log('✅ Card added successfully:', result);
+                trackEvent('payment_method_added');
                 onSuccess();
             }
         } catch (err: any) {

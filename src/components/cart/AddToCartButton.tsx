@@ -7,6 +7,7 @@ import { useCart } from '../../contexts/CartContext';
 import { Color } from '../../types';
 import WishlistButton from './WishlistButton';
 import { TransformedProduct } from '@/types/product.types';
+import { trackEvent } from '@/lib/analytics';
 
 interface AddToCartButtonProps {
   product: TransformedProduct;
@@ -78,6 +79,13 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
         addToCart(cartItem);
       }
 
+      trackEvent('product_added_to_cart', {
+        product_id: product.id,
+        product_name: product.name,
+        price: product.price,
+        quantity,
+        category: product.category,
+      });
       setTempAddedState(true);
       onAddToCart?.();
 
@@ -96,8 +104,14 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
     if (!cartItem) return;
     
     if (newQuantity <= 0) {
+      trackEvent('product_removed_from_cart', { product_id: product.id, product_name: product.name });
       removeFromCart(cartItem.id);
     } else {
+      trackEvent('cart_quantity_updated', {
+        product_id: product.id,
+        quantity: newQuantity,
+        direction: newQuantity > cartQuantity ? 'increase' : 'decrease',
+      });
       updateQuantity(cartItem.id, newQuantity);
     }
     

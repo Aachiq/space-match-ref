@@ -5,7 +5,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 
 export async function generateMetadata() {
     return generatePageMetadata(
-        "About | Marahb",
+        "About | SpaceMatch",
         "Curating the finest furniture designs from around the world, bringing elegance and sophistication to your home.",
         "/about",
     );

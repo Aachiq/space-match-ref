@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { API_BACKEND } from "@/utils/constants";
 import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function NewsletterBar() {
   const [email, setEmail] = useState("");
@@ -31,6 +32,7 @@ export default function NewsletterBar() {
       });
       const data = await response.json();
       if (data.success) {
+        trackEvent('newsletter_subscribed');
         setStatus("success");
         setMessage(data.message || "Successfully subscribed!");
         setEmail("");
@@ -38,6 +40,7 @@ export default function NewsletterBar() {
         throw new Error(data.error || "Subscription failed");
       }
     } catch (error) {
+      trackEvent('newsletter_subscription_failed', { error_message: error instanceof Error ? error.message : 'Unknown error' });
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
     }

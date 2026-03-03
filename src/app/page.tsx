@@ -8,6 +8,7 @@ import NewsletterBar from "@/components/home/NewsletterBar";
 import CategoriesSlider from "@/components/home/CategoriesSlider";
 import { roomTypes } from "@/data";
 import ShopWithUs from "@/components/home/ShopWithUs";
+import HeroShopNowLink from "@/components/home/HeroShopNowLink";
 
 export async function generateMetadata() {
   return generatePageMetadata(
@@ -32,12 +33,7 @@ export default function RootPage() {
         />
         <div className="absolute inset-0 bg-black/40" />
         <div className="absolute inset-0 flex items-end justify-center pb-[18vh]">
-          <Link
-            href="/category/all"
-            className="border border-[#d6ac60] text-white px-10 py-4 text-sm font-medium uppercase tracking-[0.2em] hover:bg-[#d6ac60] hover:text-gray-900 transition-all duration-300"
-          >
-            Shop Now
-          </Link>
+          <HeroShopNowLink />
         </div>
       </section>
 

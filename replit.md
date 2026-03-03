@@ -4,6 +4,11 @@
 Marahb is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-03-03: PostHog analytics fully integrated with session recording and comprehensive event tracking
+  - Core: `src/lib/posthog.ts` (singleton init), `src/lib/analytics.ts` (trackEvent/identifyUser/resetUser), `src/components/providers/PostHogProvider.tsx`, `src/components/providers/PostHogPageView.tsx`
+  - Env vars: `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`
+  - Events tracked: $pageview (auto), auth (sign_in/up/out, google, password reset), e-commerce (product_viewed/added_to_cart/removed/wishlist/color/image), checkout (started/form_submitted/payment_succeeded/failed), search & filters (product_searched, filter_applied/cleared), CTA (hero_shop_now_clicked, newsletter_subscribed, contact_form_submitted, booking_requested, virtual_store_viewed), navigation (nav_link_clicked, logo_clicked, footer_link_clicked, cart_opened), notifications (notification_opened, notifications_all_read), dashboard (order_details_viewed, order_cancelled, address_added/deleted/set_default, payment_method_added/deleted, profile_updated)
+  - New components: `src/components/home/HeroShopNowLink.tsx`, `src/components/virtual-stores/VirtualStoreTracker.tsx`
 - 2026-03-03: Logo replaced with new wide-format image (`spacematch-logo.png`, 1640x664) across all 8 occurrences (NavBar, Footer, SignIn, SignUp, ResetPassword, ForgetPassword, 404 page, order invoice)
 - 2026-03-03: Favicon configured via `icons.icon` metadata in layout.tsx pointing to `/favicon.png`
 - 2026-03-02: Company Profile page added at `/dashboard/company-profile`

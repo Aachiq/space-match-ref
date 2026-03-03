@@ -11,6 +11,7 @@ import {
 } from '@stripe/react-stripe-js';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 
 const CARD_ELEMENT_OPTIONS = {
     style: {
@@ -89,6 +90,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
 
         if (!stripe || !elements || !isAuthenticated || isProcessing) return;
 
+        trackEvent('checkout_form_submitted', { payment_method: selectedSavedCard ? 'saved_card' : 'new_card', amount });
         setIsProcessing(true);
         setStatus('');
 
@@ -143,9 +145,9 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                     setStatus(` ${confirmResult.error.message}`);
                     setIsProcessing(false);
                 } else if (confirmResult.paymentIntent.status === 'succeeded') {
+                    trackEvent('payment_succeeded', { amount });
                     setStatus('Payment succeeded!');
                     
-                    // NEW: Save payment method to database if requested
                     if (useNewCard && saveCard && data.paymentMethod) {
                         await savePaymentMethodToDatabase(data.paymentMethod);
                     }
@@ -153,11 +155,13 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                     setTimeout(() => {
                         onPaySubmit();
                     }, 500);
+                } else {
+                    trackEvent('payment_failed', { error_message: confirmResult.error?.message });
                 }
             } else if (data.success) {
+                trackEvent('payment_succeeded', { amount });
                 setStatus(' Payment succeeded!');
                 
-                // NEW: Save payment method to database if requested
                 if (useNewCard && saveCard && data.paymentMethod) {
                     await savePaymentMethodToDatabase(data.paymentMethod);
                 }
@@ -166,10 +170,12 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                     onPaySubmit();
                 }, 500);
             } else {
+                trackEvent('payment_failed', { error_message: data.error });
                 setStatus(` ${data.error}`);
                 setIsProcessing(false);
             }
         } catch (error: any) {
+            trackEvent('payment_failed', { error_message: error.message || 'Payment failed' });
             console.error('Payment error:', error);
             setStatus(` ${error.message || 'Payment failed'}`);
             setIsProcessing(false);
@@ -189,7 +195,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                 cardholder_name: name,
                 is_default: savedCards.length === 0,
             });
-            console.log('💾 Payment method saved to database');
+            trackEvent('payment_method_added');
         } catch (error) {
             console.error('Failed to save payment method to database:', error);
         }

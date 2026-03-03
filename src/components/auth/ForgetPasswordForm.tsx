@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ForgetPasswordForm() {
     const [formData, setFormData] = useState({
@@ -37,6 +38,7 @@ export default function ForgetPasswordForm() {
             const result = await response.json();
 
             if (response.ok && result?.success === true && !result?.error) {
+                trackEvent('password_reset_requested');
                 setSuccess("A password reset link has been sent to your email. Please check your inbox.");
                 setTimeout(() => navigate.push("/reset-password"), 2000);
 

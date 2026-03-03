@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle, Loader2, Sparkles } from "lucide-react";
 import FramerMotion from "../common/FramerMotion";
 import { useState } from "react";
 import { API_BACKEND } from "@/utils/constants";
+import { trackEvent } from "@/lib/analytics";
 
 export default function NewsLetter() {
 
@@ -42,20 +43,15 @@ export default function NewsLetter() {
             const data = await response.json();
 
             if (data.success) {
+                trackEvent('newsletter_subscribed');
                 setNewsletterStatus('success');
                 setNewsletterMessage(data.message || 'Successfully subscribed! Check your email for a welcome message.');
                 setEmail('');
-
-                // Track successful subscription (optional analytics)
-                if (typeof window !== 'undefined' && (window as any).gtag) {
-                    (window as any).gtag('event', 'sign_up', {
-                        method: 'newsletter'
-                    });
-                }
             } else {
                 throw new Error(data.error || 'Subscription failed');
             }
         } catch (error) {
+            trackEvent('newsletter_subscription_failed', { error_message: error instanceof Error ? error.message : 'Unknown error' });
             console.error('Newsletter subscription error:', error);
             setNewsletterStatus('error');
             setNewsletterMessage(error instanceof Error ? error.message : 'Something went wrong. Please try again.');

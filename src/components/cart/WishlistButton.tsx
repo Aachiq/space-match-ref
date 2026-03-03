@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { useWishlist } from '../../contexts/WishlistContext';
+import { trackEvent } from '@/lib/analytics';
 
 interface WishlistButtonProps {
   item: {
@@ -122,6 +123,11 @@ const WishlistButton: React.FC<WishlistButtonProps> = ({
         addToWishlist(wishlistItem);
       }
 
+      if (inWishlist) {
+        trackEvent('product_removed_from_wishlist', { product_id: itemId, product_name: item.name });
+      } else {
+        trackEvent('product_added_to_wishlist', { product_id: itemId, product_name: item.name, price: item.price });
+      }
       onToggle?.(!inWishlist);
     } catch (error) {
       console.error('Error toggling wishlist:', error);

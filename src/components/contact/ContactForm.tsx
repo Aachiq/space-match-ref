@@ -3,6 +3,7 @@ import FramerMotion from "../common/FramerMotion";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sendContactFormEmail } from "@/services/email";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ContactForm() {
     const pathname = usePathname();
@@ -68,6 +69,7 @@ export default function ContactForm() {
                 message: formData.message,
             });
 
+            trackEvent('contact_form_submitted');
             setSuccess(true);
             setFormData({
                 firstName: '',

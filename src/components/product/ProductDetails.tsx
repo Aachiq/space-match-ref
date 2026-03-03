@@ -4,12 +4,13 @@ import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { ChevronRight, Heart, RotateCcw, Shield, Truck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from 'framer-motion';
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";
 import { TransformedProduct } from "@/types/product.types";
 import { kebab } from "@/utils/helpers";
+import { trackEvent } from "@/lib/analytics";
 
 // here Product to be passed as Props
 interface IProductDetailsProps{
@@ -42,6 +43,18 @@ export default function ProductDetails({
   const { cart } = useCart();
   const [showWishlistAuthModal, setShowWishlistAuthModal] = useState(false);
   const [pendingWishlistItem, setPendingWishlistItem] = useState<any>(null);
+
+  useEffect(() => {
+    if (product) {
+      trackEvent('product_viewed', {
+        product_id: product.id,
+        product_name: product.name,
+        category: product.category,
+        price: product.price,
+        brand: product.designer,
+      });
+    }
+  }, [product?.id]);
 
   const cartItem = cart.items.find(item =>
     item.type === 'product' &&
@@ -166,6 +179,7 @@ export default function ProductDetails({
   };
 
   const handleImageSelect = (index: number) => {
+    trackEvent('product_image_viewed', { product_id: product.id, image_index: index });
     setSelectedImage(index);
   };
 
@@ -379,7 +393,7 @@ export default function ProductDetails({
                   {product.colors.map((color, index) => (
                     <button
                       key={color.name + "-" + index}
-                      onClick={() => setSelectedColor(index)}
+                      onClick={() => { setSelectedColor(index); trackEvent('product_color_selected', { product_id: product.id, color: color.name }); }}
                       className={`w-8 h-8 rounded-full border-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all ${selectedColor === index
                         ? "border-black ring-2 ring-black ring-offset-2"
                         : "border-gray-200"

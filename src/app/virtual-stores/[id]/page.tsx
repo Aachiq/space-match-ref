@@ -4,6 +4,7 @@ import { getVirtualStoresByIdService, getVirtualStoresService } from "@/services
 import FramerMotion from "@/components/common/FramerMotion";
 import { generatePageMetadata } from "@/utils/seo";
 import { WEBSITE_URL } from "@/utils/constants";
+import VirtualStoreTracker from "@/components/virtual-stores/VirtualStoreTracker";
 
 interface IVirtualStoreItemParams {
   params: Promise<{ id: string }>
@@ -64,7 +65,7 @@ export default async function page({ params }: IVirtualStoreItemParams) {
 
   return (
     <div className="bg-primary-50">
-
+      <VirtualStoreTracker storeName={store.name} />
       <div className="bg-white border-b border-gray-200">
         <div className="container-custom py-6">
           <Link

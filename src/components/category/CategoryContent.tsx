@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import { getAvailableCategories, getAvailableSubcategoriesForCategoryPage, getProductByCatgeoryColorHex, kebab } from "@/utils/helpers";
 import { ROOM_TYPE_MAPPING, roomTabs, subcategoryToCategory, subSubcategoriesMap } from "@/data/home";
 import { ProductSkeleton } from "./ProductSkeleton";
+import { trackEvent } from "@/lib/analytics";
 
 interface ICategoryContentProps {
   productsByCategory?: Product[];
@@ -305,9 +306,10 @@ export default function CategoryContent({ productsByCategory }: ICategoryContent
 
   // Handle room type change
   const handleRoomTypeChange = (newRoomType: string) => {
+    trackEvent('filter_applied', { filter_type: 'room_type', filter_value: newRoomType });
     setSelectedRoomType(newRoomType);
     setSelectedSubcategory('all');
-    setCurrentPage(1); // Reset to first page
+    setCurrentPage(1);
 
     // Update URL
     navigate.push(`/category/${newRoomType}`);
@@ -380,12 +382,13 @@ export default function CategoryContent({ productsByCategory }: ICategoryContent
 
   // Handle more filters apply
   const handleApplyMoreFilters = () => {
+    trackEvent('filter_applied', { filter_type: 'advanced', colors: tempSelectedColors, sort: tempSortBy, category: tempSelectedCategory, subcategory: tempSelectedSubcategory });
     setSelectedColors(tempSelectedColors);
     setSortBy(tempSortBy);
     setSelectedCategory(tempSelectedCategory);
     setSelectedSubcategory(tempSelectedSubcategory);
     setSelectedSubSubcategory(tempSelectedSubSubcategory);
-    setCurrentPage(1); // Reset to first page
+    setCurrentPage(1);
 
     // Update URL based on subcategory and subsubcategory
     if (tempSelectedSubcategory === 'all') {
@@ -485,7 +488,10 @@ export default function CategoryContent({ productsByCategory }: ICategoryContent
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
-                    setCurrentPage(1); // Reset to page 1 when searching
+                    if (e.target.value.trim()) {
+                      trackEvent('product_searched', { query: e.target.value.trim() });
+                    }
+                    setCurrentPage(1);
                   }}
                   className="w-full px-4 py-2.5 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
                 />
@@ -524,8 +530,9 @@ export default function CategoryContent({ productsByCategory }: ICategoryContent
               <select
                 value={priceRange}
                 onChange={(e) => {
+                  trackEvent('filter_applied', { filter_type: 'price', filter_value: e.target.value });
                   setPriceRange(e.target.value);
-                  setCurrentPage(1); // Reset to page 1 when price changes
+                  setCurrentPage(1);
                 }}
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
               >
@@ -565,17 +572,16 @@ export default function CategoryContent({ productsByCategory }: ICategoryContent
             <div className="md:col-span-1">
               <button
                 onClick={() => {
+                  trackEvent('filter_cleared');
                   setSortBy("featured");
                   setPriceRange("all");
                   setSelectedColors([]);
                   setSearchQuery("");
-                  // setSelectedRoomType('all');
                   setSelectedCategory('all');
                   setSelectedSubcategory('all');
                   setSelectedSubSubcategory('all');
                   setCurrentPage(1);
                   navigate.push(`/category/${selectedRoomType}`);
-                  // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
                 }}
                 disabled={sortBy === "featured" && priceRange === "all" && selectedColors.length === 0 && !searchQuery.trim() && selectedRoomType === 'all' && selectedCategory === 'all' && selectedSubcategory === 'all' && selectedSubSubcategory === 'all'}
                 className={`w-full px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors ${

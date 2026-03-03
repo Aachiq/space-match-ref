@@ -5,6 +5,7 @@ import { AlertCircle, Building, CreditCard, Heart, HelpCircle, Home, MapPin, Mes
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function page() {
   const navigate = useRouter();
@@ -107,6 +108,7 @@ export default function page() {
 
     try {
       await paymentService.deletePaymentMethod(paymentId);
+      trackEvent('payment_method_deleted');
       setPaymentMethods(prev => prev.filter(pm => pm.id !== paymentId));
       
       // Show success message

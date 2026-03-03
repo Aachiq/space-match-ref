@@ -2,7 +2,6 @@ import ContentTableSummary from "@/components/common/ContentTableSummary";
 import HeroSection from "@/components/common/HeroSection";
 import MainPrivacy from "@/components/privacy/MainPrivacy";
 import PrivacyCommitment from "@/components/privacy/PrivacyCommitment";
-import PrivacyContentTable from "@/components/privacy/PrivacyContentTable";
 import RelatedPolicies from "@/components/privacy/RelatedPolicies";
 import { generatePageMetadata } from "@/utils/seo";
 

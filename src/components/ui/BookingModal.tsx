@@ -8,6 +8,7 @@ import {
   CheckCircle,
   Search,
 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 
 interface User {
@@ -321,6 +322,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
       }
 
       
+      trackEvent('booking_requested', { consultation_type: formData.consultationType || 'general', designer_id: formData.selectedDesignerId });
       setIsSubmitting(false);
       setIsSubmitted(true);
 

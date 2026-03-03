@@ -4,6 +4,7 @@ import { Building, Camera, CheckCircle, CreditCard, Heart, HelpCircle, Home, Map
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 interface UserProfile {
   business_name?: string;
@@ -263,7 +264,8 @@ export default function page() {
         dateOfBirth: profileData.dateOfBirth,
         profile_image_url: profileData.profile_image_url,
       });
-      setOriginalData(profileData); // Update original data after successful save
+      trackEvent('profile_updated');
+      setOriginalData(profileData);
       setHasUnsavedChanges(false);
       setSuccessMessage("Profile updated successfully!");
     } catch (error) {

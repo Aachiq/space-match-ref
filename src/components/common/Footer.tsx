@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Mail, Phone, Instagram, Facebook, Twitter, Youtube, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { trackEvent } from '@/lib/analytics';
 import Image from 'next/image';
 
 export default function Footer() {
@@ -109,7 +110,7 @@ export default function Footer() {
                 { href: "/category/toilet", label: "Toilet" },
               ].map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href} className="text-gray-600 hover:text-[#d6ac60] transition-colors text-sm">
+                  <Link href={href} onClick={() => trackEvent('footer_link_clicked', { link_text: label, link_url: href })} className="text-gray-600 hover:text-[#d6ac60] transition-colors text-sm">
                     {label}
                   </Link>
                 </li>
@@ -130,7 +131,7 @@ export default function Footer() {
                 { href: "#", label: "Projects" },
               ].map(({ href, label }) => (
                 <li key={label}>
-                  <Link href={href} className="text-gray-600 hover:text-[#d6ac60] transition-colors text-sm">
+                  <Link href={href} onClick={() => trackEvent('footer_link_clicked', { link_text: label, link_url: href })} className="text-gray-600 hover:text-[#d6ac60] transition-colors text-sm">
                     {label}
                   </Link>
                 </li>

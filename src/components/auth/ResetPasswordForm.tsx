@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ResetPasswordForm() {
     const [formData, setFormData] = useState({
@@ -59,6 +60,7 @@ export default function ResetPasswordForm() {
                 });
 
                 if (!updateError) {
+                    trackEvent('password_reset_completed');
                     setSuccess("Password updated successfully! Redirecting to sign-in...");
                     await supabase.auth.signOut();
                     setTimeout(() => navigate.push("/signin"), 2000);
