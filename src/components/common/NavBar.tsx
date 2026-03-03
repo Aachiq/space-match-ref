@@ -862,7 +862,7 @@ export default function NavBar() {
                                   ].suggestedSubCategories[0].image
                                 }
                                 // className="h-[330px] "
-                                alt="Marahb"
+                                alt="Spacematch"
                               />
                               <h3 className="text-center capitalize text-lg p-1">
                                 {
@@ -889,7 +889,7 @@ export default function NavBar() {
                                   ].suggestedSubCategories[1].image
                                 }
                                 // className="h-[330px] "
-                                alt="Marahb"
+                                alt="Spacematch"
                               />
                               <h3 className="text-center capitalize text-lg p-1">
                                 {

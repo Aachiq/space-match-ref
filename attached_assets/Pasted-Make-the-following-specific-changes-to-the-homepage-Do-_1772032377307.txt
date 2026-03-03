@@ -748,7 +748,7 @@ export default function NavBar() {
                     width={128}
                     height={64}
                     src="/Design sans titre.png"
-                    alt="Marahb"
+                    alt="Spacematch"
                     className="h-12 md:h-16 w-auto object-contain"
                   />
                 </Link>
@@ -832,7 +832,7 @@ export default function NavBar() {
                               <img
                                 src="/cd27cf4a-12d4-491d-935f-1cec8e965403.jpg"
                                 className="h-[330px] "
-                                alt="Marahb"
+                                alt="Spacematch"
                               />
                               <h3 className="text-center capitalize text-lg p-1" >Beds</h3>
                             </div>
@@ -840,7 +840,7 @@ export default function NavBar() {
                               <img
                                 src="/cd27cf4a-12d4-491d-935f-1cec8e965403.jpg"
                                 className="h-[330px] "
-                                alt="Marahb"
+                                alt="Spacematch"
                               />
                               <h3 className="text-center capitalize text-lg p-1" >Mirrors</h3>
                             </div>
