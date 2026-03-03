@@ -68,11 +68,11 @@ export default function Footer() {
           <div className="space-y-6">
             <div>
               <Image
-                width={128}
-                height={64}
+                width={500}
+                height={500}
                 src="/spacematch.png"
                 alt="Marahb"
-                className="h-12 md:h-16 w-auto object-contain"
+                className="h-20 md:h-24 w-auto object-contain"
               />
             </div>
             <p className="text-gray-600 max-w-xs leading-relaxed">

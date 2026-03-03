@@ -756,11 +756,11 @@ export default function NavBar() {
               <div className="flex-1 lg:flex-none lg:mr-8">
                 <Link href="/" className="flex justify-center lg:justify-start">
                   <Image
-                    width={128}
-                    height={64}
+                    width={500}
+                    height={500}
                     src="/spacematch.png"
                     alt="Marahb"
-                    className="h-12 md:h-16 w-auto object-contain"
+                    className="h-20 md:h-24 w-auto object-contain"
                   />
                 </Link>
               </div>
