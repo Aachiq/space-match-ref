@@ -1,7 +1,6 @@
 import ContentTableSummary from "@/components/common/ContentTableSummary";
 import HeroSection from "@/components/common/HeroSection";
 import MainTerms from "@/components/terms/MainTerms";
-import TermsContentTable from "@/components/terms/TermsContentTable";
 import TermsKeyPoints from "@/components/terms/TermsKeyPoints";
 import TermsRelatedPolicies from "@/components/terms/TermsRelatedPolicies";
 import { generatePageMetadata } from "@/utils/seo";
@@ -9,7 +8,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
   return generatePageMetadata(
     "Terms Of Service | SpaceMatch",
-    "Review the Terms of Service for vendors on the Marahb platform, outlining the rules and guidelines for using our services, including product listings, orders, payments, delivery, compliance, and more.",
+    "Review the Terms of Service for vendors on the SpaceMatch platform, outlining the rules and guidelines for using our services, including product listings, orders, payments, delivery, compliance, and more.",
     "/terms-of-services",
   );
 }
@@ -36,7 +35,7 @@ export default function page() {
       {/* Hero Section */}
       <HeroSection
         title="Terms and Conditions"
-        description="Please read these terms carefully before using the Marahb platform. By accessing our services, you agree to be bound by these terms."
+        description="Please read these terms carefully before using the SpaceMatch platform. By accessing our services, you agree to be bound by these terms."
         updatedAt="Last Updated: January 1, 2025"
       />
 

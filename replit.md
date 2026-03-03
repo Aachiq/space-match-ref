@@ -1,7 +1,7 @@
-# Marahb Site
+# SpaceMatch Site
 
 ## Overview
-Marahb is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
+SpaceMatch is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
 - 2026-03-03: PostHog analytics fully integrated with session recording and comprehensive event tracking

@@ -1,20 +1,20 @@
-"use client"
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, CheckCircle, AlertCircle } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { sendNewsletterEmail } from '../../services/email';
+"use client";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Mail, CheckCircle, AlertCircle } from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { sendNewsletterEmail } from "../../services/email";
 
 interface EmailFormProps {
   onSuccess?: () => void;
 }
 
 const EmailForm: React.FC<EmailFormProps> = ({ onSuccess }) => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const validateEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,60 +25,58 @@ const EmailForm: React.FC<EmailFormProps> = ({ onSuccess }) => {
     e.preventDefault();
 
     if (!email || !validateEmail(email)) {
-      setStatus('error');
-      setErrorMessage('Please enter a valid email address');
+      setStatus("error");
+      setErrorMessage("Please enter a valid email address");
       return;
     }
 
     if (!consent) {
-      setStatus('error');
-      setErrorMessage('Please agree to receive marketing communications');
+      setStatus("error");
+      setErrorMessage("Please agree to receive marketing communications");
       return;
     }
 
     setIsSubmitting(true);
-    setStatus('idle');
+    setStatus("idle");
 
     try {
-      const { error } = await supabase
-        .from('email_subscribers')
-        .insert([
-          {
-            email: email.toLowerCase().trim(),
-            source: 'launch_landing_page',
-            consent_given: consent,
-          }
-        ]);
+      const { error } = await supabase.from("email_subscribers").insert([
+        {
+          email: email.toLowerCase().trim(),
+          source: "launch_landing_page",
+          consent_given: consent,
+        },
+      ]);
 
       if (error) {
-        if (error.code === '23505') {
-          setStatus('error');
-          setErrorMessage('This email is already subscribed!');
+        if (error.code === "23505") {
+          setStatus("error");
+          setErrorMessage("This email is already subscribed!");
         } else {
           throw error;
         }
       } else {
         // Send newsletter confirmation email to the subscriber
-        
+
         await sendNewsletterEmail({
-          email: email.toLowerCase().trim()
+          email: email.toLowerCase().trim(),
         });
 
-        setStatus('success');
-        setEmail('');
+        setStatus("success");
+        setEmail("");
         setConsent(false);
         onSuccess?.();
       }
     } catch (error) {
-      console.error('Error subscribing email:', error);
-      setStatus('error');
-      setErrorMessage('Something went wrong. Please try again.');
+      console.error("Error subscribing email:", error);
+      setStatus("error");
+      setErrorMessage("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (status === 'success') {
+  if (status === "success") {
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -119,13 +117,23 @@ const EmailForm: React.FC<EmailFormProps> = ({ onSuccess }) => {
           className="mt-1 w-5 h-5 text-stone-600 bg-white/80 border-stone-300/50 rounded focus:ring-stone-400 focus:ring-2 transition-all duration-300"
           disabled={isSubmitting}
         />
-        <label htmlFor="consent" className="text-stone-600 leading-relaxed text-base">
-          I agree to receive marketing communications from Marahb. You can unsubscribe at any time.
-          View our <a href="/privacy-policy" className="text-stone-800 font-medium hover:underline transition-all duration-300">Privacy Policy</a>.
+        <label
+          htmlFor="consent"
+          className="text-stone-600 leading-relaxed text-base"
+        >
+          I agree to receive marketing communications from SpaceMatch. You can
+          unsubscribe at any time. View our{" "}
+          <a
+            href="/privacy-policy"
+            className="text-stone-800 font-medium hover:underline transition-all duration-300"
+          >
+            Privacy Policy
+          </a>
+          .
         </label>
       </div>
 
-      {status === 'error' && (
+      {status === "error" && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -146,7 +154,7 @@ const EmailForm: React.FC<EmailFormProps> = ({ onSuccess }) => {
           {isSubmitting ? (
             <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
           ) : (
-            'Get Noticed when launched'
+            "Get Noticed when launched"
           )}
         </span>
       </button>

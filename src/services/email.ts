@@ -9,13 +9,13 @@ export async function sendAccountCreationEmail({
   firstName: string;
 }) {
   const res = await fetch(`${API_BACKEND}/api/send-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       toEmail: email,
       toName: firstName,
-      type: 'account-creation',
-      templateParams: { 
+      type: "account-creation",
+      templateParams: {
         PRENOM: firstName,
         FIRSTNAME: firstName,
         NAME: firstName,
@@ -37,16 +37,16 @@ export async function sendNewsletterEmail({
   email: string;
   name?: string;
 }) {
-  const userName = name || email.split('@')[0];
-  
+  const userName = name || email.split("@")[0];
+
   const res = await fetch(`${API_BACKEND}/api/send-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       toEmail: email,
       toName: userName,
-      type: 'newsletter',
-      templateParams: { 
+      type: "newsletter",
+      templateParams: {
         PRENOM: userName,
         FIRSTNAME: userName,
         NAME: userName,
@@ -56,8 +56,9 @@ export async function sendNewsletterEmail({
   });
 
   const data = await res.json();
-  if (!data.success) throw new Error(data.error || 'Failed to send newsletter email');
-  
+  if (!data.success)
+    throw new Error(data.error || "Failed to send newsletter email");
+
   return data;
 }
 
@@ -69,16 +70,16 @@ export async function sendVirtualStoresEmail({
   email: string;
   name?: string;
 }) {
-  const userName = name || email.split('@')[0];
-    
+  const userName = name || email.split("@")[0];
+
   const res = await fetch(`${API_BACKEND}/api/send-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       toEmail: email,
       toName: userName,
-      type: 'newsletter',
-      templateParams: { 
+      type: "newsletter",
+      templateParams: {
         PRENOM: userName,
         FIRSTNAME: userName,
         NAME: userName,
@@ -86,11 +87,12 @@ export async function sendVirtualStoresEmail({
       },
     }),
   });
-  
+
   const data = await res.json();
-  
-  if (!data.success) throw new Error(data.error || 'Failed to send virtual stores email');
-  
+
+  if (!data.success)
+    throw new Error(data.error || "Failed to send virtual stores email");
+
   return data;
 }
 
@@ -102,16 +104,16 @@ export async function sendDesignersEmail({
   email: string;
   name?: string;
 }) {
-  const userName = name || email.split('@')[0];
-    
+  const userName = name || email.split("@")[0];
+
   const res = await fetch(`${API_BACKEND}/api/send-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       toEmail: email,
       toName: userName,
-      type: 'newsletter',
-      templateParams: { 
+      type: "newsletter",
+      templateParams: {
         PRENOM: userName,
         FIRSTNAME: userName,
         NAME: userName,
@@ -119,11 +121,12 @@ export async function sendDesignersEmail({
       },
     }),
   });
-  
+
   const data = await res.json();
-  
-  if (!data.success) throw new Error(data.error || 'Failed to send designers email');
-  
+
+  if (!data.success)
+    throw new Error(data.error || "Failed to send designers email");
+
   return data;
 }
 
@@ -135,16 +138,16 @@ export async function sendRoomStylesEmail({
   email: string;
   name?: string;
 }) {
-  const userName = name || email.split('@')[0];
-    
+  const userName = name || email.split("@")[0];
+
   const res = await fetch(`${API_BACKEND}/api/send-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       toEmail: email,
       toName: userName,
-      type: 'newsletter',
-      templateParams: { 
+      type: "newsletter",
+      templateParams: {
         PRENOM: userName,
         FIRSTNAME: userName,
         NAME: userName,
@@ -152,11 +155,12 @@ export async function sendRoomStylesEmail({
       },
     }),
   });
-  
+
   const data = await res.json();
-  
-  if (!data.success) throw new Error(data.error || 'Failed to send room styles email');
-  
+
+  if (!data.success)
+    throw new Error(data.error || "Failed to send room styles email");
+
   return data;
 }
 
@@ -175,14 +179,14 @@ export async function sendContactFormEmail({
   message: string;
 }) {
   const fullName = `${firstName} ${lastName}`;
-  
+
   const res = await fetch(`${API_BACKEND}/api/send-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      toEmail: 'contact@marahb.ae',
-      toName: 'Marahb Contact',
-      type: 'contact',
+      toEmail: "contact@marahb.ae",
+      toName: "SpaceMatch Contact",
+      type: "contact",
       templateParams: {
         PRENOM: fullName,
         FIRSTNAME: firstName,
@@ -196,6 +200,7 @@ export async function sendContactFormEmail({
   });
 
   const data = await res.json();
-  if (!data.success) throw new Error(data.error || 'Failed to send contact form email');
+  if (!data.success)
+    throw new Error(data.error || "Failed to send contact form email");
   return data;
 }

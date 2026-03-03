@@ -6,7 +6,9 @@ import { trackEvent } from "@/lib/analytics";
 
 export default function NewsletterBar() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [message, setMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,7 +34,7 @@ export default function NewsletterBar() {
       });
       const data = await response.json();
       if (data.success) {
-        trackEvent('newsletter_subscribed');
+        trackEvent("newsletter_subscribed");
         setStatus("success");
         setMessage(data.message || "Successfully subscribed!");
         setEmail("");
@@ -40,9 +42,15 @@ export default function NewsletterBar() {
         throw new Error(data.error || "Subscription failed");
       }
     } catch (error) {
-      trackEvent('newsletter_subscription_failed', { error_message: error instanceof Error ? error.message : 'Unknown error' });
+      trackEvent("newsletter_subscription_failed", {
+        error_message: error instanceof Error ? error.message : "Unknown error",
+      });
       setStatus("error");
-      setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
     }
   };
 
@@ -65,12 +73,16 @@ export default function NewsletterBar() {
               Be the First to Know!
             </h3>
             <p className="text-gray-400 text-sm leading-relaxed">
-              Discover new collections, exclusive offers, and design inspiration from marahb.
+              Discover new collections, exclusive offers, and design inspiration
+              from SpaceMatch.
             </p>
           </div>
 
           <div className="flex-1 md:max-w-md">
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-0">
+            <form
+              onSubmit={handleSubmit}
+              className="flex flex-col sm:flex-row gap-0"
+            >
               <input
                 type="email"
                 value={email}
@@ -87,7 +99,9 @@ export default function NewsletterBar() {
                 disabled={status === "loading" || status === "success"}
                 className="bg-[#d6ac60] text-gray-900 px-8 py-3 text-sm font-semibold uppercase tracking-widest hover:bg-[#c49a4e] transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"
               >
-                {status === "loading" && <Loader2 className="w-4 h-4 animate-spin" />}
+                {status === "loading" && (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                )}
                 {status === "loading" ? "Subscribing..." : "Subscribe"}
               </button>
             </form>
