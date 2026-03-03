@@ -105,16 +105,14 @@ export default function ProductDetails({
       const inWishlist = isInWishlist(productId, "product");
 
       if (inWishlist) {
-        // Find and remove from wishlist
         const wishlistItem = wishlist.items.find(
           (item) => item.product_id === productId && item.type === "product"
         );
         if (wishlistItem) {
-
           await removeFromWishlist(wishlistItem.id);
+          trackEvent('product_removed_from_wishlist', { product_id: product.id, product_name: product.name });
         }
       } else {
-        // Add to wishlist
         const { originalPrice } = getDiscountInfo();
         const itemToAdd = {
           type: "product" as const,
@@ -142,7 +140,9 @@ export default function ProductDetails({
           return;
         }
 
-        if (!result.success && result.error) {
+        if (result.success) {
+          trackEvent('product_added_to_wishlist', { product_id: product.id, product_name: product.name, price: product.price });
+        } else if (result.error) {
           console.error('Failed to add to wishlist:', result.error);
         }
       }
@@ -162,10 +162,10 @@ export default function ProductDetails({
     if (pendingWishlistItem) {
       setIsWishlistAnimating(true);
       try {
-        const result = await addToWishlist(pendingWishlistItem, true); // skipAuthCheck = true
+        const result = await addToWishlist(pendingWishlistItem, true);
 
         if (result.success) {
-
+          trackEvent('product_added_to_wishlist', { product_id: product.id, product_name: product.name, price: product.price });
         } else {
           console.error('Failed to add item after login:', result.error);
         }
