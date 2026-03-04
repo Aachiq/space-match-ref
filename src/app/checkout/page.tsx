@@ -4,7 +4,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Checkout | Spacematch",
+    "Spacematch | Checkout",
     "Complete your purchase with our secure and easy-to-use checkout process. Enter your shipping details, choose your preferred payment method, and review your order before placing it. Enjoy fast shipping options and a seamless shopping experience.",
     "/checkout",
     "noindex, nofollow"

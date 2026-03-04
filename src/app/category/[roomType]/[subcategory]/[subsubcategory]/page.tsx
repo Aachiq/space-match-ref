@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: ISubSubCategoryParams) {
   const url = `/category/${roomType}/${subcategory}/${subsubcategory}`;
 
   return generatePageMetadata(
-    `${subcategory} Category | SpaceMatch`,
+    `Spacematch | ${subcategory}`,
     "Explore our curated collection of exceptional furniture and home decor pieces, handpicked for their outstanding design and quality craftsmanship.",
     `${url}`,
   );

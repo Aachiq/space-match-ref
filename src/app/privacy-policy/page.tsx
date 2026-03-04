@@ -8,7 +8,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Privacy & Policy | Spacematch",
+    "Spacematch | Privacy Policy",
     "Read our comprehensive Privacy Policy to understand how we collect, use, and protect your personal information. Your privacy is our priority at Spacematch.",
     "/privacy-policy",
   );

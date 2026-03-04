@@ -6,7 +6,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Best Sellers | Spacematch",
+    "Spacematch | Best Sellers",
     "Discover our most popular and best-selling furniture pieces, loved by customers and proven by sales. These are the items that have won hearts and found homes across the UAE.",
     "/bestsellers",
   );

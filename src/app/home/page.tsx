@@ -8,7 +8,7 @@ import { getAllProductsService } from "@/services/product.service";
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Furniture | SpaceMatch",
+    "Spacematch | Furniture",
     "Discover our curated selection of premium furniture pieces, each designed to transform your space into a sanctuary of style and comfort.",
     "/home",
   );

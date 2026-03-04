@@ -8,7 +8,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "New Arrivals | Spacematch",
+    "Spacematch | New Arrivals",
     "Explore the latest additions to our luxury furniture collection. Discover new designs, premium quality, and limited stock items to elevate your living spaces with elegance and style.",
     "/new",
   );

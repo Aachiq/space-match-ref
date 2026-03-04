@@ -857,7 +857,7 @@ export default function NavBar() {
                                 key={name}
                                 href={link}
                                 onClick={closeDropdown}
-                                className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
+                                className="block text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-1 capitalize"
                               >
                                 {name}
                               </Link>

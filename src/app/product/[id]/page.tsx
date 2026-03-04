@@ -53,7 +53,7 @@ export async function generateMetadata({params}: IProductParams) {
   const productItemResult = await getProductByIdService(id);
   if (productItemResult && productItemResult.product) {
     const { product } = productItemResult;
-    const title = 'Product';
+    const title = `Spacematch | ${product.name}`;
     const description = `Explore the exquisite ${product.name} by ${product.brand || 'Unknown Designer'}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
     const imageUrl = product.image_url || "/default-og-image.jpg";
     const url = `${WEBSITE_URL}/product/${id}`;

@@ -17,7 +17,7 @@ export async function generateMetadata({params}: IVirtualStoreItemParams) {
   // call virtualPostByID service
   const store = await getVirtualStoresByIdService(id);
   if (store) {
-    const title = store?.name;
+    const title = `Spacematch | ${store?.name}`;
     const description = `Explore the ${store.name} virtual store, featuring a curated selection of furniture and decor in an immersive 3D environment.`;
     const imageUrl = store.image || "/default-og-image.jpg";
     const url = `${WEBSITE_URL}/virtual-stores/${id}`;

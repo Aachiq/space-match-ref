@@ -10,7 +10,7 @@ import { generatePageMetadata } from "@/utils/seo";
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Shipping | SpaceMatch",
+    "Spacematch | Shipping & Delivery",
     "Discover everything you need to know about our shipping and delivery services. From shipping methods and costs to delivery timeframes and processes, we ensure a smooth experience for your orders at SpaceMatch.",
     "/shipping-delivery",
   );

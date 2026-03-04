@@ -7,7 +7,7 @@ import { Heart, Shield, User } from "lucide-react";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Forgot Password | Spacematch",
+    "Spacematch | Forgot Password",
     "Reset your password easily with our secure password reset feature. Enter your email address to receive a password reset link and regain access to your account.",
     "/forgot-password",
     "noindex, nofollow"
