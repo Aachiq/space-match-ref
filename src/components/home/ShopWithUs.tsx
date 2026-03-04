@@ -25,7 +25,7 @@ const whyValues = [
 
 export default function ShopWithUs() {
   return (
-    <section className="py-14 bg-[#faf9f7] border-y border-gray-100">
+    <section className="py-12 bg-[#faf9f7] border-y border-gray-100">
       <div className="container-custom">
         <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900 text-center mb-10">
           Why Shop With Us

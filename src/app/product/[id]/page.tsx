@@ -1,10 +1,13 @@
-import NotFound from '@/app/not-found';
-import ProductDetails from '@/components/product/ProductDetails'
-import { getAllProductsService, getProductByIdService } from '@/services/product.service';
-import { IProductItemDetails, TransformedProduct } from '@/types/product.types';
-import { WEBSITE_URL } from '@/utils/constants';
-import { getProductColorHex } from '@/utils/helpers';
-import { generatePageMetadata } from '@/utils/seo';
+import NotFound from "@/app/not-found";
+import ProductDetails from "@/components/product/ProductDetails";
+import {
+  getAllProductsService,
+  getProductByIdService,
+} from "@/services/product.service";
+import { IProductItemDetails, TransformedProduct } from "@/types/product.types";
+import { WEBSITE_URL } from "@/utils/constants";
+import { getProductColorHex } from "@/utils/helpers";
+import { generatePageMetadata } from "@/utils/seo";
 
 // handle color processing
 const processColors = (prod: IProductItemDetails) => {
@@ -23,10 +26,7 @@ const processColors = (prod: IProductItemDetails) => {
     }
   }
 
-  if (
-    Array.isArray(prod.colors) &&
-    prod.colors.length > 0
-  ) {
+  if (Array.isArray(prod.colors) && prod.colors.length > 0) {
     return prod.colors.map((color: string) => {
       const cleanedColor = color.replace(/'/g, "").trim();
       return {
@@ -41,30 +41,23 @@ const processColors = (prod: IProductItemDetails) => {
 
 interface IProductParams {
   params: Promise<{
-    id: string
-  }>
+    id: string;
+  }>;
 }
 
-export async function generateMetadata({params}: IProductParams) {
-
+export async function generateMetadata({ params }: IProductParams) {
   const { id } = await params;
 
   // call virtualPostByID service
   const productItemResult = await getProductByIdService(id);
   if (productItemResult && productItemResult.product) {
     const { product } = productItemResult;
-    const title = `Spacematch | ${product.name}`;
-    const description = `Explore the exquisite ${product.name} by ${product.brand || 'Unknown Designer'}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
+    const title = `Spacematch | Product | ${product.name}`;
+    const description = `Explore the exquisite ${product.name} by ${product.brand || "Unknown Designer"}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
     const imageUrl = product.image_url || "/default-og-image.jpg";
     const url = `${WEBSITE_URL}/product/${id}`;
 
-    return generatePageMetadata(
-      title,
-      description,
-      url,
-      undefined,
-      imageUrl
-    );
+    return generatePageMetadata(title, description, url, undefined, imageUrl);
   }
 }
 
@@ -72,18 +65,17 @@ export async function generateStaticParams() {
   const products = await getAllProductsService();
 
   return [
-    ...products.data.map(prod => ({
-      id: prod.id
+    ...products.data.map((prod) => ({
+      id: prod.id,
     })),
-  ]
+  ];
 }
 
 export default async function page({ params }: IProductParams) {
-
   const parmasUrl = await params;
   const id = parmasUrl?.id;
 
-  if (!id) NotFound()
+  if (!id) NotFound();
 
   const json = await getProductByIdService(id);
 
@@ -136,5 +128,5 @@ export default async function page({ params }: IProductParams) {
     tags: json.product.tag ? [json.product.tag] : [],
   };
 
-  return <ProductDetails product={transformedProduct} />
+  return <ProductDetails product={transformedProduct} />;
 }

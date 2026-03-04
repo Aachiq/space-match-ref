@@ -1,13 +1,16 @@
 import CategoryContent from "@/components/category/CategoryContent";
 import { roomTypes } from "@/data/home";
-import { getAllProductsByRoomTypeService, RoomType } from "@/services/product.service";
+import {
+  getAllProductsByRoomTypeService,
+  RoomType,
+} from "@/services/product.service";
 import { generatePageMetadata } from "@/utils/seo";
 import { Suspense } from "react";
 
 interface ICategoryParams {
   params: Promise<{
-    roomType: RoomType
-  }>
+    roomType: RoomType;
+  }>;
 }
 
 export async function generateMetadata({ params }: ICategoryParams) {
@@ -16,14 +19,13 @@ export async function generateMetadata({ params }: ICategoryParams) {
   const url = `/category/${roomType}`;
 
   return generatePageMetadata(
-    `Spacematch | ${roomType}`,
+    `Shop | ${roomType} | Spacematch`,
     "Explore our curated collection of exceptional furniture and home decor pieces, handpicked for their outstanding design and quality craftsmanship.",
     `${url}`,
   );
 }
 
 export async function generateStaticParams() {
-
   return [
     {
       roomType: "all",
@@ -31,25 +33,23 @@ export async function generateStaticParams() {
     {
       roomType: "bestsellers",
     },
-    ...roomTypes.map(item => ({
-      roomType: item.id
+    ...roomTypes.map((item) => ({
+      roomType: item.id,
     })),
-
-  ]
+  ];
 }
 
-export default async function page({params}: ICategoryParams) {
-
+export default async function page({ params }: ICategoryParams) {
   const { roomType } = await params;
-  
+
   // fetch initial data by roomType as ssr by keeping interaction api-call outide
   const productsByRoomType = await getAllProductsByRoomTypeService(roomType);
 
   return (
     <>
       <Suspense fallback={<div>Loading...</div>}>
-        <CategoryContent productsByCategory={productsByRoomType.data}/>
+        <CategoryContent productsByCategory={productsByRoomType.data} />
       </Suspense>
     </>
-  )
+  );
 }

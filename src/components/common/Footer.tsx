@@ -93,7 +93,7 @@ export default function Footer() {
                 className="h-12 md:h-14 w-auto object-contain"
               />
             </div>
-            <p className="text-gray-600 max-w-xs leading-relaxed">
+            <p className="text-gray-600 max-w-xs leading-relaxed text-sm">
               Curating the finest furniture designs from around the world,
               bringing elegance and sophistication to your home.
             </p>

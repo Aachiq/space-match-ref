@@ -38,7 +38,7 @@ export default function RootPage() {
       </section>
 
       {/* SECTION 2 --- CATEGORIES SECTION --- */}
-      <FramerMotion className="py-20 overflow-hidden bg-white">
+      <FramerMotion className="py-14 overflow-hidden bg-white">
         <div className="text-center mb-12 px-4">
           <h2 className="text-3xl md:text-5xl font-serif text-gray-800 mb-4">
             Our Categories
@@ -58,7 +58,7 @@ export default function RootPage() {
       <TrendingSection />
 
       {/* SECTION 5 — Virtual Store */}
-      <section className="py-20 bg-white">
+      <section className="py-14 bg-white">
         <div className="container-custom">
           <div className="text-center mb-12">
             <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900 mb-4">

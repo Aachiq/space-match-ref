@@ -12,7 +12,7 @@ const repeated = [...logos, ...logos, ...logos, ...logos];
 
 export default function PartnersMarquee() {
   return (
-    <section className="pt-8 pb-20 bg-white border-t border-gray-100">
+    <section className="pt-12 pb-20 bg-white border-t border-gray-100">
       <div className="container-custom mb-12 text-center">
         <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
           Our Partners

@@ -426,7 +426,7 @@ export default function LuxuryFavorites() {
   const current = tabs.find((t) => t.key === activeTab)!;
 
   return (
-    <section className="py-20 bg-white overflow-hidden">
+    <section className="py-12 bg-white overflow-hidden">
       <div className="container-custom mb-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
