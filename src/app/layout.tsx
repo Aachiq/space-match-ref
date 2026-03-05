@@ -9,6 +9,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { WishlistProvider } from "@/contexts/WishlistContext";
 import { LayoutGuard } from "@/components/common/LayoutGuard";
 import PostHogProvider from "@/components/providers/PostHogProvider";
+import FloatingContact from "@/components/common/FloatingContact";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -70,6 +71,7 @@ export default function RootLayout({
                   <LayoutGuard>
                     <Footer />
                   </LayoutGuard>
+                  <FloatingContact />
                 </div>
               </WishlistProvider>
             </CartProvider>
