@@ -609,53 +609,29 @@ export default function CategoryContent({
               </select>
             </div>
 
-            {/* Sort By DropDown */}
+            {/* Sort BY FIlter */}
             <div className="md:col-span-2">
               <select
-                value={priceRange}
+                value={sortBy}
                 onChange={(e) => {
                   trackEvent("filter_applied", {
-                    filter_type: "price",
+                    filter_type: "sort",
                     filter_value: e.target.value,
                   });
-                  setPriceRange(e.target.value);
+                  setSortBy(e.target.value);
                   setCurrentPage(1);
                 }}
                 className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
               >
-                <option value="all">Sort By</option>
-                <option value="0-1000">Under 1,000 AED</option>
-                <option value="1000-3000">1,000 - 3,000 AED</option>
-                <option value="3000-5000">3,000 - 5,000 AED</option>
-                <option value="5000-">Over 5,000 AED</option>
+                <option value="" disabled>
+                  Sort by
+                </option>
+                <option value="featured">Featured</option>
+                <option value="newest">Newest</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
               </select>
             </div>
-
-            {/* Sort By Section */}
-            {/* <div>
-              <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">Sort By</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-                {[
-                  { value: "featured", label: "Featured" },
-                  { value: "price-low", label: "Price: Low to High" },
-                  { value: "price-high", label: "Price: High to Low" },
-                  { value: "newest", label: "Newest" }
-                ].map((option) => (
-                  <button
-                    key={option.value}
-                    onClick={() => setTempSortBy(option.value)}
-                    className={`px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border-2 text-sm font-medium transition-colors ${
-                      tempSortBy === option.value
-                        ? "border-primary-500 bg-primary-50 text-primary-700"
-                        : "border-gray-200 hover:border-gray-300 text-gray-700"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
- */}
 
             {/* Price Range - 2 columns */}
             <div className="md:col-span-2">

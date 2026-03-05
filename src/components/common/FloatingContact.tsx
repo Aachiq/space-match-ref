@@ -24,7 +24,7 @@ export default function FloatingContact() {
       <a
         href="tel:+1234567890"
         aria-label="Call us"
-        className="w-12 h-12 flex items-center justify-center rounded-full bg-[#d6ac60] text-white shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-200"
+        className="w-12 h-12 flex items-center justify-center rounded-full bg-[#2444c7] text-white shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-200"
       >
         <Phone className="w-5 h-5" />
       </a>

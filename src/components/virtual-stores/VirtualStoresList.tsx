@@ -24,7 +24,7 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 max-h-[450px]"
+                    className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
                 >
                     <div className="relative aspect-[4/3] overflow-hidden bg-white-100 flex items-center justify-center p-8">
                         <Image
