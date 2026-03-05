@@ -1,8 +1,8 @@
-import FramerMotion from '../common/FramerMotion'
-import { ArrowRight, Eye } from 'lucide-react';
-import Link from 'next/link';
-import { VirtualStoreData } from '@/services/virtualStore.service';
-import Image from 'next/image';
+import FramerMotion from "../common/FramerMotion";
+import { ArrowRight, Eye } from "lucide-react";
+import Link from "next/link";
+import { VirtualStoreData } from "@/services/virtualStore.service";
+import Image from "next/image";
 
 interface IVirtualStoresListProps {
     stores: VirtualStoreData[];
@@ -24,7 +24,7 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
+                    className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 max-h-[450px]"
                 >
                     <div className="relative aspect-[4/3] overflow-hidden bg-white-100 flex items-center justify-center p-8">
                         <Image
@@ -40,8 +40,12 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                         </div>
                     </div>
                     <div className="p-6">
-                        <h3 className="font-medium text-xl mb-2 text-gray-900">{store.name}</h3>
-                        <p className="text-gray-600 mb-4">{store.description}</p>
+                        <h3 className="font-medium text-xl mb-2 text-gray-900">
+                            {store.name}
+                        </h3>
+                        <p className="text-gray-600 mb-4">
+                            {store.description}
+                        </p>
                         <Link
                             href={`/virtual-stores/${store.id}`}
                             className="w-full bg-gradient-to-r from-stone-700 to-stone-800 hover:from-stone-800 hover:to-stone-900 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg transform hover:scale-[1.02]"
@@ -53,5 +57,5 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                 </FramerMotion>
             ))}
         </div>
-    )
+    );
 }

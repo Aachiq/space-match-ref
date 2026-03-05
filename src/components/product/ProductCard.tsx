@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { useState } from "react";
 import { Heart, Star } from "lucide-react";
 import { motion } from "framer-motion";
@@ -23,29 +23,30 @@ const ProductCard: React.FC<ProductCardProps> = ({
   className = "",
 }) => {
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
-  const { addToWishlist, removeFromWishlist, isInWishlist, wishlist } = useWishlist();
+  const { addToWishlist, removeFromWishlist, isInWishlist, wishlist } =
+    useWishlist();
   const [isWishlistAnimating, setIsWishlistAnimating] = useState(false);
   const { isAuthenticated } = useAuth();
   const [showWishlistAuthModal, setShowWishlistAuthModal] = useState(false);
   const [pendingWishlistItem, setPendingWishlistItem] = useState<any>(null);
 
   const parsePrice = (value: any): number => {
-  if (!value) return 0;
-  
-  // Handle string prices (production)
-  if (typeof value === 'string') {
-    const cleaned = value.replace(/[^0-9.-]/g, '');
-    const parsed = parseFloat(cleaned);
-    return isNaN(parsed) ? 0 : parsed;
-  }
-  
-  // Handle numeric prices (local)
-  if (typeof value === 'number') {
-    return isNaN(value) ? 0 : value;
-  }
-  
-  return 0;
-};
+    if (!value) return 0;
+
+    // Handle string prices (production)
+    if (typeof value === "string") {
+      const cleaned = value.replace(/[^0-9.-]/g, "");
+      const parsed = parseFloat(cleaned);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    // Handle numeric prices (local)
+    if (typeof value === "number") {
+      return isNaN(value) ? 0 : value;
+    }
+
+    return 0;
+  };
 
   const formatPrice = (price: number): string => {
     if (isNaN(price) || price === 0) return "0";
@@ -56,7 +57,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
     product.colors?.[selectedColorIndex] || product.colors?.[0];
 
   // Updated discount calculation logic
-  const currentPrice = parsePrice(product.price); 
+  const currentPrice = parsePrice(product.price);
   const retailPrice = parsePrice(product.retail_price);
   const vatPercent = parsePrice(product.vat_percent);
   const discountPercent = parsePrice(product.discount);
@@ -72,7 +73,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const discountPercentage = product.discount;
 
   // Get the primary image for display
-const primaryImage = product.front_png || product.images?.[0] || '';
+  const primaryImage = product.front_png || product.images?.[0] || "";
 
   const handleWishlistToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -109,7 +110,7 @@ const primaryImage = product.front_png || product.images?.[0] || '';
 
       if (inWishlist) {
         const wishlistItem = wishlist.items.find(
-          (item) => item.product_id === productId && item.type === "product"
+          (item) => item.product_id === productId && item.type === "product",
         );
         if (wishlistItem) {
           await removeFromWishlist(wishlistItem.id);
@@ -121,7 +122,7 @@ const primaryImage = product.front_png || product.images?.[0] || '';
           name: product.name,
           designer: product.designer,
           price: product.price,
-          originalPrice: originalPrice, 
+          originalPrice: originalPrice,
           image: primaryImage,
           selectedColor: selectedColor,
           category: product.category,
@@ -143,7 +144,7 @@ const primaryImage = product.front_png || product.images?.[0] || '';
     setShowWishlistAuthModal(false);
 
     // Wait for auth state to update
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     if (pendingWishlistItem) {
       setIsWishlistAnimating(true);
@@ -151,10 +152,10 @@ const primaryImage = product.front_png || product.images?.[0] || '';
         const result = await addToWishlist(pendingWishlistItem, true); // Use skipAuthCheck=true
         if (result.success) {
         } else {
-          console.error('Failed to add item after login:', result.error);
+          console.error("Failed to add item after login:", result.error);
         }
       } catch (error) {
-        console.error('Error adding to wishlist after auth:', error);
+        console.error("Error adding to wishlist after auth:", error);
       } finally {
         setPendingWishlistItem(null);
         setIsWishlistAnimating(false);
@@ -278,7 +279,7 @@ const primaryImage = product.front_png || product.images?.[0] || '';
           </div>
 
           {/* Rating */}
-          <div className="flex items-center gap-1">
+          {/* <div className="flex items-center gap-1">
             <div className="flex items-center">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
@@ -293,7 +294,7 @@ const primaryImage = product.front_png || product.images?.[0] || '';
               ))}
             </div>
             <span className="text-xs text-gray-500">({product.reviews})</span>
-          </div>
+          </div> */}
 
           {/* Price */}
           <div className="flex items-center justify-between">
@@ -306,14 +307,13 @@ const primaryImage = product.front_png || product.images?.[0] || '';
                 {hasDiscount && (
                   <span className="text-sm text-gray-500 line-through flex items-center gap-1">
                     <img src="/ed.png" className="w-[1em] h-[1em]" alt="" />
-                    {formatPrice(retailPrice * (1 + (vatPercent / 100)))}
+                    {formatPrice(retailPrice * (1 + vatPercent / 100))}
                   </span>
                 )}
               </div>
               <p className="text-xs text-gray-600">Price incl. VAT</p>
             </div>
           </div>
-          
 
           {/* Add to Cart Button - Always Visible */}
           {showAddToCart && (

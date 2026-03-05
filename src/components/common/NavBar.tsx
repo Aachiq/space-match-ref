@@ -1034,14 +1034,13 @@ export default function NavBar() {
               {/* Right side actions */}
               <div className="flex items-center space-x-2">
                 {/* Updated Wishlist Link with Count */}
-                {/* <Link href="/dashboard/wishlist" className="icon-button-minimal relative">
-                  <Heart size={18} />
-                  {wishlist.itemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
-                      {wishlist.itemCount > 99 ? "99+" : wishlist.itemCount}
-                    </span>
-                  )}
-                </Link> */}
+                <Link
+                  href="/dashboard/wishlist"
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <Heart className="w-4 h-4 inline mr-2" />
+                  {isAuthenticated && `(${wishlist.itemCount})`}
+                </Link>
 
                 {/* User Authentication with Loading State */}
                 <div className="relative">
