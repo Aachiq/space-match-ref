@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeWishlistButton from "./HomeWishlistButton";
@@ -361,9 +361,48 @@ const tabs = [
 
 function MarqueeTrack({ products }: { products: Product[] }) {
   const doubled = [...products, ...products];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const isPaused = useRef(false);
+  const animRef = useRef<number>(0);
+  const speedRef = useRef(0.8);
+
+  const CARD_WIDTH = 300;
+  const GAP = 20;
+  const STEP = CARD_WIDTH + GAP;
+
+  const autoScroll = useCallback(() => {
+    const el = trackRef.current;
+    if (el && !isPaused.current) {
+      el.scrollLeft += speedRef.current;
+      const half = el.scrollWidth / 2;
+      if (el.scrollLeft >= half) {
+        el.scrollLeft -= half;
+      }
+    }
+    animRef.current = requestAnimationFrame(autoScroll);
+  }, []);
+
+  useEffect(() => {
+    animRef.current = requestAnimationFrame(autoScroll);
+    return () => cancelAnimationFrame(animRef.current);
+  }, [autoScroll]);
+
+  const slide = (dir: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * STEP, behavior: "smooth" });
+  };
+
   return (
-    <div className="relative flex overflow-hidden">
-      <div className="flex gap-5 favorites-marquee whitespace-nowrap">
+    <div
+      className="relative"
+      onMouseEnter={() => { isPaused.current = true; }}
+      onMouseLeave={() => { isPaused.current = false; }}
+    >
+      <div
+        ref={trackRef}
+        className="flex gap-5 overflow-hidden whitespace-nowrap"
+      >
         {doubled.map((product, i) => (
           <div
             key={`${product.id}-${i}`}
@@ -417,6 +456,25 @@ function MarqueeTrack({ products }: { products: Product[] }) {
           </div>
         ))}
       </div>
+
+      <button
+        onClick={() => slide(-1)}
+        aria-label="Previous"
+        className="absolute left-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      </button>
+      <button
+        onClick={() => slide(1)}
+        aria-label="Next"
+        className="absolute right-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
     </div>
   );
 }

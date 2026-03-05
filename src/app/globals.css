@@ -227,18 +227,3 @@
     @apply bg-gradient-to-br from-stone-50/80 to-stone-100/80;
   }
 }
-
-
-/* Animation for favorites marquee */
-
-@keyframes favorites-scroll {
-0% { transform: translateX(0); }
-100% { transform: translateX(calc(-300px * 9 - 1.25rem * 9)); }
-}
-
-.favorites-marquee {
-animation: favorites-scroll 50s linear infinite;
-}
-.favorites-marquee:hover {
-animation-play-state: paused;
-}

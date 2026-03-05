@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { ChevronRight, Heart, RotateCcw, Shield, Truck } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { motion } from 'framer-motion';
+import { motion } from "framer-motion";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";
 import { TransformedProduct } from "@/types/product.types";
@@ -13,8 +13,8 @@ import { kebab } from "@/utils/helpers";
 import { trackEvent } from "@/lib/analytics";
 
 // here Product to be passed as Props
-interface IProductDetailsProps{
-    product: TransformedProduct;
+interface IProductDetailsProps {
+  product: TransformedProduct;
 }
 
 const parsePrice = (price: string | number): number => {
@@ -26,15 +26,12 @@ const parsePrice = (price: string | number): number => {
 };
 
 const formatPrice = (price: number | string): string => {
-  const numPrice = typeof price === 'number' ? price : parsePrice(price);
+  const numPrice = typeof price === "number" ? price : parsePrice(price);
   if (isNaN(numPrice) || numPrice === 0) return "0";
   return numPrice.toLocaleString("en-US");
 };
 
-export default function ProductDetails({
-    product
-}: IProductDetailsProps) {
-
+export default function ProductDetails({ product }: IProductDetailsProps) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -46,7 +43,7 @@ export default function ProductDetails({
 
   useEffect(() => {
     if (product) {
-      trackEvent('product_viewed', {
+      trackEvent("product_viewed", {
         product_id: product.id,
         product_name: product.name,
         category: product.category,
@@ -56,32 +53,32 @@ export default function ProductDetails({
     }
   }, [product?.id]);
 
-  const cartItem = cart.items.find(item =>
-    item.type === 'product' &&
-    item.productId === product?.id &&
-    item.selectedColor?.name === product?.colors[selectedColor]?.name
+  const cartItem = cart.items.find(
+    (item) =>
+      item.type === "product" &&
+      item.productId === product?.id &&
+      item.selectedColor?.name === product?.colors[selectedColor]?.name,
   );
   const isInCart = !!cartItem;
 
-
   // Add wishlist functionality
-  const { addToWishlist, removeFromWishlist, isInWishlist, wishlist } = useWishlist();
+  const { addToWishlist, removeFromWishlist, isInWishlist, wishlist } =
+    useWishlist();
   const [isWishlistAnimating, setIsWishlistAnimating] = useState(false);
 
   // Discount calculation logic (same as ProductCard)
   const getDiscountInfo = () => {
-    if (!product) return { hasDiscount: false, originalPrice: 0, discountPercent: 0 };
+    if (!product)
+      return { hasDiscount: false, originalPrice: 0, discountPercent: 0 };
 
     const currentPrice = parsePrice(product.price);
     const retailPrice = parsePrice(product.retail_price);
     const vatPercent = parsePrice(product.vat_percent) || 5;
     const discountPercent = parsePrice(product.discount);
 
-
     // Calculate original price: retail_price + VAT
-    const originalPrice = retailPrice > 0
-      ? retailPrice * (1 + vatPercent / 100)
-      : currentPrice;
+    const originalPrice =
+      retailPrice > 0 ? retailPrice * (1 + vatPercent / 100) : currentPrice;
 
     // Check if there's a discount
     const hasDiscount = discountPercent > 0;
@@ -90,7 +87,7 @@ export default function ProductDetails({
       hasDiscount,
       originalPrice,
       discountPercent,
-      currentPrice
+      currentPrice,
     };
   };
 
@@ -106,11 +103,14 @@ export default function ProductDetails({
 
       if (inWishlist) {
         const wishlistItem = wishlist.items.find(
-          (item) => item.product_id === productId && item.type === "product"
+          (item) => item.product_id === productId && item.type === "product",
         );
         if (wishlistItem) {
           await removeFromWishlist(wishlistItem.id);
-          trackEvent('product_removed_from_wishlist', { product_id: product.id, product_name: product.name });
+          trackEvent("product_removed_from_wishlist", {
+            product_id: product.id,
+            product_name: product.name,
+          });
         }
       } else {
         const { originalPrice } = getDiscountInfo();
@@ -141,9 +141,13 @@ export default function ProductDetails({
         }
 
         if (result.success) {
-          trackEvent('product_added_to_wishlist', { product_id: product.id, product_name: product.name, price: product.price });
+          trackEvent("product_added_to_wishlist", {
+            product_id: product.id,
+            product_name: product.name,
+            price: product.price,
+          });
         } else if (result.error) {
-          console.error('Failed to add to wishlist:', result.error);
+          console.error("Failed to add to wishlist:", result.error);
         }
       }
     } catch (error) {
@@ -157,7 +161,7 @@ export default function ProductDetails({
     setShowWishlistAuthModal(false);
 
     // Wait a bit for auth state to update
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     if (pendingWishlistItem) {
       setIsWishlistAnimating(true);
@@ -165,12 +169,16 @@ export default function ProductDetails({
         const result = await addToWishlist(pendingWishlistItem, true);
 
         if (result.success) {
-          trackEvent('product_added_to_wishlist', { product_id: product.id, product_name: product.name, price: product.price });
+          trackEvent("product_added_to_wishlist", {
+            product_id: product.id,
+            product_name: product.name,
+            price: product.price,
+          });
         } else {
-          console.error('Failed to add item after login:', result.error);
+          console.error("Failed to add item after login:", result.error);
         }
       } catch (error) {
-        console.error('Error adding item after login:', error);
+        console.error("Error adding item after login:", error);
       } finally {
         setPendingWishlistItem(null);
         setIsWishlistAnimating(false);
@@ -179,12 +187,16 @@ export default function ProductDetails({
   };
 
   const handleImageSelect = (index: number) => {
-    trackEvent('product_image_viewed', { product_id: product.id, image_index: index });
+    trackEvent("product_image_viewed", {
+      product_id: product.id,
+      image_index: index,
+    });
     setSelectedImage(index);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    const { left, top, width, height } =
+      e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - left) / width) * 100;
     const y = ((e.clientY - top) / height) * 100;
     setZoomPosition({ x, y });
@@ -210,7 +222,7 @@ export default function ProductDetails({
       <div className="container-custom py-20 text-center">
         <h2 className="font-hatton text-3xl mb-4">Product Not Found</h2>
         <p className="mb-8">
-            "The product you're looking for doesn't exist or has been removed.
+          "The product you're looking for doesn't exist or has been removed.
         </p>
         <Link href="/" className="btn-primary">
           Return to Home
@@ -219,9 +231,8 @@ export default function ProductDetails({
     );
   }
 
-  const inWishlist = isInWishlist(product.id, 'product');
+  const inWishlist = isInWishlist(product.id, "product");
   const { hasDiscount, discountPercent } = getDiscountInfo();
-
 
   return (
     <div className="bg-white">
@@ -289,11 +300,12 @@ export default function ProductDetails({
                 style={
                   isZoomed
                     ? {
-                      transform: `scale(2)`,
-                      transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
-                    }
+                        transform: `scale(2)`,
+                        transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
+                      }
                     : {}
-                } />
+                }
+              />
             </div>
 
             {/* Thumbnail Images */}
@@ -303,10 +315,11 @@ export default function ProductDetails({
                   <button
                     key={index}
                     onClick={() => handleImageSelect(index)}
-                    className={`aspect-square rounded-md overflow-hidden gradient-bg border-2 transition-all ${selectedImage === index
-                      ? "border-primary-500"
-                      : "border-transparent"
-                      }`}
+                    className={`aspect-square rounded-md overflow-hidden gradient-bg border-2 transition-all ${
+                      selectedImage === index
+                        ? "border-primary-500"
+                        : "border-transparent"
+                    }`}
                   >
                     <img
                       src={image}
@@ -331,7 +344,7 @@ export default function ProductDetails({
               <h1 className="font-hatton text-3xl md:text-4xl mt-1 mb-2">
                 {product.name}
               </h1>
-              <div className="flex items-center">
+              {/* <div className="flex items-center">
                 <div className="flex items-center">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <svg
@@ -350,20 +363,30 @@ export default function ProductDetails({
                 <span className="ml-2 text-sm text-gray-500">
                   {product.reviews} reviews
                 </span>
-              </div>
+              </div> */}
             </div>
 
             {/* Updated Price Section */}
             <div className="space-y-2">
               <div className="flex items-center gap-3">
                 <p className="text-2xl font-medium flex items-center gap-1">
-                  <img src="/ed.png" className="w-[1em] h-[1em] align-middle" alt="" />
+                  <img
+                    src="/ed.png"
+                    className="w-[1em] h-[1em] align-middle"
+                    alt=""
+                  />
                   {formatPrice(product.price)}
                 </p>
                 {product.discount > 0 && (
                   <p className="text-gray-500 line-through text-lg flex items-center gap-1">
-                    <img src="/ed.png" className="w-[1em] h-[1em] align-middle" alt="" />
-                    {formatPrice(product.retail_price * (1 + (product.vat_percent / 100)))}
+                    <img
+                      src="/ed.png"
+                      className="w-[1em] h-[1em] align-middle"
+                      alt=""
+                    />
+                    {formatPrice(
+                      product.retail_price * (1 + product.vat_percent / 100),
+                    )}
                   </p>
                 )}
                 {product.discount > 0 && (
@@ -382,7 +405,10 @@ export default function ProductDetails({
 
             <div className="space-y-4">
               <h3 className="font-medium">Description</h3>
-              <p className="text-gray-600" dangerouslySetInnerHTML={{ __html: product.description }} />
+              <p
+                className="text-gray-600"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+              />
             </div>
 
             {/* Colors */}
@@ -393,11 +419,18 @@ export default function ProductDetails({
                   {product.colors.map((color, index) => (
                     <button
                       key={color.name + "-" + index}
-                      onClick={() => { setSelectedColor(index); trackEvent('product_color_selected', { product_id: product.id, color: color.name }); }}
-                      className={`w-8 h-8 rounded-full border-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all ${selectedColor === index
-                        ? "border-black ring-2 ring-black ring-offset-2"
-                        : "border-gray-200"
-                        }`}
+                      onClick={() => {
+                        setSelectedColor(index);
+                        trackEvent("product_color_selected", {
+                          product_id: product.id,
+                          color: color.name,
+                        });
+                      }}
+                      className={`w-8 h-8 rounded-full border-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all ${
+                        selectedColor === index
+                          ? "border-black ring-2 ring-black ring-offset-2"
+                          : "border-gray-200"
+                      }`}
                       style={{ backgroundColor: color.hex }}
                       title={color.name}
                     />
@@ -412,7 +445,6 @@ export default function ProductDetails({
             {/* Add to Cart Section */}
             <div className="pt-4 border-t border-gray-200">
               <div className="flex items-center space-x-4 mb-6">
-
                 <AddToCartButton
                   product={product}
                   selectedColor={product.colors[selectedColor]}
@@ -435,20 +467,22 @@ export default function ProductDetails({
                   disabled={isWishlistAnimating}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`w-12 h-12 flex items-center justify-center rounded-full border-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${inWishlist
-                    ? "border-red-300 bg-red-50 hover:bg-red-100"
-                    : "border-gray-300 hover:bg-gray-100"
-                    }`}
+                  className={`w-12 h-12 flex items-center justify-center rounded-full border-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${
+                    inWishlist
+                      ? "border-red-300 bg-red-50 hover:bg-red-100"
+                      : "border-gray-300 hover:bg-gray-100"
+                  }`}
                 >
                   {isWishlistAnimating ? (
                     <div className="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <Heart
                       size={20}
-                      className={`transition-colors duration-200 ${inWishlist
-                        ? "text-red-500 fill-red-500"
-                        : "text-gray-600 hover:fill-red-500"
-                        }`}
+                      className={`transition-colors duration-200 ${
+                        inWishlist
+                          ? "text-red-500 fill-red-500"
+                          : "text-gray-600 hover:fill-red-500"
+                      }`}
                     />
                   )}
                 </motion.button>
@@ -529,46 +563,46 @@ export default function ProductDetails({
             {(product.materials ||
               product.dimensions ||
               product.assemblyRequired) && (
-                <div className="pt-6 border-t border-gray-200">
-                  <h3 className="font-medium mb-4">Product Details</h3>
-                  <div className="space-y-2 text-sm">
-                    {product.materials && (
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Material:</span>
-                        <span className="font-medium">{product.materials}</span>
-                      </div>
-                    )}
-                    {product.dimensions && (
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Dimensions:</span>
-                        <span className="font-medium">
-                          {product.dimensions.length}L ×{" "}
-                          {product.dimensions.width}W ×{" "}
-                          {product.dimensions.height}H cm
-                        </span>
-                      </div>
-                    )}
-                    {product.weight && (
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Weight:</span>
-                        <span className="font-medium">{product.weight} kg</span>
-                      </div>
-                    )}
+              <div className="pt-6 border-t border-gray-200">
+                <h3 className="font-medium mb-4">Product Details</h3>
+                <div className="space-y-2 text-sm">
+                  {product.materials && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Assembly Required:</span>
+                      <span className="text-gray-600">Material:</span>
+                      <span className="font-medium">{product.materials}</span>
+                    </div>
+                  )}
+                  {product.dimensions && (
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Dimensions:</span>
                       <span className="font-medium">
-                        {product.assemblyRequired ? "Yes" : "No"}
+                        {product.dimensions.length}L ×{" "}
+                        {product.dimensions.width}W ×{" "}
+                        {product.dimensions.height}H cm
                       </span>
                     </div>
-                    {product.sku && (
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">SKU:</span>
-                        <span className="font-medium">{product.sku}</span>
-                      </div>
-                    )}
+                  )}
+                  {product.weight && (
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Weight:</span>
+                      <span className="font-medium">{product.weight} kg</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Assembly Required:</span>
+                    <span className="font-medium">
+                      {product.assemblyRequired ? "Yes" : "No"}
+                    </span>
                   </div>
+                  {product.sku && (
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">SKU:</span>
+                      <span className="font-medium">{product.sku}</span>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
           </motion.div>
         </div>
       </div>
@@ -583,5 +617,5 @@ export default function ProductDetails({
         itemName={product?.name}
       />
     </div>
-  )
+  );
 }

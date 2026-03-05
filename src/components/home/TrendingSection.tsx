@@ -204,7 +204,7 @@ export default function TrendingSection() {
                 />
               </div>
               <div className="p-4">
-                <StarRating />
+                {/* <StarRating /> */}
                 <h3 className="font-medium text-gray-900 text-sm tracking-wide mb-1 truncate">
                   {product.name}
                 </h3>
