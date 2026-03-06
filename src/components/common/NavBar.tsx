@@ -7,7 +7,6 @@ import {
   Search,
   Menu,
   X,
-  Shield,
   LogOut,
   Loader2,
   Bell,
@@ -1027,7 +1026,11 @@ export default function NavBar() {
               <div className="flex items-center space-x-2">
                 {/* Updated Wishlist Link with Count */}
                 <Link
-                  href="/dashboard/wishlist"
+                  href={
+                    isAuthenticated
+                      ? "/dashboard/wishlist"
+                      : "/signin?redirect_to=/dashboard/wishlist"
+                  }
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <Heart className="w-4 h-4 inline mr-2" />

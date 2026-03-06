@@ -21,6 +21,7 @@ import {
 } from "@/data/home";
 import { ProductSkeleton } from "./ProductSkeleton";
 import { trackEvent } from "@/lib/analytics";
+import { ChevronDown, ArrowUpDown } from "lucide-react";
 
 interface ICategoryContentProps {
   productsByCategory?: Product[];
@@ -556,11 +557,11 @@ export default function CategoryContent({
         </motion.div>
 
         {/* FILTERS SECTION */}
-        <div className="bg-white p-6 rounded-lg shadow-sm mb-8">
+        <div className="bg-white p-6 rounded-lg shadow-sm mb-2 ">
           {/* Main Filters Row */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Search - 5 columns */}
-            <div className="md:col-span-3">
+            <div className="md:col-span-5">
               <div className="relative">
                 <input
                   type="text"
@@ -609,30 +610,6 @@ export default function CategoryContent({
               </select>
             </div>
 
-            {/* Sort BY FIlter */}
-            <div className="md:col-span-2">
-              <select
-                value={sortBy}
-                onChange={(e) => {
-                  trackEvent("filter_applied", {
-                    filter_type: "sort",
-                    filter_value: e.target.value,
-                  });
-                  setSortBy(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
-              >
-                <option value="" disabled>
-                  Sort by
-                </option>
-                <option value="featured">Featured</option>
-                <option value="newest">Newest</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-              </select>
-            </div>
-
             {/* Price Range - 2 columns */}
             <div className="md:col-span-2">
               <select
@@ -676,14 +653,12 @@ export default function CategoryContent({
                 </svg>
                 More Filters
                 {(selectedColors.length > 0 ||
-                  sortBy !== "featured" ||
                   selectedCategory !== "all" ||
                   selectedSubcategory !== "all" ||
                   selectedSubSubcategory !== "all") && (
                   <span className="bg-primary-500 text-white text-xs px-2 py-0.5 rounded-full">
                     {[
                       selectedColors.length > 0 ? 1 : 0,
-                      sortBy !== "featured" ? 1 : 0,
                       selectedCategory !== "all" ? 1 : 0,
                       selectedSubcategory !== "all" ? 1 : 0,
                       selectedSubSubcategory !== "all" ? 1 : 0,
@@ -733,6 +708,56 @@ export default function CategoryContent({
               >
                 Clear
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Sort BY Filter */}
+        <div className="flex justify-end pl-1 mb-3 relative">
+          <div className="group relative">
+            <button className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-100/60 rounded-md transition-all outline-none border-none bg-transparent">
+              {/* 1. Lucide Arrow Icon */}
+              <ArrowUpDown size={16} />
+
+              {/* 2. Label */}
+              <span className="text-sm font-medium">Sort by</span>
+
+              {/* 3. Vertical Divider (Matches the '|' in your screen) */}
+              <div className="w-[1px] h-3 mx-1 bg-gray-400 " />
+
+              {/* 4. Lucide Chevron Icon */}
+              <ChevronDown size={14} />
+            </button>
+
+            {/* Dropdown Menu */}
+            <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-100 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
+              <div className="py-1">
+                {[
+                  { value: "featured", label: "Featured" },
+                  { value: "newest", label: "Newest" },
+                  { value: "price-low", label: "Price: Low to High" },
+                  { value: "price-high", label: "Price: High to Low" },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    onClick={() => {
+                      trackEvent("filter_applied", {
+                        filter_type: "sort",
+                        filter_value: option.value,
+                      });
+                      setSortBy(option.value);
+                      setCurrentPage(1);
+                    }}
+                    className={`w-full text-left px-4 py-2 text-sm transition-colors ${
+                      sortBy === option.value
+                        ? "bg-primary-50 text-primary-700 font-semibold"
+                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

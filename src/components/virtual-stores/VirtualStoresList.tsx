@@ -43,7 +43,7 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                         <h3 className="font-medium text-xl mb-2 text-gray-900">
                             {store.name}
                         </h3>
-                        <p className="text-gray-600 mb-4">
+                        <p className="text-gray-600 mb-4 min-h-[72px]">
                             {store.description}
                         </p>
                         <Link

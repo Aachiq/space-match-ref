@@ -1,15 +1,9 @@
-"use client"
+"use client";
 import Link from "next/link";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  ArrowRight
-} from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -30,14 +24,15 @@ export default function SignInForm() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate.push("/dashboard");
+      const redirectTo = searchParams.get("redirect_to") || "/dashboard";
+      navigate.push(redirectTo);
     }
   }, [isAuthenticated, navigate]);
 
   // Handle OAuth errors from URL parameters
   useEffect(() => {
-    const urlError = searchParams.get('error');
-    const errorDescription = searchParams.get('error_description');
+    const urlError = searchParams.get("error");
+    const errorDescription = searchParams.get("error_description");
 
     if (urlError) {
       console.error(" OAuth Error from URL:", urlError);
@@ -46,20 +41,21 @@ export default function SignInForm() {
       let errorMessage = "Authentication failed";
 
       switch (urlError) {
-        case 'oauth_error':
+        case "oauth_error":
           errorMessage = "OAuth authentication failed. Please try again.";
           break;
-        case 'access_denied':
+        case "access_denied":
           errorMessage = "Access was denied. Please try signing in again.";
           break;
-        case 'invalid_request':
+        case "invalid_request":
           errorMessage = "Invalid authentication request. Please try again.";
           break;
-        case 'server_error':
+        case "server_error":
           errorMessage = "Server error occurred during authentication.";
           break;
         default:
-          errorMessage = errorDescription || `Authentication error: ${urlError}`;
+          errorMessage =
+            errorDescription || `Authentication error: ${urlError}`;
       }
 
       setError(errorMessage);
@@ -80,15 +76,15 @@ export default function SignInForm() {
 
       // Simplified success check - just check if success is true and no error
       if (result?.success === true && !result?.error) {
-        trackEvent('user_signed_in', { method: 'email' });
+        trackEvent("user_signed_in", { method: "email" });
         if (result?.user?.id) {
           identifyUser(result.user.id, { email: formData.email });
         }
-        const redirectTo = searchParams.get('redirect_to') || '/dashboard';
+        const redirectTo = searchParams.get("redirect_to") || "/dashboard";
         navigate.push(redirectTo);
       } else {
         const errorMessage = result?.error || "Sign in failed - unknown error";
-        trackEvent('user_sign_in_failed', { error_message: errorMessage });
+        trackEvent("user_sign_in_failed", { error_message: errorMessage });
         console.error(" Sign in failed:", errorMessage);
         setError(errorMessage);
       }
@@ -112,14 +108,14 @@ export default function SignInForm() {
     // Clear any existing errors
     setError("");
     // Navigate to dashboard
-    navigate.push("/dashboard");
+    const redirectTo = searchParams.get("redirect_to") || "/dashboard";
+    navigate.push(redirectTo);
   };
 
   const handleOAuthError = (error: string) => {
     console.error(" OAuth error callback triggered:", error);
     setError(error);
   };
-
 
   return (
     <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">
@@ -147,8 +143,6 @@ export default function SignInForm() {
             Sign in to your account to continue your luxury furniture journey
           </p>
         </motion.div>
-
-
 
         {/* Error Message */}
         {error && (
@@ -308,6 +302,5 @@ export default function SignInForm() {
         </motion.form>
       </div>
     </div>
-
-  )
+  );
 }
