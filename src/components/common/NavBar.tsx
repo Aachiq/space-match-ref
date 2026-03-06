@@ -640,14 +640,6 @@ export default function NavBar() {
         <User className="w-4 h-4 inline mr-2" />
         Dashboard
       </Link>
-      <Link
-        href="/dashboard/wishlist"
-        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-        onClick={() => setShowUserMenu(false)}
-      >
-        <Heart className="w-4 h-4 inline mr-2" />
-        Wishlist ({wishlist.itemCount})
-      </Link>
 
       <hr className="my-2" />
       <button

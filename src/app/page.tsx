@@ -24,7 +24,7 @@ export default function RootPage() {
       {/* SECTION 1 — Hero */}
       <section className="relative w-full h-[80vh] overflow-hidden">
         <video
-          src="/videos/1 Pro.mp4"
+          src="/videos/hero_demo.mp4"
           autoPlay
           muted
           loop
