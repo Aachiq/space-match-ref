@@ -14,7 +14,10 @@ interface ICategoryParams {
 }
 
 function toPascalCase(slug: string) {
-  return slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 }
 
 export async function generateMetadata({ params }: ICategoryParams) {

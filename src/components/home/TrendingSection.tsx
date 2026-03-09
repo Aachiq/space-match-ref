@@ -19,7 +19,6 @@ const newArrivals: Product[] = [
     name: "ISCHIA",
     price: "24,020",
     originalPrice: "28,500",
-    discount: 16,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/dc45a514-730f-4a0e-9d99-da4fb3555cbe/front_png.jpg",
   },
@@ -28,7 +27,6 @@ const newArrivals: Product[] = [
     name: "Heveya® Linen Fitted Sheet - King, Natural",
     price: "620",
     originalPrice: "750",
-    discount: 17,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/8823dcba-35ed-4ad9-a162-968dc38d49f6/front.jpg?v=1770621857531",
   },
@@ -45,7 +43,6 @@ const newArrivals: Product[] = [
     name: "VIVIDIA",
     price: "925",
     originalPrice: "1,100",
-    discount: 16,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/24830f28-94cd-413d-a2aa-57992e6ac7d3/front.png?v=1762311441482",
   },
@@ -57,7 +54,6 @@ const bestSeller: Product[] = [
     name: "VENETIAN",
     price: "27,740",
     originalPrice: "32,000",
-    discount: 13,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/bf9c66e1-3598-4dfd-bd11-8548b2b44fdc/front_png.png",
   },
@@ -74,7 +70,6 @@ const bestSeller: Product[] = [
     name: "MOSAICO",
     price: "23,785",
     originalPrice: "28,000",
-    discount: 15,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/69076ca4-2219-47de-b4f4-77117ae38e78/front_png.png",
   },
@@ -94,7 +89,6 @@ const mostPopular: Product[] = [
     name: "SERENA",
     price: "34,755",
     originalPrice: "40,000",
-    discount: 13,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/7a72ef55-0676-4ced-a1e6-8487ee84b120/front_png.jpg",
   },
@@ -111,7 +105,6 @@ const mostPopular: Product[] = [
     name: "AFFRESCO",
     price: "10,875",
     originalPrice: "12,800",
-    discount: 15,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/c2332bb9-d967-455d-b176-8160b9953932/front.png?v=1762284126311",
   },
@@ -130,22 +123,6 @@ const tabs = [
   { key: "best-seller", label: "Best Seller", products: bestSeller },
   { key: "most-popular", label: "Most Popular", products: mostPopular },
 ];
-
-function StarRating() {
-  return (
-    <div className="flex gap-0.5 mb-2">
-      {[...Array(5)].map((_, i) => (
-        <svg
-          key={i}
-          className="w-3.5 h-3.5 fill-[#d6ac60] text-[#d6ac60]"
-          viewBox="0 0 20 20"
-        >
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
-      ))}
-    </div>
-  );
-}
 
 export default function TrendingSection() {
   const [activeTab, setActiveTab] = useState("new-arrivals");
