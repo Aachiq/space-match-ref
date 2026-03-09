@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 
 type Category = {
@@ -26,54 +26,35 @@ function useVisible() {
 export default function CategoriesSlider({ categories }: { categories: Category[] }) {
   const visible = useVisible();
   const total = categories.length;
-  const extended = [...categories, ...categories, ...categories];
-  const [pos, setPos] = useState(total);
-  const [animate, setAnimate] = useState(true);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState(0);
+  const maxPos = Math.max(total - visible, 0);
   const cardPct = 100 / visible;
 
   useEffect(() => {
-    setAnimate(false);
-    setPos(total);
-  }, [visible, total]);
+    setPos(0);
+  }, [visible]);
 
   const slide = useCallback((dir: 1 | -1) => {
-    setAnimate(true);
-    setPos((p) => p + dir);
-  }, []);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const handleEnd = () => {
-      if (pos >= total * 2) {
-        setAnimate(false);
-        setPos(pos - total);
-      } else if (pos < total) {
-        setAnimate(false);
-        setPos(pos + total);
-      }
-    };
-    el.addEventListener("transitionend", handleEnd);
-    return () => el.removeEventListener("transitionend", handleEnd);
-  }, [pos, total]);
+    setPos((p) => Math.min(Math.max(p + dir, 0), maxPos));
+  }, [maxPos]);
 
   const offset = -(pos * cardPct);
+  const isAtStart = pos <= 0;
+  const isAtEnd = pos >= maxPos;
 
   return (
     <div className="relative w-full px-5">
       <div className="overflow-hidden">
         <div
-          ref={trackRef}
           className="flex"
           style={{
             transform: `translateX(${offset}%)`,
-            transition: animate ? "transform 400ms ease-in-out" : "none",
+            transition: "transform 400ms ease-in-out",
           }}
         >
-          {extended.map((cat, i) => (
+          {categories.map((cat) => (
             <div
-              key={`${cat.id}-${i}`}
+              key={cat.id}
               className="flex-shrink-0 px-3"
               style={{ width: `${cardPct}%` }}
             >
@@ -94,24 +75,28 @@ export default function CategoriesSlider({ categories }: { categories: Category[
         </div>
       </div>
 
-      <button
-        onClick={() => slide(-1)}
-        aria-label="Previous"
-        className="absolute left-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-        </svg>
-      </button>
-      <button
-        onClick={() => slide(1)}
-        aria-label="Next"
-        className="absolute right-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-        </svg>
-      </button>
+      {!isAtStart && (
+        <button
+          onClick={() => slide(-1)}
+          aria-label="Previous"
+          className="absolute left-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+      )}
+      {!isAtEnd && (
+        <button
+          onClick={() => slide(1)}
+          aria-label="Next"
+          className="absolute right-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
