@@ -16,13 +16,13 @@ import { useCart } from "../../contexts/CartContext";
 import { useWishlist } from "../../contexts/WishlistContext";
 import { useAuth } from "../../contexts/AuthContext";
 import CartDrawer from "../cart/CartDrawer";
-// import { useSocket } from "../../hooks/useSocket";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { kebab } from "@/utils/helpers";
 import Image from "next/image";
 import { getNotificationsService } from "@/services/notification.service";
 import { trackEvent, resetUser } from "@/lib/analytics";
+import SearchDrawer from "../home/SearchDrawer";
 
 interface Notification {
   id: string;
@@ -371,21 +371,7 @@ export default function NavBar() {
 
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
-  // const { socket, isConnected } = useSocket(
-  //   undefined, undefined, undefined, undefined, undefined,
-  //   (notif: Notification) => {
-  //     setNotifications(prev => {
-  //       const alreadyHas = prev.some(n => n.id === notif.id);
-  //       if (alreadyHas) return prev;          // nothing to do
-
-  //       const next = [notif, ...prev];        // new list
-  //       setUnreadNotifications(next.length);  // derive count from the list
-  //       return next;
-  //     });
-
-  //     //setUnreadNotifications((prev) => prev + 1);
-  //   }
-  // );
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -420,10 +406,6 @@ export default function NavBar() {
   useEffect(() => {
     if (user?.id) {
       fetchNotifications();
-
-      // if (isConnected && socket) {
-      //   socket.emit('join-user', { userId: user.id });
-      // }
 
       const interval = setInterval(fetchNotifications, 30000);
       return () => clearInterval(interval);
@@ -1024,18 +1006,12 @@ export default function NavBar() {
 
               {/* Right side actions */}
               <div className="flex items-center space-x-2">
-                {/* Updated Wishlist Link with Count */}
-                <Link
-                  href={
-                    isAuthenticated
-                      ? "/dashboard/wishlist"
-                      : "/signin?redirect_to=/dashboard/wishlist"
-                  }
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                <button
+                  onClick={() => setIsSearchOpen(!isSearchOpen)}
+                  className="icon-button-minimal"
                 >
-                  <Heart className="w-4 h-4 inline mr-2" />
-                  {isAuthenticated && `(${wishlist.itemCount})`}
-                </Link>
+                  <Search size={18} />
+                </button>
 
                 {/* User Authentication with Loading State */}
                 <div className="relative">
@@ -1065,6 +1041,33 @@ export default function NavBar() {
                     </div>
                   )}
                 </div>
+
+                <Link
+                  href={
+                    isAuthenticated
+                      ? "/dashboard/wishlist"
+                      : "/signin?redirect_to=/dashboard/wishlist"
+                  }
+                  className="block px-2 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <Heart className="w-4 h-4 inline mr-2" />
+                  {isAuthenticated && `(${wishlist.itemCount})`}
+                </Link>
+
+                <button
+                  onClick={() => {
+                    trackEvent("cart_opened", { item_count: cart.itemCount });
+                    setIsCartOpen(true);
+                  }}
+                  className="icon-button-minimal relative"
+                >
+                  <ShoppingCart size={18} />
+                  {cart.itemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white text-xs rounded-full flex items-center justify-center font-medium">
+                      {cart.itemCount > 99 ? "99+" : cart.itemCount}
+                    </span>
+                  )}
+                </button>
 
                 {/* Notification Bell - Now aligned with other icons */}
                 {isAuthenticated && (
@@ -1136,21 +1139,6 @@ export default function NavBar() {
                     )}
                   </div>
                 )}
-
-                <button
-                  onClick={() => {
-                    trackEvent("cart_opened", { item_count: cart.itemCount });
-                    setIsCartOpen(true);
-                  }}
-                  className="icon-button-minimal relative"
-                >
-                  <ShoppingCart size={18} />
-                  {cart.itemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white text-xs rounded-full flex items-center justify-center font-medium">
-                      {cart.itemCount > 99 ? "99+" : cart.itemCount}
-                    </span>
-                  )}
-                </button>
               </div>
             </div>
           </div>
@@ -1289,6 +1277,13 @@ export default function NavBar() {
       {/* Cart Drawer */}
       <div ref={cartDrawerRef}>
         <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      </div>
+
+      <div>
+        <SearchDrawer
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+        />
       </div>
     </>
   );
