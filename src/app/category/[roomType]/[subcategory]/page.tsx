@@ -14,13 +14,17 @@ interface ISubCategoryParams {
   }>;
 }
 
+function toPascalCase(slug: string) {
+  return slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
 export async function generateMetadata({ params }: ISubCategoryParams) {
   const { subcategory, roomType } = await params;
 
   const url = `/category/${roomType}/${subcategory}`;
 
   return generatePageMetadata(
-    `Shop | ${subcategory} | Spacematch`,
+    `Shop | ${toPascalCase(roomType)} | ${toPascalCase(subcategory)} | Spacematch`,
     "Explore our curated collection of exceptional furniture and home decor pieces, handpicked for their outstanding design and quality craftsmanship.",
     `${url}`,
   );

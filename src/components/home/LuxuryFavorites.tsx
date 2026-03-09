@@ -19,7 +19,6 @@ const livingRoom: Product[] = [
     name: "ISCHIA",
     price: "24,020",
     originalPrice: "28,500",
-    discount: 16,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/dc45a514-730f-4a0e-9d99-da4fb3555cbe/front_png.jpg",
   },
@@ -28,7 +27,6 @@ const livingRoom: Product[] = [
     name: "BOLOGNA",
     price: "8,785",
     originalPrice: "10,200",
-    discount: 14,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/345d37b6-7394-41f5-be8f-7a9901e4a13d/front_png.jpg",
   },
@@ -45,7 +43,6 @@ const livingRoom: Product[] = [
     name: "FIRENZE",
     price: "37,555",
     originalPrice: "44,000",
-    discount: 15,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/c55b0475-8837-42bf-8f87-4b3427709172/front_png.jpg",
   },
@@ -54,7 +51,6 @@ const livingRoom: Product[] = [
     name: "VENETIAN",
     price: "27,740",
     originalPrice: "32,000",
-    discount: 13,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/bf9c66e1-3598-4dfd-bd11-8548b2b44fdc/front_png.png",
   },
@@ -71,7 +67,6 @@ const livingRoom: Product[] = [
     name: "CALATAFAMI",
     price: "23,735",
     originalPrice: "27,500",
-    discount: 14,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/57487788-b3fa-4091-a941-5da60dd904bc/front_png.jpg",
   },
@@ -88,7 +83,6 @@ const livingRoom: Product[] = [
     name: "SERENA",
     price: "34,755",
     originalPrice: "40,000",
-    discount: 13,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/7a72ef55-0676-4ced-a1e6-8487ee84b120/front_png.jpg",
   },
@@ -100,7 +94,6 @@ const bedroom: Product[] = [
     name: "Heveya® Linen Pillow Cases - Natural",
     price: "190",
     originalPrice: "230",
-    discount: 17,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/0a1be4a7-0601-46c3-904f-f91174be8415/front.jpg?v=1770617714091",
   },
@@ -117,7 +110,6 @@ const bedroom: Product[] = [
     name: "Heveya® Linen Flat Sheet Set - Queen, Natural",
     price: "520",
     originalPrice: "620",
-    discount: 16,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/0699fd82-299f-4649-ac34-e4b03fcff9b9/front.jpg?v=1770621449068",
   },
@@ -134,7 +126,6 @@ const bedroom: Product[] = [
     name: "Heveya® Linen Fitted Sheet - King, Natural",
     price: "620",
     originalPrice: "750",
-    discount: 17,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/8823dcba-35ed-4ad9-a162-968dc38d49f6/front.jpg?v=1770621857531",
   },
@@ -151,7 +142,6 @@ const bedroom: Product[] = [
     name: "Heveya® Linen Fitted Sheet - Queen, Natural",
     price: "600",
     originalPrice: "720",
-    discount: 17,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/3959693c-1ee3-4098-9f8d-e5d3f1d41718/front.jpg?v=1770622045589",
   },
@@ -168,7 +158,6 @@ const bedroom: Product[] = [
     name: "Heveya® Linen Fitted Sheet - Super King, White",
     price: "680",
     originalPrice: "800",
-    discount: 15,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/3215ccd3-5fb1-4ba8-a314-5664e0005ac2/products/5b58e649-f93c-4887-881d-89dfebe089c8/front.jpg?v=1770622244381",
   },
@@ -180,7 +169,6 @@ const diningRoom: Product[] = [
     name: "MARCHE",
     price: "13,775",
     originalPrice: "16,500",
-    discount: 17,
     front_png: "https://blossomhome.ae/wp-content/uploads/2025/02/KT-8033.jpg",
   },
   {
@@ -196,7 +184,6 @@ const diningRoom: Product[] = [
     name: "SELVA",
     price: "26,430",
     originalPrice: "31,000",
-    discount: 15,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/9d59957f-a917-4f3d-9eae-e1061fada8da/front.png?v=1762284268634",
   },
@@ -213,7 +200,6 @@ const diningRoom: Product[] = [
     name: "SELVA",
     price: "26,430",
     originalPrice: "30,500",
-    discount: 13,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/11aed3eb-ef9a-45c4-bba6-881798405c74/front_png.jpg",
   },
@@ -230,7 +216,6 @@ const diningRoom: Product[] = [
     name: "MOSAICO",
     price: "23,785",
     originalPrice: "28,000",
-    discount: 15,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/69076ca4-2219-47de-b4f4-77117ae38e78/front_png.png",
   },
@@ -247,7 +232,6 @@ const diningRoom: Product[] = [
     name: "SMERALDO",
     price: "13,415",
     originalPrice: "15,800",
-    discount: 15,
     front_png: "https://blossomhome.ae/wp-content/uploads/2025/02/KT-6063.png",
   },
 ];
@@ -258,7 +242,6 @@ const office: Product[] = [
     name: "SPLENDORE",
     price: "3,575",
     originalPrice: "4,200",
-    discount: 15,
     front_png:
       "https://blossomhome.ae/wp-content/uploads/2024/11/IMG_9904-%E6%8B%B7%E8%B4%9D-scaled.jpg",
   },
@@ -275,7 +258,6 @@ const office: Product[] = [
     name: "FIORINA",
     price: "995",
     originalPrice: "1,200",
-    discount: 17,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/d26fa79e-99c4-4559-ba6f-31c52f22234c/front.png?v=1762311017435",
   },
@@ -292,7 +274,6 @@ const office: Product[] = [
     name: "VIVIDIA",
     price: "925",
     originalPrice: "1,100",
-    discount: 16,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/24830f28-94cd-413d-a2aa-57992e6ac7d3/front.png?v=1762311441482",
   },
@@ -309,7 +290,6 @@ const office: Product[] = [
     name: "RIVIERA",
     price: "900",
     originalPrice: "1,060",
-    discount: 15,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/a92828ea-8778-4f9b-b39b-98d13021d992/front.png?v=1762312303901",
   },
@@ -326,7 +306,6 @@ const office: Product[] = [
     name: "Vluv Kapsul Sova Balance Stool",
     price: "795",
     originalPrice: "950",
-    discount: 16,
     front_png:
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/70b080c9-8e7e-4ad1-807b-dfce563699a8/products/ab248c0c-0c27-4e16-8e18-814029d587fa/front.webp?v=1760688899434",
   },
@@ -396,8 +375,12 @@ function MarqueeTrack({ products }: { products: Product[] }) {
   return (
     <div
       className="relative"
-      onMouseEnter={() => { isPaused.current = true; }}
-      onMouseLeave={() => { isPaused.current = false; }}
+      onMouseEnter={() => {
+        isPaused.current = true;
+      }}
+      onMouseLeave={() => {
+        isPaused.current = false;
+      }}
     >
       <div
         ref={trackRef}
@@ -462,8 +445,19 @@ function MarqueeTrack({ products }: { products: Product[] }) {
         aria-label="Previous"
         className="absolute left-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          className="w-5 h-5 text-gray-800"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 19.5L8.25 12l7.5-7.5"
+          />
         </svg>
       </button>
       <button
@@ -471,8 +465,19 @@ function MarqueeTrack({ products }: { products: Product[] }) {
         aria-label="Next"
         className="absolute right-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          className="w-5 h-5 text-gray-800"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8.25 4.5l7.5 7.5-7.5 7.5"
+          />
         </svg>
       </button>
     </div>

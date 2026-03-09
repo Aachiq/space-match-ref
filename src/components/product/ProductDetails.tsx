@@ -344,15 +344,16 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
               <h1 className="font-hatton text-3xl md:text-4xl mt-1 mb-2">
                 {product.name}
               </h1>
-              {/* <div className="flex items-center">
+              <div className="flex items-center">
                 <div className="flex items-center">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <svg
                       key={i}
-                      className={`w-4 h-4 ${i < Math.floor(product.rating)
-                        ? "text-yellow-500 fill-yellow-500"
-                        : "text-gray-300 fill-gray-300"
-                        }`}
+                      className={`w-4 h-4 ${
+                        i < Math.floor(product.rating)
+                          ? "text-yellow-500 fill-yellow-500"
+                          : "text-gray-300 fill-gray-300"
+                      }`}
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                     >
@@ -363,7 +364,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                 <span className="ml-2 text-sm text-gray-500">
                   {product.reviews} reviews
                 </span>
-              </div> */}
+              </div>
             </div>
 
             {/* Updated Price Section */}
