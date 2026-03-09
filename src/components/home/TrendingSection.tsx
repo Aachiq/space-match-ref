@@ -187,13 +187,13 @@ export default function TrendingSection() {
                 </h3>
                 <div className="flex items-center gap-2 mb-3">
                   <p className="text-sm text-gray-900 font-medium">
-                    AED {product.price}
+                    AED {product.originalPrice}
                   </p>
-                  {product.originalPrice && (
+                  {/* {product.originalPrice && (
                     <p className="text-xs text-gray-400 line-through">
                       AED {product.originalPrice}
                     </p>
-                  )}
+                  )} */}
                 </div>
                 <Link
                   href={`/product/${product.id}`}
