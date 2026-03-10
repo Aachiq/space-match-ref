@@ -129,7 +129,7 @@ export default function RootPage() {
         style={{ height: "65vh" }}
       >
         <video
-          src="/videos/2 Pro.mp4"
+          src="/videos/demo_2.mp4"
           autoPlay
           muted
           loop
