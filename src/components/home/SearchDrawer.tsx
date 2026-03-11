@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { X, Search } from "lucide-react";
 import Image from "next/image";
 import { Product } from "@/types";
 import { transformFurnitureProduct } from "@/utils/helpers";
@@ -17,8 +17,8 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResult, setSearchResult] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Fetch products by keyword
   const fetchProductsByKeyword = async (keyword: string) => {
     if (!keyword.trim()) {
       setSearchResult([]);
@@ -52,7 +52,6 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchProductsByKeyword(searchQuery);
@@ -61,107 +60,121 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  useEffect(() => {
+    if (isOpen && inputRef.current) {
+      setTimeout(() => inputRef.current?.focus(), 300);
+    }
+    if (!isOpen) {
+      setSearchQuery("");
+      setSearchResult([]);
+    }
+  }, [isOpen]);
+
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 z-[60]"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60]"
           />
 
-          {/* Drawer */}
           <motion.div
             initial={{ y: "-100%" }}
             animate={{ y: 0 }}
             exit={{ y: "-100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed top-0 left-0 w-full min-h-[35vh] bg-white shadow-2xl z-[61] flex flex-col"
+            transition={{ type: "spring", damping: 28, stiffness: 220 }}
+            className="fixed top-0 left-0 w-full bg-white shadow-2xl z-[61] flex flex-col max-h-[85vh] overflow-y-auto"
           >
-            {/* Header */}
-            <div className="m-6">
-              <div className="flex justify-end p-6">
+            <div className="px-6 md:px-10 lg:px-16 py-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-sm font-medium tracking-widest uppercase text-gray-400">
+                  Search
+                </h2>
                 <button
                   onClick={onClose}
-                  className="p-2 hover:bg-gray-100 rounded-full transition"
+                  className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 >
-                  <X className="w-6 h-6 text-gray-500" />
+                  <X className="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors" />
                 </button>
               </div>
 
-              {/* Search Input */}
-              <div className="p-4">
+              <div className="relative">
+                <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
                 <input
+                  ref={inputRef}
                   type="text"
                   placeholder="Search entire store here..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="px-4 py-3 w-full focus:outline-none placeholder:text-2xl placeholder:text-gray-300 text-2xl font-thin"
+                  className="w-full pl-8 pr-4 py-3 text-xl font-light text-gray-900 placeholder:text-gray-300 border-b border-gray-200 focus:border-[#d6ac60] focus:outline-none transition-colors"
                 />
               </div>
             </div>
 
-            {/* Loading */}
             {loading && (
-              <p className="text-gray-500 text-sm py-8 px-4 mt-2">
-                Searching...
-              </p>
+              <div className="flex items-center justify-center py-12">
+                <div className="w-6 h-6 border-2 border-[#d6ac60] border-t-transparent rounded-full animate-spin" />
+              </div>
             )}
 
-            {/* Results Grid */}
             {searchResult.length > 0 && (
-              <>
-                {/* search result header */}
-                <div className="flex justify-between px-2 py-4">
-                  <h3 className="text-lg font-semibold px-6 mt-3 text-[#d3b176]">
-                    PRODUCTS
+              <div className="px-6 md:px-10 lg:px-16 pb-8">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xs font-semibold tracking-widest uppercase text-[#d6ac60]">
+                    Products
                   </h3>
                   <Link
                     href={`/category/all?search=${encodeURIComponent(searchQuery)}`}
-                    className="p-3 bg-[#d3b176] hover:bg-[#efc988] rounded-full transition text-sm text-white"
+                    className="px-5 py-2 text-xs font-medium tracking-wide uppercase bg-[#d6ac60] hover:bg-[#c49b50] text-white rounded-full transition-colors"
                     onClick={onClose}
                   >
-                    View More
+                    View All Results
                   </Link>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-10 p-6">
+
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-5 gap-y-8">
                   {searchResult.map((product) => (
-                    <div
+                    <Link
                       key={product.id}
-                      className="group flex flex-col m-2 cursor-pointer"
+                      href={`/product/${product.id}`}
+                      onClick={onClose}
+                      className="group flex flex-col cursor-pointer"
                     >
-                      <Link
-                        className="relative aspect-square bg-[#f5f5f5] mb-4 overflow-hidden"
-                        href={`/product/${product.id}`}
-                        onClick={onClose}
-                      >
+                      <div className="relative aspect-square bg-gray-50 mb-3 overflow-hidden">
                         {product.discount && (
-                          <div className="absolute top-2 left-2 z-10 bg-[#a88a5b] text-white text-[10px] font-bold px-2 py-1">
-                            {product.discount}%
+                          <div className="absolute top-2 left-2 z-10 bg-[#d6ac60] text-white text-[10px] font-bold px-2 py-0.5 tracking-wide">
+                            -{product.discount}%
                           </div>
                         )}
-
                         <Image
                           width={216}
-                          height={308}
+                          height={216}
                           src={product.front_png || "/placeholder.png"}
                           alt={product.name}
-                          className="object-contain p-4 transition-transform duration-700 group-hover:scale-110"
+                          className="w-full h-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
                         />
-                      </Link>
+                      </div>
 
-                      <div className="flex flex-col space-y-1 text-left">
-                        <h3 className="text-gray-900 text-sm font-medium tracking-wide">
+                      <div className="space-y-1.5">
+                        <h3 className="text-sm font-medium text-gray-900 tracking-wide truncate">
                           {product.name}
                         </h3>
 
                         <div className="flex items-center gap-2 text-sm">
+                          <span className="text-gray-900 font-medium flex items-center gap-0.5">
+                            <img
+                              src="/ed.png"
+                              className="w-[1em] h-[1em]"
+                              alt=""
+                            />
+                            {product.price?.toLocaleString()}
+                          </span>
                           {product.retail_price && (
-                            <span className="text-gray-400 line-through font-light flex items-center gap-1">
+                            <span className="text-gray-400 line-through text-xs flex items-center gap-0.5">
                               <img
                                 src="/ed.png"
                                 className="w-[1em] h-[1em]"
@@ -170,31 +183,25 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                               {product.retail_price.toLocaleString()}
                             </span>
                           )}
-                          <span className="text-[#a88a5b] font-medium flex items-center gap-1">
-                            <img
-                              src="/ed.png"
-                              className="w-[1em] h-[1em]"
-                              alt=""
-                            />
-                            {product.price?.toLocaleString()}
-                          </span>
                         </div>
 
-                        <p className="text-[11px] text-gray-500 leading-tight font-light mt-1">
-                          {product.description?.slice(0, 70)}...
+                        <p className="text-[11px] text-gray-400 leading-relaxed line-clamp-2">
+                          {product.description?.slice(0, 80)}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
-              </>
+              </div>
             )}
 
-            {/* No Results */}
             {!loading && searchQuery.trim() && searchResult.length === 0 && (
-              <p className="text-center text-gray-500 mt-6">
-                No products found
-              </p>
+              <div className="flex flex-col items-center justify-center py-16 px-6">
+                <Search className="w-10 h-10 text-gray-200 mb-4" />
+                <p className="text-gray-400 text-sm">
+                  No products found for &ldquo;{searchQuery}&rdquo;
+                </p>
+              </div>
             )}
           </motion.div>
         </>
