@@ -75,6 +75,8 @@ export default function CategoryContent({
     useState("all");
 
   const moreFiltersModalRef = useRef<HTMLDivElement>(null);
+  const [showSortDropdown, setShowSortDropdown] = useState(false);
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
 
   // Get available categories based on selected room type
   const tempAvailableCategories = getAvailableCategories(selectedRoomType);
@@ -457,6 +459,28 @@ export default function CategoryContent({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        sortDropdownRef.current &&
+        !sortDropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowSortDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const sortOptions = [
+    { value: "featured", label: "Featured" },
+    { value: "newest", label: "Newest" },
+    { value: "price-low", label: "Price: Low to High" },
+    { value: "price-high", label: "Price: High to Low" },
+  ];
+
+  const currentSortLabel = sortOptions.find((o) => o.value === sortBy)?.label || "Featured";
+
   // Handle more filters apply
   const handleApplyMoreFilters = () => {
     trackEvent("filter_applied", {
@@ -725,51 +749,55 @@ export default function CategoryContent({
 
         {/* Sort BY Filter */}
         <div className="flex justify-end pl-1 mb-3 relative">
-          <div className="group relative">
-            <button className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-100/60 rounded-md transition-all outline-none border-none bg-transparent">
-              {/* 1. Lucide Arrow Icon */}
+          <div ref={sortDropdownRef} className="relative">
+            <button
+              onClick={() => setShowSortDropdown(!showSortDropdown)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-all outline-none border-none ${
+                sortBy !== "featured"
+                  ? "bg-[#d6ac60]/5 text-[#8a6d2b]"
+                  : "bg-transparent hover:bg-gray-100/60"
+              }`}
+            >
               <ArrowUpDown size={16} />
-
-              {/* 2. Label */}
-              <span className="text-sm font-medium">Sort by</span>
-
-              {/* 3. Vertical Divider (Matches the '|' in your screen) */}
-              <div className="w-[1px] h-3 mx-1 bg-gray-400 " />
-
-              {/* 4. Lucide Chevron Icon */}
-              <ChevronDown size={14} />
+              <span className="text-sm font-medium">
+                Sort by{sortBy !== "featured" && <span className="hidden sm:inline"> · {currentSortLabel}</span>}
+              </span>
+              {sortBy !== "featured" && (
+                <span className="sm:hidden text-xs font-medium text-[#b8923d]">
+                  · {currentSortLabel}
+                </span>
+              )}
+              <div className="w-[1px] h-3 mx-0.5 bg-gray-400" />
+              <ChevronDown size={14} className={`transition-transform ${showSortDropdown ? "rotate-180" : ""}`} />
             </button>
 
-            {/* Dropdown Menu */}
-            <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-100 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
-              <div className="py-1">
-                {[
-                  { value: "featured", label: "Featured" },
-                  { value: "newest", label: "Newest" },
-                  { value: "price-low", label: "Price: Low to High" },
-                  { value: "price-high", label: "Price: High to Low" },
-                ].map((option) => (
-                  <button
-                    key={option.value}
-                    onClick={() => {
-                      trackEvent("filter_applied", {
-                        filter_type: "sort",
-                        filter_value: option.value,
-                      });
-                      setSortBy(option.value);
-                      setCurrentPage(1);
-                    }}
-                    className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-                      sortBy === option.value
-                        ? "bg-primary-50 text-primary-700 font-semibold"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
+            {showSortDropdown && (
+              <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-gray-100 rounded-lg shadow-xl z-50 overflow-hidden animate-[fade-in-up_0.15s_ease-out]">
+                <div className="py-1">
+                  {sortOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      onClick={() => {
+                        trackEvent("filter_applied", {
+                          filter_type: "sort",
+                          filter_value: option.value,
+                        });
+                        setSortBy(option.value);
+                        setCurrentPage(1);
+                        setShowSortDropdown(false);
+                      }}
+                      className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
+                        sortBy === option.value
+                          ? "bg-[#d6ac60]/10 text-[#8a6d2b] font-semibold"
+                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -779,6 +807,7 @@ export default function CategoryContent({
             searchQuery.trim() ||
             selectedRoomType !== "all" ||
             priceRange !== "all" ||
+            sortBy !== "featured" ||
             selectedCategory !== "all" ||
             selectedSubcategory !== "all" ||
             selectedSubSubcategory !== "all" ||
@@ -795,6 +824,12 @@ export default function CategoryContent({
 
           const pills: { label: string; onRemove: () => void }[] = [];
 
+          if (sortBy !== "featured") {
+            pills.push({
+              label: `Sort: ${currentSortLabel}`,
+              onRemove: () => { setSortBy("featured"); setCurrentPage(1); },
+            });
+          }
           if (searchQuery.trim()) {
             pills.push({
               label: `"${searchQuery.trim()}"`,
