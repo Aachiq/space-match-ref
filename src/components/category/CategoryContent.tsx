@@ -823,6 +823,7 @@ export default function CategoryContent({
                 setSelectedSubcategory("all");
                 setSelectedSubSubcategory("all");
                 setCurrentPage(1);
+                navigate.push(`/category/${selectedRoomType}`);
               },
             });
           }
@@ -833,6 +834,7 @@ export default function CategoryContent({
                 setSelectedSubcategory("all");
                 setSelectedSubSubcategory("all");
                 setCurrentPage(1);
+                navigate.push(`/category/${selectedRoomType}`);
               },
             });
           }
@@ -842,6 +844,8 @@ export default function CategoryContent({
               onRemove: () => {
                 setSelectedSubSubcategory("all");
                 setCurrentPage(1);
+                const kebabSubcat = kebab(selectedSubcategory);
+                navigate.push(`/category/${selectedRoomType}/${kebabSubcat}`);
               },
             });
           }
@@ -860,7 +864,9 @@ export default function CategoryContent({
               <span className="text-sm text-gray-500 mr-1">
                 {loading
                   ? "Filtering..."
-                  : `${filteredProducts.length} product${filteredProducts.length !== 1 ? "s" : ""}`}
+                  : totalProducts > filteredProducts.length
+                    ? `Showing ${filteredProducts.length} of ${totalProducts} products`
+                    : `${filteredProducts.length} product${filteredProducts.length !== 1 ? "s" : ""}`}
               </span>
               <div className="w-px h-4 bg-gray-300 mr-1" />
               {pills.map((pill, i) => (
