@@ -751,7 +751,7 @@ export default function NavBar() {
                     height={664}
                     src="/spacematch-logo.png"
                     alt="SpaceMatch"
-                    className="h-12 md:h-14 w-auto object-contain"
+                    className="h-14 md:h-16 w-auto object-contain"
                   />
                 </Link>
               </div>
