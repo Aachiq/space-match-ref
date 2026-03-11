@@ -174,7 +174,7 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                             {product.price?.toLocaleString()}
                           </span>
                           {product.retail_price && (
-                            <span className="text-gray-400 line-through text-xs flex items-center gap-0.5">
+                            <span className="text-gray-400 line-through text-xs flex items-center gap-0.5 font-semibold ">
                               <img
                                 src="/ed.png"
                                 className="w-[1em] h-[1em]"
@@ -184,10 +184,7 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                             </span>
                           )}
                         </div>
-
-                        <p className="text-[11px] text-gray-400 leading-relaxed line-clamp-2">
-                          {product.description?.slice(0, 80)}
-                        </p>
+                        <p className="text-xs text-gray-600">Price incl. VAT</p>
                       </div>
                     </Link>
                   ))}
