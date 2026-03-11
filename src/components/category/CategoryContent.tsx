@@ -807,7 +807,6 @@ export default function CategoryContent({
             searchQuery.trim() ||
             selectedRoomType !== "all" ||
             priceRange !== "all" ||
-            sortBy !== "featured" ||
             selectedCategory !== "all" ||
             selectedSubcategory !== "all" ||
             selectedSubSubcategory !== "all" ||
@@ -824,12 +823,6 @@ export default function CategoryContent({
 
           const pills: { label: string; onRemove: () => void }[] = [];
 
-          if (sortBy !== "featured") {
-            pills.push({
-              label: `Sort: ${currentSortLabel}`,
-              onRemove: () => { setSortBy("featured"); setCurrentPage(1); },
-            });
-          }
           if (searchQuery.trim()) {
             pills.push({
               label: `"${searchQuery.trim()}"`,
