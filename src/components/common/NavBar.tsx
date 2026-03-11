@@ -751,7 +751,7 @@ export default function NavBar() {
                     height={664}
                     src="/spacematch-logo.png"
                     alt="SpaceMatch"
-                    className="h-14 md:h-16 w-auto object-contain"
+                    className="h-12 md:h-14 w-auto object-contain"
                   />
                 </Link>
               </div>
@@ -1013,18 +1013,6 @@ export default function NavBar() {
                   <Search size={18} />
                 </button>
 
-                <Link
-                  href={
-                    isAuthenticated
-                      ? "/dashboard/wishlist"
-                      : "/signin?redirect_to=/dashboard/wishlist"
-                  }
-                  className="block px-2 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  <Heart className="w-4 h-4 inline mr-2" />
-                  {isAuthenticated && `(${wishlist.itemCount})`}
-                </Link>
-
                 {/* User Authentication with Loading State */}
                 <div className="relative">
                   {isAuthLoading ? (
@@ -1053,6 +1041,18 @@ export default function NavBar() {
                     </div>
                   )}
                 </div>
+
+                <Link
+                  href={
+                    isAuthenticated
+                      ? "/dashboard/wishlist"
+                      : "/signin?redirect_to=/dashboard/wishlist"
+                  }
+                  className="block px-2 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <Heart className="w-4 h-4 inline mr-2" />
+                  {isAuthenticated && `(${wishlist.itemCount})`}
+                </Link>
 
                 <button
                   onClick={() => {
