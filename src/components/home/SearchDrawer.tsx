@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Search } from "lucide-react";
+import { X } from "lucide-react";
 import Image from "next/image";
 import { Product } from "@/types";
 import { transformFurnitureProduct } from "@/utils/helpers";
@@ -83,34 +83,33 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
             className="fixed top-0 left-0 w-full min-h-[35vh] bg-white shadow-2xl z-[61] flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <div className="flex items-center gap-2">
-                <Search className="w-5 h-5" />
-                <h2 className="font-serif text-xl text-gray-900">Search</h2>
+            <div className="m-6">
+              <div className="flex justify-end p-6">
+                <button
+                  onClick={onClose}
+                  className="p-2 hover:bg-gray-100 rounded-full transition"
+                >
+                  <X className="w-6 h-6 text-gray-500" />
+                </button>
               </div>
 
-              <button
-                onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-full transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="p-2">
-              <input
-                type="text"
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black w-full"
-              />
+              {/* Search Input */}
+              <div className="p-4">
+                <input
+                  type="text"
+                  placeholder="Search entire store here..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="px-4 py-3 w-full focus:outline-none placeholder:text-2xl placeholder:text-gray-300 text-2xl font-thin"
+                />
+              </div>
             </div>
 
             {/* Loading */}
             {loading && (
-              <p className="text-gray-500 text-sm px-6 mt-2">Searching...</p>
+              <p className="text-gray-500 text-sm py-8 px-4 mt-2">
+                Searching...
+              </p>
             )}
 
             {/* Results Grid */}
@@ -121,12 +120,13 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                   <h3 className="text-lg font-semibold px-6 mt-3 text-[#d3b176]">
                     PRODUCTS
                   </h3>
-                  <button
-                    onClick={() => {}}
-                    className="px-3 bg-[#d3b176] hover:bg-[#efc988] rounded-full transition text-sm text-white"
+                  <Link
+                    href={`/category/all?search=${encodeURIComponent(searchQuery)}`}
+                    className="p-3 bg-[#d3b176] hover:bg-[#efc988] rounded-full transition text-sm text-white"
+                    onClick={onClose}
                   >
                     View More
-                  </button>
+                  </Link>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-10 p-6">
                   {searchResult.map((product) => (

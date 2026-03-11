@@ -344,7 +344,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
               <h1 className="font-hatton text-3xl md:text-4xl mt-1 mb-2">
                 {product.name}
               </h1>
-              <div className="flex items-center">
+              {/* <div className="flex items-center">
                 <div className="flex items-center">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <svg
@@ -364,7 +364,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                 <span className="ml-2 text-sm text-gray-500">
                   {product.reviews} reviews
                 </span>
-              </div>
+              </div> */}
             </div>
 
             {/* Updated Price Section */}

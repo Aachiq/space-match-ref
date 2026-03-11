@@ -41,10 +41,11 @@ export default function CategoryContent({
   const [allProducts, setAllProducts] = useState<Product[]>(
     productsByCategory || [],
   );
+  const initialSearchQuery = searchParams.get("search") || "";
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [sortBy, setSortBy] = useState("featured");
   const [priceRange, setPriceRange] = useState("all");
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const [availableColors, setAvailableColors] = useState<string[]>([]);
@@ -279,6 +280,11 @@ export default function CategoryContent({
       setLoading(false);
     }
   };
+
+  // this to consider new passed query params of keyword
+  useEffect(() => {
+    setSearchQuery(searchParams.get("search") || "");
+  }, [searchParams]);
 
   // Initialize room type, category, subcategory, and subsubcategory from URL
   useEffect(() => {
