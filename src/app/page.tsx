@@ -31,7 +31,7 @@ export default function RootPage() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-black/30" />
         <div className="absolute inset-0 flex items-end justify-center pb-[18vh]">
           <HeroShopNowLink />
         </div>
@@ -136,7 +136,7 @@ export default function RootPage() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-black/30" />
         <div className="absolute inset-0 flex items-center justify-center">
           <Link
             href="/how-it-works"

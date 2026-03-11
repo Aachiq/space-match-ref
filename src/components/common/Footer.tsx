@@ -199,7 +199,9 @@ export default function Footer() {
             <div className="space-y-4">
               <div className="flex items-center">
                 <Mail size={16} className="text-gray-400 mr-3" />
-                <span className="text-gray-600 text-sm">contact@marahb.ae</span>
+                <span className="text-gray-600 text-sm">
+                  contact@spacematch.ae
+                </span>
               </div>
               <div className="flex items-center">
                 <Phone size={16} className="text-gray-400 mr-3" />
