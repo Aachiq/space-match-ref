@@ -1013,7 +1013,22 @@ export default function NavBar() {
                   <Search size={18} />
                 </button>
 
-                {/* User Authentication with Loading State */}
+                <Link
+                  href={
+                    isAuthenticated
+                      ? "/dashboard/wishlist"
+                      : "/signin?redirect_to=/dashboard/wishlist"
+                  }
+                  className="icon-button-minimal relative"
+                >
+                  <Heart size={18} />
+                  {isAuthenticated && wishlist.itemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white text-xs rounded-full flex items-center justify-center font-medium">
+                      {wishlist.itemCount > 99 ? "99+" : wishlist.itemCount}
+                    </span>
+                  )}
+                </Link>
+
                 <div className="relative">
                   {isAuthLoading ? (
                     <UserLoadingSpinner />
@@ -1041,18 +1056,6 @@ export default function NavBar() {
                     </div>
                   )}
                 </div>
-
-                <Link
-                  href={
-                    isAuthenticated
-                      ? "/dashboard/wishlist"
-                      : "/signin?redirect_to=/dashboard/wishlist"
-                  }
-                  className="block px-2 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  <Heart className="w-4 h-4 inline mr-2" />
-                  {isAuthenticated && `(${wishlist.itemCount})`}
-                </Link>
 
                 <button
                   onClick={() => {
