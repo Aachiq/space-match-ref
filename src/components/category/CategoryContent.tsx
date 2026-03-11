@@ -21,7 +21,7 @@ import {
 } from "@/data/home";
 import { ProductSkeleton } from "./ProductSkeleton";
 import { trackEvent } from "@/lib/analytics";
-import { ChevronDown, ArrowUpDown } from "lucide-react";
+import { ChevronDown, ArrowUpDown, Search, SlidersHorizontal, X, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ICategoryContentProps {
   productsByCategory?: Product[];
@@ -563,11 +563,11 @@ export default function CategoryContent({
         </motion.div>
 
         {/* FILTERS SECTION */}
-        <div className="bg-white p-6 rounded-lg shadow-sm mb-2 ">
+        <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm mb-2">
           {/* Main Filters Row */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4">
             {/* Search - 5 columns */}
-            <div className="md:col-span-5">
+            <div className="sm:col-span-2 md:col-span-5">
               <div className="relative">
                 <input
                   type="text"
@@ -582,21 +582,13 @@ export default function CategoryContent({
                     }
                     setCurrentPage(1);
                   }}
-                  className="w-full px-4 py-2.5 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                  className={`w-full px-4 py-2.5 pl-10 border rounded-lg outline-none transition-colors ${
+                    searchQuery.trim()
+                      ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30"
+                      : "border-gray-300"
+                  } focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60]`}
                 />
-                <svg
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-gray-400" />
               </div>
             </div>
 
@@ -605,7 +597,11 @@ export default function CategoryContent({
               <select
                 value={selectedRoomType}
                 onChange={(e) => handleRoomTypeChange(e.target.value)}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                className={`w-full px-3 py-2.5 border rounded-lg outline-none transition-colors ${
+                  selectedRoomType !== "all"
+                    ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30 text-gray-900"
+                    : "border-gray-300 text-gray-700"
+                } focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60]`}
               >
                 <option value="all">All Rooms</option>
                 {Object.entries(ROOM_TYPE_MAPPING).map(([key, value]) => (
@@ -628,7 +624,11 @@ export default function CategoryContent({
                   setPriceRange(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                className={`w-full px-3 py-2.5 border rounded-lg outline-none transition-colors ${
+                  priceRange !== "all"
+                    ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30 text-gray-900"
+                    : "border-gray-300 text-gray-700"
+                } focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60]`}
               >
                 <option value="all">All Prices</option>
                 <option value="0-1000">Under 1,000 AED</option>
@@ -642,27 +642,22 @@ export default function CategoryContent({
             <div className="md:col-span-2">
               <button
                 onClick={handleOpenMoreFilters}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors border border-gray-300"
+                className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors border ${
+                  selectedColors.length > 0 ||
+                  selectedCategory !== "all" ||
+                  selectedSubcategory !== "all" ||
+                  selectedSubSubcategory !== "all"
+                    ? "border-[#d6ac60] bg-[#d6ac60]/5 text-[#b8923d] hover:bg-[#d6ac60]/10"
+                    : "border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100"
+                }`}
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
-                  />
-                </svg>
+                <SlidersHorizontal className="w-4 h-4" />
                 More Filters
                 {(selectedColors.length > 0 ||
                   selectedCategory !== "all" ||
                   selectedSubcategory !== "all" ||
                   selectedSubSubcategory !== "all") && (
-                  <span className="bg-primary-500 text-white text-xs px-2 py-0.5 rounded-full">
+                  <span className="bg-[#d6ac60] text-white text-xs px-2 py-0.5 rounded-full min-w-[20px] text-center">
                     {[
                       selectedColors.length > 0 ? 1 : 0,
                       selectedCategory !== "all" ? 1 : 0,
@@ -699,7 +694,7 @@ export default function CategoryContent({
                   selectedSubcategory === "all" &&
                   selectedSubSubcategory === "all"
                 }
-                className={`w-full px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
+                className={`w-full flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
                   sortBy === "featured" &&
                   priceRange === "all" &&
                   selectedColors.length === 0 &&
@@ -708,10 +703,20 @@ export default function CategoryContent({
                   selectedCategory === "all" &&
                   selectedSubcategory === "all" &&
                   selectedSubSubcategory === "all"
-                    ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
-                    : "bg-white text-gray-700 hover:text-gray-900 border-gray-300 hover:border-gray-400"
+                    ? "bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed"
+                    : "bg-white text-[#b8923d] hover:bg-[#d6ac60]/5 border-[#d6ac60]/40 hover:border-[#d6ac60]"
                 }`}
               >
+                {!(
+                  sortBy === "featured" &&
+                  priceRange === "all" &&
+                  selectedColors.length === 0 &&
+                  !searchQuery.trim() &&
+                  selectedRoomType === "all" &&
+                  selectedCategory === "all" &&
+                  selectedSubcategory === "all" &&
+                  selectedSubSubcategory === "all"
+                ) && <X className="w-3.5 h-3.5" />}
                 Clear
               </button>
             </div>
@@ -799,21 +804,9 @@ export default function CategoryContent({
                     </h2>
                     <button
                       onClick={() => setShowMoreFiltersModal(false)}
-                      className="text-gray-400 hover:text-gray-600 p-1"
+                      className="text-gray-400 hover:text-[#b8923d] p-1.5 rounded-lg hover:bg-[#d6ac60]/5 transition-colors"
                     >
-                      <svg
-                        className="w-5 h-5 sm:w-6 sm:h-6"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                      <X className="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                   </div>
 
@@ -834,7 +827,7 @@ export default function CategoryContent({
                                 setTempSelectedSubcategory("all"); // Reset subcategory when category changes
                                 setTempSelectedSubSubcategory("all"); // Reset subsubcategory when category changes
                               }}
-                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors"
                             >
                               <option value="all">All Categories</option>
                               {tempAvailableCategories.map((cat) => (
@@ -859,7 +852,7 @@ export default function CategoryContent({
                                 setTempSelectedSubcategory(e.target.value);
                                 setTempSelectedSubSubcategory("all"); // Reset subsubcategory when subcategory changes
                               }}
-                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors"
                             >
                               <option value="all">All Subcategories</option>
                               {tempAvailableSubcategories.map((subcat) => (
@@ -883,7 +876,7 @@ export default function CategoryContent({
                               onChange={(e) =>
                                 setTempSelectedSubSubcategory(e.target.value)
                               }
-                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors"
                             >
                               <option value="all">All Sub-Subcategories</option>
                               {tempAvailableSubSubcategories.map(
@@ -912,21 +905,9 @@ export default function CategoryContent({
                             onChange={(e) =>
                               setColorSearchQuery(e.target.value)
                             }
-                            className="w-full px-3 sm:px-4 py-2 sm:py-2.5 pl-9 sm:pl-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-2.5 pl-9 sm:pl-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors"
                           />
-                          <svg
-                            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                            />
-                          </svg>
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         </div>
 
                         {/* Horizontal Scrollable Color Row */}
@@ -948,19 +929,7 @@ export default function CategoryContent({
                                 className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100"
                                 aria-label="Scroll left"
                               >
-                                <svg
-                                  className="w-4 h-4 text-gray-600"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M15 19l-7-7 7-7"
-                                  />
-                                </svg>
+                                <ChevronLeft className="w-4 h-4 text-gray-600" />
                               </button>
 
                               {/* Scrollable Container */}
@@ -993,7 +962,7 @@ export default function CategoryContent({
                                           );
                                         }
                                       }}
-                                      className="w-4 h-4 text-primary-600 rounded focus:ring-2 focus:ring-primary-500"
+                                      className="w-4 h-4 rounded focus:ring-2 focus:ring-[#d6ac60]/40 accent-[#d6ac60]"
                                     />
                                     <div
                                       className="w-4 h-4 rounded-full border-2 border-gray-300 flex-shrink-0"
@@ -1024,19 +993,7 @@ export default function CategoryContent({
                                 className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100"
                                 aria-label="Scroll right"
                               >
-                                <svg
-                                  className="w-4 h-4 text-gray-600"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M9 5l7 7-7 7"
-                                  />
-                                </svg>
+                                <ChevronRight className="w-4 h-4 text-gray-600" />
                               </button>
                             </div>
                           ) : (
@@ -1053,7 +1010,7 @@ export default function CategoryContent({
                   <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200 flex items-center justify-between bg-gray-50">
                     <button
                       onClick={handleClearMoreFilters}
-                      className="text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors"
+                      className="text-xs sm:text-sm font-medium text-[#b8923d] hover:text-[#a07e2f] transition-colors"
                     >
                       Clear All
                     </button>
@@ -1066,7 +1023,7 @@ export default function CategoryContent({
                       </button>
                       <button
                         onClick={handleApplyMoreFilters}
-                        className="px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors"
+                        className="px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-white bg-[#d6ac60] hover:bg-[#c49b4f] rounded-lg transition-colors"
                       >
                         Apply Filters
                       </button>
