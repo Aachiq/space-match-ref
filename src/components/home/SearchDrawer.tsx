@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Product } from "@/types";
 import { transformFurnitureProduct } from "@/utils/helpers";
 import Link from "next/link";
+import AddToCartButton from "../cart/AddToCartButton";
 
 interface SearchDrawerProps {
   isOpen: boolean;
@@ -138,13 +139,15 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
 
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-5 gap-y-8">
                   {searchResult.map((product) => (
-                    <Link
+                    <div
                       key={product.id}
-                      href={`/product/${product.id}`}
-                      onClick={onClose}
                       className="group flex flex-col cursor-pointer"
                     >
-                      <div className="relative aspect-square bg-gray-50 mb-3 overflow-hidden">
+                      <Link
+                        href={`/product/${product.id}`}
+                        onClick={onClose}
+                        className="relative aspect-square bg-gray-50 mb-3 overflow-hidden"
+                      >
                         {product.discount && (
                           <div className="absolute top-2 left-2 z-10 bg-[#d6ac60] text-white text-[10px] font-bold px-2 py-0.5 tracking-wide">
                             -{product.discount}%
@@ -157,9 +160,9 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                           alt={product.name}
                           className="w-full h-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
                         />
-                      </div>
+                      </Link>
 
-                      <div className="space-y-1.5">
+                      <div className="space-y-1.5 mb-3">
                         <h3 className="text-sm font-medium text-gray-900 tracking-wide truncate">
                           {product.name}
                         </h3>
@@ -186,7 +189,16 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                         </div>
                         <p className="text-xs text-gray-600">Price incl. VAT</p>
                       </div>
-                    </Link>
+                      <AddToCartButton
+                        product={product}
+                        quantity={1}
+                        variant="primary"
+                        size="sm"
+                        className="w-full"
+                        showQuantityControls={true}
+                        disabled={!product.inStock}
+                      />
+                    </div>
                   ))}
                 </div>
               </div>
