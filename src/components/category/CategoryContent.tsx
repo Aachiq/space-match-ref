@@ -773,6 +773,110 @@ export default function CategoryContent({
           </div>
         </div>
 
+        {/* Active Filter Summary */}
+        {(() => {
+          const hasActiveFilters =
+            searchQuery.trim() ||
+            selectedRoomType !== "all" ||
+            priceRange !== "all" ||
+            selectedCategory !== "all" ||
+            selectedSubcategory !== "all" ||
+            selectedSubSubcategory !== "all" ||
+            selectedColors.length > 0;
+
+          if (!hasActiveFilters) return null;
+
+          const priceLabels: Record<string, string> = {
+            "0-1000": "Under 1,000 AED",
+            "1000-3000": "1,000 - 3,000 AED",
+            "3000-5000": "3,000 - 5,000 AED",
+            "5000-": "Over 5,000 AED",
+          };
+
+          const pills: { label: string; onRemove: () => void }[] = [];
+
+          if (searchQuery.trim()) {
+            pills.push({
+              label: `"${searchQuery.trim()}"`,
+              onRemove: () => { setSearchQuery(""); setCurrentPage(1); },
+            });
+          }
+          if (selectedRoomType !== "all") {
+            pills.push({
+              label: ROOM_TYPE_MAPPING[selectedRoomType] || selectedRoomType,
+              onRemove: () => {
+                handleRoomTypeChange("all");
+              },
+            });
+          }
+          if (priceRange !== "all") {
+            pills.push({
+              label: priceLabels[priceRange] || priceRange,
+              onRemove: () => { setPriceRange("all"); setCurrentPage(1); },
+            });
+          }
+          if (selectedCategory !== "all") {
+            pills.push({
+              label: selectedCategory,
+              onRemove: () => {
+                setSelectedCategory("all");
+                setSelectedSubcategory("all");
+                setSelectedSubSubcategory("all");
+                setCurrentPage(1);
+              },
+            });
+          }
+          if (selectedSubcategory !== "all") {
+            pills.push({
+              label: selectedSubcategory,
+              onRemove: () => {
+                setSelectedSubcategory("all");
+                setSelectedSubSubcategory("all");
+                setCurrentPage(1);
+              },
+            });
+          }
+          if (selectedSubSubcategory !== "all") {
+            pills.push({
+              label: selectedSubSubcategory,
+              onRemove: () => {
+                setSelectedSubSubcategory("all");
+                setCurrentPage(1);
+              },
+            });
+          }
+          selectedColors.forEach((color) => {
+            pills.push({
+              label: color,
+              onRemove: () => {
+                setSelectedColors(selectedColors.filter((c) => c !== color));
+                setCurrentPage(1);
+              },
+            });
+          });
+
+          return (
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <span className="text-sm text-gray-500 mr-1">
+                {loading
+                  ? "Filtering..."
+                  : `${filteredProducts.length} product${filteredProducts.length !== 1 ? "s" : ""}`}
+              </span>
+              <div className="w-px h-4 bg-gray-300 mr-1" />
+              {pills.map((pill, i) => (
+                <button
+                  key={`${pill.label}-${i}`}
+                  onClick={pill.onRemove}
+                  className="group inline-flex items-center gap-1.5 px-3 py-1 text-sm rounded-full border border-[#d6ac60]/40 bg-[#d6ac60]/5 text-[#8a6d2b] hover:bg-[#d6ac60]/15 hover:border-[#d6ac60] transition-colors"
+                >
+                  {pill.label}
+                  <X className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
+                </button>
+              ))}
+            </div>
+          );
+        })()}
+
         {/* More Filters Modal */}
         <AnimatePresence>
           {showMoreFiltersModal && (
