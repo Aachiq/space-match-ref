@@ -54,12 +54,12 @@ export default function FloatingContact() {
         aria-label={isExpanded ? "Hide contact buttons" : "Show contact buttons"}
         aria-expanded={isExpanded}
         aria-controls="floating-contact-actions"
-        className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-900/80 backdrop-blur-sm text-white/80 hover:text-white hover:bg-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white shadow-md transition-all duration-200"
+        className="w-11 h-11 flex items-center justify-center rounded-full bg-gray-900/80 backdrop-blur-sm text-white/80 hover:text-white hover:bg-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white shadow-md transition-all duration-200"
       >
         {isExpanded ? (
-          <X className="w-3.5 h-3.5" />
+          <X className="w-4 h-4" />
         ) : (
-          <MessageCircle className="w-3.5 h-3.5" />
+          <MessageCircle className="w-4 h-4" />
         )}
       </button>
     </div>
