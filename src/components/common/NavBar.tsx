@@ -725,7 +725,7 @@ export default function NavBar() {
 
         {/* Main navigation */}
         <div className="py-4">
-          <div className="px-3">
+          <div className="px-3 lg:px-8">
             <div className="flex items-center justify-between">
               {/* Mobile menu button */}
               <div className="flex items-center lg:hidden">
@@ -738,7 +738,7 @@ export default function NavBar() {
               </div>
 
               {/* Logo */}
-              <div className="flex-1 lg:flex-none lg:mr-8">
+              <div className="flex-1 lg:flex-none lg:mr-10">
                 <Link
                   href="/"
                   onClick={() =>
@@ -757,7 +757,7 @@ export default function NavBar() {
               </div>
 
               {/* Desktop navigation - Minimal */}
-              <nav className="hidden lg:flex items-center justify-evenly flex-1">
+              <nav className="hidden lg:flex items-center justify-center gap-8 flex-1">
                 {/* FURNITURE Menu - Horizontal Tab Style */}
                 <div
                   className="relative nav-link-minimal group"
