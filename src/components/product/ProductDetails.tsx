@@ -12,7 +12,9 @@ import { TransformedProduct } from "@/types/product.types";
 import { kebab } from "@/utils/helpers";
 import { trackEvent } from "@/lib/analytics";
 import ProductAccordion from "@/components/product/ProductAccordion";
-import ProductFaq from "@/components/product/ProductFaq";
+import ProductFaq from "./ProductFaq";
+import RelatedSameProduct from "./RelatedSameProduct";
+import RelatedRoomTypeproducts from "./RelatedRoomTypeProducts";
 
 // here Product to be passed as Props
 interface IProductDetailsProps {
@@ -544,6 +546,11 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             </div>
           </motion.div>
         </div>
+      </div>
+
+      {/* Related products with room type */}
+      <div className="container-custom py-12">
+        <RelatedSameProduct />
       </div>
 
       {/* Faq Product */}
