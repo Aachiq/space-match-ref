@@ -88,7 +88,7 @@ export default function Footer() {
               <Image
                 width={1640}
                 height={664}
-                src="/spacematch-logo.png"
+                src="/images/logo-transparent.png"
                 alt="SpaceMatch"
                 className="h-12 md:h-14 w-auto object-contain"
               />

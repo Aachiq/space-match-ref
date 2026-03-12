@@ -63,7 +63,7 @@ export const generateOrganizationSchema = (): OrganizationSchema => ({
   url: WEBSITE_URL || 'https://www.marahb.ae/',
   logo: {
     '@type': 'ImageObject',
-    url: `${WEBSITE_URL}/spacematch-logo.png`,
+    url: `${WEBSITE_URL}/images/logo-transparent.png`,
   },
   description: 'Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
   contactPoint: {

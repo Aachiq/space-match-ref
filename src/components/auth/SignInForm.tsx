@@ -131,7 +131,7 @@ export default function SignInForm() {
             <Image
               width={1640}
               height={664}
-              src="/spacematch-logo.png"
+              src="/images/logo-transparent.png"
               alt="SpaceMatch"
               className="h-16 md:h-20 w-auto object-contain mx-auto"
             />
