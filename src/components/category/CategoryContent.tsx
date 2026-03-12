@@ -850,11 +850,12 @@ export default function CategoryContent({
                   setDebouncedPriceMax(PRICE_SLIDER_MAX);
                   setSelectedColors([]);
                   setSearchQuery("");
+                  setSelectedRoomType("all");
                   setSelectedCategory("all");
                   setSelectedSubcategory("all");
                   setSelectedSubSubcategory("all");
                   setCurrentPage(1);
-                  navigate.push(`/category/${selectedRoomType}`);
+                  navigate.push("/category/all");
                 }}
                 disabled={
                   sortBy === "featured" &&
