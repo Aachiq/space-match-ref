@@ -21,7 +21,7 @@ import {
 } from "@/data/home";
 import { ProductSkeleton } from "./ProductSkeleton";
 import { trackEvent } from "@/lib/analytics";
-import { ChevronDown, ArrowUpDown, Search, SlidersHorizontal, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ArrowUpDown, Search, SlidersHorizontal, X, ChevronLeft, ChevronRight, Check } from "lucide-react";
 
 interface ICategoryContentProps {
   productsByCategory?: Product[];
@@ -44,7 +44,12 @@ export default function CategoryContent({
   const initialSearchQuery = searchParams.get("search") || "";
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [sortBy, setSortBy] = useState("featured");
-  const [priceRange, setPriceRange] = useState("all");
+  const [priceMin, setPriceMin] = useState(0);
+  const [priceMax, setPriceMax] = useState(50000);
+  const [debouncedPriceMin, setDebouncedPriceMin] = useState(0);
+  const [debouncedPriceMax, setDebouncedPriceMax] = useState(50000);
+  const PRICE_SLIDER_MIN = 0;
+  const PRICE_SLIDER_MAX = 50000;
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
@@ -77,6 +82,9 @@ export default function CategoryContent({
   const moreFiltersModalRef = useRef<HTMLDivElement>(null);
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
+  const [showRoomTypeDropdown, setShowRoomTypeDropdown] = useState(false);
+  const roomTypeDropdownRef = useRef<HTMLDivElement>(null);
+  const priceSliderRef = useRef<HTMLDivElement>(null);
 
   // Get available categories based on selected room type
   const tempAvailableCategories = getAvailableCategories(selectedRoomType);
@@ -218,11 +226,11 @@ export default function CategoryContent({
       params.append("page", page.toString());
       params.append("limit", itemsPerPage.toString());
 
-      // Add filter parameters
-      if (priceRange !== "all") {
-        const [min, max] = priceRange.split("-");
-        if (min) params.append("priceMin", min);
-        if (max) params.append("priceMax", max);
+      if (debouncedPriceMin > PRICE_SLIDER_MIN) {
+        params.append("priceMin", debouncedPriceMin.toString());
+      }
+      if (debouncedPriceMax < PRICE_SLIDER_MAX) {
+        params.append("priceMax", debouncedPriceMax.toString());
       }
 
       if (selectedColors.length > 0) {
@@ -407,7 +415,8 @@ export default function CategoryContent({
     subcategory,
     subsubcategory,
     currentPage,
-    priceRange,
+    debouncedPriceMin,
+    debouncedPriceMax,
     selectedColors,
     searchQuery,
     sortBy,
@@ -471,6 +480,40 @@ export default function CategoryContent({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        roomTypeDropdownRef.current &&
+        !roomTypeDropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowRoomTypeDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedPriceMin(priceMin);
+      setDebouncedPriceMax(priceMax);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [priceMin, priceMax]);
+
+  const isPriceFilterActive = debouncedPriceMin > PRICE_SLIDER_MIN || debouncedPriceMax < PRICE_SLIDER_MAX;
+
+  const formatPrice = (value: number) => {
+    return value.toLocaleString("en-AE");
+  };
+
+  const roomTypeOptions = [
+    { key: "all", label: "All Rooms" },
+    ...Object.entries(ROOM_TYPE_MAPPING).map(([key, value]) => ({ key, label: value })),
+  ];
+
+  const currentRoomTypeLabel = roomTypeOptions.find((o) => o.key === selectedRoomType)?.label || "All Rooms";
 
   const sortOptions = [
     { value: "featured", label: "Featured" },
@@ -616,50 +659,98 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Room Type - 2 columns */}
-            <div className="md:col-span-2">
-              <select
-                value={selectedRoomType}
-                onChange={(e) => handleRoomTypeChange(e.target.value)}
-                className={`w-full px-3 py-2.5 border rounded-lg outline-none transition-colors ${
-                  selectedRoomType !== "all"
-                    ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30 text-gray-900"
-                    : "border-gray-300 text-gray-700"
-                } focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60]`}
-              >
-                <option value="all">All Rooms</option>
-                {Object.entries(ROOM_TYPE_MAPPING).map(([key, value]) => (
-                  <option key={key} value={key}>
-                    {value}
-                  </option>
-                ))}
-              </select>
+            {/* Room Type - Custom Dropdown - 2 columns */}
+            <div className="md:col-span-2" ref={roomTypeDropdownRef}>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowRoomTypeDropdown(!showRoomTypeDropdown)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-lg outline-none transition-colors text-sm ${
+                    selectedRoomType !== "all"
+                      ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30 text-gray-900"
+                      : "border-gray-300 text-gray-700"
+                  }`}
+                >
+                  <span className={selectedRoomType !== "all" ? "font-medium" : ""}>{currentRoomTypeLabel}</span>
+                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${showRoomTypeDropdown ? "rotate-180" : ""}`} />
+                </button>
+
+                {showRoomTypeDropdown && (
+                  <div className="absolute left-0 top-full mt-1 w-full bg-white border border-gray-100 rounded-lg shadow-xl z-50 overflow-hidden max-h-64 overflow-y-auto animate-[fade-in-up_0.15s_ease-out]">
+                    <div className="py-1">
+                      {roomTypeOptions.map((option) => (
+                        <button
+                          key={option.key}
+                          onClick={() => {
+                            handleRoomTypeChange(option.key);
+                            setShowRoomTypeDropdown(false);
+                          }}
+                          className={`w-full flex items-center justify-between text-left px-4 py-2.5 text-sm transition-colors ${
+                            selectedRoomType === option.key
+                              ? "bg-[#d6ac60]/10 text-[#8a6d2b] font-semibold"
+                              : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                          }`}
+                        >
+                          {option.label}
+                          {selectedRoomType === option.key && (
+                            <Check size={16} className="text-[#d6ac60]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Price Range - 2 columns */}
-            <div className="md:col-span-2">
-              <select
-                value={priceRange}
-                onChange={(e) => {
-                  trackEvent("filter_applied", {
-                    filter_type: "price",
-                    filter_value: e.target.value,
-                  });
-                  setPriceRange(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className={`w-full px-3 py-2.5 border rounded-lg outline-none transition-colors ${
-                  priceRange !== "all"
-                    ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30 text-gray-900"
-                    : "border-gray-300 text-gray-700"
-                } focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60]`}
-              >
-                <option value="all">All Prices</option>
-                <option value="0-1000">Under 1,000 AED</option>
-                <option value="1000-3000">1,000 - 3,000 AED</option>
-                <option value="3000-5000">3,000 - 5,000 AED</option>
-                <option value="5000-">Over 5,000 AED</option>
-              </select>
+            {/* Price Range Slider - 2 columns */}
+            <div className="md:col-span-2" ref={priceSliderRef}>
+              <div className={`w-full px-3 py-2 border rounded-lg transition-colors ${
+                isPriceFilterActive
+                  ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30"
+                  : "border-gray-300"
+              }`}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs text-gray-500">{formatPrice(priceMin)} AED</span>
+                  <span className="text-xs text-gray-500">{formatPrice(priceMax)} AED</span>
+                </div>
+                <div className="relative h-5 flex items-center">
+                  <div className="absolute inset-x-0 h-1.5 bg-gray-200 rounded-full" />
+                  <div
+                    className="absolute h-1.5 bg-[#d6ac60] rounded-full"
+                    style={{
+                      left: `${(priceMin / PRICE_SLIDER_MAX) * 100}%`,
+                      right: `${100 - (priceMax / PRICE_SLIDER_MAX) * 100}%`,
+                    }}
+                  />
+                  <input
+                    type="range"
+                    min={PRICE_SLIDER_MIN}
+                    max={PRICE_SLIDER_MAX}
+                    step={100}
+                    value={priceMin}
+                    onChange={(e) => {
+                      const val = Math.min(Number(e.target.value), priceMax - 100);
+                      setPriceMin(val);
+                      setCurrentPage(1);
+                    }}
+                    className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-10"
+                  />
+                  <input
+                    type="range"
+                    min={PRICE_SLIDER_MIN}
+                    max={PRICE_SLIDER_MAX}
+                    step={100}
+                    value={priceMax}
+                    onChange={(e) => {
+                      const val = Math.max(Number(e.target.value), priceMin + 100);
+                      setPriceMax(val);
+                      setCurrentPage(1);
+                    }}
+                    className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-20"
+                  />
+                </div>
+              </div>
             </div>
 
             {/* More Filters Button - 2 columns */}
@@ -699,7 +790,10 @@ export default function CategoryContent({
                 onClick={() => {
                   trackEvent("filter_cleared");
                   setSortBy("featured");
-                  setPriceRange("all");
+                  setPriceMin(PRICE_SLIDER_MIN);
+                  setPriceMax(PRICE_SLIDER_MAX);
+                  setDebouncedPriceMin(PRICE_SLIDER_MIN);
+                  setDebouncedPriceMax(PRICE_SLIDER_MAX);
                   setSelectedColors([]);
                   setSearchQuery("");
                   setSelectedCategory("all");
@@ -710,7 +804,7 @@ export default function CategoryContent({
                 }}
                 disabled={
                   sortBy === "featured" &&
-                  priceRange === "all" &&
+                  !isPriceFilterActive &&
                   selectedColors.length === 0 &&
                   !searchQuery.trim() &&
                   selectedRoomType === "all" &&
@@ -720,7 +814,7 @@ export default function CategoryContent({
                 }
                 className={`w-full flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
                   sortBy === "featured" &&
-                  priceRange === "all" &&
+                  !isPriceFilterActive &&
                   selectedColors.length === 0 &&
                   !searchQuery.trim() &&
                   selectedRoomType === "all" &&
@@ -733,7 +827,7 @@ export default function CategoryContent({
               >
                 {!(
                   sortBy === "featured" &&
-                  priceRange === "all" &&
+                  !isPriceFilterActive &&
                   selectedColors.length === 0 &&
                   !searchQuery.trim() &&
                   selectedRoomType === "all" &&
@@ -806,20 +900,13 @@ export default function CategoryContent({
           const hasActiveFilters =
             searchQuery.trim() ||
             selectedRoomType !== "all" ||
-            priceRange !== "all" ||
+            isPriceFilterActive ||
             selectedCategory !== "all" ||
             selectedSubcategory !== "all" ||
             selectedSubSubcategory !== "all" ||
             selectedColors.length > 0;
 
           if (!hasActiveFilters) return null;
-
-          const priceLabels: Record<string, string> = {
-            "0-1000": "Under 1,000 AED",
-            "1000-3000": "1,000 - 3,000 AED",
-            "3000-5000": "3,000 - 5,000 AED",
-            "5000-": "Over 5,000 AED",
-          };
 
           const pills: { label: string; onRemove: () => void }[] = [];
 
@@ -837,10 +924,16 @@ export default function CategoryContent({
               },
             });
           }
-          if (priceRange !== "all") {
+          if (isPriceFilterActive) {
             pills.push({
-              label: priceLabels[priceRange] || priceRange,
-              onRemove: () => { setPriceRange("all"); setCurrentPage(1); },
+              label: `${formatPrice(debouncedPriceMin)} — ${formatPrice(debouncedPriceMax)} AED`,
+              onRemove: () => {
+                setPriceMin(PRICE_SLIDER_MIN);
+                setPriceMax(PRICE_SLIDER_MAX);
+                setDebouncedPriceMin(PRICE_SLIDER_MIN);
+                setDebouncedPriceMax(PRICE_SLIDER_MAX);
+                setCurrentPage(1);
+              },
             });
           }
           if (selectedCategory !== "all") {
