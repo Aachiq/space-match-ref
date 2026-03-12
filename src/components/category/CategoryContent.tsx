@@ -45,11 +45,11 @@ export default function CategoryContent({
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [sortBy, setSortBy] = useState("featured");
   const [priceMin, setPriceMin] = useState(0);
-  const [priceMax, setPriceMax] = useState(50000);
+  const [priceMax, setPriceMax] = useState(30000);
   const [debouncedPriceMin, setDebouncedPriceMin] = useState(0);
-  const [debouncedPriceMax, setDebouncedPriceMax] = useState(50000);
+  const [debouncedPriceMax, setDebouncedPriceMax] = useState(30000);
   const PRICE_SLIDER_MIN = 0;
-  const PRICE_SLIDER_MAX = 50000;
+  const PRICE_SLIDER_MAX = 30000;
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
@@ -84,7 +84,8 @@ export default function CategoryContent({
   const sortDropdownRef = useRef<HTMLDivElement>(null);
   const [showRoomTypeDropdown, setShowRoomTypeDropdown] = useState(false);
   const roomTypeDropdownRef = useRef<HTMLDivElement>(null);
-  const priceSliderRef = useRef<HTMLDivElement>(null);
+  const [showPriceDropdown, setShowPriceDropdown] = useState(false);
+  const priceDropdownRef = useRef<HTMLDivElement>(null);
 
   // Get available categories based on selected room type
   const tempAvailableCategories = getAvailableCategories(selectedRoomType);
@@ -495,6 +496,19 @@ export default function CategoryContent({
   }, []);
 
   useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        priceDropdownRef.current &&
+        !priceDropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowPriceDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedPriceMin(priceMin);
       setDebouncedPriceMax(priceMax);
@@ -703,53 +717,93 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Price Range Slider - 3 columns */}
-            <div className="md:col-span-3" ref={priceSliderRef}>
-              <div className={`w-full px-3 py-2 border rounded-lg transition-colors ${
-                isPriceFilterActive
-                  ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30"
-                  : "border-gray-300"
-              }`}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-gray-500">{formatPrice(priceMin)} AED</span>
-                  <span className="text-xs text-gray-500">{formatPrice(priceMax)} AED</span>
-                </div>
-                <div className="relative h-5 flex items-center">
-                  <div className="absolute inset-x-0 h-1.5 bg-gray-200 rounded-full" />
-                  <div
-                    className="absolute h-1.5 bg-[#d6ac60] rounded-full"
-                    style={{
-                      left: `${(priceMin / PRICE_SLIDER_MAX) * 100}%`,
-                      right: `${100 - (priceMax / PRICE_SLIDER_MAX) * 100}%`,
-                    }}
-                  />
-                  <input
-                    type="range"
-                    min={PRICE_SLIDER_MIN}
-                    max={PRICE_SLIDER_MAX}
-                    step={100}
-                    value={priceMin}
-                    onChange={(e) => {
-                      const val = Math.min(Number(e.target.value), priceMax - 100);
-                      setPriceMin(val);
-                      setCurrentPage(1);
-                    }}
-                    className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-10"
-                  />
-                  <input
-                    type="range"
-                    min={PRICE_SLIDER_MIN}
-                    max={PRICE_SLIDER_MAX}
-                    step={100}
-                    value={priceMax}
-                    onChange={(e) => {
-                      const val = Math.max(Number(e.target.value), priceMin + 100);
-                      setPriceMax(val);
-                      setCurrentPage(1);
-                    }}
-                    className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-20"
-                  />
-                </div>
+            {/* Price Range Dropdown - 3 columns */}
+            <div className="md:col-span-3" ref={priceDropdownRef}>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowPriceDropdown(!showPriceDropdown)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-lg outline-none transition-colors text-sm ${
+                    isPriceFilterActive
+                      ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30 text-gray-900"
+                      : "border-gray-300 text-gray-700"
+                  }`}
+                >
+                  <span className={isPriceFilterActive ? "font-medium" : ""}>
+                    {isPriceFilterActive
+                      ? `${formatPrice(priceMin)} — ${formatPrice(priceMax)} AED`
+                      : "Price"}
+                  </span>
+                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${showPriceDropdown ? "rotate-180" : ""}`} />
+                </button>
+
+                {showPriceDropdown && (
+                  <div className="absolute left-0 top-full mt-1 w-full bg-white border border-gray-100 rounded-lg shadow-xl z-50 p-4 animate-[fade-in-up_0.15s_ease-out]">
+                    <div className="relative h-5 flex items-center mb-4">
+                      <div className="absolute inset-x-0 h-1.5 bg-gray-200 rounded-full" />
+                      <div
+                        className="absolute h-1.5 bg-[#d6ac60] rounded-full"
+                        style={{
+                          left: `${(priceMin / PRICE_SLIDER_MAX) * 100}%`,
+                          right: `${100 - (priceMax / PRICE_SLIDER_MAX) * 100}%`,
+                        }}
+                      />
+                      <input
+                        type="range"
+                        min={PRICE_SLIDER_MIN}
+                        max={PRICE_SLIDER_MAX}
+                        step={100}
+                        value={priceMin}
+                        onChange={(e) => {
+                          const val = Math.min(Number(e.target.value), priceMax - 100);
+                          setPriceMin(val);
+                          setCurrentPage(1);
+                        }}
+                        className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-10"
+                      />
+                      <input
+                        type="range"
+                        min={PRICE_SLIDER_MIN}
+                        max={PRICE_SLIDER_MAX}
+                        step={100}
+                        value={priceMax}
+                        onChange={(e) => {
+                          const val = Math.max(Number(e.target.value), priceMin + 100);
+                          setPriceMax(val);
+                          setCurrentPage(1);
+                        }}
+                        className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-20"
+                      />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="number"
+                        min={PRICE_SLIDER_MIN}
+                        max={priceMax - 100}
+                        value={priceMin}
+                        onChange={(e) => {
+                          const val = Math.max(PRICE_SLIDER_MIN, Math.min(Number(e.target.value) || 0, priceMax - 100));
+                          setPriceMin(val);
+                          setCurrentPage(1);
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <span className="text-sm text-gray-400">to</span>
+                      <input
+                        type="number"
+                        min={priceMin + 100}
+                        max={PRICE_SLIDER_MAX}
+                        value={priceMax}
+                        onChange={(e) => {
+                          const val = Math.min(PRICE_SLIDER_MAX, Math.max(Number(e.target.value) || 0, priceMin + 100));
+                          setPriceMax(val);
+                          setCurrentPage(1);
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
