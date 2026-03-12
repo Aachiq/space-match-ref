@@ -633,8 +633,8 @@ export default function CategoryContent({
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm mb-2">
           {/* Main Filters Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4">
-            {/* Search - 5 columns */}
-            <div className="sm:col-span-2 md:col-span-5">
+            {/* Search - 4 columns */}
+            <div className="sm:col-span-2 md:col-span-4">
               <div className="relative">
                 <input
                   type="text"
@@ -703,8 +703,8 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Price Range Slider - 2 columns */}
-            <div className="md:col-span-2" ref={priceSliderRef}>
+            {/* Price Range Slider - 3 columns */}
+            <div className="md:col-span-3" ref={priceSliderRef}>
               <div className={`w-full px-3 py-2 border rounded-lg transition-colors ${
                 isPriceFilterActive
                   ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30"
