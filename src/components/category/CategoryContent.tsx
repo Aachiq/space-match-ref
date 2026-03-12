@@ -516,7 +516,7 @@ export default function CategoryContent({
     return () => clearTimeout(timer);
   }, [priceMin, priceMax]);
 
-  const isPriceFilterActive = debouncedPriceMin > PRICE_SLIDER_MIN || debouncedPriceMax < PRICE_SLIDER_MAX;
+  const isPriceFilterActive = priceMin > PRICE_SLIDER_MIN || priceMax < PRICE_SLIDER_MAX;
 
   const formatPrice = (value: number) => {
     return value.toLocaleString("en-AE");
