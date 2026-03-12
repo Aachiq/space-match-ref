@@ -12,6 +12,7 @@ import { TransformedProduct } from "@/types/product.types";
 import { kebab } from "@/utils/helpers";
 import { trackEvent } from "@/lib/analytics";
 import ProductAccordion from "@/components/product/ProductAccordion";
+import ProductFaq from "@/components/product/ProductFaq";
 
 // here Product to be passed as Props
 interface IProductDetailsProps {
@@ -543,6 +544,11 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             </div>
           </motion.div>
         </div>
+      </div>
+
+      {/* Faq Product */}
+      <div className="container-custom py-12">
+        <ProductFaq />
       </div>
 
       <WishlistAuthModal

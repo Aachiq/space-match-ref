@@ -22,11 +22,14 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
   const [searchResult, setSearchResult] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { addToWishlist, removeFromWishlist, isInWishlist, wishlist } = useWishlist();
+  const { addToWishlist, removeFromWishlist, isInWishlist, wishlist } =
+    useWishlist();
   const { isAuthenticated } = useAuth();
   const [showWishlistAuthModal, setShowWishlistAuthModal] = useState(false);
   const [pendingWishlistItem, setPendingWishlistItem] = useState<any>(null);
-  const [wishlistAnimatingId, setWishlistAnimatingId] = useState<string | null>(null);
+  const [wishlistAnimatingId, setWishlistAnimatingId] = useState<string | null>(
+    null,
+  );
 
   const fetchProductsByKeyword = async (keyword: string) => {
     if (!keyword.trim()) {
@@ -79,7 +82,10 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
     }
   }, [isOpen]);
 
-  const handleWishlistToggle = async (e: React.MouseEvent, product: Product) => {
+  const handleWishlistToggle = async (
+    e: React.MouseEvent,
+    product: Product,
+  ) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -229,10 +235,7 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                       const isAnimating = wishlistAnimatingId === product.id;
 
                       return (
-                        <div
-                          key={product.id}
-                          className="group flex flex-col"
-                        >
+                        <div key={product.id} className="group flex flex-col">
                           <div className="relative aspect-square bg-gray-50 mb-3 overflow-hidden">
                             <Link
                               href={`/product/${product.id}`}
@@ -318,7 +321,9 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-gray-600">Price incl. VAT</p>
+                            <p className="text-xs text-gray-600">
+                              Price incl. VAT
+                            </p>
                           </div>
                         </div>
                       );
