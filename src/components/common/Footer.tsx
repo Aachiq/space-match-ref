@@ -127,9 +127,7 @@ export default function Footer() {
 
           {/* Shop */}
           <div className="space-y-6">
-            <h4 className="font-medium text-black text-sm uppercase tracking-wide">
-              Shop
-            </h4>
+            <h4 className="font-semibold text-lg text-black uppercase">Shop</h4>
             <ul className="space-y-3">
               {[
                 { href: "/category/living-room", label: "Living Room" },
@@ -161,7 +159,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div className="space-y-6">
-            <h4 className="font-medium text-black text-sm uppercase tracking-wide">
+            <h4 className="font-semibold text-lg text-gray-600 uppercase">
               Quick Links
             </h4>
             <ul className="space-y-3">
@@ -193,7 +191,7 @@ export default function Footer() {
 
           {/* Contact + Newsletter */}
           <div className="space-y-6">
-            <h4 className="font-medium text-black text-sm uppercase tracking-wide">
+            <h4 className="font-semibold text-lg text-gray-600 uppercase">
               Contact
             </h4>
             <div className="space-y-4">
@@ -209,7 +207,7 @@ export default function Footer() {
               </div>
             </div>
             <div className="pt-4">
-              <h5 className="text-sm font-medium mb-4 text-black uppercase tracking-wide">
+              <h5 className="font-semibold text-gray-600 uppercase my-1">
                 Newsletter
               </h5>
               <div className="space-y-3">
