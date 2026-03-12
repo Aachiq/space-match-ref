@@ -757,7 +757,7 @@ export default function NavBar() {
               </div>
 
               {/* Desktop navigation - Minimal */}
-              <nav className="hidden lg:flex items-center space-x-8 flex-1">
+              <nav className="hidden lg:flex items-center justify-evenly flex-1">
                 {/* FURNITURE Menu - Horizontal Tab Style */}
                 <div
                   className="relative nav-link-minimal group"
