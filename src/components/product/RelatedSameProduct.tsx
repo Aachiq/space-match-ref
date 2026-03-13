@@ -20,12 +20,38 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
   const CARD_WIDTH = 300;
   const GAP = 20;
   const STEP = CARD_WIDTH + GAP;
+  const AUTO_SCROLL_INTERVAL = 20; // ms per step
+  const AUTO_SCROLL_PIXELS = 1; // pixels per interval
 
   const slide = (dir: number) => {
     const el = trackRef.current;
     if (!el) return;
     el.scrollBy({ left: dir * STEP, behavior: "smooth" });
   };
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+
+    let animationFrame: number;
+
+    const autoScroll = () => {
+      if (!el) return;
+
+      el.scrollLeft += AUTO_SCROLL_PIXELS;
+
+      // Reset scroll when reaching half (since doubled array)
+      if (el.scrollLeft >= el.scrollWidth / 2) {
+        el.scrollLeft = 0;
+      }
+
+      animationFrame = requestAnimationFrame(autoScroll);
+    };
+
+    animationFrame = requestAnimationFrame(autoScroll);
+
+    return () => cancelAnimationFrame(animationFrame);
+  }, []);
 
   return (
     <div className="relative">
