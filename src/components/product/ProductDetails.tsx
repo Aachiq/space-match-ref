@@ -36,6 +36,9 @@ const formatPrice = (price: number | string): string => {
 };
 
 export default function ProductDetails({ product }: IProductDetailsProps) {
+  console.log("product roomType :", product?.roomType);
+  console.log("product subcategory :", product?.subcategory);
+
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(0);
   const [quantity, setQuantity] = useState(1);
