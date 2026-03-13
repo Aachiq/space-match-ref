@@ -10,6 +10,7 @@ import { WishlistProvider } from "@/contexts/WishlistContext";
 import { LayoutGuard } from "@/components/common/LayoutGuard";
 import PostHogProvider from "@/components/providers/PostHogProvider";
 import FloatingContact from "@/components/common/FloatingContact";
+import GoogleOneTap from "@/components/common/GoogleOneTap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   description: "Your premier destination for luxury furniture and home decor.",
   icons: {
     icon: "/favicon.png",
-  }
+  },
 };
 
 export default function RootLayout({
@@ -65,9 +66,11 @@ export default function RootLayout({
                   <LayoutGuard>
                     <NavBar />
                   </LayoutGuard>
-                  <main className="flex-1">
-                    {children}
-                  </main>
+
+                  {/* Google One Tap */}
+                  <GoogleOneTap />
+
+                  <main className="flex-1">{children}</main>
                   <LayoutGuard>
                     <Footer />
                   </LayoutGuard>
