@@ -1,0 +1,35 @@
+I have a Next.js ProductDetails page that is fully functional with features like cart, wishlist, image zoom, product accordion, related products, and WhatsApp sharing. The logic, state management, and component hierarchy are fully implemented. I want you to enhance the UI/UX purely by improving styles, layout, and visual design.
+
+Important constraints:
+
+Do NOT change any imports, event handlers, state, props, or component logic.
+
+Only update Tailwind CSS classes, inline styles, spacing, typography, colors, hover/focus states, and layout.
+
+Keep all features fully functional (cart, wishlist animation, discount badges, zoom, accordion, related products, etc.).
+
+UI/UX improvements should focus on:
+
+Typography: Improve font sizes, weights, line-height, spacing for readability.
+
+Layout & spacing: Adjust padding, margin, and grid gaps for modern, clean, responsive design.
+
+Visual hierarchy: Make price, discount, VAT, and product info clear and attractive.
+
+Interactive states: Enhance hover, focus, and tap states for buttons, wishlist heart, color swatches, thumbnails.
+
+Cards & images: Improve borders, shadows, rounded corners, image presentation, and section spacing.
+
+Consistency: Make related products, product features, and accordion visually cohesive.
+
+Mobile-first design: Ensure the page looks great on mobile, tablet, and desktop.
+
+Optional enhancements:
+
+Modern high-end e-commerce feel (like Apple, IKEA, West Elm).
+
+Smooth hover/focus transitions.
+
+Subtle background gradients or highlights for featured sections.
+
+Output the updated JSX code with enhanced Tailwind CSS classes and inline styles only, keeping all original component logic intact. Do not add or remove features. Focus purely on UI/UX improvement.
