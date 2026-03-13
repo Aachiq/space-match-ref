@@ -36,9 +36,6 @@ const formatPrice = (price: number | string): string => {
 };
 
 export default function ProductDetails({ product }: IProductDetailsProps) {
-  console.log("product roomType :", product?.roomType);
-  console.log("product subcategory :", product?.subcategory);
-
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -242,6 +239,9 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
   const { hasDiscount, discountPercent } = getDiscountInfo();
 
   const { roomType, subcategory } = product;
+  // take only the first room type if multiple
+  const firstRoomType = roomType?.split(",")[0].trim();
+
   return (
     <div className="bg-white">
       <div className="container-custom py-12">
@@ -559,13 +559,16 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
       </div>
 
       {/* Related products with room type */}
-      {product?.roomType && <RelatedRoomTypeproducts product={product} />}
-
-      {/* Related products with room type */}
-      {roomType && subcategory && (
-        <RelatedSameProduct roomType={roomType} subCategory={subcategory} />
+      {firstRoomType && subcategory && (
+        <RelatedSameProduct
+          roomType={firstRoomType}
+          subCategory={subcategory}
+        />
       )}
 
+      {/* Related products with room type */}
+      {firstRoomType && <RelatedRoomTypeproducts product={product} />}
+      
       {/* Faq Product */}
       <div className="container-custom py-12">
         <ProductFaq />

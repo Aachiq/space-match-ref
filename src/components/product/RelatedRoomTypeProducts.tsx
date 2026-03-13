@@ -173,7 +173,8 @@ const productsByRoomType: { [key: string]: Product[] } = {
             name: "MARCHE",
             price: "13,775",
             originalPrice: "16,500",
-            front_png: "https://blossomhome.ae/wp-content/uploads/2025/02/KT-8033.jpg",
+            front_png:
+                "https://blossomhome.ae/wp-content/uploads/2025/02/KT-8033.jpg",
         },
         {
             id: "c2332bb9-d967-455d-b176-8160b9953932",
@@ -236,7 +237,8 @@ const productsByRoomType: { [key: string]: Product[] } = {
             name: "SMERALDO",
             price: "13,415",
             originalPrice: "15,800",
-            front_png: "https://blossomhome.ae/wp-content/uploads/2025/02/KT-6063.png",
+            front_png:
+                "https://blossomhome.ae/wp-content/uploads/2025/02/KT-6063.png",
         },
     ],
 
@@ -316,7 +318,13 @@ const productsByRoomType: { [key: string]: Product[] } = {
     ],
 };
 
-function MarqueeTrack({ products = [], autoScroll: enableAutoScroll = false }: { products?: Product[]; autoScroll?: boolean }) {
+function MarqueeTrack({
+    products = [],
+    autoScroll: enableAutoScroll = false,
+}: {
+    products?: Product[];
+    autoScroll?: boolean;
+}) {
     const doubled = [...products, ...products];
     const trackRef = useRef<HTMLDivElement>(null);
     const isPaused = useRef(false);
@@ -414,8 +422,19 @@ function MarqueeTrack({ products = [], autoScroll: enableAutoScroll = false }: {
                 aria-label="Previous"
                 className="absolute left-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
+                    className="w-5 h-5 text-gray-800"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M15.75 19.5L8.25 12l7.5-7.5"
+                    />
                 </svg>
             </button>
 
@@ -424,8 +443,19 @@ function MarqueeTrack({ products = [], autoScroll: enableAutoScroll = false }: {
                 aria-label="Next"
                 className="absolute right-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5 text-gray-800">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
+                    className="w-5 h-5 text-gray-800"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M8.25 4.5l7.5 7.5-7.5 7.5"
+                    />
                 </svg>
             </button>
         </div>
@@ -453,7 +483,7 @@ export default function RelatedRoomTypeproducts({
                 className="mb-10 text-center"
             >
                 <h2 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-1">
-                    You May Also Like
+                    Complete Your Space
                 </h2>
             </motion.div>
 
