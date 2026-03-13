@@ -96,10 +96,6 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
       >
         <div className="space-y-1">
           <p>
-            <span className="text-gray-400">Dimensions:</span> 280L × 110W × 84H
-            cm
-          </p>
-          <p>
             <span className="text-gray-400">Dimensions:</span> {280}L ×{" "}
             {dimensions?.width}W × {dimensions?.width}H {dimensions?.length}cm
           </p>

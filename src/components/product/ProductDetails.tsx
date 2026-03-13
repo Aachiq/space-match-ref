@@ -238,6 +238,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
   const inWishlist = isInWishlist(product.id, "product");
   const { hasDiscount, discountPercent } = getDiscountInfo();
 
+  const { roomType, subcategory } = product;
   return (
     <div className="bg-white">
       <div className="container-custom py-12">
@@ -353,6 +354,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             {/* Updated Price Section */}
             <div className="space-y-2">
               <div className="flex items-center gap-3">
+                {/* Discounted or main price */}
                 <p className="text-2xl font-medium flex items-center gap-1">
                   <img
                     src="/ed.png"
@@ -361,32 +363,37 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   />
                   {formatPrice(product.price)}
                 </p>
-                {/* {product.discount > 0 && ( */}
-                <p className="text-gray-500 line-through text-lg flex items-center gap-1">
-                  <img
-                    src="/ed.png"
-                    className="w-[1em] h-[1em] align-middle"
-                    alt=""
-                  />
-                  {formatPrice(
-                    product.retail_price * (1 + product.vat_percent / 100),
-                  )}
-                </p>
-                {/* )} */}
+
+                {/* Original price with strikethrough only if discount exists */}
+                {product.discount > 0 && (
+                  <p className="text-gray-500 line-through text-lg flex items-center gap-1">
+                    <img
+                      src="/ed.png"
+                      className="w-[1em] h-[1em] align-middle"
+                      alt=""
+                    />
+                    {formatPrice(
+                      product.retail_price * (1 + product.vat_percent / 100),
+                    )}
+                  </p>
+                )}
+
+                {/* Discount badge */}
                 {product.discount > 0 && (
                   <span className="bg-red-100 text-red-800 text-sm px-2 py-1 rounded-full font-medium">
                     Save {product.discount}%
                   </span>
                 )}
               </div>
+
               <p className="text-sm text-gray-600">Price incl. VAT</p>
-              {product?.stockQuantity && product?.stockQuantity <= 5 && (
+
+              {product?.stockQuantity && product.stockQuantity <= 5 && (
                 <p className="text-sm text-orange-600">
                   Only {product.stockQuantity} left in stock!
                 </p>
               )}
             </div>
-
             {/* Colors */}
             {product.colors && product.colors.length > 0 && (
               <div className="space-y-4">
@@ -549,9 +556,12 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
       </div>
 
       {/* Related products with room type */}
-      <div className="container-custom py-12">
-        <RelatedSameProduct />
-      </div>
+      {product?.roomType && <RelatedRoomTypeproducts product={product} />}
+
+      {/* Related products with room type */}
+      {roomType && subcategory && (
+        <RelatedSameProduct roomType={roomType} subCategory={subcategory} />
+      )}
 
       {/* Faq Product */}
       <div className="container-custom py-12">

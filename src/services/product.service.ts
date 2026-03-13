@@ -1,5 +1,9 @@
 import { Product } from "@/types";
-import { FurnitureProductItem, IBestSellerProduct, IProductItemDetails } from "@/types/product.types";
+import {
+    FurnitureProductItem,
+    IBestSellerProduct,
+    IProductItemDetails,
+} from "@/types/product.types";
 import { API_BACKEND } from "@/utils/constants";
 
 export interface IBestSellerProductDTO {
@@ -7,72 +11,88 @@ export interface IBestSellerProductDTO {
     data: IBestSellerProduct[];
 }
 
-export const getBestSellersProductsService = async (): Promise<IBestSellerProductDTO> => {
-    try {
-        const response = await fetch(`${API_BACKEND}/api/products/bestsellers`, {
-            cache: 'force-cache',
-        });
-        if (!response.ok) {
-            throw new Error('Not Available Best Seller Products !');
-        }
+export const getBestSellersProductsService =
+    async (): Promise<IBestSellerProductDTO> => {
+        try {
+            const response = await fetch(
+                `${API_BACKEND}/api/products/bestsellers`,
+                {
+                    cache: "force-cache",
+                },
+            );
+            if (!response.ok) {
+                throw new Error("Not Available Best Seller Products !");
+            }
 
-        return await response.json();
-    } catch (error) {
-        throw new Error('Failed to fetch Best Seller Products ');
-    }
-}
+            return await response.json();
+        } catch (error) {
+            throw new Error("Failed to fetch Best Seller Products ");
+        }
+    };
 
 interface IProductDetailsResponseDTO {
     result: string;
     product: IProductItemDetails;
 }
 
-export const getProductByIdService = async (id: string): Promise<IProductDetailsResponseDTO> => {
+export const getProductByIdService = async (
+    id: string,
+): Promise<IProductDetailsResponseDTO> => {
     try {
         const response = await fetch(`${API_BACKEND}/api/product?id=${id}`, {
-            cache: 'force-cache',
+            cache: "force-cache",
         });
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
         return await response.json();
     } catch (error) {
-        throw new Error('Failed to fetch product by Id');
+        throw new Error("Failed to fetch product by Id");
     }
-}
+};
 
 export interface IProductsResponseDTO {
     result: string;
     data: FurnitureProductItem[];
     meta: {
-        total: number,
-        totalCount: number,
-        page: number,
-        limit: number,
-        totalPages: number,
-        hasMore: boolean,
-        query_type: string,
-        status_filter: string,
-        is_active_filter: boolean,
-        message: string
-    }
+        total: number;
+        totalCount: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+        hasMore: boolean;
+        query_type: string;
+        status_filter: string;
+        is_active_filter: boolean;
+        message: string;
+    };
 }
 
-export const getAllProductsService = async (): Promise<IProductsResponseDTO> => {
-    try {
-        const response = await fetch(`${API_BACKEND}/api/category/all`, {
-            cache: 'force-cache',
-        });
-        if (!response.ok) {
-            throw new Error(`Response status: ${response.status}`);
+export const getAllProductsService =
+    async (): Promise<IProductsResponseDTO> => {
+        try {
+            const response = await fetch(`${API_BACKEND}/api/category/all`, {
+                cache: "force-cache",
+            });
+            if (!response.ok) {
+                throw new Error(`Response status: ${response.status}`);
+            }
+            return await response.json();
+        } catch (error) {
+            throw new Error("Failed to fetch products ");
         }
-        return await response.json();
-    } catch (error) {
-        throw new Error('Failed to fetch products ');
-    }
-}
+    };
 
-export type RoomType = "all" | "living-room" | "bedroom" | "dining-room" | "office" | "kitchen" | "entryway" | "outdoor" | "toilet";
+export type RoomType =
+    | "all"
+    | "living-room"
+    | "bedroom"
+    | "dining-room"
+    | "office"
+    | "kitchen"
+    | "entryway"
+    | "outdoor"
+    | "toilet";
 export interface AppliedFilters {
     category: string | null;
     subSubcategory: string | null;
@@ -108,8 +128,9 @@ export interface IProductsByRoomTypeDTOResponse {
     meta: PaginationMeta;
 }
 
-
-export const getAllProductsByRoomTypeService = async (roomType: RoomType): Promise<IProductsByRoomTypeDTOResponse> => {
+export const getAllProductsByRoomTypeService = async (
+    roomType: RoomType,
+): Promise<IProductsByRoomTypeDTOResponse> => {
     let baseUrl = "";
     try {
         if (roomType === "all") {
@@ -118,43 +139,54 @@ export const getAllProductsByRoomTypeService = async (roomType: RoomType): Promi
             baseUrl = `${API_BACKEND}/api/category/${roomType}`;
         }
         const response = await fetch(baseUrl, {
-            cache: 'force-cache',
+            cache: "force-cache",
         });
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
         return await response.json();
     } catch (error) {
-        throw new Error('Failed to fetch products by RoomType ');
+        throw new Error("Failed to fetch products by RoomType ");
     }
-}
+};
 
-export const getProductsBySubCategoryService = async (roomType: RoomType, subCategory: string): Promise<IProductsByRoomTypeDTOResponse> => {
+export const getProductsBySubCategoryService = async (
+    roomType: RoomType | string,
+    subCategory: string,
+): Promise<IProductsByRoomTypeDTOResponse> => {
     try {
-        const response = await fetch(`${API_BACKEND}/api/category/${roomType}/${subCategory}`, {
-            cache: 'force-cache',
-        });
+        const response = await fetch(
+            `${API_BACKEND}/api/category/${roomType}/${subCategory}`,
+            {
+                cache: "force-cache",
+            },
+        );
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
         return await response.json();
     } catch (error) {
-        throw new Error('Failed to fetch products by RoomType ');
+        throw new Error("Failed to fetch products by RoomType ");
     }
-}
+};
 
-export const getProductsBySubSubCategory = async (roomType: RoomType, subCategory: string, subSubCategory: string): Promise<IProductsByRoomTypeDTOResponse> => {
-     try {
-        const response = await fetch(`${API_BACKEND}/api/category/${roomType}/${subCategory}/${subSubCategory}`, {
-            cache: 'force-cache',
-        });
+export const getProductsBySubSubCategory = async (
+    roomType: RoomType,
+    subCategory: string,
+    subSubCategory: string,
+): Promise<IProductsByRoomTypeDTOResponse> => {
+    try {
+        const response = await fetch(
+            `${API_BACKEND}/api/category/${roomType}/${subCategory}/${subSubCategory}`,
+            {
+                cache: "force-cache",
+            },
+        );
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
-        return await response.json() ;
+        return await response.json();
     } catch (error) {
-        throw new Error('Failed to fetch products by RoomType ');
+        throw new Error("Failed to fetch products by RoomType ");
     }
-}
-
-
+};

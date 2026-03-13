@@ -1,90 +1,25 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeWishlistButton from "../home/HomeWishlistButton";
 import { motion } from "framer-motion";
+import {
+  getProductsBySubCategoryService,
+  IProductsByRoomTypeDTOResponse,
+  RoomType,
+} from "@/services/product.service";
+import { Product } from "@/types";
+import { kebab } from "@/utils/helpers";
 
-type Product = {
-  id: string;
-  name: string;
-  price: string;
-  originalPrice?: string;
-  discount?: number;
-  front_png: string;
-};
-
-const livingRoom: Product[] = [
-  {
-    id: "0001df8a-314e-4f8e-8655-c182ee2d3a77",
-    name: "ISCHIA",
-    price: "24,020",
-    originalPrice: "28,500",
-    front_png:
-      "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/dc45a514-730f-4a0e-9d99-da4fb3555cbe/front_png.jpg",
-  },
-  {
-    id: "0002a33b-5f1f-4291-9c49-033164bcc1aa",
-    name: "BOLOGNA",
-    price: "8,785",
-    originalPrice: "10,200",
-    front_png:
-      "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/345d37b6-7394-41f5-be8f-7a9901e4a13d/front_png.jpg",
-  },
-  {
-    id: "000e6d7e-47f5-4022-b75c-d43c950cb1c5",
-    name: "BOLOGNA",
-    price: "11,920",
-    originalPrice: "13,500",
-    front_png:
-      "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/01fee1e6-638e-4e72-8d0c-ac8639e0010c/front_png.jpg",
-  },
-  {
-    id: "002ec0a6-041f-4f89-a1fc-71484d1bd2f4",
-    name: "FIRENZE",
-    price: "37,555",
-    originalPrice: "44,000",
-    front_png:
-      "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/c55b0475-8837-42bf-8f87-4b3427709172/front_png.jpg",
-  },
-  {
-    id: "00349c74-3e3a-4554-8a33-5608aa808a00",
-    name: "VENETIAN",
-    price: "27,740",
-    originalPrice: "32,000",
-    front_png:
-      "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/bf9c66e1-3598-4dfd-bd11-8548b2b44fdc/front_png.png",
-  },
-];
-
-function MarqueeTrack({ products }: { products: Product[] }) {
+function MarqueeTrack({ products = [] }: { products?: Product[] }) {
   const doubled = [...products, ...products];
   const trackRef = useRef<HTMLDivElement>(null);
-  const isPaused = useRef(false);
-  const animRef = useRef<number>(0);
-  const speedRef = useRef(0.8);
 
   const CARD_WIDTH = 300;
   const GAP = 20;
   const STEP = CARD_WIDTH + GAP;
-
-  const autoScroll = useCallback(() => {
-    const el = trackRef.current;
-    if (el && !isPaused.current) {
-      el.scrollLeft += speedRef.current;
-      const half = el.scrollWidth / 2;
-      if (el.scrollLeft >= half) {
-        el.scrollLeft -= half;
-      }
-    }
-    animRef.current = requestAnimationFrame(autoScroll);
-  }, []);
-
-  useEffect(() => {
-    animRef.current = requestAnimationFrame(autoScroll);
-    return () => cancelAnimationFrame(animRef.current);
-  }, [autoScroll]);
 
   const slide = (dir: number) => {
     const el = trackRef.current;
@@ -93,12 +28,11 @@ function MarqueeTrack({ products }: { products: Product[] }) {
   };
 
   return (
-    <div
-      className="relative"
-      onMouseEnter={() => (isPaused.current = true)}
-      onMouseLeave={() => (isPaused.current = false)}
-    >
-      <div ref={trackRef} className="flex gap-5 overflow-hidden whitespace-nowrap">
+    <div className="relative">
+      <div
+        ref={trackRef}
+        className="flex gap-5 overflow-hidden whitespace-nowrap"
+      >
         {doubled.map((product, i) => (
           <div
             key={`${product.id}-${i}`}
@@ -111,12 +45,12 @@ function MarqueeTrack({ products }: { products: Product[] }) {
                     id: product.id,
                     name: product.name,
                     price: product.price,
-                    image: product.front_png,
+                    image: product.front_png || "",
                   }}
                 />
 
                 <Image
-                  src={product.front_png}
+                  src={product.front_png || ""}
                   alt={product.name}
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -147,7 +81,6 @@ function MarqueeTrack({ products }: { products: Product[] }) {
         ))}
       </div>
 
-      {/* arrows */}
       <button
         onClick={() => slide(-1)}
         className="absolute left-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
@@ -165,23 +98,42 @@ function MarqueeTrack({ products }: { products: Product[] }) {
   );
 }
 
-export default function RelatedSameProduct() {
-  return (
-    <section className="bg-white overflow-hidden">
-        {/* Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="mb-8 text-center"
-        >
-          <h2 className=" text-4xl md:text-5xl font-semibold text-gray-900">
-            Complete Your Space
-          </h2>
-        </motion.div>
+export default function RelatedSameProduct({
+  roomType,
+  subCategory,
+}: {
+  roomType: RoomType | string;
+  subCategory: string;
+}) {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
-        <MarqueeTrack products={livingRoom} />
+  useEffect(() => {
+    getProductsBySubCategoryService(kebab(roomType), kebab(subCategory))
+      .then((res: IProductsByRoomTypeDTOResponse) => {
+        setProducts(res.data || []);
+      })
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
+  }, [roomType, subCategory]);
+
+  if (loading || !products.length) return null;
+
+  return (
+    <section className="bg-white overflow-hidden container-custom py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        viewport={{ once: true }}
+        className="mb-8 text-center"
+      >
+        <h2 className="text-3xl md:text-4xl font-semibold text-gray-900">
+          Complete Your Space
+        </h2>
+      </motion.div>
+
+      <MarqueeTrack products={products} />
     </section>
   );
 }
