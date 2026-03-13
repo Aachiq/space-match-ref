@@ -1,0 +1,50 @@
+Objective:
+Modify the website so users can access the checkout page directly from any "Buy Now", "Checkout", or cart-related button without requiring authentication. The checkout page must be accessible to guest users.
+
+Context:
+Currently the application requires users to be authenticated before they can access the checkout route/page. This blocks direct access or redirects unauthenticated users to the login page. I want to remove this restriction and allow guest checkout.
+
+Requirements:
+
+1. Guest Checkout Support
+- Allow users to access the checkout page even if they are not logged in.
+- Authentication should not be required for the checkout route.
+- The checkout process should work for both authenticated and unauthenticated users.
+
+2. Routing Changes
+- Update route guards / middleware that currently block unauthenticated access to the checkout route.
+- If there is a protected route configuration (e.g., auth middleware, session check, or requireAuth function), remove the checkout route from that protection.
+
+Example concept:
+Before:
+- checkout route protected by authentication middleware.
+
+After:
+- checkout route accessible publicly.
+
+3. Button & Redirection Behavior
+Ensure all buttons that lead to checkout work without authentication, such as:
+- "Buy Now"
+- "Proceed to Checkout"
+- "Checkout"
+- Cart page checkout button
+- Product page quick checkout button
+
+They should redirect directly to the checkout page regardless of login status.
+
+4. Session Handling
+If the user is not logged in:
+- Store cart items in session/local storage or temporary backend session.
+- Allow the user to fill in checkout information (name, email, shipping address).
+
+If the user is logged in:
+- Use their saved account details automatically.
+
+5. Data Handling
+For guest users, collect required checkout information:
+- Email
+- Shipping address
+- Billing address
+- Payment details
+
+Ensure the order can still be processed without a user account.

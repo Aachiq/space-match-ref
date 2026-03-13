@@ -1,6 +1,5 @@
 "use client"
 
-import AuthCheckModal from "@/components/AuthCheckModal";
 import { CustomCheckoutForm } from "@/components/checkout-form/checkout-form";
 import StockErrorModal from "@/components/checkout/StockErrorModal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,7 +21,6 @@ export default function CheckoutContent() {
   const navigate = useRouter();
 
   const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
-  const [showAuthModal, setShowAuthModal] = useState(false);
   const [activeStep, setActiveStep] = useState<'shipping' | 'payment' | 'review'>('shipping');
   const [shippingMethod, setShippingMethod] = useState<'standard' | 'express' | 'premium'>('standard');
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank' | 'cod'>('card');
@@ -79,10 +77,7 @@ export default function CheckoutContent() {
   }, []);
 
   useEffect(() => {
-    if (!loading && !isAuthenticated) {
-      setShowAuthModal(true);
-    } else if (user) {
-      // Pre-fill form with user data
+    if (user) {
       setFormData(prev => ({
         ...prev,
         firstName: user.user_metadata?.first_name || '',
@@ -91,14 +86,17 @@ export default function CheckoutContent() {
         phone: user.user_metadata?.phone || '',
       }));
     }
-  }, [isAuthenticated, user, loading]);
+  }, [user]);
 
-  // Fetch addresses when user is authenticated
+  // Fetch addresses when user is authenticated, skip for guests
   useEffect(() => {
     if (isAuthenticated && user) {
       fetchAddresses();
+    } else if (!loading) {
+      setLoadingAddresses(false);
+      setShowAddressForm(true);
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, loading]);
 
   const fetchAddresses = async () => {
     try {
@@ -147,15 +145,6 @@ export default function CheckoutContent() {
     }));
   };
 
-  const handleAuthSuccess = () => {
-    setShowAuthModal(false);
-  };
-
-  const handleAuthClose = () => {
-    setShowAuthModal(false);
-    navigate.push('/cart');
-  };
-
   const handleChangeAddress = () => {
     setShowAddressForm(true);
     // Clear form data to start fresh
@@ -175,8 +164,8 @@ export default function CheckoutContent() {
     e?.preventDefault();
 
     if (activeStep === 'shipping') {
-      // If saveInfo is checked and we're using the form, save the address
-      if (showAddressForm && formData.saveInfo) {
+      // If saveInfo is checked and user is authenticated, save the address
+      if (isAuthenticated && showAddressForm && formData.saveInfo) {
         try {
           await addressService.createAddress({
             address_type: 'shipping',
@@ -207,11 +196,6 @@ export default function CheckoutContent() {
   };
 
   const handlePlaceOrder = async () => {
-    if (!isAuthenticated) {
-      setShowAuthModal(true);
-      return;
-    }
-
     setIsProcessing(true);
     setStockError({ show: false, insufficientStock: [], allStockInfo: [] }); // Reset stock error
 
@@ -306,32 +290,6 @@ export default function CheckoutContent() {
           <p className="text-gray-600">Loading...</p>
         </div>
       </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <>
-        <div className="min-h-screen bg-white flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-serif text-gray-900 mb-4">Authentication Required</h1>
-            <p className="text-gray-600 mb-6">Please sign in to continue with checkout</p>
-            <button
-              onClick={() => setShowAuthModal(true)}
-              className="bg-black text-white px-6 py-3 font-medium hover:bg-gray-900 transition-colors"
-            >
-              Sign In to Continue
-            </button>
-          </div>
-        </div>
-        <AuthCheckModal
-          isOpen={showAuthModal}
-          onClose={handleAuthClose}
-          onSuccess={handleAuthSuccess}
-          title="Sign in to checkout"
-          subtitle="Please sign in to complete your purchase"
-        />
-      </>
     );
   }
 
@@ -740,21 +698,23 @@ export default function CheckoutContent() {
                         </div>
                       </div>
 
-                      <div className="mb-6">
-                        <div className="flex items-center">
-                          <input
-                            id="saveInfo"
-                            name="saveInfo"
-                            type="checkbox"
-                            checked={formData.saveInfo}
-                            onChange={handleInputChange}
-                            className="h-4 w-4 text-black focus:ring-black bg-white border-gray-300 rounded"
-                          />
-                          <label htmlFor="saveInfo" className="ml-2 block text-sm text-gray-700">
-                            Save this information for next time
-                          </label>
+                      {isAuthenticated && (
+                        <div className="mb-6">
+                          <div className="flex items-center">
+                            <input
+                              id="saveInfo"
+                              name="saveInfo"
+                              type="checkbox"
+                              checked={formData.saveInfo}
+                              onChange={handleInputChange}
+                              className="h-4 w-4 text-black focus:ring-black bg-white border-gray-300 rounded"
+                            />
+                            <label htmlFor="saveInfo" className="ml-2 block text-sm text-gray-700">
+                              Save this information for next time
+                            </label>
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="mb-6">
                         <h3 className="font-medium text-gray-900 mb-4">Shipping Method</h3>
@@ -1149,16 +1109,6 @@ export default function CheckoutContent() {
         allStockInfo={stockError.allStockInfo}
       />
 
-      {/* Auth Modal */}
-      {showAuthModal && (
-        <AuthCheckModal
-          isOpen={showAuthModal}
-          onClose={handleAuthClose}
-          onSuccess={handleAuthSuccess}
-          title="Sign in to checkout"
-          subtitle="Please sign in to complete your purchase"
-        />
-      )}
     </div>
   )
 }
