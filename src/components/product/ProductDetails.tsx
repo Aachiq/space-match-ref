@@ -288,15 +288,15 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             {/* Discount Badge */}
             {hasDiscount && (
               <div className="absolute top-3 left-3 z-10">
-                <span className="bg-red-500 text-white text-xs px-3 py-1 rounded-full font-semibold tracking-wide shadow">
-                  -{discountPercent}% OFF
+                <span className="bg-gray-900/80 text-white text-[10px] px-3 py-1 font-medium tracking-widest uppercase backdrop-blur-sm">
+                  {discountPercent}% Off
                 </span>
               </div>
             )}
 
             {/* Main Image */}
             <div
-              className="aspect-square rounded-2xl overflow-hidden bg-[#f7f5f2] relative group cursor-zoom-in border border-gray-100 shadow-sm"
+              className="aspect-[4/3] overflow-hidden bg-[#f7f5f2] relative group cursor-zoom-in border border-gray-100"
               onMouseMove={handleMouseMove}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
@@ -323,7 +323,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   <button
                     key={index}
                     onClick={() => handleImageSelect(index)}
-                    className={`aspect-square rounded-xl overflow-hidden bg-[#f7f5f2] border-2 transition-all duration-200 hover:opacity-90 ${
+                    className={`aspect-square overflow-hidden bg-[#f7f5f2] border-2 transition-all duration-200 hover:opacity-90 ${
                       selectedImage === index
                         ? "border-[#d6ac60] shadow-sm"
                         : "border-transparent hover:border-gray-200"
@@ -345,7 +345,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
-            className="space-y-6 lg:pt-2"
+            className="space-y-8 lg:pt-2"
           >
             {/* Designer + Name */}
             <div>
@@ -383,7 +383,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                 )}
 
                 {product.discount > 0 && (
-                  <span className="bg-red-50 text-red-600 text-xs px-2.5 py-1 rounded-full font-semibold border border-red-100">
+                  <span className="text-[11px] text-gray-500 font-medium tracking-wide">
                     Save {product.discount}%
                   </span>
                 )}
@@ -401,7 +401,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
 
             {/* Colors */}
             {product.colors && product.colors.length > 0 && (
-              <div className="space-y-3">
+              <div className="space-y-3 border-t border-gray-100 pt-6">
                 <div className="flex items-center gap-2">
                   <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-500">
                     Colour
@@ -453,11 +453,11 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   disabled={isWishlistAnimating}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`flex items-center gap-2 px-5 py-4 border-2 rounded-md transition-all duration-200
+                  className={`flex items-center gap-2 px-5 py-4 border transition-all duration-200
                     ${
                       inWishlist
                         ? "border-red-200 bg-red-50 text-red-500"
-                        : "border-gray-200 hover:border-gray-400 hover:bg-gray-50 text-gray-600"
+                        : "border-gray-200 hover:border-gray-900 text-gray-600"
                     }`}
                 >
                   <Heart
@@ -473,7 +473,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                 href={`https://wa.me/?text=I'm interested in ${product.name}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2.5 bg-green-50 text-green-700 py-3 hover:bg-green-100 transition-colors duration-200 border border-green-200 rounded-md text-sm font-medium tracking-wide"
+                className="w-full flex items-center justify-center gap-2.5 bg-transparent text-green-700 py-3 hover:bg-green-50 transition-colors duration-200 border border-green-300 text-sm font-medium tracking-wide"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -491,69 +491,73 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             <ProductAccordion product={product} />
 
             {/* Product Features */}
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="flex items-start gap-3 p-3.5 bg-gray-50 rounded-xl">
+            <div className="border-t border-gray-100 pt-6 divide-y divide-gray-100">
+              <div className="flex items-center gap-3 py-3.5">
                 <Truck
-                  size={18}
-                  className="text-[#d6ac60] flex-shrink-0 mt-0.5"
+                  size={16}
+                  className="text-[#d6ac60] flex-shrink-0"
                 />
-                <div>
-                  <h4 className="font-semibold text-sm text-gray-800">Free Shipping</h4>
-                  <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1">
-                    On orders over{" "}
+                <div className="flex items-baseline gap-1.5">
+                  <h4 className="font-semibold text-xs text-gray-800 uppercase tracking-wide">Free Shipping</h4>
+                  <span className="text-xs text-gray-400">—</span>
+                  <p className="text-xs text-gray-400 flex items-center gap-0.5">
+                    Orders over
                     <img
                       src="/ed.png"
-                      className="w-[1em] h-[1em] align-middle"
+                      className="w-[0.9em] h-[0.9em] align-middle"
                       alt=""
-                    />{" "}
+                    />
                     500
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3.5 bg-gray-50 rounded-xl">
+              <div className="flex items-center gap-3 py-3.5">
                 <RotateCcw
-                  size={18}
-                  className="text-[#d6ac60] flex-shrink-0 mt-0.5"
+                  size={16}
+                  className="text-[#d6ac60] flex-shrink-0"
                 />
-                <div>
-                  <h4 className="font-semibold text-sm text-gray-800">30-Day Returns</h4>
-                  <p className="text-xs text-gray-500 mt-0.5">Hassle-free returns</p>
+                <div className="flex items-baseline gap-1.5">
+                  <h4 className="font-semibold text-xs text-gray-800 uppercase tracking-wide">30-Day Returns</h4>
+                  <span className="text-xs text-gray-400">—</span>
+                  <p className="text-xs text-gray-400">Hassle-free returns</p>
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3.5 bg-gray-50 rounded-xl">
+              <div className="flex items-center gap-3 py-3.5">
                 <Shield
-                  size={18}
-                  className="text-[#d6ac60] flex-shrink-0 mt-0.5"
+                  size={16}
+                  className="text-[#d6ac60] flex-shrink-0"
                 />
-                <div>
-                  <h4 className="font-semibold text-sm text-gray-800">
+                <div className="flex items-baseline gap-1.5">
+                  <h4 className="font-semibold text-xs text-gray-800 uppercase tracking-wide">
                     {product.warranty || "2-Year"} Warranty
                   </h4>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <span className="text-xs text-gray-400">—</span>
+                  <p className="text-xs text-gray-400">
                     Manufacturer guarantee
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3.5 bg-gray-50 rounded-xl">
+              <div className="flex items-center gap-3 py-3.5">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="text-[#d6ac60] flex-shrink-0 mt-0.5"
+                  className="text-[#d6ac60] flex-shrink-0"
                 >
                   <circle cx="12" cy="12" r="10"></circle>
                   <path d="M12 16v-4"></path>
                   <path d="M12 8h.01"></path>
                 </svg>
-                <div>
-                  <h4 className="font-semibold text-sm text-gray-800">Secure Payment</h4>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                <div className="flex items-baseline gap-1.5">
+                  <h4 className="font-semibold text-xs text-gray-800 uppercase tracking-wide">Secure Payment</h4>
+                  <span className="text-xs text-gray-400">—</span>
+                  <p className="text-xs text-gray-400">
                     Encrypted transactions
                   </p>
                 </div>
