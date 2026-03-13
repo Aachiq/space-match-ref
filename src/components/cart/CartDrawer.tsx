@@ -15,8 +15,6 @@ import {
   Star,
 } from "lucide-react";
 import { useCart } from "../../contexts/CartContext";
-import { useAuth } from "../../contexts/AuthContext";
-import AuthCheckModal from "../AuthCheckModal";
 import { designerRoomStyles } from "../../data/roomStyles";
 import { designerProjects } from "../../data/designerProjects";
 import { featuredProducts } from "../../data/products";
@@ -30,11 +28,9 @@ interface CartDrawerProps {
 
 const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
   const { cart, removeFromCart, updateQuantity } = useCart();
-  const { isAuthenticated } = useAuth();
   const routerClient = useRouter();
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
 
   const toggleItemExpansion = (itemId: string) => {
@@ -71,31 +67,11 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
   };
 
   const handleCheckout = () => {
-    if (!isAuthenticated) {
-      setShowAuthModal(true);
-      return;
-    }
-
     trackEvent('checkout_started', { item_count: cart.items.length, cart_total: cart.total });
     setIsCheckingOut(true);
     onClose();
     routerClient.push("/checkout");
     setIsCheckingOut(false);
-  };
-
-  const handleAuthSuccess = () => {
-    // Close the auth modal first
-    setShowAuthModal(false);
-
-    // Small delay to ensure modal closes, then proceed to checkout
-    setTimeout(() => {
-      onClose(); // Close the drawer
-      routerClient.push("/checkout");
-    }, 100);
-  };
-
-  const handleAuthClose = () => {
-    setShowAuthModal(false);
   };
 
   const parsePrice = (price: string | number): number => {
@@ -602,14 +578,6 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
             )}
           </motion.div>
 
-          {/* Auth Modal */}
-          <AuthCheckModal
-            isOpen={showAuthModal}
-            onClose={handleAuthClose}
-            onSuccess={handleAuthSuccess}
-            title="Sign in to checkout"
-            subtitle="Please sign in to complete your purchase"
-          />
         </>
       )}
     </AnimatePresence>

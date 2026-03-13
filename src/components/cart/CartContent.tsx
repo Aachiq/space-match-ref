@@ -1,6 +1,5 @@
 "use client"
 
-import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -16,17 +15,14 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import AuthCheckModal from "@/components/AuthCheckModal";
 import { formatPrice, parsePriceCart } from "@/utils/helpers";
 
 export default function CartContent() {
 
   const { cart, removeFromCart, updateQuantity } = useCart();
-  const { isAuthenticated } = useAuth();
   const navigate = useRouter();
   const [promoCode, setPromoCode] = useState("");
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
 
   const handleApplyPromo = async () => {
     setIsApplyingPromo(true);
@@ -42,27 +38,7 @@ export default function CartContent() {
   };
 
   const handleProceedToCheckout = () => {
-    if (!isAuthenticated) {
-      setShowAuthModal(true);
-      return;
-    }
-
-    // If authenticated, navigate directly to checkout
     navigate.push("/checkout");
-  };
-
-  const handleAuthSuccess = () => {
-    // Close the auth modal
-    setShowAuthModal(false);
-
-    // Small delay to ensure modal closes, then navigate to checkout
-    setTimeout(() => {
-      navigate.push("/checkout");
-    }, 100);
-  };
-
-  const handleAuthClose = () => {
-    setShowAuthModal(false);
   };
 
   if (cart.items.length === 0) {
@@ -443,14 +419,6 @@ export default function CartContent() {
         </div>
       </div>
 
-      {/* Auth Modal */}
-      <AuthCheckModal
-        isOpen={showAuthModal}
-        onClose={handleAuthClose}
-        onSuccess={handleAuthSuccess}
-        title="Sign in to checkout"
-        subtitle="Please sign in to complete your purchase"
-      />
     </>
   )
 }
