@@ -444,7 +444,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   quantity={quantity}
                   variant="primary"
                   size="lg"
-                  className="flex-1 bg-black text-white py-4 text-xs tracking-widest hover:bg-gray-900 transition-colors duration-200"
+                  className="flex-1 bg-black text-white py-4 text-xs tracking-widest hover:bg-gray-900 transition-colors duration-200 rounded-none"
                 />
 
                 {/* Wishlist Button */}
@@ -453,7 +453,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   disabled={isWishlistAnimating}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`flex items-center gap-2 px-5 py-4 border transition-all duration-200
+                  className={`flex items-center gap-2 px-5 py-4 border rounded-none transition-all duration-200
                     ${
                       inWishlist
                         ? "border-red-200 bg-red-50 text-red-500"
@@ -473,7 +473,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                 href={`https://wa.me/?text=I'm interested in ${product.name}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2.5 bg-transparent text-green-700 py-3 hover:bg-green-50 transition-colors duration-200 border border-green-300 text-sm font-medium tracking-wide"
+                className="w-full flex items-center justify-center gap-2.5 bg-transparent text-green-700 py-3 hover:bg-green-50 transition-colors duration-200 border border-green-300 rounded-none text-sm font-medium tracking-wide"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
