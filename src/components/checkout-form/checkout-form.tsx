@@ -52,14 +52,17 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
     const [useNewCard, setUseNewCard] = useState(true);
     const [loadingCards, setLoadingCards] = useState(true);
 
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, loading: authLoading } = useAuth();
 
     useEffect(() => {
         if (user) {
             setEmail(user.email);
             fetchSavedCards();
+        } else if (!authLoading) {
+            // Guest user — no saved cards to fetch
+            setLoadingCards(false);
         }
-    }, [user]);
+    }, [user, authLoading]);
 
     // NEW: Fetch saved cards
     const fetchSavedCards = async () => {
@@ -88,7 +91,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();        
 
-        if (!stripe || !elements || !isAuthenticated || isProcessing) return;
+        if (!stripe || !elements || isProcessing) return;
 
         trackEvent('checkout_form_submitted', { payment_method: selectedSavedCard ? 'saved_card' : 'new_card', amount });
         setIsProcessing(true);
@@ -306,19 +309,21 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                             </div>
                         </div>
                     </div>
-                    {/* NEW: Save card checkbox */}
-                    <div className="flex items-center">
-                        <input
-                            id="saveCard"
-                            type="checkbox"
-                            checked={saveCard}
-                            onChange={(e) => setSaveCard(e.target.checked)}
-                            className="h-4 w-4 mr-2"
-                        />
-                        <label htmlFor="saveCard" className="text-sm">
-                            Save this card for future payments
-                        </label>
-                    </div>
+                    {/* Save card checkbox — only for authenticated users */}
+                    {isAuthenticated && (
+                        <div className="flex items-center">
+                            <input
+                                id="saveCard"
+                                type="checkbox"
+                                checked={saveCard}
+                                onChange={(e) => setSaveCard(e.target.checked)}
+                                className="h-4 w-4 mr-2"
+                            />
+                            <label htmlFor="saveCard" className="text-sm">
+                                Save this card for future payments
+                            </label>
+                        </div>
+                    )}
                 </>
             )}
 
