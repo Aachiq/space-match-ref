@@ -453,7 +453,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   disabled={isWishlistAnimating}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`flex items-center gap-2 px-5 py-4 border rounded-none transition-all duration-200
+                  className={`flex items-center gap-2 px-5 py-4 h-full border rounded-none transition-all duration-200
                     ${
                       inWishlist
                         ? "border-red-200 bg-red-50 text-red-500"
