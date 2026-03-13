@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Logo from "./Logo";
 import {
   Mail,
   Phone,
@@ -85,13 +86,7 @@ export default function Footer() {
           {/* Company info */}
           <div className="space-y-6">
             <div>
-              <Image
-                width={1640}
-                height={664}
-                src="/images/logo-transparent.png"
-                alt="SpaceMatch"
-                className="h-12 md:h-14 w-auto object-contain"
-              />
+              <Logo className="h-8 md:h-9 w-auto" />
             </div>
             <p className="text-gray-600 max-w-xs leading-relaxed text-sm">
               Curating the finest furniture designs from around the world,

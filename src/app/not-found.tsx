@@ -1,7 +1,7 @@
 import FramerMotion from '@/components/common/FramerMotion';
+import Logo from '@/components/common/Logo';
 import { generatePageMetadata } from '@/utils/seo';
 import { Home, Search } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 
 export async function generateMetadata() {
@@ -25,12 +25,7 @@ export default function NotFound() {
           className="mb-8"
         >
           <Link href="/" className="inline-block">
-            <Image
-              src="/images/logo-transparent.png"
-              width={1640}
-              height={664}
-              alt="SpaceMatch"
-              className="h-16 md:h-20 w-auto mx-auto object-contain"
+            <Logo className="h-12 md:h-14 w-auto mx-auto"
             />
           </Link>
         </FramerMotion>

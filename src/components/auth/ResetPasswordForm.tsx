@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import Logo from "@/components/common/Logo";
 import { trackEvent } from "@/lib/analytics";
 
 export default function ResetPasswordForm() {
@@ -96,13 +96,7 @@ export default function ResetPasswordForm() {
                     className="text-center"
                 >
                     <Link href="/" className="inline-block mb-8">
-                        <Image
-                            width={1640}
-                            height={664}
-                            src="/images/logo-transparent.png"
-                            alt="SpaceMatch"
-                            className="h-16 md:h-20 w-auto object-contain mx-auto"
-                        />
+                        <Logo className="h-12 md:h-14 w-auto mx-auto" />
                     </Link>
                     <h2 className="font-didot text-3xl text-gray-900 mb-2">
                         Reset Your Password

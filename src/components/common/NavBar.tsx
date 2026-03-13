@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, JSX } from "react";
+import Logo from "./Logo";
 import {
   Heart,
   ShoppingCart,
@@ -746,13 +747,7 @@ export default function NavBar() {
                   }
                   className="flex justify-center lg:justify-start"
                 >
-                  <Image
-                    width={1640}
-                    height={664}
-                    src="/images/logo-transparent.png"
-                    alt="SpaceMatch"
-                    className="h-12 md:h-14 w-auto object-contain"
-                  />
+                  <Logo className="h-8 md:h-9 w-auto" />
                 </Link>
               </div>
 

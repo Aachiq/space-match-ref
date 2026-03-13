@@ -222,7 +222,7 @@ export default function page() {
       <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 20px; background: white; color: #333;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #000;">
           <div>
-            <img src="/images/logo-transparent.png" alt="Logo" style="height: 60px; margin-bottom: 15px;" />
+            <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; margin-bottom: 15px;"><span style="color: #1a1a1a;">Space</span><span style="color: #d6ac60;">Match</span><span style="color: #1a1a1a;">.ae</span></div>
             <p style="margin: 5px 0; color: #666; font-size: 14px;">Dubai, United Arab Emirates</p>
             <p style="margin: 5px 0; color: #666; font-size: 14px;">contact@marahb.ae</p>
             <p style="margin: 5px 0; color: #666; font-size: 14px;">+971 55 274 2424</p>
