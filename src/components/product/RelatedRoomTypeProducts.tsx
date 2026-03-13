@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeWishlistButton from "../home/HomeWishlistButton";
@@ -318,39 +318,13 @@ const productsByRoomType: { [key: string]: Product[] } = {
     ],
 };
 
-function MarqueeTrack({
-    products = [],
-    autoScroll: enableAutoScroll = false,
-}: {
-    products?: Product[];
-    autoScroll?: boolean;
-}) {
+function MarqueeTrack({ products = [] }: { products?: Product[] }) {
     const doubled = [...products, ...products];
     const trackRef = useRef<HTMLDivElement>(null);
-    const isPaused = useRef(false);
-    const animRef = useRef<number>(0);
 
     const CARD_WIDTH = 300;
     const GAP = 20;
     const STEP = CARD_WIDTH + GAP;
-
-    const runAutoScroll = useCallback(() => {
-        const el = trackRef.current;
-        if (el && !isPaused.current) {
-            el.scrollLeft += 0.8;
-            const half = el.scrollWidth / 2;
-            if (el.scrollLeft >= half) {
-                el.scrollLeft -= half;
-            }
-        }
-        animRef.current = requestAnimationFrame(runAutoScroll);
-    }, []);
-
-    useEffect(() => {
-        if (!enableAutoScroll) return;
-        animRef.current = requestAnimationFrame(runAutoScroll);
-        return () => cancelAnimationFrame(animRef.current);
-    }, [enableAutoScroll, runAutoScroll]);
 
     const slide = (dir: number) => {
         const el = trackRef.current;
@@ -359,11 +333,7 @@ function MarqueeTrack({
     };
 
     return (
-        <div
-            className="relative"
-            onMouseEnter={() => (isPaused.current = true)}
-            onMouseLeave={() => (isPaused.current = false)}
-        >
+        <div className="relative">
             <div
                 ref={trackRef}
                 className="flex gap-5 overflow-hidden whitespace-nowrap"
@@ -487,7 +457,7 @@ export default function RelatedRoomTypeproducts({
                 </h2>
             </motion.div>
 
-            <MarqueeTrack products={products} autoScroll />
+            <MarqueeTrack products={products} />
         </section>
     );
 }
