@@ -344,7 +344,7 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
                         className="w-[260px] md:w-[300px] flex-shrink-0 group"
                     >
                         <div className="flex flex-col items-center">
-                            <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+                            <div className="relative w-full aspect-[4/3] overflow-hidden bg-white shadow-sm transition-shadow duration-300 group-hover:shadow-md">
                                 <HomeWishlistButton
                                     product={{
                                         id: product.id,
@@ -364,20 +364,27 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
                             </div>
 
                             <div className="pt-4 pb-3 text-center w-full">
-                                <h3 className="font-medium text-gray-900 text-sm tracking-widest uppercase truncate">
+                                <h3 className="font-medium text-gray-900 text-[11px] tracking-widest uppercase truncate">
                                     {product.name}
                                 </h3>
 
-                                <div className="flex items-center justify-center gap-2 mt-1">
-                                    <p className="text-sm text-gray-900 font-medium">
-                                        AED {product.price}
+                                <div className="flex items-center justify-center gap-2 mt-1.5">
+                                    <p className="text-sm text-gray-800 font-semibold flex items-center gap-1">
+                                        <img src="/ed.png" className="w-[1em] h-[1em] inline-block align-middle" alt="" />
+                                        {product.price}
                                     </p>
+                                    {product.originalPrice && (
+                                        <p className="text-xs text-gray-400 line-through flex items-center gap-0.5">
+                                            <img src="/ed.png" className="w-[0.9em] h-[0.9em] inline-block align-middle opacity-50" alt="" />
+                                            {product.originalPrice}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
                             <Link
                                 href={`/product/${product.id}`}
-                                className="inline-block px-6 py-2.5 text-xs font-medium uppercase tracking-widest bg-gray-900 text-white border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
+                                className="inline-block px-6 py-2.5 text-[10px] font-semibold uppercase tracking-widest bg-gray-900 text-white border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
                             >
                                 View Product
                             </Link>
@@ -390,7 +397,7 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
             <button
                 onClick={() => slide(-1)}
                 aria-label="Previous"
-                className="absolute left-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
+                className="absolute left-2 top-[42%] -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white border border-gray-200 hover:border-[#d6ac60] hover:text-[#d6ac60] transition-colors duration-200 z-10 shadow-sm"
             >
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -398,7 +405,7 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={1.5}
-                    className="w-5 h-5 text-gray-800"
+                    className="w-4 h-4"
                 >
                     <path
                         strokeLinecap="round"
@@ -411,7 +418,7 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
             <button
                 onClick={() => slide(1)}
                 aria-label="Next"
-                className="absolute right-2 top-[42%] -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-gray-300 hover:border-gray-900 transition-colors z-10 shadow-sm"
+                className="absolute right-2 top-[42%] -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white border border-gray-200 hover:border-[#d6ac60] hover:text-[#d6ac60] transition-colors duration-200 z-10 shadow-sm"
             >
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -419,7 +426,7 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={1.5}
-                    className="w-5 h-5 text-gray-800"
+                    className="w-4 h-4"
                 >
                     <path
                         strokeLinecap="round"
@@ -444,20 +451,26 @@ export default function RelatedRoomTypeproducts({
     if (!products?.length) return null;
 
     return (
-        <section className="bg-white overflow-hidden container-custom py-12">
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                viewport={{ once: true }}
-                className="mb-10 text-center"
-            >
-                <h2 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-1">
-                    Complete Your Space
-                </h2>
-            </motion.div>
+        <section className="bg-white overflow-hidden py-14">
+            <div className="container-custom">
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    viewport={{ once: true }}
+                    className="mb-10 text-center"
+                >
+                    <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#d6ac60] mb-3">
+                        Room Inspiration
+                    </p>
+                    <h2 className="font-hatton text-3xl md:text-4xl text-gray-900 leading-tight">
+                        Complete Your Space
+                    </h2>
+                    <div className="mt-4 mx-auto w-12 h-px bg-[#d6ac60]" />
+                </motion.div>
 
-            <MarqueeTrack products={products} />
+                <MarqueeTrack products={products} />
+            </div>
         </section>
     );
 }

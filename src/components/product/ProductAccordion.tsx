@@ -17,15 +17,15 @@ const AccordionItem = ({
   isOpen,
   onToggle,
 }: AccordionItemProps) => (
-  <div className="border-t border-gray-200">
+  <div className="border-t border-gray-100">
     <button
       onClick={onToggle}
-      className="w-full py-5 flex items-center justify-between text-left group"
+      className="w-full py-5 flex items-center justify-between text-left group hover:opacity-80 transition-opacity duration-200"
     >
-      <span className="text-[13px] font-medium tracking-[0.15em] text-gray-800 uppercase">
+      <span className={`text-[12px] font-semibold tracking-[0.18em] uppercase transition-colors duration-200 ${isOpen ? "text-gray-900" : "text-gray-500 group-hover:text-gray-800"}`}>
         {title}
       </span>
-      <span className="text-xl text-gray-400 font-light transition-transform duration-300">
+      <span className={`text-lg font-light transition-all duration-300 flex-shrink-0 ml-4 ${isOpen ? "text-[#d6ac60]" : "text-gray-400 group-hover:text-gray-600"}`}>
         {isOpen ? "−" : "+"}
       </span>
     </button>
@@ -38,7 +38,7 @@ const AccordionItem = ({
           transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
           className="overflow-hidden"
         >
-          <div className="pb-6 text-[14px] text-gray-600 leading-relaxed space-y-4">
+          <div className="pb-6 text-[13.5px] text-gray-500 leading-[1.8] space-y-3 pr-6">
             {children}
           </div>
         </motion.div>
@@ -58,7 +58,7 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
 
   const { dimensions, weight, assemblyRequired } = product;
   return (
-    <div className="w-full mt-8 border-t border-gray-200">
+    <div className="w-full mt-6 border-t border-gray-100">
       <AccordionItem
         title="Description"
         isOpen={openSection === "DESCRIPTION"}
@@ -84,7 +84,7 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
           Materials may include high-quality fabrics, leather, wood, metal, or
           stone depending on the product.
         </p>
-        <p className="font-medium">
+        <p className="font-medium text-gray-700">
           Material: Upholstery fabric; wooden frame; metal supports
         </p>
       </AccordionItem>
@@ -94,16 +94,16 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
         isOpen={openSection === "DIMENSIONS"}
         onToggle={() => toggle("DIMENSIONS")}
       >
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <p>
-            <span className="text-gray-400">Dimensions:</span> {280}L ×{" "}
-            {dimensions?.width}W × {dimensions?.width}H {dimensions?.length}cm
+            <span className="text-gray-400 font-medium">Dimensions:</span>{" "}
+            {280}L × {dimensions?.width}W × {dimensions?.width}H {dimensions?.length}cm
           </p>
           <p>
-            <span className="text-gray-400">Weight:</span> {weight} kg
+            <span className="text-gray-400 font-medium">Weight:</span> {weight} kg
           </p>
           <p>
-            <span className="text-gray-400">Assembly Required:</span>{" "}
+            <span className="text-gray-400 font-medium">Assembly Required:</span>{" "}
             {assemblyRequired ? "Yes" : "No"}
           </p>
         </div>
@@ -128,7 +128,7 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
         isOpen={openSection === "DELIVERY"}
         onToggle={() => toggle("DELIVERY")}
       >
-        <p className="font-medium mb-2">
+        <p className="font-medium text-gray-700 mb-1">
           Delivery times vary depending on product and location:
         </p>
         <ul className="space-y-1 list-disc pl-4">
@@ -136,7 +136,7 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
           <li>Other Emirates & International: 7–14 business days</li>
           <li>Custom / Made-to-Order: 4–8 weeks</li>
         </ul>
-        <p className="mt-2 italic">
+        <p className="mt-2 italic text-gray-400">
           Exact delivery estimates are provided at checkout.
         </p>
       </AccordionItem>
@@ -153,7 +153,7 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
         <p>
           For any doubts before purchase, contact us for accurate product
           information. Please view our{" "}
-          <span className="underline cursor-pointer">Return Policy</span>.
+          <span className="underline cursor-pointer text-gray-700 hover:text-[#d6ac60] transition-colors">Return Policy</span>.
         </p>
       </AccordionItem>
 
@@ -164,12 +164,12 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
       >
         <div className="space-y-2">
           <p>
-            <span className="font-medium text-gray-800">SKU:</span>{" "}
+            <span className="font-medium text-gray-700">SKU:</span>{" "}
             {product.sku}
           </p>
           <p>
             Ensure product dimensions fit elevators and entryways prior to
-            purchase. This is the client’s responsibility.
+            purchase. This is the client's responsibility.
           </p>
         </div>
       </AccordionItem>

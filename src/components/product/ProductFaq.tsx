@@ -58,22 +58,26 @@ export default function ProductFaq() {
 
   return (
     <section className="w-full mt-2 bg-white">
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-3xl mx-auto px-6">
         {/* Title */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="mb-8 text-center"
+          className="mb-10 text-center"
         >
-          <h2 className="text-3xl md:text-4xl font-semibold text-gray-900">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#d6ac60] mb-3">
+            Got Questions?
+          </p>
+          <h2 className="font-hatton text-3xl md:text-4xl text-gray-900 leading-tight">
             Client Inquiries
           </h2>
+          <div className="mt-4 mx-auto w-12 h-px bg-[#d6ac60]" />
         </motion.div>
 
         {/* FAQ List */}
-        <div className="space-y-4">
+        <div className="divide-y divide-gray-100">
           {faqs.map((faq, index) => {
             const isOpen = expandedItem === faq.id;
 
@@ -84,22 +88,23 @@ export default function ProductFaq() {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: index * 0.05 }}
                 viewport={{ once: true }}
-                className="border border-gray-200 rounded-lg overflow-hidden"
               >
                 {/* Question */}
                 <button
                   onClick={() => toggleItem(faq.id)}
-                  className="w-full flex items-center justify-between p-6 text-left bg-white hover:bg-gray-50 transition-colors"
+                  className={`w-full flex items-center justify-between py-5 text-left transition-colors duration-200 group ${isOpen ? "text-gray-900" : "text-gray-700 hover:text-gray-900"}`}
                 >
-                  <h3 className="font-medium text-lg text-gray-900">
+                  <h3 className="font-medium text-[15px] leading-snug pr-6">
                     {faq.question}
                   </h3>
 
-                  {isOpen ? (
-                    <ChevronUp className="w-5 h-5 text-gray-500" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-500" />
-                  )}
+                  <span className={`flex-shrink-0 transition-colors duration-200 ${isOpen ? "text-[#d6ac60]" : "text-gray-400 group-hover:text-gray-600"}`}>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" />
+                    )}
+                  </span>
                 </button>
 
                 {/* Answer */}
@@ -112,10 +117,10 @@ export default function ProductFaq() {
                       exit={{ opacity: 0, scaleY: 0 }}
                       transition={{ duration: 0.18, ease: "easeOut" }}
                       style={{ transformOrigin: "top" }}
-                      className="overflow-hidden bg-gray-50 border-t border-gray-200"
+                      className="overflow-hidden"
                     >
-                      <div className="p-6">
-                        <p className="text-gray-600 leading-relaxed">
+                      <div className="pb-5 pl-0 pr-8">
+                        <p className="text-[13.5px] text-gray-500 leading-[1.85]">
                           {faq.answer}
                         </p>
                       </div>
