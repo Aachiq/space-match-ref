@@ -20,14 +20,11 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
   const CARD_WIDTH = 300;
   const GAP = 20;
   const STEP = CARD_WIDTH + GAP;
-  const AUTO_SCROLL_INTERVAL = 20; // ms per step
-  const AUTO_SCROLL_PIXELS = 1; // pixels per interval
 
-  const slide = (dir: number) => {
-    const el = trackRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * STEP, behavior: "smooth" });
-  };
+  const AUTO_SCROLL_PIXELS = 1;
+
+  const isPaused = useRef(false);
+  const resumeTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -38,11 +35,12 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
     const autoScroll = () => {
       if (!el) return;
 
-      el.scrollLeft += AUTO_SCROLL_PIXELS;
+      if (!isPaused.current) {
+        el.scrollLeft += AUTO_SCROLL_PIXELS;
 
-      // Reset scroll when reaching half (since doubled array)
-      if (el.scrollLeft >= el.scrollWidth / 2) {
-        el.scrollLeft = 0;
+        if (el.scrollLeft >= el.scrollWidth / 2) {
+          el.scrollLeft = 0;
+        }
       }
 
       animationFrame = requestAnimationFrame(autoScroll);
@@ -53,8 +51,32 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
     return () => cancelAnimationFrame(animationFrame);
   }, []);
 
+  const slide = (dir: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+
+    isPaused.current = true;
+
+    el.scrollBy({
+      left: dir * STEP,
+      behavior: "smooth",
+    });
+
+    if (resumeTimeout.current) {
+      clearTimeout(resumeTimeout.current);
+    }
+
+    resumeTimeout.current = setTimeout(() => {
+      isPaused.current = false;
+    }, 2000);
+  };
+
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onMouseEnter={() => (isPaused.current = true)}
+      onMouseLeave={() => (isPaused.current = false)}
+    >
       <div
         ref={trackRef}
         className="flex gap-5 overflow-hidden whitespace-nowrap"
@@ -91,7 +113,11 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
 
                 <div className="flex items-center justify-center gap-2 mt-1.5">
                   <p className="text-sm text-gray-800 font-semibold flex items-center gap-1">
-                    <img src="/ed.png" className="w-[1em] h-[1em] inline-block align-middle" alt="" />
+                    <img
+                      src="/ed.png"
+                      className="w-[1em] h-[1em] inline-block align-middle"
+                      alt=""
+                    />
                     {product.price}
                   </p>
                 </div>
@@ -108,6 +134,7 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
         ))}
       </div>
 
+      {/* LEFT ARROW */}
       <button
         onClick={() => slide(-1)}
         aria-label="Previous"
@@ -129,6 +156,7 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
         </svg>
       </button>
 
+      {/* RIGHT ARROW */}
       <button
         onClick={() => slide(1)}
         aria-label="Next"
