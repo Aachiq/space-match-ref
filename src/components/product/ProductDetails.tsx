@@ -11,6 +11,7 @@ import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";
 import { TransformedProduct } from "@/types/product.types";
 import { kebab } from "@/utils/helpers";
 import { trackEvent } from "@/lib/analytics";
+import { WEBSITE_URL } from "@/utils/constants";
 import ProductAccordion from "@/components/product/ProductAccordion";
 import ProductFaq from "./ProductFaq";
 import RelatedSameProduct from "./RelatedSameProduct";
@@ -470,7 +471,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
 
               {/* WhatsApp Button */}
               <a
-                href={`https://wa.me/971506716344?text=I'm interested in ${product.name}`}
+                href={`https://wa.me/971506716344?text=I'm interested in ${product.name}%0A${WEBSITE_URL}/product/${product.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2.5 bg-transparent text-green-700 py-3 hover:bg-green-50 transition-colors duration-200 border border-green-300 rounded-none text-sm font-medium tracking-wide"
