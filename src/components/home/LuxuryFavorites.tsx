@@ -181,10 +181,10 @@ function MarqueeTrack({ products }: { products: Product[] }) {
 
 export default function LuxuryFavorites() {
   const [activeTab, setActiveTab] = useState<RoomType>("living-room");
-  // const current = tabs.find((t) => t.key === activeTab)!;
   const [activeProductsRoomType, setActiveProductsRoomType] = useState<
     Product[]
   >([]);
+  const [loading, setLoading] = useState(false);
 
   // fetch product with same roomType excluding ones of same category
   useEffect(() => {
@@ -192,7 +192,8 @@ export default function LuxuryFavorites() {
       .then((res: IProductsByRoomTypeDTOResponse) => {
         setActiveProductsRoomType(res.data || []);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
   }, [activeTab]);
 
   return (
@@ -220,7 +221,13 @@ export default function LuxuryFavorites() {
         </div>
       </div>
 
-      <MarqueeTrack key={activeTab} products={activeProductsRoomType} />
+      {loading ? (
+        <div className="flex justify-center items-center h-64">
+          <div className="w-12 h-12 border-4 border-gray-300 border-t-[#d6ac60] rounded-full animate-spin"></div>
+        </div>
+      ) : (
+        <MarqueeTrack key={activeTab} products={activeProductsRoomType} />
+      )}
 
       <div className="mt-12 text-center">
         <Link
