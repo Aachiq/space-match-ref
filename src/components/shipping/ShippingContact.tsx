@@ -22,7 +22,7 @@ export default function ShippingContact() {
                                 If you have questions about shipping or delivery, our customer service team is here to help.
                             </p>
                             <div className="flex flex-col sm:flex-row gap-4">
-                                <a href="tel:+971552742424" className="inline-flex items-center bg-black text-white px-6 py-3 font-medium hover:bg-gray-900 transition-colors">
+                                <a href="tel:+971506716344" className="inline-flex items-center bg-black text-white px-6 py-3 font-medium hover:bg-gray-900 transition-colors">
                                     <Phone className="w-4 h-4 mr-2" />
                                     Call Us
                                 </a>

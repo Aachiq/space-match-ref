@@ -389,14 +389,14 @@ export default function page() {
                     </div>
                     <div className="space-y-2">
                       <p className="font-medium text-gray-900">
-                        +971 55 274 2424
+                        +971 50 671 6344
                       </p>
                       <p className="text-sm text-gray-600">
                         Mon-Fri: 9AM-6PM GST
                       </p>
                       <p className="text-sm text-gray-600">Sat: 10AM-4PM GST</p>
                       <a
-                        href="tel:+97141234567"
+                        href="tel:+971506716344"
                         className="inline-flex items-center text-sm text-blue-600 hover:text-blue-700 font-medium"
                       >
                         <Phone className="w-4 h-4 mr-1" />

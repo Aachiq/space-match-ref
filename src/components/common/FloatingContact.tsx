@@ -11,7 +11,7 @@ export default function FloatingContact() {
       {isExpanded && (
         <div id="floating-contact-actions" className="flex flex-col items-end gap-3">
           <a
-            href="https://wa.me/1234567890"
+            href="https://wa.me/971506716344"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Contact us on WhatsApp"
@@ -35,7 +35,7 @@ export default function FloatingContact() {
           </a>
 
           <a
-            href="tel:+1234567890"
+            href="tel:+971506716344"
             aria-label="Call us"
             className="group flex items-center gap-0 hover:gap-3 focus-within:gap-3 transition-all duration-300 animate-fade-in-up"
           >

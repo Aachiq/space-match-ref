@@ -68,7 +68,7 @@ export const generateOrganizationSchema = (): OrganizationSchema => ({
   description: 'Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+971 55 274 2424',
+    telephone: '+971 50 671 6344',
     contactType: 'customer service',
     email: 'contact@marahb.ae',
   },

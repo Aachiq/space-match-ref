@@ -87,7 +87,7 @@ export default function About() {
                                             Call Us
                                         </h4>
                                         <p className="text-gray-600">
-                                            +971 55 274 2424
+                                            +971 50 671 6344
                                         </p>
                                     </div>
                                 </div>

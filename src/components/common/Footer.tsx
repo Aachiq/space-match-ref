@@ -198,7 +198,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center">
                 <Phone size={16} className="text-gray-400 mr-3" />
-                <span className="text-gray-600 text-sm">+971 55 274 2424</span>
+                <span className="text-gray-600 text-sm">+971 50 671 6344</span>
               </div>
             </div>
             <div className="pt-4">

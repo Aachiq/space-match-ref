@@ -50,7 +50,7 @@ export default function page() {
               icon={<Phone className="w-6 h-6 text-white" />}
               title="Call Us"
               description="Speak with our customer service team directly."
-              contactInfo="+971 55 274 2424"
+              contactInfo="+971 50 671 6344"
               openingDate="Mon-Fri: 9AM-6PM GST"
             />
 

@@ -280,7 +280,7 @@ export default function MainPrivacy() {
                         Email: privacy@marahb.com
                     </p>
                     <p className="text-gray-600 mb-1">
-                        Phone: +971 55 274 2424
+                        Phone: +971 50 671 6344
                     </p>
                     <p className="text-gray-600">
                         Address: Al Wasl Road, Villa 123
