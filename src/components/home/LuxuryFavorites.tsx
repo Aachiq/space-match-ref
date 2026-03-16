@@ -6,6 +6,7 @@ import HomeWishlistButton from "./HomeWishlistButton";
 import {
   getAllProductsByRoomTypeService,
   IProductsByRoomTypeDTOResponse,
+  RoomType,
 } from "@/services/product.service";
 import { Product } from "@/types";
 
@@ -179,7 +180,7 @@ function MarqueeTrack({ products }: { products: Product[] }) {
 }
 
 export default function LuxuryFavorites() {
-  const [activeTab, setActiveTab] = useState("living-room");
+  const [activeTab, setActiveTab] = useState<RoomType>("living-room");
   // const current = tabs.find((t) => t.key === activeTab)!;
   const [activeProductsRoomType, setActiveProductsRoomType] = useState<
     Product[]
