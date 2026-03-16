@@ -16,6 +16,7 @@ import ProductAccordion from "@/components/product/ProductAccordion";
 import ProductFaq from "./ProductFaq";
 import RelatedSameProduct from "./RelatedSameProduct";
 import RelatedRoomTypeproducts from "./RelatedRoomTypeProducts";
+import ReviewsModal from "./ReviewsModal";
 
 // here Product to be passed as Props
 interface IProductDetailsProps {
@@ -45,6 +46,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
   const { cart } = useCart();
   const [showWishlistAuthModal, setShowWishlistAuthModal] = useState(false);
   const [pendingWishlistItem, setPendingWishlistItem] = useState<any>(null);
+  const [showReviewsModal, setShowReviewsModal] = useState(false);
 
   useEffect(() => {
     if (product) {
@@ -489,7 +491,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             </div>
 
             {/* Product Information Accordion */}
-            <ProductAccordion product={product} />
+            <ProductAccordion product={product} onOpenReviews={() => setShowReviewsModal(true)} />
 
             {/* Product Features */}
             <div className="border-t border-gray-100 mt-2 grid grid-cols-4 divide-x divide-gray-100">
@@ -577,6 +579,15 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
         }}
         onSuccess={handleWishlistAuthSuccess}
         itemName={product?.name}
+      />
+
+      <ReviewsModal
+        isOpen={showReviewsModal}
+        onClose={() => setShowReviewsModal(false)}
+        productId={product.id}
+        productName={product.name}
+        averageRating={product.rating ?? 0}
+        totalReviews={product.reviews ?? 0}
       />
     </div>
   );

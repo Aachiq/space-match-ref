@@ -49,9 +49,10 @@ const AccordionItem = ({
 
 interface IProductAccordionProps {
   product: TransformedProduct;
+  onOpenReviews: () => void;
 }
 
-export default function ProductAccordion({ product }: IProductAccordionProps) {
+export default function ProductAccordion({ product, onOpenReviews }: IProductAccordionProps) {
   const [openSection, setOpenSection] = useState<string | null>("DESCRIPTION");
 
   const toggle = (id: string) => setOpenSection(openSection === id ? null : id);
@@ -171,6 +172,45 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
             Ensure product dimensions fit elevators and entryways prior to
             purchase. This is the client's responsibility.
           </p>
+        </div>
+      </AccordionItem>
+
+      <AccordionItem
+        title={`Reviews${product.reviews ? ` (${product.reviews})` : ""}`}
+        isOpen={openSection === "REVIEWS"}
+        onToggle={() => toggle("REVIEWS")}
+      >
+        <div className="space-y-3">
+          {product.rating > 0 && (
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <svg
+                    key={i}
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill={i < Math.round(product.rating) ? "#d6ac60" : "#e5e7eb"}
+                  >
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  </svg>
+                ))}
+              </div>
+              <span className="text-[12px] text-gray-500">
+                {product.rating.toFixed(1)} out of 5
+                {product.reviews ? ` · ${product.reviews} reviews` : ""}
+              </span>
+            </div>
+          )}
+          <p className="text-[12px] text-gray-400">
+            Read what our customers say about this product, or share your own experience.
+          </p>
+          <button
+            onClick={onOpenReviews}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.15em] uppercase text-gray-800 hover:text-[#d6ac60] transition-colors duration-200 border-b border-gray-300 hover:border-[#d6ac60] pb-0.5"
+          >
+            See all reviews &amp; write a review
+          </button>
         </div>
       </AccordionItem>
     </div>
