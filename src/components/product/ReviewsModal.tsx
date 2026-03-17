@@ -88,6 +88,7 @@ export default function ReviewsModal({
     setLoading(true);
     fetch(`${BACKEND_URL}/api/products/${productId}/reviews`)
       .then((res) => {
+        if (res.status === 404) return { reviews: [] };
         if (!res.ok) throw new Error("failed");
         return res.json();
       })
