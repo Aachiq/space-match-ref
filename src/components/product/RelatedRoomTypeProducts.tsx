@@ -170,7 +170,8 @@ export default function RelatedRoomTypeproducts({
 
     // useEffect(() => {
     //     if(product.roomType && product.subcategory){
-    //         getRelatedProductsService({roomType: kebab(product.roomType), subcategory: product.subcategory})
+    //         const firstRoomType = product.roomType?.split(",")[0].trim();
+    //         getRelatedProductsService({roomType: kebab(firstRoomType), subcategory: product.subcategory})
     //         .then((res: IRelatedProductsDTOResponse) => {
     //             console.log('res data :', res.data)
     //             setRoomTypeProducts(res.data || []);
