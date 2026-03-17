@@ -155,12 +155,16 @@ export default function RelatedRoomTypeproducts({
     // fetch product with same roomType excluding ones of same category
     useEffect(() => {
         if (product.roomType) {
-            getAllProductsByRoomTypeService(kebab(product?.roomType))
+            const firstRoomType = product.roomType?.split(",")[0].trim();
+
+            console.log("product.roomTyp :", firstRoomType);
+            getAllProductsByRoomTypeService(kebab(firstRoomType))
                 .then((res: IProductsByRoomTypeDTOResponse) => {
-                    const filtredProductsTopShow = res.data.filter(
-                        (prod) => prod.category !== product.category,
-                    );
-                    setRoomTypeProducts(filtredProductsTopShow || []);
+                    // const filtredProductsTopShow = res.data.filter(
+                    //     (prod) => prod.category !== product.category,
+                    // );
+                    console.log("res.data :", res.data);
+                    setRoomTypeProducts(res.data || []);
                 })
                 .catch((err) => console.error(err))
                 .finally(() => setLoading(false));

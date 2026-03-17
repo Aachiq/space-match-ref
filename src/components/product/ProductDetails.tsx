@@ -392,7 +392,9 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                 )}
               </div>
 
-              <p className="text-xs text-gray-400 tracking-wide">Inclusive of VAT</p>
+              <p className="text-xs text-gray-400 tracking-wide">
+                Inclusive of VAT
+              </p>
 
               {product?.stockQuantity && product.stockQuantity <= 5 && (
                 <p className="text-xs font-semibold text-orange-600 bg-orange-50 inline-flex items-center gap-1 px-2.5 py-1 rounded-full">
@@ -491,7 +493,10 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
             </div>
 
             {/* Product Information Accordion */}
-            <ProductAccordion product={product} onOpenReviews={() => setShowReviewsModal(true)} />
+            <ProductAccordion
+              product={product}
+              onOpenReviews={() => setShowReviewsModal(true)}
+            />
 
             {/* Product Features */}
             <div className="border-t border-gray-100 mt-2 grid grid-cols-4 divide-x divide-gray-100">
@@ -503,7 +508,11 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   </h4>
                   <p className="text-[10px] text-gray-400 mt-1 leading-tight flex items-center justify-center gap-0.5">
                     Over
-                    <img src="/ed.png" className="w-[0.9em] h-[0.9em] align-middle" alt="" />
+                    <img
+                      src="/ed.png"
+                      className="w-[0.9em] h-[0.9em] align-middle"
+                      alt=""
+                    />
                     500
                   </p>
                 </div>
@@ -514,7 +523,9 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight">
                     30-Day Returns
                   </h4>
-                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">Hassle-free</p>
+                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">
+                    Hassle-free
+                  </p>
                 </div>
               </div>
               <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
@@ -523,7 +534,9 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight">
                     {product.warranty || "2-Year"} Warranty
                   </h4>
-                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">Manufacturer</p>
+                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">
+                    Manufacturer
+                  </p>
                 </div>
               </div>
               <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
@@ -547,7 +560,9 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
                   <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight">
                     Secure Payment
                   </h4>
-                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">Encrypted</p>
+                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">
+                    Encrypted
+                  </p>
                 </div>
               </div>
             </div>
@@ -565,7 +580,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
 
       {/* Related products with room type */}
       {firstRoomType && <RelatedRoomTypeproducts product={product} />}
-      
+
       {/* Faq Product */}
       <div className="container-custom py-12">
         <ProductFaq />

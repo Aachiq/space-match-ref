@@ -129,7 +129,7 @@ export interface IProductsByRoomTypeDTOResponse {
 }
 
 export const getAllProductsByRoomTypeService = async (
-    roomType: RoomType,
+    roomType: RoomType | string,
 ): Promise<IProductsByRoomTypeDTOResponse> => {
     let baseUrl = "";
     try {
