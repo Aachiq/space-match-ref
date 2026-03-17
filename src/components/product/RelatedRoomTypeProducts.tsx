@@ -8,7 +8,9 @@ import { motion } from "framer-motion";
 import { TransformedProduct } from "@/types/product.types";
 import {
     getAllProductsByRoomTypeService,
+    getRelatedProductsService,
     IProductsByRoomTypeDTOResponse,
+    IRelatedProductsDTOResponse,
 } from "@/services/product.service";
 import { kebab } from "@/utils/helpers";
 import { Product } from "@/types";
@@ -156,13 +158,8 @@ export default function RelatedRoomTypeproducts({
     useEffect(() => {
         if (product.roomType) {
             const firstRoomType = product.roomType?.split(",")[0].trim();
-
-            console.log("product.roomTyp :", firstRoomType);
             getAllProductsByRoomTypeService(kebab(firstRoomType))
                 .then((res: IProductsByRoomTypeDTOResponse) => {
-                    // const filtredProductsTopShow = res.data.filter(
-                    //     (prod) => prod.category !== product.category,
-                    // );
                     console.log("res.data :", res.data);
                     setRoomTypeProducts(res.data || []);
                 })
@@ -171,7 +168,18 @@ export default function RelatedRoomTypeproducts({
         }
     }, [product]);
 
-    // const products = productsByRoomType[product.roomType];
+    // useEffect(() => {
+    //     if(product.roomType && product.subcategory){
+    //         getRelatedProductsService({roomType: kebab(product.roomType), subcategory: product.subcategory})
+    //         .then((res: IRelatedProductsDTOResponse) => {
+    //             console.log('res data :', res.data)
+    //             setRoomTypeProducts(res.data || []);
+    //         })
+    //         .catch((err) => console.error(err))
+    //         .finally(() => setLoading(false));
+    //     }
+    //  }, [product]);
+
     if (loading || !roomTypeProducts.length) return null;
 
     return (

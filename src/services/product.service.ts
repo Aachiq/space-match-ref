@@ -190,3 +190,53 @@ export const getProductsBySubSubCategory = async (
         throw new Error("Failed to fetch products by RoomType ");
     }
 };
+
+// Product Details Page Services
+interface IRelatedProductsDTORequest {
+    roomType: string;
+    subcategory?: string;
+}
+
+export interface IRelatedProductsDTOResponse {
+    result: "success" | "error";
+    count: number;
+    meta: {
+        room: string;
+        excluded: {
+            subcategory?: string;
+        };
+    };
+    data: Product[];
+}
+
+export const getRelatedProductsService = async (
+    payload: IRelatedProductsDTORequest,
+): Promise<IRelatedProductsDTOResponse> => {
+    // 1. Validate payload before fetching
+    if (!payload.roomType) {
+        throw new Error("roomType is required for related products");
+    }
+
+    try {
+        const response = await fetch(`${API_BACKEND}/api/products/related`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            // next: { revalidate: 60 }, // Optional: revalidate every minute
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+            // Log more detail for debugging
+            const errorText = await response.text();
+            throw new Error(`Server Error (${response.status}): ${errorText}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        // Log the error for the developer, but re-throw for the UI to handle
+        console.error("Related products fetch error:", error);
+        throw error;
+    }
+};
