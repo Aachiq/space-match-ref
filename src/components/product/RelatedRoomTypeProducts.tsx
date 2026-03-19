@@ -155,31 +155,34 @@ export default function RelatedRoomTypeproducts({
     if (!product?.roomType) return null;
 
     // fetch product with same roomType excluding ones of same category
+    // useEffect(() => {
+    //     if (product.roomType) {
+    //         const firstRoomType = product.roomType?.split(",")[0].trim();
+    //         getAllProductsByRoomTypeService(kebab(firstRoomType))
+    //             .then((res: IProductsByRoomTypeDTOResponse) => {
+    //                 console.log("res.data :", res.data);
+    //                 setRoomTypeProducts(res.data || []);
+    //             })
+    //             .catch((err) => console.error(err))
+    //             .finally(() => setLoading(false));
+    //     }
+    // }, [product]);
+
     useEffect(() => {
-        if (product.roomType) {
+        if (product.roomType && product.subcategory) {
             const firstRoomType = product.roomType?.split(",")[0].trim();
-            getAllProductsByRoomTypeService(kebab(firstRoomType))
-                .then((res: IProductsByRoomTypeDTOResponse) => {
-                    console.log("res.data :", res.data);
+            getRelatedProductsService({
+                roomType: kebab(firstRoomType),
+                subcategory: product.subcategory,
+            })
+                .then((res: IRelatedProductsDTOResponse) => {
+                    console.log("res data :", res.data);
                     setRoomTypeProducts(res.data || []);
                 })
                 .catch((err) => console.error(err))
                 .finally(() => setLoading(false));
         }
     }, [product]);
-
-    // useEffect(() => {
-    //     if(product.roomType && product.subcategory){
-    //         const firstRoomType = product.roomType?.split(",")[0].trim();
-    //         getRelatedProductsService({roomType: kebab(firstRoomType), subcategory: product.subcategory})
-    //         .then((res: IRelatedProductsDTOResponse) => {
-    //             console.log('res data :', res.data)
-    //             setRoomTypeProducts(res.data || []);
-    //         })
-    //         .catch((err) => console.error(err))
-    //         .finally(() => setLoading(false));
-    //     }
-    //  }, [product]);
 
     if (loading || !roomTypeProducts.length) return null;
 
