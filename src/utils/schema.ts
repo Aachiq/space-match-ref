@@ -60,7 +60,7 @@ export const generateOrganizationSchema = (): OrganizationSchema => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Spacematch',
-  url: WEBSITE_URL || 'https://www.marahb.ae/',
+  url: WEBSITE_URL || 'https://www.spacematch.ae/',
   logo: {
     '@type': 'ImageObject',
     url: `${WEBSITE_URL}/images/logo-transparent.png`,
@@ -70,12 +70,12 @@ export const generateOrganizationSchema = (): OrganizationSchema => ({
     '@type': 'ContactPoint',
     telephone: '+971 50 671 6344',
     contactType: 'customer service',
-    email: 'contact@marahb.ae',
+    email: 'contact@spacematch.ae',
   },
   sameAs: [
-    'https://www.linkedin.com/company/marahb',
-    'https://twitter.com/marahb',
-    'https://www.facebook.com/marahb',
+    'https://www.linkedin.com/company/spacematch',
+    'https://twitter.com/spacematch',
+    'https://www.facebook.com/spacematch',
   ],
   address: {
     '@type': 'PostalAddress',
@@ -89,7 +89,7 @@ export const generateWebsiteSchema = (): WebsiteSchema => ({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'Spacematch - Discover the Art of Refined Living',
-  url: WEBSITE_URL || 'https://www.marahb.ae/',
+  url: WEBSITE_URL || 'https://www.spacematch.ae/',
   description: 'Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
   potentialAction: {
     '@type': 'SearchAction',
