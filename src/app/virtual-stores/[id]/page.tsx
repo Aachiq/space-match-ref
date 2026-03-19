@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getVirtualStoresByIdService, getVirtualStoresService } from "@/services/virtualStore.service";
 import FramerMotion from "@/components/common/FramerMotion";
 import { generatePageMetadata } from "@/utils/seo";
-import { WEBSITE_URL } from "@/utils/constants";
 import VirtualStoreTracker from "@/components/virtual-stores/VirtualStoreTracker";
 
 interface IVirtualStoreItemParams {
@@ -19,8 +18,8 @@ export async function generateMetadata({params}: IVirtualStoreItemParams) {
   if (store) {
     const title = `Spacematch | ${store?.name}`;
     const description = `Explore the ${store.name} virtual store, featuring a curated selection of furniture and decor in an immersive 3D environment.`;
-    const imageUrl = store.image || "/default-og-image.jpg";
-    const url = `${WEBSITE_URL}/virtual-stores/${id}`;
+    const imageUrl = store.image || "/spacematch.png";
+    const url = `/virtual-stores/${id}`;
 
     return generatePageMetadata(
       title,

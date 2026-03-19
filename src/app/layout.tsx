@@ -29,10 +29,21 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Spacematch",
-  description: "Your premier destination for luxury furniture and home decor.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_WEBSITE_URL || "https://www.spacematch.ae"),
+  title: {
+    default: "Spacematch — Luxury Furniture & Home Decor in Dubai, UAE",
+    template: "%s | Spacematch",
+  },
+  description: "Discover Spacematch — Dubai's premier destination for luxury furniture and home decor. Shop curated collections, explore virtual showrooms, and transform your space with elegance.",
   icons: {
     icon: "/favicon.png",
+  },
+  openGraph: {
+    siteName: "Spacematch",
+    images: [{ url: "/spacematch.png", width: 1200, height: 630, alt: "Spacematch — Luxury Furniture & Home Decor" }],
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 

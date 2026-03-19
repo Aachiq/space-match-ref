@@ -27,9 +27,9 @@ export async function generateMetadata({ params }: ISubCategoryParams) {
   const url = `/category/${roomType}/${subcategory}`;
 
   return generatePageMetadata(
-    `Shop | ${toPascalCase(roomType)} | ${toPascalCase(subcategory)} | Spacematch`,
-    "Explore our curated collection of exceptional furniture and home decor pieces, handpicked for their outstanding design and quality craftsmanship.",
-    `${url}`,
+    `${toPascalCase(subcategory)} — ${toPascalCase(roomType)} | Spacematch Dubai`,
+    `Shop luxury ${toPascalCase(subcategory).toLowerCase()} for your ${toPascalCase(roomType).toLowerCase()} in Dubai. Designer pieces curated for exceptional quality and style at Spacematch.`,
+    url,
   );
 }
 

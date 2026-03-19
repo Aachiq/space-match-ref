@@ -5,7 +5,6 @@ import {
   getProductByIdService,
 } from "@/services/product.service";
 import { IProductItemDetails, TransformedProduct } from "@/types/product.types";
-import { WEBSITE_URL } from "@/utils/constants";
 import { getProductColorHex } from "@/utils/helpers";
 import { generatePageMetadata } from "@/utils/seo";
 
@@ -54,8 +53,8 @@ export async function generateMetadata({ params }: IProductParams) {
     const { product } = productItemResult;
     const title = `Spacematch | Product | ${product.name}`;
     const description = `Explore the exquisite ${product.name} by ${product.brand || "Unknown Designer"}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
-    const imageUrl = product.image_url || "/default-og-image.jpg";
-    const url = `${WEBSITE_URL}/product/${id}`;
+    const imageUrl = product.image_url || "/spacematch.png";
+    const url = `/product/${id}`;
 
     return generatePageMetadata(title, description, url, undefined, imageUrl);
   }

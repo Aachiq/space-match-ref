@@ -10,10 +10,12 @@ export function generatePageMetadata(
     RebotMetaTag?: RobotMetaTagType,
     imageUrl?: string
 ): Metadata {
-
     const baseUrl = `${WEBSITE_URL}`;
-    const url = path ? `${baseUrl}${path}` : baseUrl;
-    const image = imageUrl || "";
+    const url = path ? (path.startsWith("http") ? path : `${baseUrl}${path}`) : baseUrl;
+
+    const ogImages = imageUrl
+        ? [{ url: imageUrl, width: 1200, height: 630, alt: title }]
+        : undefined;
 
     return {
         title,
@@ -21,24 +23,17 @@ export function generatePageMetadata(
         openGraph: {
             title,
             description,
-            images: [
-                {
-                    url: image,
-                    width: 1200,
-                    height: 630,
-                    alt: title,
-                }
-            ],
+            ...(ogImages && { images: ogImages }),
         },
         twitter: {
             card: "summary_large_image",
             title,
             description,
-            images: [image],
+            ...(imageUrl && { images: [imageUrl] }),
         },
         alternates: {
-            canonical: url
+            canonical: url,
         },
-        robots: RebotMetaTag ? RebotMetaTag : "index, follow"
+        robots: RebotMetaTag ? RebotMetaTag : "index, follow",
     };
 }

@@ -21,8 +21,8 @@ const staticRoutes = [
   "designers",
 
   // static slug-categories pages
-  "categoriy/bestsellers",
-  "categoriy/all",
+  "category/bestsellers",
+  "category/all",
 
 ]
 

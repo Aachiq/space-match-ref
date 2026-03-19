@@ -95,7 +95,7 @@ export const generateWebsiteSchema = (): WebsiteSchema => ({
     '@type': 'SearchAction',
     target: {
       '@type': 'EntryPoint',
-      urlTemplate: `${WEBSITE_URL}/blogs?search={search_term_string}`,
+      urlTemplate: `${WEBSITE_URL}/category/all?search={search_term_string}`,
     },
     'query-input': 'required name=search_term_string',
   },
