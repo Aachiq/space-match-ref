@@ -75,7 +75,7 @@ export default function About() {
                                             Email Us
                                         </h4>
                                         <p className="text-gray-600">
-                                            contact@marahb.ae
+                                            contact@spacematch.ae
                                         </p>
                                     </div>
                                 </div>
