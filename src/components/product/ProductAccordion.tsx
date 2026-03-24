@@ -66,8 +66,8 @@ export default function ProductAccordion({ product, onOpenReviews }: IProductAcc
         isOpen={openSection === "DESCRIPTION"}
         onToggle={() => toggle("DESCRIPTION")}
       >
-        <p>
-          {product.description}
+        <p dangerouslySetInnerHTML={{ __html: product.description }}>
+          {/* {product.description} */}
         </p>
       </AccordionItem>
 
