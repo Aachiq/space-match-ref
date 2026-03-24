@@ -1,7 +1,7 @@
 "use client"
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Mail, Lock, User, Eye, EyeOff, ArrowRight, Heart } from 'lucide-react';
+import { X, Mail, Lock, User, Eye, EyeOff, ArrowRight, Heart, Star } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import GoogleSignIn from '../auth/GoogleSignIn';
 
@@ -10,13 +10,15 @@ interface WishlistAuthModalProps {
   onClose: () => void;
   onSuccess: () => void;
   itemName?: string;
+  variant?: "wishlist" | "review";
 }
 
-const WishlistAuthModal = ({ 
-  isOpen, 
-  onClose, 
+const WishlistAuthModal = ({
+  isOpen,
+  onClose,
   onSuccess,
-  itemName
+  itemName,
+  variant = "wishlist",
 }: WishlistAuthModalProps ) => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -172,17 +174,25 @@ const WishlistAuthModal = ({
               <div className="flex items-center justify-between p-6 border-b border-gray-200">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <Heart className="w-5 h-5 text-red-500" />
+                    {variant === "review" ? (
+                      <Star className="w-5 h-5 text-[#d6ac60] fill-[#d6ac60]" />
+                    ) : (
+                      <Heart className="w-5 h-5 text-red-500" />
+                    )}
                     <h2 className="text-xl font-semibold text-gray-900">
                       {isSignUp ? 'Create Account' : 'Sign in to continue'}
                     </h2>
                   </div>
                   <p className="text-sm text-gray-600">
-                    {isSignUp 
-                      ? 'Join us to save your favorites' 
-                      : itemName 
-                        ? `Sign in to add "${itemName}" to your wishlist`
-                        : 'Sign in to save items to your wishlist'}
+                    {variant === "review"
+                      ? isSignUp
+                        ? 'Create an account to share your review'
+                        : 'Sign in to write a review'
+                      : isSignUp
+                        ? 'Join us to save your favorites'
+                        : itemName
+                          ? `Sign in to add "${itemName}" to your wishlist`
+                          : 'Sign in to save items to your wishlist'}
                   </p>
                 </div>
                 <button
