@@ -41,16 +41,19 @@ export default function CategoryContent({
   const [allProducts, setAllProducts] = useState<Product[]>(
     productsByCategory || [],
   );
-  const initialSearchQuery = searchParams.get("search") || "";
-  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  const [sortBy, setSortBy] = useState("featured");
-  const [priceMin, setPriceMin] = useState(0);
-  const [priceMax, setPriceMax] = useState(30000);
-  const [debouncedPriceMin, setDebouncedPriceMin] = useState(0);
-  const [debouncedPriceMax, setDebouncedPriceMax] = useState(30000);
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
+  const _initPriceMin = parseInt(searchParams.get("priceMin") || "0", 10);
+  const _initPriceMax = parseInt(searchParams.get("priceMax") || "30000", 10);
+  const [priceMin, setPriceMin] = useState(_initPriceMin);
+  const [priceMax, setPriceMax] = useState(_initPriceMax);
+  const [debouncedPriceMin, setDebouncedPriceMin] = useState(_initPriceMin);
+  const [debouncedPriceMax, setDebouncedPriceMax] = useState(_initPriceMax);
   const PRICE_SLIDER_MIN = 0;
   const PRICE_SLIDER_MAX = 30000;
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [selectedColors, setSelectedColors] = useState<string[]>(
+    searchParams.get("colors") ? searchParams.get("colors")!.split(",").filter(Boolean) : [],
+  );
   const [loading, setLoading] = useState(true);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const [availableColors, setAvailableColors] = useState<string[]>([]);
@@ -67,7 +70,7 @@ export default function CategoryContent({
 
   // New filter states
   const [selectedRoomType, setSelectedRoomType] = useState("all");
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "all");
   const [selectedSubcategory, setSelectedSubcategory] = useState("all");
   const [selectedSubSubcategory, setSelectedSubSubcategory] = useState("all");
   const [showMoreFiltersModal, setShowMoreFiltersModal] = useState(false);
@@ -292,10 +295,6 @@ export default function CategoryContent({
     }
   };
 
-  // this to consider new passed query params of keyword
-  useEffect(() => {
-    setSearchQuery(searchParams.get("search") || "");
-  }, [searchParams]);
 
   // Initialize room type, category, subcategory, and subsubcategory from URL
   useEffect(() => {
@@ -330,7 +329,7 @@ export default function CategoryContent({
       }
     } else {
       setSelectedSubcategory("all");
-      setSelectedCategory("all");
+      // selectedCategory intentionally not reset here — preserved from URL search params
     }
 
     if (subsubcategory) {
@@ -350,20 +349,6 @@ export default function CategoryContent({
     }
   }, [category, subcategory, subsubcategory]);
 
-  // Helper function to update URL with page parameter
-  const updateUrlWithPage = (page: number, path?: string) => {
-    const newPath = path || location.pathname;
-    const params = new URLSearchParams(location.search);
-
-    if (page > 1) {
-      params.set("page", page.toString());
-    } else {
-      params.delete("page"); // Remove page param if it's page 1
-    }
-
-    const queryString = params.toString();
-    navigate.push(`${newPath}${queryString ? `?${queryString}` : ""}`);
-  };
 
   // Handle room type change
   const handleRoomTypeChange = (newRoomType: string) => {
@@ -373,6 +358,7 @@ export default function CategoryContent({
     });
     setSelectedRoomType(newRoomType);
     setSelectedSubcategory("all");
+    setSelectedCategory("all");
     setCurrentPage(1);
 
     // Update URL
@@ -380,17 +366,27 @@ export default function CategoryContent({
     // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
   };
 
-  // Sync URL page parameter when currentPage changes
+  // Sync all filter state → URL via replace (no new history entry)
   useEffect(() => {
-    updateUrlWithPage(currentPage);
-  }, [currentPage]);
+    const params = new URLSearchParams();
+    if (searchQuery) params.set("search", searchQuery);
+    if (sortBy !== "featured") params.set("sort", sortBy);
+    if (debouncedPriceMin > PRICE_SLIDER_MIN) params.set("priceMin", debouncedPriceMin.toString());
+    if (debouncedPriceMax < PRICE_SLIDER_MAX) params.set("priceMax", debouncedPriceMax.toString());
+    if (selectedColors.length > 0) params.set("colors", selectedColors.join(","));
+    if (selectedCategory !== "all") params.set("category", selectedCategory);
+    if (currentPage > 1) params.set("page", currentPage.toString());
+    const qs = params.toString();
+    navigate.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, selectedCategory, currentPage, searchQuery]);
 
-  // Sync currentPage with URL on mount and URL changes
+  // Sync currentPage and searchQuery from URL (handles browser back/forward)
   useEffect(() => {
     const pageFromUrl = parseInt(searchParams.get("page") || "1", 10);
     if (pageFromUrl !== currentPage) {
       setCurrentPage(pageFromUrl);
     }
+    setSearchQuery(searchParams.get("search") || "");
   }, [searchParams]);
 
   // Fetch products when component mounts, page changes, or filters change
