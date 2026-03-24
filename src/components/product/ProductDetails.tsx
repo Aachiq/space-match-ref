@@ -601,8 +601,6 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
         onClose={() => setShowReviewsModal(false)}
         productId={product.id}
         productName={product.name}
-        averageRating={product.rating ?? 0}
-        totalReviews={product.reviews ?? 0}
       />
     </div>
   );
