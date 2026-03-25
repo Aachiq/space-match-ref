@@ -572,10 +572,7 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
 
       {/* Related products with room type */}
       {firstRoomType && subcategory && (
-        <RelatedSameProduct
-          roomType={firstRoomType}
-          subCategory={subcategory}
-        />
+        <RelatedSameProduct product={product} />
       )}
 
       {/* Related products with room type */}

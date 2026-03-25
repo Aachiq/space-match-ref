@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import HomeWishlistButton from "../home/HomeWishlistButton";
 import { motion } from "framer-motion";
 import { TransformedProduct } from "@/types/product.types";
 import {
-    getAllProductsByRoomTypeService,
     getRelatedProductsService,
-    IProductsByRoomTypeDTOResponse,
     IRelatedProductsDTOResponse,
 } from "@/services/product.service";
 import { kebab } from "@/utils/helpers";
@@ -51,12 +48,10 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
                                     }}
                                 />
 
-                                <Image
+                                <img
                                     src={product.front_png}
                                     alt={product.name}
-                                    fill
-                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                    sizes="(max-width: 640px) 260px, 300px"
+                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                 />
                             </div>
 
@@ -174,6 +169,10 @@ export default function RelatedRoomTypeproducts({
             getRelatedProductsService({
                 roomType: kebab(firstRoomType),
                 subcategory: product.subcategory,
+                style: product.style,
+                colors: product.colors?.map((c) => c.name),
+                price: product.price,
+                productId: product.id,
             })
                 .then((res: IRelatedProductsDTOResponse) => {
                     console.log("res data :", res.data);

@@ -195,6 +195,10 @@ export const getProductsBySubSubCategory = async (
 interface IRelatedProductsDTORequest {
     roomType: string;
     subcategory?: string;
+    style?: string;
+    colors?: string[];
+    price?: number | string;
+    productId?: string;
 }
 
 export interface IRelatedProductsDTOResponse {
@@ -237,6 +241,47 @@ export const getRelatedProductsService = async (
     } catch (error) {
         // Log the error for the developer, but re-throw for the UI to handle
         console.error("Related products fetch error:", error);
+        throw error;
+    }
+};
+
+interface ISimilarProductsDTORequest {
+    productId: string;
+    subcategory?: string;
+    style?: string;
+    colors?: string[];
+    price?: number | string;
+    materials?: string;
+    roomType?: string;
+}
+
+export interface ISimilarProductsDTOResponse {
+    result: "success" | "error";
+    count: number;
+    meta: unknown;
+    data: Product[];
+}
+
+export const getSimilarProductsService = async (
+    payload: ISimilarProductsDTORequest,
+): Promise<ISimilarProductsDTOResponse> => {
+    try {
+        const response = await fetch(`${API_BACKEND}/api/products/similar`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Server Error (${response.status}): ${errorText}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error("Similar products fetch error:", error);
         throw error;
     }
 };

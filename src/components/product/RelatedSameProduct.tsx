@@ -1,16 +1,15 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import HomeWishlistButton from "../home/HomeWishlistButton";
 import { motion } from "framer-motion";
 import {
-  getProductsBySubCategoryService,
-  IProductsByRoomTypeDTOResponse,
-  RoomType,
+  getSimilarProductsService,
+  ISimilarProductsDTOResponse,
 } from "@/services/product.service";
 import { Product } from "@/types";
+import { TransformedProduct } from "@/types/product.types";
 import { kebab } from "@/utils/helpers";
 
 function MarqueeTrack({ products = [] }: { products?: Product[] }) {
@@ -97,12 +96,10 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
                   }}
                 />
 
-                <Image
+                <img
                   src={product.front_png || ""}
                   alt={product.name}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 640px) 260px, 300px"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
 
@@ -182,23 +179,30 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
 }
 
 export default function RelatedSameProduct({
-  roomType,
-  subCategory,
+  product,
 }: {
-  roomType: RoomType | string;
-  subCategory: string;
+  product: TransformedProduct;
 }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getProductsBySubCategoryService(kebab(roomType), kebab(subCategory))
-      .then((res: IProductsByRoomTypeDTOResponse) => {
+    const firstRoomType = product.roomType?.split(",")[0].trim() ?? "";
+    getSimilarProductsService({
+      productId: product.id,
+      subcategory: product.subcategory,
+      style: product.style,
+      colors: product.colors?.map((c) => c.name),
+      price: product.price,
+      materials: product.materials,
+      roomType: kebab(firstRoomType),
+    })
+      .then((res: ISimilarProductsDTOResponse) => {
         setProducts(res.data || []);
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
-  }, [roomType, subCategory]);
+  }, [product]);
 
   if (loading || !products.length) return null;
 
