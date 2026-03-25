@@ -3,7 +3,7 @@
 import { Product } from "@/types";
 import { Category } from "@/utils/categoriesApi";
 import { AnimatePresence } from "framer-motion";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ProductCard from "../product/ProductCard";
 import { motion } from "framer-motion";
@@ -34,6 +34,7 @@ export default function CategoryContent({
 
   const navigate = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
 
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(
     productsByCategory || [],
@@ -82,6 +83,7 @@ export default function CategoryContent({
   const [tempSelectedSubSubcategory, setTempSelectedSubSubcategory] =
     useState("all");
 
+  const skipNextFilterSync = useRef(false);
   const moreFiltersModalRef = useRef<HTMLDivElement>(null);
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
@@ -362,12 +364,18 @@ export default function CategoryContent({
     setCurrentPage(1);
 
     // Update URL
+    skipNextFilterSync.current = true;
     navigate.push(`/category/${newRoomType}`);
     // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
   };
 
   // Sync all filter state → URL via replace (no new history entry)
   useEffect(() => {
+    // Skip when a subcategory/path navigation is in progress to avoid conflicts
+    if (skipNextFilterSync.current) {
+      skipNextFilterSync.current = false;
+      return;
+    }
     const params = new URLSearchParams();
     if (searchQuery) params.set("search", searchQuery);
     if (sortBy !== "featured") params.set("sort", sortBy);
@@ -377,8 +385,8 @@ export default function CategoryContent({
     if (selectedCategory !== "all") params.set("category", selectedCategory);
     if (currentPage > 1) params.set("page", currentPage.toString());
     const qs = params.toString();
-    navigate.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, selectedCategory, currentPage, searchQuery]);
+    navigate.replace(`${pathname}${qs ? `?${qs}` : ""}`);
+  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, selectedCategory, currentPage, searchQuery, pathname]);
 
   // Sync currentPage and searchQuery from URL (handles browser back/forward)
   useEffect(() => {
@@ -551,6 +559,8 @@ export default function CategoryContent({
     setCurrentPage(1);
 
     // Update URL based on subcategory and subsubcategory
+    // Set skip flag to prevent filter sync effect from conflicting with this navigation
+    skipNextFilterSync.current = true;
     if (tempSelectedSubcategory === "all") {
       navigate.push(`/category/${selectedRoomType}`);
     } else if (tempSelectedSubSubcategory === "all") {
