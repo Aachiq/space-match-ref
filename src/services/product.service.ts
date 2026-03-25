@@ -128,6 +128,23 @@ export interface IProductsByRoomTypeDTOResponse {
     meta: PaginationMeta;
 }
 
+export const getLuxuryFavoritesService = async (
+    tab: string,
+): Promise<IProductsByRoomTypeDTOResponse> => {
+    try {
+        const response = await fetch(
+            `${API_BACKEND}/api/products/luxury-favorites?tab=${tab}`,
+            { cache: "no-store" },
+        );
+        if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
+        }
+        return await response.json();
+    } catch (error) {
+        throw new Error("Failed to fetch luxury favorites");
+    }
+};
+
 export const getAllProductsByRoomTypeService = async (
     roomType: RoomType | string,
 ): Promise<IProductsByRoomTypeDTOResponse> => {

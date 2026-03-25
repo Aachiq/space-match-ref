@@ -1,7 +1,24 @@
-"use client"
+"use client";
 
 import { SupportTicketModal } from "@/components/support/SupportTicketModal";
-import { Book, Building, CheckCircle, ChevronDown, ChevronUp, CreditCard, FileText, Heart, HelpCircle, Home, Mail, MapPin, MessageCircle, Package, Phone, User } from "lucide-react";
+import {
+  Book,
+  Building,
+  CheckCircle,
+  ChevronDown,
+  ChevronUp,
+  CreditCard,
+  FileText,
+  Heart,
+  HelpCircle,
+  Home,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  Phone,
+  User,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -29,7 +46,6 @@ const supportCategories = [
   "Technical Support",
   "Other",
 ];
-
 
 export default function page() {
   const navigate = useRouter();
@@ -68,7 +84,7 @@ export default function page() {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
             },
-          }
+          },
         );
 
         if (response.ok) {
@@ -238,8 +254,8 @@ export default function page() {
         (faq) =>
           faq.id === faqId
             ? { ...faq, isExpanded: !faq.isExpanded }
-            : { ...faq, isExpanded: false } // Close other FAQs
-      )
+            : { ...faq, isExpanded: false }, // Close other FAQs
+      ),
     );
   };
 
@@ -258,7 +274,7 @@ export default function page() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(ticketData),
-        }
+        },
       );
 
       if (!res.ok) throw new Error(await res.json().message);
@@ -285,12 +301,12 @@ export default function page() {
     (
       e: React.ChangeEvent<
         HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-      >
+      >,
     ) => {
       const { name, value } = e.target;
       setTicketData((prev) => ({ ...prev, [name]: value }));
     },
-    []
+    [],
   );
 
   // If user is not loaded yet, show loading
@@ -306,7 +322,7 @@ export default function page() {
   }
 
   return (
-     <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <div className="container-custom py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar */}
@@ -353,13 +369,13 @@ export default function page() {
 
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="mb-6">
-              <h1 className="font-serif text-2xl text-gray-900">
-                Help & Support
-              </h1>
-              <p className="text-gray-600">
-                Get help with your orders, account, and more
-              </p>
-            </div>
+                  <h1 className="font-serif text-2xl text-gray-900">
+                    Help & Support
+                  </h1>
+                  <p className="text-gray-600">
+                    Get help with your orders, account, and more
+                  </p>
+                </div>
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="font-medium text-gray-900">Help & Support</h3>
                   <button
@@ -421,7 +437,7 @@ export default function page() {
                     </div>
                     <div className="space-y-2">
                       <p className="font-medium text-gray-900">
-                        contact@marahb.ae
+                        contact@spacematch.ae
                       </p>
                       <p className="text-sm text-gray-600">
                         Response within 24 hours
@@ -430,7 +446,7 @@ export default function page() {
                         Include your order number for faster service
                       </p>
                       <a
-                        href="mailto:contact@marahb.ae"
+                        href="mailto:contact@spacematch.ae"
                         className="inline-flex items-center text-sm text-green-600 hover:text-green-700 font-medium"
                       >
                         <Mail className="w-4 h-4 mr-1" />
@@ -439,7 +455,7 @@ export default function page() {
                     </div>
                   </div>
                 </div>
-             
+
                 {/* FAQ Section */}
                 <div className="border-t border-gray-200 pt-6">
                   <div className="flex items-center justify-between mb-6">
@@ -481,7 +497,6 @@ export default function page() {
                     ))}
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
@@ -499,5 +514,5 @@ export default function page() {
         categories={supportCategories}
       />
     </div>
-  )
+  );
 }

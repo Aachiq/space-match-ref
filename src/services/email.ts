@@ -184,7 +184,7 @@ export async function sendContactFormEmail({
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      toEmail: "contact@marahb.ae",
+      toEmail: "contact@spacematch.ae",
       toName: "SpaceMatch Contact",
       type: "contact",
       templateParams: {

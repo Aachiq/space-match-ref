@@ -9,18 +9,14 @@ export async function generateMetadata() {
   return generatePageMetadata(
     "Spacematch | FAQ",
     "Find answers to common questions about our products, ordering process, shipping, returns, and more. Our comprehensive FAQ page is designed to help you with all your inquiries and provide the information you need for a seamless shopping experience.",
-    "/faq"
+    "/faq",
   );
 }
 
 export default function page() {
-
   return (
     <div className="bg-white">
-      <FaqContent
-        faqCategories={faqCategories}
-        faqItems={faqItems}
-      />
+      <FaqContent faqCategories={faqCategories} faqItems={faqItems} />
 
       {/* Still Have Questions */}
       <section className="py-16 bg-gray-50">
@@ -32,9 +28,12 @@ export default function page() {
             transition={{ duration: 0.6 }}
             className="text-center mb-12"
           >
-            <h2 className="font-serif text-3xl text-gray-900 mb-4">Still Have Questions?</h2>
+            <h2 className="font-serif text-3xl text-gray-900 mb-4">
+              Still Have Questions?
+            </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Our customer service team is here to help. Reach out to us through any of the following channels.
+              Our customer service team is here to help. Reach out to us through
+              any of the following channels.
             </p>
           </FramerMotion>
 
@@ -43,7 +42,7 @@ export default function page() {
               icon={<Mail className="w-6 h-6 text-white" />}
               title="Email Us"
               description="Send us an email and we'll get back to you within 24 hours."
-              contactInfo="contact@marahb.ae"
+              contactInfo="contact@spacematch.ae"
             />
 
             <ContactCard
@@ -53,10 +52,9 @@ export default function page() {
               contactInfo="+971 50 671 6344"
               openingDate="Mon-Fri: 9AM-6PM GST"
             />
-
           </div>
         </div>
       </section>
     </div>
-  )
+  );
 }

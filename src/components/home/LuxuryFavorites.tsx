@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import HomeWishlistButton from "./HomeWishlistButton";
 import {
-  getAllProductsByRoomTypeService,
+  getLuxuryFavoritesService,
   IProductsByRoomTypeDTOResponse,
   RoomType,
 } from "@/services/product.service";
@@ -188,11 +188,11 @@ export default function LuxuryFavorites() {
 
   // fetch product with same roomType excluding ones of same category
   useEffect(() => {
-    getAllProductsByRoomTypeService(activeTab)
+    getLuxuryFavoritesService(activeTab)
       .then((res: IProductsByRoomTypeDTOResponse) => {
         setActiveProductsRoomType(res.data || []);
       })
-      .catch((err) => console.error(err))
+      .catch((err: unknown) => console.error(err))
       .finally(() => setLoading(false));
   }, [activeTab]);
 
