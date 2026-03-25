@@ -365,6 +365,8 @@ export default function NavBar() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const cartDrawerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
 
   const { cart } = useCart();
   const { wishlist } = useWishlist();
@@ -513,6 +515,18 @@ export default function NavBar() {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
+  }, []);
+
+  useEffect(() => {
+    const updateHeaderHeight = () => {
+      if (headerRef.current) {
+        setHeaderHeight(headerRef.current.offsetHeight);
+      }
+    };
+    updateHeaderHeight();
+    const observer = new ResizeObserver(updateHeaderHeight);
+    if (headerRef.current) observer.observe(headerRef.current);
+    return () => observer.disconnect();
   }, []);
 
   // Handle auth loading state with more conservative approach
@@ -706,7 +720,7 @@ export default function NavBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white border-b border-gray-100">
+      <header ref={headerRef} className="sticky top-0 z-50 bg-white border-b border-gray-100">
         {/* Top banner */}
         <div className="bg-black text-white py-2">
           <div className="container-custom text-center">
@@ -770,7 +784,8 @@ export default function NavBar() {
                   </div>
                   {activeCategory === "furniture" && (
                     <div
-                      className="fixed left-0 mt-10 w-screen bg-white shadow-lg border border-gray-100 z-50"
+                      className="fixed left-0 w-screen bg-white shadow-lg border border-gray-100 z-50"
+                      style={{ top: headerHeight }}
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
                     >
