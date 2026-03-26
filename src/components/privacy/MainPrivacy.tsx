@@ -277,15 +277,13 @@ export default function MainPrivacy() {
                         SpaceMatch Luxury Furniture
                     </p>
                     <p className="text-gray-600 mb-1">
-                        Email: privacy@marahb.com
+                        Email: privacy@spacematch.ae
                     </p>
                     <p className="text-gray-600 mb-1">
                         Phone: +971 50 671 6344
                     </p>
                     <p className="text-gray-600">
-                        Address: Al Wasl Road, Villa 123
-                        <br />
-                        Dubai, United Arab Emirates
+                        Address: Wadi Al Safa 3, Majan, Dubai, United Arab Emirates
                     </p>
                 </div>
             </TableContentShowItem>

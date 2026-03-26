@@ -26,7 +26,7 @@ export default function ShippingContact() {
                                     <Phone className="w-4 h-4 mr-2" />
                                     Call Us
                                 </a>
-                                <a href="mailto:shipping@marahb.com" className="inline-flex items-center border border-black text-black px-6 py-3 font-medium hover:bg-black hover:text-white transition-colors">
+                                <a href="mailto:shipping@spacematch.ae" className="inline-flex items-center border border-black text-black px-6 py-3 font-medium hover:bg-black hover:text-white transition-colors">
                                     <Mail className="w-4 h-4 mr-2" />
                                     Email Us
                                 </a>

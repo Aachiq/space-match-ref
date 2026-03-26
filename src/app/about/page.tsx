@@ -63,7 +63,7 @@ export default function About() {
                                             Visit Us
                                         </h4>
                                         <p className="text-gray-600">
-                                            Dubai, United Arab Emirates
+                                            Wadi Al Safa 3, Majan, Dubai, United Arab Emirates
                                         </p>
                                     </div>
                                 </div>
