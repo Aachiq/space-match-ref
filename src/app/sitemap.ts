@@ -28,7 +28,7 @@ const staticRoutes = [
 
 export default async function sitemap() {
   const stores = await getVirtualStoresService();
-  const products = await getAllProductsService();
+  const products = await getAllProductsService(2000);
 
   const staticRoutesList = staticRoutes.map(route => ({
     url: `${WEBSITE_URL}/${route}`,

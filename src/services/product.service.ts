@@ -69,9 +69,12 @@ export interface IProductsResponseDTO {
 }
 
 export const getAllProductsService =
-    async (): Promise<IProductsResponseDTO> => {
+    async (limit?: number): Promise<IProductsResponseDTO> => {
         try {
-            const response = await fetch(`${API_BACKEND}/api/category/all`, {
+            const url = limit !== undefined
+                ? `${API_BACKEND}/api/category/all?limit=${limit}`
+                : `${API_BACKEND}/api/category/all`;
+            const response = await fetch(url, {
                 cache: "force-cache",
             });
             if (!response.ok) {
