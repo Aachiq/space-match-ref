@@ -1,11 +1,17 @@
 import NotFound from "@/app/not-found";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
 import ProductDetails from "@/components/product/ProductDetails";
 import {
   getAllProductsService,
   getProductByIdService,
 } from "@/services/product.service";
 import { IProductItemDetails, TransformedProduct } from "@/types/product.types";
+import { WEBSITE_URL } from "@/utils/constants";
 import { getProductColorHex } from "@/utils/helpers";
+import {
+  generateOrganizationSchema,
+  generateProductSchema,
+} from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 
 // handle color processing
@@ -127,5 +133,18 @@ export default async function page({ params }: IProductParams) {
     tags: json.product.tag ? [json.product.tag] : [],
   };
 
-  return <ProductDetails product={transformedProduct} />;
+  return (
+    <>
+      <SchemaMarkup
+        schema={[
+          generateProductSchema(
+            transformedProduct,
+            `${WEBSITE_URL}/product/${id}`,
+          ),
+          generateOrganizationSchema(),
+        ]}
+      />
+      <ProductDetails product={transformedProduct} />
+    </>
+  );
 }

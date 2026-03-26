@@ -1,29 +1,30 @@
 import { WEBSITE_URL } from "./constants";
+import { TransformedProduct } from "@/types/product.types";
 
 // Base schema types
 interface BaseSchema {
-  '@context': string;
-  '@type': string;
+  "@context": string;
+  "@type": string;
 }
 
 interface OrganizationSchema extends BaseSchema {
-  '@type': 'Organization';
+  "@type": "Organization";
   name: string;
   url: string;
   logo: {
-    '@type': 'ImageObject';
+    "@type": "ImageObject";
     url: string;
   };
   description: string;
   contactPoint: {
-    '@type': 'ContactPoint';
+    "@type": "ContactPoint";
     telephone: string;
     contactType: string;
     email: string;
   };
   sameAs: string[];
   address: {
-    '@type': 'PostalAddress';
+    "@type": "PostalAddress";
     addressCountry: string;
     addressRegion: string;
     addressLocality: string;
@@ -31,81 +32,180 @@ interface OrganizationSchema extends BaseSchema {
 }
 
 interface WebsiteSchema extends BaseSchema {
-  '@type': 'WebSite';
+  "@type": "WebSite";
   name: string;
   url: string;
   description: string;
   potentialAction: {
-    '@type': 'SearchAction';
+    "@type": "SearchAction";
     target: {
-      '@type': 'EntryPoint';
+      "@type": "EntryPoint";
       urlTemplate: string;
     };
-    'query-input': string;
+    "query-input": string;
   };
   publisher: {
-    '@type': 'Organization';
+    "@type": "Organization";
     name: string;
     logo: {
-      '@type': 'ImageObject';
+      "@type": "ImageObject";
       url: string;
     };
   };
 }
 
-export type SchemaType = OrganizationSchema | WebsiteSchema;
+interface ProductSchema extends BaseSchema {
+  "@type": "Product";
+  name: string;
+  description: string;
+  sku: string;
+  brand: {
+    "@type": "Brand";
+    name: string;
+  };
+  image: string[];
+  offers: {
+    "@type": "Offer";
+    url: string;
+    priceCurrency: string;
+    price: number | string;
+    availability:
+      | "https://schema.org/InStock"
+      | "https://schema.org/OutOfStock";
+    itemCondition:
+      | "https://schema.org/NewCondition"
+      | "https://schema.org/UsedCondition";
+  };
+  color?: string[];
+  material?: string;
+  weight?: string;
+  dimensions?: {
+    "@type": "QuantitativeValue";
+    height?: string;
+    width?: string;
+    depth?: string;
+  };
+  additionalProperty?: {
+    "@type": "PropertyValue";
+    name: string;
+    value: string | number | boolean;
+  }[];
+}
+
+export type SchemaType = OrganizationSchema | WebsiteSchema | ProductSchema;
 
 // Schema generators
 export const generateOrganizationSchema = (): OrganizationSchema => ({
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Spacematch',
-  url: WEBSITE_URL || 'https://www.spacematch.ae/',
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Spacematch",
+  url: WEBSITE_URL || "https://www.spacematch.ae/",
   logo: {
-    '@type': 'ImageObject',
+    "@type": "ImageObject",
     url: `${WEBSITE_URL}/images/logo-transparent.png`,
   },
-  description: 'Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
+  description:
+    "SpaceMatch is a leading luxury furniture brand in the UAE, offering premium, high-quality furniture and contemporary home décor for living rooms, bedrooms, dining rooms, offices, kitchens, entryways, outdoor areas, and bathrooms. We provide complete room furnishing solutions, guiding clients to select the ideal combination of sofas, tables, lighting, and décor. Each designer piece is crafted for comfort, style, and durability. With personalized service and attention to detail, SpaceMatch delivers a seamless, sophisticated, and modern home experience across Dubai and the UAE.",
   contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+971 50 671 6344',
-    contactType: 'customer service',
-    email: 'contact@spacematch.ae',
+    "@type": "ContactPoint",
+    telephone: "+971 50 671 6344",
+    contactType: "customer service",
+    email: "contact@spacematch.ae",
   },
   sameAs: [
-    'https://www.linkedin.com/company/spacematch',
-    'https://twitter.com/spacematch',
-    'https://www.facebook.com/spacematch',
+    "https://www.facebook.com/spacematch.ae/",
+    "https://www.tiktok.com/@spacematch_official?lang=en",
+    "https://www.instagram.com/spacematch.ae/",
+    "https://www.linkedin.com/company/spacematch-ae",
   ],
   address: {
-    '@type': 'PostalAddress',
-    addressCountry: 'AE',
-    addressRegion: 'Dubai',
-    addressLocality: 'Dubai',
+    "@type": "PostalAddress",
+    addressCountry: "United Arab EmiratesAE",
+    addressRegion: "Dubai",
+    addressLocality: "Wadi Al Safa 3, Majan",
   },
 });
 
 export const generateWebsiteSchema = (): WebsiteSchema => ({
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Spacematch - Discover the Art of Refined Living',
-  url: WEBSITE_URL || 'https://www.spacematch.ae/',
-  description: 'Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.',
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Spacematch - Discover the Art of Refined Living",
+  url: WEBSITE_URL || "https://www.spacematch.ae/",
+  description:
+    "SpaceMatch is a leading luxury furniture brand in the UAE, offering premium, high-quality furniture and contemporary home décor for living rooms, bedrooms, dining rooms, offices, kitchens, entryways, outdoor areas, and bathrooms. We provide complete room furnishing solutions, guiding clients to select the ideal combination of sofas, tables, lighting, and décor. Each designer piece is crafted for comfort, style, and durability. With personalized service and attention to detail, SpaceMatch delivers a seamless, sophisticated, and modern home experience across Dubai and the UAE.",
   potentialAction: {
-    '@type': 'SearchAction',
+    "@type": "SearchAction",
     target: {
-      '@type': 'EntryPoint',
+      "@type": "EntryPoint",
       urlTemplate: `${WEBSITE_URL}/category/all?search={search_term_string}`,
     },
-    'query-input': 'required name=search_term_string',
+    "query-input": "required name=search_term_string",
   },
   publisher: {
-    '@type': 'Organization',
-    name: 'Spacematch',
+    "@type": "Organization",
+    name: "Spacematch",
     logo: {
-      '@type': 'ImageObject',
-      url: `${WEBSITE_URL}/marahb-icon.jpeg`,
+      "@type": "ImageObject",
+      url: `${WEBSITE_URL}/favicon.png`,
     },
   },
 });
 
+export const generateProductSchema = (
+  product: TransformedProduct,
+  url: string,
+  currency: string = "AED",
+): ProductSchema => ({
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product.description,
+  sku: product.sku || "",
+  brand: {
+    "@type": "Brand",
+    name: product.brand,
+  },
+  image: product.images || [],
+  offers: {
+    "@type": "Offer",
+    url,
+    priceCurrency: currency,
+    price: product.price,
+    availability: product.inStock
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+  },
+  color: product.colors?.map((c) => c.name),
+  material: product.materials,
+  weight: product.weight ? `${product.weight} kg` : undefined,
+  dimensions: {
+    "@type": "QuantitativeValue",
+    height: product.dimensions?.height
+      ? `${product.dimensions.height} cm`
+      : undefined,
+    width: product.dimensions?.width
+      ? `${product.dimensions.width} cm`
+      : undefined,
+    depth: product.dimensions?.length
+      ? `${product.dimensions.length} cm`
+      : undefined,
+  },
+  additionalProperty: [
+    {
+      "@type": "PropertyValue",
+      name: "Assembly Required",
+      value: product.assemblyRequired || false,
+    },
+    {
+      "@type": "PropertyValue",
+      name: "Care Instructions",
+      value: product.careInstructions || "",
+    },
+    {
+      "@type": "PropertyValue",
+      name: "Warranty",
+      value: product.warranty || "",
+    },
+  ],
+});
