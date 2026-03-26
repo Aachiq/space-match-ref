@@ -113,11 +113,9 @@ export default function FaqContent({
                                                 )}
                                             </button>
 
-                                            {expandedItems.includes(faq.question) && (
-                                                <div className="p-6 bg-gray-50 border-t border-gray-200">
-                                                    <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
-                                                </div>
-                                            )}
+                                            <div className={`p-6 bg-gray-50 border-t border-gray-200 ${expandedItems.includes(faq.question) ? '' : 'hidden'}`}>
+                                                <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
+                                            </div>
                                         </FramerMotion>
                                     ))
                                 ) : (
