@@ -4,6 +4,7 @@ import { useState } from 'react'
 import FramerMotion from '../common/FramerMotion';
 import { FAQCategoryItem, FAQItem } from '@/data/faq';
 import HeroSection from '../common/HeroSection';
+import Link from 'next/link';
 
 interface IFaqContent {
     faqCategories: FAQCategoryItem[],
@@ -115,6 +116,11 @@ export default function FaqContent({
 
                                             <div className={`p-6 bg-gray-50 border-t border-gray-200 ${expandedItems.includes(faq.question) ? '' : 'hidden'}`}>
                                                 <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
+                                                {faq.link && (
+                                                    <Link href={faq.link.href} className="inline-block mt-3 text-sm text-[#d6ac60] hover:underline font-medium">
+                                                        {faq.link.text} →
+                                                    </Link>
+                                                )}
                                             </div>
                                         </FramerMotion>
                                     ))

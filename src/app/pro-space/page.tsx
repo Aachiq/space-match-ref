@@ -1,0 +1,18 @@
+import { Suspense } from "react";
+import ProSpaceWrapper from "@/components/pro-space/ProSpaceWrapper";
+
+export function generateMetadata() {
+  return {
+    title: "Pro Space | Spacematch",
+    description:
+      "Spacematch Pro Space — dedicated solutions for interior designers, architects, and B2B clients. Trade programs, exclusive benefits, and professional support. Coming soon.",
+  };
+}
+
+export default function ProSpacePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ProSpaceWrapper />
+    </Suspense>
+  );
+}

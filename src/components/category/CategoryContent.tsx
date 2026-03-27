@@ -27,6 +27,26 @@ interface ICategoryContentProps {
   productsByCategory?: Product[];
 }
 
+// Static room type intro descriptions — extend or replace with DB values in the future
+const roomTypeIntros: Record<string, string> = {
+  "living-room":
+    "Elevate your living room with premium sofas, elegant tables, and refined designs crafted for modern Dubai homes.",
+  bedroom:
+    "Create a serene bedroom with premium beds, elegant storage, and refined designs crafted for modern UAE living.",
+  "dining-room":
+    "Host in style with premium tables and elegant chairs crafted for refined dining spaces in Dubai homes.",
+  office:
+    "Create a productive workspace with premium desks, ergonomic comfort, and elegant design for modern UAE offices.",
+  kitchen:
+    "Upgrade your kitchen with premium cabinets, elegant storage, and refined designs crafted for modern Dubai homes.",
+  entryway:
+    "Create a refined entrance with elegant consoles, mirrors, and premium décor crafted for stylish Dubai homes.",
+  outdoor:
+    "Transform outdoor spaces with luxury lounge sets, elegant dining, and durable designs for refined Dubai living.",
+  toilet:
+    "Upgrade your bathroom with elegant vanities, premium storage, and refined designs crafted for modern Dubai homes.",
+};
+
 export default function CategoryContent({
   productsByCategory,
 }: ICategoryContentProps) {
@@ -643,6 +663,8 @@ export default function CategoryContent({
           <p className="text-gray-600 max-w-2xl mx-auto">
             {selectedRoomType === "all"
               ? "Explore our complete collection of exceptional furniture and home decor pieces from all room types and categories."
+              : !subcategory && roomTypeIntros[selectedRoomType as string]
+              ? roomTypeIntros[selectedRoomType as string]
               : `Discover our curated collection of exceptional ${(
                   getSubcategoryDisplayName() || getCategoryDisplayName()
                 ).toLowerCase()} pieces, each handpicked for its outstanding design and quality craftsmanship.`}

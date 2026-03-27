@@ -2,6 +2,10 @@ export interface FAQItem {
   question: string;
   answer: string;
   category: string;
+  link?: {
+    text: string;
+    href: string;
+  };
 }
 
 export interface FAQCategoryItem {
@@ -111,5 +115,17 @@ export const faqItems: FAQItem[] = [
     answer:
       "Dust wooden furniture regularly with a soft, dry cloth. Clean with a slightly damp cloth followed by a dry cloth. Use furniture polish or wax sparingly, no more than twice a year. Protect from direct sunlight and use coasters for drinks to prevent water rings and heat damage.",
     category: "care",
+  },
+
+    // General
+  {
+    question: "How to Work With Us?",
+    answer:
+      "To collaborate with us, please visit the dedicated “Pro Space” page. There, you can submit your application and provide all necessary details. Our team will review your request and guide you through the next steps.",
+    category: "all",
+    link: {
+      text: "Visit our Pro Space page to learn more",
+      href: "/pro-space",
+    },
   },
 ];

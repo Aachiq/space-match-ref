@@ -924,11 +924,11 @@ export default function NavBar() {
                 </Link>
 
                 <Link
-                  href="/designers"
+                  href="/custom-projects"
                   onClick={() =>
                     trackEvent("nav_link_clicked", {
                       link_text: "Custom Projects",
-                      link_url: "/designers",
+                      link_url: "/custom-projects",
                     })
                   }
                   className="nav-link-minimal"
@@ -949,11 +949,11 @@ export default function NavBar() {
                   Smart AI Design
                 </Link>
                 <Link
-                  href="/designer-room-styles"
+                  href="/pro-space"
                   onClick={() =>
                     trackEvent("nav_link_clicked", {
                       link_text: "Pro Space",
-                      link_url: "/designer-room-styles",
+                      link_url: "/pro-space",
                     })
                   }
                   className="nav-link-minimal flex items-center"
@@ -987,13 +987,6 @@ export default function NavBar() {
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
                           About Us
-                        </Link>
-
-                        <Link
-                          href="/"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          How To Work With Us
                         </Link>
 
                         <Link
@@ -1187,7 +1180,7 @@ export default function NavBar() {
               </Link>
 
               <Link
-                href="/designers-room-styles"
+                href="/custom-projects"
                 className="mobile-nav-item flex items-center"
                 onClick={toggleMenu}
               >
@@ -1195,7 +1188,7 @@ export default function NavBar() {
               </Link>
 
               <Link
-                href="/designers"
+                href="/designer-room-styles"
                 className="mobile-nav-item"
                 onClick={toggleMenu}
               >
@@ -1203,7 +1196,7 @@ export default function NavBar() {
               </Link>
 
               <Link
-                href="/designers"
+                href="/pro-space"
                 className="mobile-nav-item"
                 onClick={toggleMenu}
               >

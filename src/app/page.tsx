@@ -21,6 +21,9 @@ export async function generateMetadata() {
 export default function RootPage() {
   return (
     <div className="bg-white">
+      {/* Hidden H1 for SEO */}
+      <h1 className="sr-only">Luxury Furniture for Elegant Modern Living</h1>
+
       {/* SECTION 1 — Hero */}
       <section className="relative w-full h-[80vh] overflow-hidden">
         <video
