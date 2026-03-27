@@ -9,6 +9,8 @@ import CategoriesSlider from "@/components/home/CategoriesSlider";
 import { roomTypes } from "@/data";
 import ShopWithUs from "@/components/home/ShopWithUs";
 import HeroShopNowLink from "@/components/home/HeroShopNowLink";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
 export async function generateMetadata() {
   return generatePageMetadata(
@@ -20,6 +22,10 @@ export async function generateMetadata() {
 
 export default function RootPage() {
   return (
+    <>
+    <SchemaMarkup
+        schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+      />
     <div className="bg-white">
       {/* Hidden H1 for SEO */}
       <h1 className="sr-only">Luxury Furniture for Elegant Modern Living</h1>
@@ -153,5 +159,6 @@ export default function RootPage() {
       {/* SECTION 10 — Newsletter Bar */}
       <NewsletterBar />
     </div>
+    </>
   );
 }
