@@ -10,6 +10,8 @@ import {
 } from "@/utils/helpers";
 import CategoryContent from "@/components/category/CategoryContent";
 import { generatePageMetadata } from "@/utils/seo";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
 interface ISubSubCategoryParams {
   params: Promise<{
@@ -64,6 +66,9 @@ export default async function page({ params }: ISubSubCategoryParams) {
 
   return (
     <>
+      <SchemaMarkup
+        schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+      />
       <Suspense fallback={<div>Loading...</div>}>
         <CategoryContent productsByCategory={productsBySubSubCategory.data} />
       </Suspense>

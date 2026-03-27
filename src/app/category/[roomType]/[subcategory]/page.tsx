@@ -6,6 +6,8 @@ import { kebab, roomTypeWithSubcategories } from "@/utils/helpers";
 import { Suspense } from "react";
 import CategoryContent from "@/components/category/CategoryContent";
 import { generatePageMetadata } from "@/utils/seo";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
 interface ISubCategoryParams {
   params: Promise<{
@@ -53,6 +55,9 @@ export default async function page({ params }: ISubCategoryParams) {
 
   return (
     <>
+      <SchemaMarkup
+        schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+      />
       <Suspense fallback={<div>Loading...</div>}>
         <CategoryContent productsByCategory={productsBySubCategory.data} />
       </Suspense>
