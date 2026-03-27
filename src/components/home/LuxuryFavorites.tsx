@@ -115,7 +115,7 @@ function MarqueeTrack({ products }: { products: Product[] }) {
                 </h3>
                 <div className="flex items-center justify-center gap-2 mt-1">
                   <p className="text-sm text-gray-900 font-medium">
-                    AED {product.originalPrice}
+                    AED {product.price}
                   </p>
                   {/* {product.originalPrice && (
                     <p className="text-xs text-gray-400 line-through">
