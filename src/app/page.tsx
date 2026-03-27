@@ -12,7 +12,7 @@ import HeroShopNowLink from "@/components/home/HeroShopNowLink";
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Spacematch | Home",
+    "Luxury Furniture Dubai & Dubai & UAE | SpaceMatch",
     "Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.",
     "/",
   );

@@ -49,7 +49,12 @@ interface IProductParams {
     id: string;
   }>;
 }
-
+function toPascalCase(slug: string) {
+  return slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
 export async function generateMetadata({ params }: IProductParams) {
   const { id } = await params;
 
@@ -57,7 +62,7 @@ export async function generateMetadata({ params }: IProductParams) {
   const productItemResult = await getProductByIdService(id);
   if (productItemResult && productItemResult.product) {
     const { product } = productItemResult;
-    const title = `Spacematch | Product | ${product.name}`;
+    const title = `${product.name} - ${toPascalCase(product.room_type)} Furniture Dubai & UAE | SpaceMatch`;
     const description = `Explore the exquisite ${product.name} by ${product.brand || "Unknown Designer"}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
     const imageUrl = product.image_url || "/spacematch.png";
     const url = `/product/${id}`;

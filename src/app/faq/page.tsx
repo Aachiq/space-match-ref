@@ -12,7 +12,7 @@ import {
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Spacematch | FAQ",
+    "SpaceMatch FAQs | Luxury Furniture UAE",
     "Find answers to common questions about our products, ordering process, shipping, returns, and more. Our comprehensive FAQ page is designed to help you with all your inquiries and provide the information you need for a seamless shopping experience.",
     "/faq",
   );

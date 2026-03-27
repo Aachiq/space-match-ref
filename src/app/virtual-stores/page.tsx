@@ -1,20 +1,17 @@
-
 import FramerMotion from "@/components/common/FramerMotion";
 import VirtualStoresList from "@/components/virtual-stores/VirtualStoresList";
 import { getVirtualStoresService } from "@/services/virtualStore.service";
 import { generatePageMetadata } from "@/utils/seo";
 
 export async function generateMetadata() {
-
   return generatePageMetadata(
-    "Spacematch | Virtual Stores",
+    "Virtual Store List: SpaceMatch Online Store Dubai & UAE",
     "Explore virtual stores at Spacematch, featuring immersive 3D environments where you can browse and visualize our luxury furniture collections.",
     "/virtual-stores",
   );
 }
 
 export default async function page() {
-
   // fetch virtual stores data
   const storesData = await getVirtualStoresService();
 
@@ -32,16 +29,16 @@ export default async function page() {
               Virtual Showrooms
             </h1>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Experience our furniture collections in immersive virtual environments. Browse different
-              styles and visualize how our pieces work together in realistic settings.
+              Experience our furniture collections in immersive virtual
+              environments. Browse different styles and visualize how our pieces
+              work together in realistic settings.
             </p>
           </FramerMotion>
 
           {/* Show Virtual Stores List*/}
           <VirtualStoresList stores={storesData} />
-
         </div>
       </div>
     </div>
-  )
+  );
 }
