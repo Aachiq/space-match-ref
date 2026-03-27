@@ -720,7 +720,10 @@ export default function NavBar() {
 
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-50 bg-white border-b border-gray-100">
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-50 bg-white border-b border-gray-100"
+      >
         {/* Top banner */}
         <div className="bg-black text-white py-2">
           <div className="container-custom text-center">
@@ -868,7 +871,7 @@ export default function NavBar() {
                                 // className="h-[330px] "
                                 alt="Spacematch"
                               />
-                              <h3 className="text-center capitalize text-lg p-1">
+                              <h3 className="text-center text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-2 capitalize text-lg ">
                                 {
                                   roomTabs[
                                     activeFurnitureTab as keyof typeof roomTabs
@@ -895,7 +898,7 @@ export default function NavBar() {
                                 // className="h-[330px] "
                                 alt="Spacematch"
                               />
-                              <h3 className="text-center capitalize text-lg p-1">
+                              <h3 className="text-center text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-2 capitalize text-lg ">
                                 {
                                   roomTabs[
                                     activeFurnitureTab as keyof typeof roomTabs
