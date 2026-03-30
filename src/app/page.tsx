@@ -80,7 +80,7 @@ export default function RootPage() {
           </div>
           <div className="border border-gray-200 overflow-hidden">
             <iframe
-              src="https://360-test-rho.vercel.app/2/"
+              src="https://360-test-rho.vercel.app/3/"
               width="100%"
               height="500"
               allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
