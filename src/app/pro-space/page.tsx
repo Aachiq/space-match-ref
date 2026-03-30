@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import ProSpaceWrapper from "@/components/pro-space/ProSpaceWrapper";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
 export function generateMetadata() {
   return {
@@ -11,8 +13,13 @@ export function generateMetadata() {
 
 export default function ProSpacePage() {
   return (
+    <>
+     <SchemaMarkup
+        schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+      />
     <Suspense fallback={<div>Loading...</div>}>
       <ProSpaceWrapper />
     </Suspense>
+    </>
   );
 }

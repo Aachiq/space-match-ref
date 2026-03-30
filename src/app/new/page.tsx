@@ -4,6 +4,8 @@ import NewArrivalProducts from "@/components/newArrivals/NewArrivalProducts";
 import FramerMotion from "@/components/common/FramerMotion";
 import { getNewArrivalsService } from "@/services/newArrivals.service";
 import { generatePageMetadata } from "@/utils/seo";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
 
 export async function generateMetadata() {
 
@@ -20,6 +22,10 @@ export default async function page() {
   const arrivalProductsData = await getNewArrivalsService();
   
   return (
+   <>
+   <SchemaMarkup
+      schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+    />
    <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
       <section className="relative py-20 bg-white">
@@ -127,5 +133,6 @@ export default async function page() {
         </div>
       </section>
     </div>
+   </>
   )
 }

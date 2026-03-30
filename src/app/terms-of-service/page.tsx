@@ -1,8 +1,10 @@
 import ContentTableSummary from "@/components/common/ContentTableSummary";
 import HeroSection from "@/components/common/HeroSection";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
 import MainTerms from "@/components/terms/MainTerms";
 import TermsKeyPoints from "@/components/terms/TermsKeyPoints";
 import TermsRelatedPolicies from "@/components/terms/TermsRelatedPolicies";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 
 export async function generateMetadata() {
@@ -31,6 +33,10 @@ const termsContentTable = [
 
 export default function page() {
   return (
+    <>
+    <SchemaMarkup
+      schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+    />
     <div className="bg-white">
       {/* Hero Section */}
       <HeroSection
@@ -58,5 +64,6 @@ export default function page() {
       {/* Related Policies */}
       <TermsRelatedPolicies />
     </div>
+    </>
   );
 }

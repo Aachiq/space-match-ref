@@ -1,5 +1,7 @@
 import FramerMotion from "@/components/common/FramerMotion";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
 import ContactForm from "@/components/contact/ContactForm";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 import { Mail, MapPin, Phone } from "lucide-react";
 
@@ -13,6 +15,10 @@ export async function generateMetadata() {
 
 export default function About() {
     return (
+       <>
+        <SchemaMarkup
+            schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+        />
         <div className="bg-white">
             {/* Hero Section */}
             <section className="relative py-20 bg-gray-50">
@@ -99,5 +105,6 @@ export default function About() {
                 </div>
             </section>
         </div>
+       </>
     );
 }

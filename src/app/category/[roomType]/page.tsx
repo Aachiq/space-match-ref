@@ -1,9 +1,11 @@
 import CategoryContent from "@/components/category/CategoryContent";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { roomTypes } from "@/data/home";
 import {
   getAllProductsByRoomTypeService,
   RoomType,
 } from "@/services/product.service";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 import { Suspense } from "react";
 
@@ -78,6 +80,9 @@ export default async function page({ params }: ICategoryParams) {
 
   return (
     <>
+      <SchemaMarkup
+        schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+      />
       <Suspense fallback={<div>Loading...</div>}>
         <CategoryContent productsByCategory={productsByRoomType.data} />
       </Suspense>

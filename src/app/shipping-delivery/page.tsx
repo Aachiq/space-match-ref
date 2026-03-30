@@ -1,4 +1,5 @@
 import HeroSection from "@/components/common/HeroSection";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
 import DeliveryProcess from "@/components/shipping/DeliveryProcess";
 import ShippingDeliveryTimeFrames from "@/components/shipping/DeliveryTimeFrames";
 import ShippingContact from "@/components/shipping/ShippingContact";
@@ -6,6 +7,7 @@ import ShippingCosts from "@/components/shipping/ShippingCosts";
 import ShippingFaq from "@/components/shipping/ShippingFaq";
 import ShippingImportantInfo from "@/components/shipping/ShippingImportantInfo";
 import ShippingMethods from "@/components/shipping/ShippingMethods";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 
 export async function generateMetadata() {
@@ -18,34 +20,39 @@ export async function generateMetadata() {
 
 export default function page() {
   return (
-    <div className="bg-white">
-      {/* Hero Section */}
-      <HeroSection
-        title="Shipping & Delivery"
-        description="Information about our shipping methods, delivery timeframes, and what to expect when your order arrives."
-        updatedAt="Last Updated: July 1, 2025"
+    <>
+      <SchemaMarkup
+        schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
+      <div className="bg-white">
+        {/* Hero Section */}
+        <HeroSection
+          title="Shipping & Delivery"
+          description="Information about our shipping methods, delivery timeframes, and what to expect when your order arrives."
+          updatedAt="Last Updated: July 1, 2025"
+        />
 
-      {/* Shipping Methods */}
-      <ShippingMethods />
+        {/* Shipping Methods */}
+        <ShippingMethods />
 
-      {/* Delivery Timeframes */}
-      <ShippingDeliveryTimeFrames />
+        {/* Delivery Timeframes */}
+        <ShippingDeliveryTimeFrames />
 
-      {/* Shipping Costs */}
-      <ShippingCosts />
+        {/* Shipping Costs */}
+        <ShippingCosts />
 
-      {/* Delivery Process */}
-      <DeliveryProcess />
+        {/* Delivery Process */}
+        <DeliveryProcess />
 
-      {/* Important Information */}
-      <ShippingImportantInfo />
+        {/* Important Information */}
+        <ShippingImportantInfo />
 
-      {/* FAQ */}
-      <ShippingFaq />
+        {/* FAQ */}
+        <ShippingFaq />
 
-      {/* Contact */}
-      <ShippingContact />
-    </div>
+        {/* Contact */}
+        <ShippingContact />
+      </div>
+    </>
   );
 }
