@@ -76,7 +76,6 @@ export default function RootLayout({
           gtag('config', 'G-L3LJ2CGQ3J');
         `}
       </Script>
-      <!-- Meta Pixel Code -->
       <Script>
         !function(f,b,e,v,n,t,s)
         {if(f.fbq)return;n=f.fbq=function(){n.callMethod ?
@@ -92,7 +91,6 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
       <noscript><img height="1" width="1" style="display:none"
         src="https://www.facebook.com/tr?id=1199678018702615&ev=PageView&noscript=1"
       /></noscript>
-      <!-- End Meta Pixel Code -->
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
       >
