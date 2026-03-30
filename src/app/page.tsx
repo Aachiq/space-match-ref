@@ -39,7 +39,7 @@ export default function RootPage() {
           loop
           playsInline
           preload="none"
-          poster="/videos/poster_hero.png"
+          poster="/videos/poster_1.webp"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/30" />
@@ -147,7 +147,7 @@ export default function RootPage() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
           preload="none"
-          poster="/videos/poster_2.png"
+          poster="/videos/poster_2.webp"
         />
         <div className="absolute inset-0 bg-black/30" />
         <div className="absolute inset-0 flex items-center justify-center">
