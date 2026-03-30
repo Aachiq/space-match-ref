@@ -11,6 +11,7 @@ import { getProductColorHex } from "@/utils/helpers";
 import {
   generateOrganizationSchema,
   generateProductSchema,
+  generateWebsiteSchema,
 } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 
@@ -147,6 +148,7 @@ export default async function page({ params }: IProductParams) {
             `${WEBSITE_URL}/product/${id}`,
           ),
           generateOrganizationSchema(),
+          generateWebsiteSchema()
         ]}
       />
       <ProductDetails product={transformedProduct} />
