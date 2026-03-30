@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: ISubSubCategoryParams) {
     "Explore our curated collection of exceptional furniture and home decor pieces, handpicked for their outstanding design and quality craftsmanship.",
     `${url}`,
     undefined,
-    "/spacematch.png",
+    "/favicon.png",
   );
 }
 

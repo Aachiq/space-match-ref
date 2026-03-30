@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: ICategoryParams) {
     description,
     url,
     undefined,
-    "/spacematch.png",
+    "/favicon.png",
   );
 }
 

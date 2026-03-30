@@ -8,7 +8,7 @@ export function generateMetadata() {
     "Explore our curated ready-to-go room projects — fully styled spaces designed for modern living. Coming soon to Spacematch.",
     "/custom-projects",
     undefined,
-    "/spacematch.png",
+    "/favicon.png",
   );
 }
 

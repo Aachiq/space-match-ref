@@ -10,7 +10,7 @@ export function generateMetadata() {
     "Spacematch Pro Space — dedicated solutions for interior designers, architects, and B2B clients. Trade programs, exclusive benefits, and professional support. Coming soon.",
     "/pro-space",
     undefined,
-    "/spacematch.png",
+    "/favicon.png",
   );
 }
 

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     siteName: "Spacematch",
     images: [
       {
-        url: "/spacematch.png",
+        url: "/favicon.png",
         width: 1200,
         height: 630,
         alt: "Spacematch — Luxury Furniture & Home Decor",
