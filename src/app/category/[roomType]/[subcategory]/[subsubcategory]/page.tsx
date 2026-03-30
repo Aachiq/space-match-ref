@@ -37,6 +37,8 @@ export async function generateMetadata({ params }: ISubSubCategoryParams) {
     `Shop | ${toPascalCase(roomType)} | ${toPascalCase(subcategory)} | ${toPascalCase(subsubcategory)} | SpaceMatch`,
     "Explore our curated collection of exceptional furniture and home decor pieces, handpicked for their outstanding design and quality craftsmanship.",
     `${url}`,
+    undefined,
+    "/spacematch.png",
   );
 }
 

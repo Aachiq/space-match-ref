@@ -1,12 +1,15 @@
 import { Suspense } from "react";
 import CustomProjectsWrapper from "@/components/custom-projects/CustomProjectsWrapper";
+import { generatePageMetadata } from "@/utils/seo";
 
 export function generateMetadata() {
-  return {
-    title: "Custom Projects | Spacematch",
-    description:
-      "Explore our curated ready-to-go room projects — fully styled spaces designed for modern living. Coming soon to Spacematch.",
-  };
+  return generatePageMetadata(
+    "Custom Projects | Spacematch",
+    "Explore our curated ready-to-go room projects — fully styled spaces designed for modern living. Coming soon to Spacematch.",
+    "/custom-projects",
+    undefined,
+    "/spacematch.png",
+  );
 }
 
 export default function CustomProjectsPage() {

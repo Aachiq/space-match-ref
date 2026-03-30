@@ -55,6 +55,8 @@ export async function generateMetadata({ params }: ICategoryParams) {
     `Luxury ${toPascalCase(roomType)} Furniture Dubai & UAE | SpaceMatch`,
     description,
     url,
+    undefined,
+    "/spacematch.png",
   );
 }
 

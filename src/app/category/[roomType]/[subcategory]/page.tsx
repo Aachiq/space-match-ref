@@ -32,6 +32,8 @@ export async function generateMetadata({ params }: ISubCategoryParams) {
     `${toPascalCase(subcategory)} — ${toPascalCase(roomType)} | SpaceMatch`,
     `Shop luxury ${toPascalCase(subcategory).toLowerCase()} for your ${toPascalCase(roomType).toLowerCase()} in Dubai. Designer pieces curated for exceptional quality and style at Spacematch.`,
     url,
+    undefined,
+    "/spacematch.png",
   );
 }
 
