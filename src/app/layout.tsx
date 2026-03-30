@@ -76,7 +76,8 @@ export default function RootLayout({
           gtag('config', 'G-L3LJ2CGQ3J');
         `}
       </Script>
-      <Script>
+      <Script id="facebook-pixel" strategy="afterInteractive">
+        {`
         !function(f,b,e,v,n,t,s)
         {if(f.fbq)return;n=f.fbq=function(){n.callMethod ?
           n.callMethod.apply(n, arguments) : n.queue.push(arguments)};
@@ -87,10 +88,8 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
         'https://connect.facebook.net/en_US/fbevents.js');
         fbq('init', '1199678018702615');
         fbq('track', 'PageView');
+      `}
       </Script>
-      <noscript><img height="1" width="1" style="display:none"
-        src="https://www.facebook.com/tr?id=1199678018702615&ev=PageView&noscript=1"
-      /></noscript>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
       >
@@ -116,6 +115,14 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
             </CartProvider>
           </AuthProvider>
         </PostHogProvider>
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=1199678018702615&ev=PageView&noscript=1"
+          />
+        </noscript>
       </body>
     </html>
   );
