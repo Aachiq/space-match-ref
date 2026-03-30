@@ -102,11 +102,12 @@ function MarqueeTrack({ products }: { products: Product[] }) {
                   }}
                 />
                 <Image
-                  src={product.front_png}
+                  src={product.front_png || ""}
                   alt={product.name}
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 640px) 260px, 300px"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
                 />
               </div>
               <div className="pt-4 pb-3 text-center w-full">
