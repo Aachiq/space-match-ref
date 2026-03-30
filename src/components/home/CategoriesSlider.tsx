@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 type Category = {
   id: string;
@@ -60,10 +61,12 @@ export default function CategoriesSlider({ categories }: { categories: Category[
             >
               <Link href={`/${cat.slug}`} className="group cursor-pointer block">
                 <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
-                  <img
+                  <Image
                     src={cat.image}
                     alt={cat.name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    width={348}
+                    height={435}
                   />
                 </div>
                 <h3 className="mt-4 text-center font-serif text-xl text-gray-800">
