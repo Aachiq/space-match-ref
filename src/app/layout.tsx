@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Footer from "@/components/common/Footer";
@@ -14,11 +14,6 @@ import GoogleOneTap from "@/components/common/GoogleOneTap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -64,6 +59,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      {/* Preload hero video poster — it is the LCP element on the homepage */}
+      <link rel="preload" as="image" href="/videos/poster_1.webp" fetchPriority="high" />
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-L3LJ2CGQ3J"
         strategy="afterInteractive"
@@ -93,7 +90,7 @@ export default function RootLayout({
         `}
       </Script>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
+        className={`${geistSans.variable} ${playfair.variable} antialiased`}
       >
         <PostHogProvider>
           <AuthProvider>

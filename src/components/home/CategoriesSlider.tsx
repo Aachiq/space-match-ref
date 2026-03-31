@@ -53,7 +53,7 @@ export default function CategoriesSlider({ categories }: { categories: Category[
             transition: "transform 400ms ease-in-out",
           }}
         >
-          {categories.map((cat) => (
+          {categories.map((cat, i) => (
             <div
               key={cat.id}
               className="flex-shrink-0 px-3"
@@ -67,6 +67,8 @@ export default function CategoriesSlider({ categories }: { categories: Category[
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     width={348}
                     height={435}
+                    priority={i < 4}
+                    loading={i < 4 ? "eager" : "lazy"}
                   />
                 </div>
                 <h3 className="mt-4 text-center font-serif text-xl text-gray-800">

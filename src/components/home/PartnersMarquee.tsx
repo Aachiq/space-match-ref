@@ -1,4 +1,4 @@
-"use client";
+import Image from "next/image";
 
 const logos = [
   "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/2292dd22-0ebd-4849-bb19-200ccbb93739/heveya_logo_1771855055420.png",
@@ -7,7 +7,6 @@ const logos = [
   "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/df01a164-fd54-4b53-90a3-65977e05f25c/geometry_logo__1763644333570.png",
 ];
 
-// Duplicate enough times so the strip is always wider than the viewport
 const repeated = [...logos, ...logos, ...logos, ...logos];
 
 export default function PartnersMarquee() {
@@ -29,26 +28,18 @@ export default function PartnersMarquee() {
         >
           {repeated.map((src, i) => (
             <div key={i} className="flex-shrink-0 h-22 flex items-center px-12">
-              <img
+              <Image
                 src={src}
                 alt={`Partner ${(i % logos.length) + 1}`}
-                className="h-20 w-auto w-[150px] object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                width={150}
+                height={80}
+                loading="lazy"
+                className="object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
               />
             </div>
           ))}
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes marquee-scroll {
-          0% {
-            transform: translateX(0);
-          }
-          100% {
-            transform: translateX(-25%);
-          }
-        }
-      `}</style>
     </section>
   );
 }

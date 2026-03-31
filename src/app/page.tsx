@@ -1,4 +1,3 @@
-import FramerMotion from "@/components/common/FramerMotion";
 import Link from "next/link";
 import { generatePageMetadata } from "@/utils/seo";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";
@@ -49,7 +48,7 @@ export default function RootPage() {
       </section>
 
       {/* SECTION 2 --- CATEGORIES SECTION --- */}
-      <FramerMotion className="py-14 overflow-hidden bg-white">
+      <section className="py-14 overflow-hidden bg-white">
         <div className="text-center mb-12 px-4">
           <h2 className="text-3xl md:text-5xl font-serif text-gray-800 mb-4">
             Our Categories
@@ -60,7 +59,7 @@ export default function RootPage() {
         </div>
 
         <CategoriesSlider categories={roomTypes} />
-      </FramerMotion>
+      </section>
 
       {/* SECTION 3 — Luxury Favorites */}
       <LuxuryFavorites />
@@ -86,6 +85,7 @@ export default function RootPage() {
               width="100%"
               height="500"
               allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+              loading="lazy"
               className="block"
             />
           </div>

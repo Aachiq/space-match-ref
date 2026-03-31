@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   },
   // Image optimizations
   images: {
+    formats: ['image/avif', 'image/webp'],
     unoptimized: false,
     remotePatterns: [
       {
