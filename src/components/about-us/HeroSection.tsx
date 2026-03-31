@@ -21,13 +21,10 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: "easeOut" }}
-            className="max-w-xl"
+            className="max-w-2xl"
           >
-            <p className="text-xs uppercase tracking-[0.3em] text-[#d6ac60] mb-4 font-sans">
-              About Spacematch
-            </p>
             <h1 className="font-playfair text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6">
-              A New Standard in Luxury Furniture &amp; Interior Solutions
+              About Spacematch — A New Standard in Luxury Furniture &amp; Interior Solutions
             </h1>
             <Link
               href="/category/all"

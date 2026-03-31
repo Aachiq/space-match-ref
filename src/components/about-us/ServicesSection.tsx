@@ -47,9 +47,6 @@ export default function ServicesSection() {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-[#d6ac60] mb-3 font-sans">
-            What We Offer
-          </p>
           <h2 className="font-playfair text-3xl md:text-4xl text-gray-900">
             A Full Spectrum of Luxury Solutions
           </h2>

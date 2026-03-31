@@ -24,9 +24,6 @@ export default function FinalCtaSection() {
           transition={{ duration: 0.8 }}
           className="text-center max-w-2xl mx-auto"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-[#d6ac60] mb-5 font-sans">
-            Get Started
-          </p>
           <h2 className="font-playfair italic text-4xl md:text-5xl text-white leading-tight mb-4">
             Begin Your Luxury Interior Journey.
           </h2>

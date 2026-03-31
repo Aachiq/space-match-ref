@@ -26,9 +26,6 @@ export default function CtaSplitSection() {
         transition={{ duration: 0.7 }}
         className="bg-white px-10 md:px-16 py-20"
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-[#d6ac60] mb-4 font-sans">
-          For Homeowners
-        </p>
         <h2 className="font-playfair text-3xl md:text-4xl text-gray-900 leading-snug mb-8">
           Your Vision, Realized.
         </h2>
@@ -59,9 +56,6 @@ export default function CtaSplitSection() {
         transition={{ duration: 0.7, delay: 0.1 }}
         className="bg-[#111110] px-10 md:px-16 py-20"
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-[#d6ac60] mb-4 font-sans">
-          For Professionals
-        </p>
         <h2 className="font-playfair text-3xl md:text-4xl text-white leading-snug mb-8">
           Elevate Every Project.
         </h2>
