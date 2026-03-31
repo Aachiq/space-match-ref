@@ -12,7 +12,8 @@ export default function robots(): MetadataRoute.Robots {
        "/signup/",
        "/signin/",
        "/forget-password/",
-       "/reset-password/"
+       "/reset-password/",
+       "/about-us"
       ],
     },
     sitemap: `${WEBSITE_URL}/sitemap.xml`,
