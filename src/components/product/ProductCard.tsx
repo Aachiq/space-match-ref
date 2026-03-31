@@ -184,7 +184,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
                 -{discountPercentage}%
               </span>
             )}
-            {!product.inStock && (
+            {!product.stockQuantity || product.stockQuantity <= 0 && (
               <span className="bg-gray-400 text-white text-[10px] px-2.5 py-1 font-medium tracking-wider uppercase">
                 Sold Out
               </span>
