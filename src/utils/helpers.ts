@@ -1003,27 +1003,3 @@ export const SubCatWithSubSubCategoriesArray = Object.entries(subSubcategoriesMa
   subCategory: item,
   subSubCategories: value
 }))
-
-
-// convert queryParams onject into string
-export const queryParamsObjectToUrlString = (
-    params?: Record<string, string | string[] | undefined> | URLSearchParams
-): string => {
-    if (!params) return "";
-
-    const searchParams = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (value === undefined) continue;
-
-      if (Array.isArray(value)) {
-          value.forEach((v) => {
-              if (v !== "") searchParams.append(key, v);
-          });
-      } else {
-          if (value !== "") searchParams.set(key, value);
-      }
-    }
-
-    const querySearch = searchParams.toString();
-    return querySearch ? `?${querySearch}` : "";
-}

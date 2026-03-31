@@ -12,7 +12,6 @@ import CategoryContent from "@/components/category/CategoryContent";
 import { generatePageMetadata } from "@/utils/seo";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
-import { toPascalCase } from "../../page";
 
 interface ISubSubCategoryParams {
   params: Promise<{
@@ -20,6 +19,13 @@ interface ISubSubCategoryParams {
     subcategory: string;
     subsubcategory: string;
   }>;
+}
+
+function toPascalCase(slug: string) {
+  return slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 }
 
 export async function generateMetadata({ params }: ISubSubCategoryParams) {
