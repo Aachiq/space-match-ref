@@ -4,6 +4,11 @@
 SpaceMatch is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-03-31: New `/about-us` luxury brand page added
+  - Route: `src/app/about-us/page.tsx` (8 sections, fully responsive)
+  - Components: `src/components/about-us/` — HeroSection, IntroSection, DubaiSection, ServicesSection, StatementSection, CtaSplitSection, ValuesSection, FinalCtaSection
+  - Includes SchemaMarkup (Organization + Website schemas), generatePageMetadata, FramerMotion scroll animations
+  - Uses Pexels image URLs via `next/image`; gold accent `#d6ac60`, font-playfair headings, off-white/dark sections
 - 2026-03-03: PostHog analytics fully integrated with session recording and comprehensive event tracking
   - Core: `src/lib/posthog.ts` (singleton init), `src/lib/analytics.ts` (trackEvent/identifyUser/resetUser), `src/components/providers/PostHogProvider.tsx`, `src/components/providers/PostHogPageView.tsx`
   - Env vars: `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`
