@@ -11,7 +11,7 @@ export default function StatementSection() {
           transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto text-center"
         >
-          <h2 className="font-playfair italic text-4xl md:text-5xl lg:text-6xl text-gray-900 leading-tight mb-8">
+          <h2 className="font-playfair italic font-bold text-4xl md:text-5xl lg:text-6xl text-gray-900 leading-tight mb-8">
             A Future Where Every Space Tells a Story Worth Living.
           </h2>
           <div

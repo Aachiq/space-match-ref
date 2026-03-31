@@ -57,7 +57,7 @@ export default function ServicesSection() {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 className="font-playfair text-3xl md:text-4xl text-gray-900">
+          <h2 className="font-playfair font-bold text-3xl md:text-4xl text-gray-900">
             A Full Spectrum of Luxury Solutions
           </h2>
         </FramerMotion>

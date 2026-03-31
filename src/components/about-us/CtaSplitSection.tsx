@@ -26,7 +26,7 @@ export default function CtaSplitSection() {
         transition={{ duration: 0.7 }}
         className="bg-white px-10 md:px-16 py-20"
       >
-        <h2 className="font-playfair text-3xl md:text-4xl text-gray-900 leading-snug mb-8">
+        <h2 className="font-playfair font-bold text-3xl md:text-4xl text-gray-900 leading-snug mb-8">
           Your Vision, Realized.
         </h2>
         <ul className="space-y-3 mb-10">
@@ -56,7 +56,7 @@ export default function CtaSplitSection() {
         transition={{ duration: 0.7, delay: 0.1 }}
         className="bg-[#111110] px-10 md:px-16 py-20"
       >
-        <h2 className="font-playfair text-3xl md:text-4xl text-white leading-snug mb-8">
+        <h2 className="font-playfair font-bold text-3xl md:text-4xl text-white leading-snug mb-8">
           Elevate Every Project.
         </h2>
         <ul className="space-y-3 mb-10">

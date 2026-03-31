@@ -11,7 +11,7 @@ export default function ValuesSection() {
           transition={{ duration: 0.7 }}
           className="text-center max-w-3xl mx-auto"
         >
-          <h2 className="font-playfair text-4xl md:text-5xl lg:text-6xl text-gray-900 mb-6">
+          <h2 className="font-playfair font-bold text-4xl md:text-5xl lg:text-6xl text-gray-900 mb-6">
             Precision. Elegance. Trust.
           </h2>
           <div

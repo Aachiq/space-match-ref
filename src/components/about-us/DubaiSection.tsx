@@ -31,7 +31,7 @@ export default function DubaiSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            <h2 className="font-playfair text-3xl md:text-4xl text-gray-900 leading-snug mb-10">
+            <h2 className="font-playfair font-bold text-3xl md:text-4xl text-gray-900 leading-snug mb-10">
               Rooted in Dubai, Serving a Design-Driven Market
             </h2>
 

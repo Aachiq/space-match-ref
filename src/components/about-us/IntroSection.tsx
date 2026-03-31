@@ -13,7 +13,7 @@ export default function IntroSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            <h2 className="font-playfair italic text-4xl md:text-5xl lg:text-6xl text-gray-900 leading-tight">
+            <h2 className="font-playfair italic font-bold text-4xl md:text-5xl lg:text-6xl text-gray-900 leading-tight">
               Where Elegance
               <br />
               Meets Precision.
