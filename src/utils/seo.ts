@@ -15,7 +15,7 @@ export function generatePageMetadata(
 
     const ogImages = imageUrl
         ? [{ url: imageUrl, width: 1200, height: 630, alt: title }]
-        : undefined;
+        : [{ url: "/favicon.png", width: 1200, height: 630, alt: title }];
 
     return {
         title,
