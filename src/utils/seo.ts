@@ -12,10 +12,25 @@ export function generatePageMetadata(
 ): Metadata {
     const baseUrl = `${WEBSITE_URL}`;
     const url = path ? (path.startsWith("http") ? path : `${baseUrl}${path}`) : baseUrl;
+    const isHomePage = path === "/";
+    const isCategoryPage = path?.startsWith("/category/");
+    const currentCategory = isCategoryPage ? path?.split("/")[2] || undefined : undefined;
+    const ogImageUrl =
+        imageUrl ||
+        (isHomePage
+            ? "/home/categories/living room.webp"
+            : isCategoryPage
+                ? `/home/categories/${currentCategory?.replaceAll("-", "")}.webp`
+                : "/favicon.png");
 
-    const ogImages = imageUrl
-        ? [{ url: imageUrl, width: 1200, height: 630, alt: title }]
-        : [{ url: "/favicon.png", width: 1200, height: 630, alt: title }];
+    const ogImages = [
+        {
+            url: ogImageUrl,
+            width: 1200,
+            height: 630,
+            alt: title,
+        },
+    ];
 
     return {
         title,
