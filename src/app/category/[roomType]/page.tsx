@@ -9,13 +9,7 @@ import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schem
 import { generatePageMetadata } from "@/utils/seo";
 import { Suspense } from "react";
 
-interface ICategoryParams {
-  params: Promise<{
-    roomType: RoomType;
-  }>;
-}
-
-function toPascalCase(slug: string) {
+export const toPascalCase = (slug: string) => {
   return slug
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
@@ -43,6 +37,13 @@ const roomTypeDescriptions: Record<string, string> = {
   bestsellers:
     "Shop Spacematch bestsellers — the most-loved luxury furniture and home decor pieces chosen by customers across Dubai and the UAE.",
 };
+
+interface ICategoryParams {
+  params: Promise<{
+    roomType: RoomType;
+  }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}
 
 export async function generateMetadata({ params }: ICategoryParams) {
   const { roomType } = await params;
@@ -74,19 +75,24 @@ export async function generateStaticParams() {
   ];
 }
 
-export default async function page({ params }: ICategoryParams) {
+export default async function page({ params, searchParams }: ICategoryParams) {
   const { roomType } = await params;
+  const queryParams = searchParams ? await searchParams : undefined;
 
-  // fetch initial data by roomType as ssr by keeping interaction api-call outide
-  const productsByRoomType = await getAllProductsByRoomTypeService(roomType);
+  // SSR fetch by (roomType + URL search params)
+  const productsByRoomType = await getAllProductsByRoomTypeService(roomType, queryParams);
 
   return (
-    <>
+    <> 
       <SchemaMarkup
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
       <Suspense fallback={<div>Loading...</div>}>
-        <CategoryContent productsByCategory={productsByRoomType.data} />
+        <CategoryContent 
+          productsByCategory={productsByRoomType.data} 
+          // send pagination meta for (totalPages, limit ++)
+          meta={productsByRoomType.meta}
+        />
       </Suspense>
     </>
   );

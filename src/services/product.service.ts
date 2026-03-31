@@ -5,6 +5,7 @@ import {
     IProductItemDetails,
 } from "@/types/product.types";
 import { API_BACKEND } from "@/utils/constants";
+import { queryParamsObjectToUrlString } from "@/utils/helpers";
 
 export interface IBestSellerProductDTO {
     result: string;
@@ -150,6 +151,7 @@ export const getLuxuryFavoritesService = async (
 
 export const getAllProductsByRoomTypeService = async (
     roomType: RoomType | string,
+    searchParams?: Record<string, string | string[] | undefined> | URLSearchParams,
 ): Promise<IProductsByRoomTypeDTOResponse> => {
     let baseUrl = "";
     try {
@@ -158,8 +160,15 @@ export const getAllProductsByRoomTypeService = async (
         } else {
             baseUrl = `${API_BACKEND}/api/category/${roomType}`;
         }
-        const response = await fetch(baseUrl, {
-            cache: "force-cache",
+        
+        const queryString = queryParamsObjectToUrlString(searchParams)
+
+        // With query params this becomes user-driven filtering/pagination → don't cache.
+        const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
+
+        // fetch API uisng searchPrams
+        const response = await fetch(`${baseUrl}${queryString}`, {
+            cache: cacheMode,
         });
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
@@ -173,20 +182,26 @@ export const getAllProductsByRoomTypeService = async (
 export const getProductsBySubCategoryService = async (
     roomType: RoomType | string,
     subCategory: string,
+    searchParams?: Record<string, string | string[] | undefined> | URLSearchParams,
 ): Promise<IProductsByRoomTypeDTOResponse> => {
     try {
-        const response = await fetch(
-            `${API_BACKEND}/api/category/${roomType}/${subCategory}`,
-            {
-                cache: "force-cache",
-            },
-        );
+        const baseUrl = `${API_BACKEND}/api/category/${roomType}/${subCategory}`;
+
+        const queryString = queryParamsObjectToUrlString(searchParams);
+
+        const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
+
+        const response = await fetch(`${baseUrl}${queryString}`, {
+            cache: cacheMode,
+        });
+
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
+
         return await response.json();
     } catch (error) {
-        throw new Error("Failed to fetch products by RoomType ");
+        throw new Error("Failed to fetch products by subcategory");
     }
 };
 
@@ -194,20 +209,27 @@ export const getProductsBySubSubCategory = async (
     roomType: RoomType,
     subCategory: string,
     subSubCategory: string,
+    searchParams?: Record<string, string | string[] | undefined> | URLSearchParams,
 ): Promise<IProductsByRoomTypeDTOResponse> => {
     try {
-        const response = await fetch(
-            `${API_BACKEND}/api/category/${roomType}/${subCategory}/${subSubCategory}`,
-            {
-                cache: "force-cache",
-            },
-        );
+        const baseUrl = `${API_BACKEND}/api/category/${roomType}/${subCategory}/${subSubCategory}`;
+
+        const queryString = queryParamsObjectToUrlString(searchParams);
+
+        const cacheMode =
+            queryString && queryString !== "?" ? "no-store" : "force-cache";
+
+        const response = await fetch(`${baseUrl}${queryString}`, {
+            cache: cacheMode,
+        });
+
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
+
         return await response.json();
     } catch (error) {
-        throw new Error("Failed to fetch products by RoomType ");
+        throw new Error("Failed to fetch products by sub-subcategory");
     }
 };
 
