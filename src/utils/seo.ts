@@ -13,15 +13,11 @@ export function generatePageMetadata(
     const baseUrl = `${WEBSITE_URL}`;
     const url = path ? (path.startsWith("http") ? path : `${baseUrl}${path}`) : baseUrl;
     const isHomePage = path === "/";
-    const isCategoryPage = path?.startsWith("/category/");
-    const currentCategory = isCategoryPage ? path?.split("/")[2] || undefined : undefined;
     const ogImageUrl =
         imageUrl ||
         (isHomePage
             ? "/home/categories/living room.webp"
-            : isCategoryPage
-                ? `/home/categories/${currentCategory?.replaceAll("-", "")}.webp`
-                : "/favicon.png");
+            : "/favicon.png");
 
     const ogImages = [
         {

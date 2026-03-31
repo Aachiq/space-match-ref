@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: IProductParams) {
     const { product } = productItemResult;
     const title = `${product.name} - ${toPascalCase(product.room_type)} Furniture Dubai & UAE | SpaceMatch`;
     const description = `Explore the exquisite ${product.name} by ${product.brand || "Unknown Designer"}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
-    const imageUrl = product.image_url || "/spacematch.png";
+    const imageUrl = product.front_png || "/spacematch.png";
     const url = `/product/${id}`;
 
     return generatePageMetadata(title, description, url, undefined, imageUrl);
