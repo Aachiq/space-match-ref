@@ -4,9 +4,10 @@ interface IRelatedPolicyItemProps {
     icon: JSX.Element;
     title: string;
     description: string;
-    textAction: string
+    textAction: string;
+    href: string;
 }
-export default function RelatedPolicyItem({ icon, title, description, textAction }: IRelatedPolicyItemProps) {
+export default function RelatedPolicyItem({ icon, title, description, textAction, href }: IRelatedPolicyItemProps) {
     return (
         <div className="bg-gray-50 p-6 rounded-lg">
             {icon}
@@ -14,7 +15,7 @@ export default function RelatedPolicyItem({ icon, title, description, textAction
             <p className="text-gray-600 mb-4">
                 {description}
             </p>
-            <a href="/terms-and-conditions" className="text-black font-medium hover:underline">
+            <a href={href} className="text-black font-medium hover:underline">
                 {textAction}
             </a>
         </div>

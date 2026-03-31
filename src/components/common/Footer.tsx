@@ -333,7 +333,7 @@ export default function Footer() {
               </div>
             </div>
 
-            <div className="flex space-x-6 text-sm">
+            <div className="flex space-x-6 text-sm flex-wrap gap-y-2">
               <Link
                 href="/privacy-policy"
                 className="text-gray-600 hover:text-[#d6ac60] transition-colors"
@@ -345,6 +345,12 @@ export default function Footer() {
                 className="text-gray-600 hover:text-[#d6ac60] transition-colors"
               >
                 Terms of Service
+              </Link>
+              <Link
+                href="/returns-refunds"
+                className="text-gray-600 hover:text-[#d6ac60] transition-colors"
+              >
+                Returns & Refunds
               </Link>
             </div>
           </div>

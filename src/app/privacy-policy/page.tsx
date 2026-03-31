@@ -20,12 +20,15 @@ const contentTable = [
   { id: "introduction", name: "Introduction" },
   { id: "information-collection", name: "Information We Collect" },
   { id: "information-use", name: "How We Use Your Information" },
-  { id: "information-sharing", name: "Information Sharing" },
-  { id: "cookies", name: "Cookies & Tracking" },
-  { id: "data-security", name: "Data Security" },
+  { id: "information-sharing", name: "Sharing of Information" },
+  { id: "data-security", name: "Data Storage and Security" },
+  { id: "data-retention", name: "Data Retention" },
   { id: "your-rights", name: "Your Rights" },
-  { id: "children", name: "Children's Privacy" },
-  { id: "changes", name: "Changes to This Policy" },
+  { id: "cookies", name: "Cookies and Tracking" },
+  { id: "international-transfers", name: "International Data Transfers" },
+  { id: "marketing", name: "Marketing Communications" },
+  { id: "third-party-links", name: "Third-Party Links" },
+  { id: "changes", name: "Updates to This Policy" },
   { id: "contact", name: "Contact Us" }
 ]
 
@@ -40,7 +43,7 @@ export default function page() {
       <HeroSection
         title='Privacy Policy'
         description='Your privacy is important to us. This policy outlines how we collect, use, and protect your personal information.'
-        updatedAt='Last Updated: July 1, 2025'
+        updatedAt='Last Updated: March 31, 2026'
       />
       {/* Policy Content */}
       <section className="py-16">

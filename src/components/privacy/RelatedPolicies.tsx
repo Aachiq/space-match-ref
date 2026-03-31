@@ -21,18 +21,21 @@ export default function RelatedPolicies() {
                         title="Terms & Conditions"
                         description="Our terms of service governing the use of our website and services."
                         textAction="Read Terms & Conditions"
+                        href="/terms-of-service"
                     />
                     <RelatedPolicyItem
                         icon={<FileText className="w-8 h-8 text-black mb-4" />}
-                        title="Returns & Exchanges"
+                        title="Returns & Refunds"
                         description="Information about our return process and refund policies."
                         textAction="Read Returns Policy"
+                        href="/returns-refunds"
                     />
                     <RelatedPolicyItem
                         icon={<FileText className="w-8 h-8 text-black mb-4" />}
                         title="FAQ"
                         description="Frequently asked questions about our platform and services."
                         textAction="Read FAQ"
+                        href="/faq"
                     />
                 </div>
             </div>

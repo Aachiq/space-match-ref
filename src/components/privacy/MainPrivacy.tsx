@@ -6,18 +6,11 @@ export default function MainPrivacy() {
             <TableContentShowItem id="introduction" title="1. Introduction">
                 <>
                     <p className="text-gray-600 mb-4 leading-relaxed">
-                        SpaceMatch ("we," "our," or "us") is committed to
-                        protecting your privacy. This Privacy Policy explains
-                        how we collect, use, disclose, and safeguard your
-                        information when you visit our website, use our mobile
-                        application, or make a purchase from our store.
+                        SpaceMatch.ae ("we", "our", or "us") respects your privacy and is committed to protecting your personal data.
+                        This Privacy Policy explains how we collect, use, store, and protect your information when you use our platform.
                     </p>
                     <p className="text-gray-600 leading-relaxed">
-                        Please read this Privacy Policy carefully. By accessing
-                        or using our services, you acknowledge that you have
-                        read, understood, and agree to be bound by all the terms
-                        of this Privacy Policy. If you do not agree with our
-                        policies and practices, please do not use our services.
+                        By accessing or using SpaceMatch.ae, you agree to the practices described in this policy.
                     </p>
                 </>
             </TableContentShowItem>
@@ -28,47 +21,33 @@ export default function MainPrivacy() {
             >
                 <>
                     <p className="text-gray-600 mb-4 leading-relaxed">
-                        We collect several types of information from and about
-                        users of our services, including:
+                        We collect information necessary to provide and improve our services.
                     </p>
                     <h3 className="font-medium text-gray-900 mb-2 text-lg">
                         Personal Information
                     </h3>
-                    <p className="text-gray-600 mb-4 leading-relaxed">
-                        When you create an account, place an order, or engage
-                        with our services, we may collect personal information
-                        such as:
-                    </p>
                     <ul className="list-disc pl-6 mb-6 text-gray-600 space-y-1">
-                        <li>
-                            Name, email address, postal address, and phone
-                            number
-                        </li>
-                        <li>
-                            Payment information (credit card numbers, billing
-                            address)
-                        </li>
-                        <li>Account login credentials</li>
-                        <li>
-                            Demographic information (such as your age, gender,
-                            and preferences)
-                        </li>
+                        <li>Full name</li>
+                        <li>Email address</li>
+                        <li>Phone number</li>
+                        <li>Delivery and billing address</li>
                     </ul>
 
                     <h3 className="font-medium text-gray-900 mb-2 text-lg">
-                        Usage Information
+                        Transaction Information
                     </h3>
-                    <p className="text-gray-600 mb-4 leading-relaxed">
-                        We automatically collect certain information about how
-                        you access and use our services, including:
-                    </p>
+                    <ul className="list-disc pl-6 mb-6 text-gray-600 space-y-1">
+                        <li>Order details and purchase history</li>
+                        <li>Payment status and method (processed securely via third-party providers)</li>
+                    </ul>
+
+                    <h3 className="font-medium text-gray-900 mb-2 text-lg">
+                        Technical and Usage Data
+                    </h3>
                     <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-1">
                         <li>IP address and device information</li>
-                        <li>Browser type and operating system</li>
-                        <li>Pages you view and links you click</li>
-                        <li>
-                            Time spent on our services and referring websites
-                        </li>
+                        <li>Browser type and session activity</li>
+                        <li>Pages visited and interactions on the platform</li>
                     </ul>
                 </>
             </TableContentShowItem>
@@ -79,205 +58,177 @@ export default function MainPrivacy() {
             >
                 <>
                     <p className="text-gray-600 mb-4 leading-relaxed">
-                        We use the information we collect for various purposes,
-                        including to:
+                        We use your data for the following purposes:
                     </p>
                     <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-1">
-                        <li>Process and fulfill your orders</li>
-                        <li>Create and manage your account</li>
-                        <li>
-                            Provide customer service and respond to inquiries
-                        </li>
-                        <li>
-                            Send transactional emails and order confirmations
-                        </li>
-                        <li>
-                            Send marketing communications (with your consent)
-                        </li>
-                        <li>Improve our website, products, and services</li>
-                        <li>Analyze usage patterns and trends</li>
-                        <li>
-                            Protect against fraudulent transactions and security
-                            risks
-                        </li>
-                        <li>Comply with legal obligations</li>
+                        <li>To process and deliver your orders</li>
+                        <li>To communicate order updates and customer support responses</li>
+                        <li>To improve website functionality and user experience</li>
+                        <li>To personalize recommendations and content</li>
+                        <li>To prevent fraud and ensure platform security</li>
+                        <li>To send marketing communications where consent is provided</li>
                     </ul>
+                    <p className="text-gray-600 leading-relaxed">
+                        We only use your data where there is a legitimate business need or legal basis.
+                    </p>
                 </>
             </TableContentShowItem>
 
             <TableContentShowItem
                 id="information-sharing"
-                title="4. Information Sharing"
+                title="4. Sharing of Information"
             >
                 <>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        We do not sell your personal data.
+                    </p>
                     <p className="text-gray-600 mb-4 leading-relaxed">
                         We may share your information with:
                     </p>
-                    <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-2">
-                        <li>
-                            <strong>Service Providers:</strong> Third-party
-                            vendors who perform services on our behalf, such as
-                            payment processing, shipping, and customer service.
-                        </li>
-                        <li>
-                            <strong>Business Partners:</strong> Manufacturers,
-                            designers, and other partners with whom we
-                            collaborate to provide products and services.
-                        </li>
-                        <li>
-                            <strong>Legal Requirements:</strong> When required
-                            by law or to protect our rights, property, or
-                            safety, or the rights, property, or safety of
-                            others.
-                        </li>
-                        <li>
-                            <strong>Business Transfers:</strong> In connection
-                            with a merger, acquisition, or sale of assets, your
-                            information may be transferred as a business asset.
-                        </li>
+                    <h3 className="font-medium text-gray-900 mb-2 text-lg">
+                        Service Providers
+                    </h3>
+                    <ul className="list-disc pl-6 mb-6 text-gray-600 space-y-1">
+                        <li>Payment gateways for secure transaction processing</li>
+                        <li>Delivery and logistics partners to fulfill orders</li>
+                        <li>Technology providers supporting platform operations</li>
                     </ul>
+                    <h3 className="font-medium text-gray-900 mb-2 text-lg">
+                        Marketplace Sellers
+                    </h3>
+                    <p className="text-gray-600 mb-6 leading-relaxed">
+                        Where applicable, limited customer information is shared with the seller responsible for fulfilling your order.
+                    </p>
+                    <h3 className="font-medium text-gray-900 mb-2 text-lg">
+                        Legal and Regulatory Authorities
+                    </h3>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        Where required by law or to protect our legal rights.
+                    </p>
                     <p className="text-gray-600 leading-relaxed">
-                        We do not sell your personal information to third
-                        parties for their marketing purposes without your
-                        explicit consent.
+                        All third parties are required to handle your data securely and only for the intended purpose.
                     </p>
                 </>
             </TableContentShowItem>
 
-            <TableContentShowItem id="cookies" title="5. Cookies & Tracking">
+            <TableContentShowItem id="data-security" title="5. Data Storage and Security">
                 <>
                     <p className="text-gray-600 mb-4 leading-relaxed">
-                        We use cookies and similar tracking technologies to
-                        collect information about your browsing activities and
-                        to remember your preferences. These technologies help us
-                        understand how users interact with our services,
-                        personalize content, and improve your experience.
-                    </p>
-                    <p className="text-gray-600 mb-4 leading-relaxed">
-                        Types of cookies we use:
-                    </p>
-                    <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-2">
-                        <li>
-                            <strong>Essential Cookies:</strong> Required for the
-                            operation of our website and services.
-                        </li>
-                        <li>
-                            <strong>Analytical/Performance Cookies:</strong>{" "}
-                            Allow us to recognize and count visitors and analyze
-                            how users navigate our website.
-                        </li>
-                        <li>
-                            <strong>Functionality Cookies:</strong> Enable us to
-                            remember your preferences and settings.
-                        </li>
-                        <li>
-                            <strong>Targeting Cookies:</strong> Record your
-                            visit to our website, the pages you visit, and the
-                            links you follow to deliver more relevant
-                            advertisements.
-                        </li>
-                    </ul>
-                    <p className="text-gray-600 leading-relaxed">
-                        You can control cookies through your browser settings.
-                        However, disabling certain cookies may limit your
-                        ability to use some features of our services.
-                    </p>
-                </>
-            </TableContentShowItem>
-
-            <TableContentShowItem id="data-security" title="6. Data Security">
-                <>
-                    <p className="text-gray-600 mb-4 leading-relaxed">
-                        We implement appropriate technical and organizational
-                        measures to protect your personal information against
-                        unauthorized access, alteration, disclosure, or
-                        destruction. These measures include:
+                        We implement appropriate technical and organizational measures to protect your personal data, including:
                     </p>
                     <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-1">
-                        <li>Encryption of sensitive data</li>
-                        <li>Secure networks and servers</li>
-                        <li>Regular security assessments</li>
-                        <li>Access controls and authentication procedures</li>
+                        <li>Secure servers and encrypted connections</li>
+                        <li>Restricted access to sensitive information</li>
+                        <li>Regular monitoring for vulnerabilities</li>
                     </ul>
                     <p className="text-gray-600 leading-relaxed">
-                        While we strive to protect your personal information, no
-                        method of transmission over the Internet or electronic
-                        storage is 100% secure. We cannot guarantee absolute
-                        security of your data.
+                        While we take reasonable steps to protect your data, no system is completely secure, and users acknowledge the inherent risks of online data transmission.
                     </p>
                 </>
             </TableContentShowItem>
+
+            <TableContentShowItem id="data-retention" title="6. Data Retention">
+                <>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        We retain personal data only as long as necessary for:
+                    </p>
+                    <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-1">
+                        <li>Order fulfillment and customer service</li>
+                        <li>Legal, tax, and accounting requirements</li>
+                        <li>Business and operational purposes</li>
+                    </ul>
+                    <p className="text-gray-600 leading-relaxed">
+                        When data is no longer required, it is securely deleted or anonymized.
+                    </p>
+                </>
+            </TableContentShowItem>
+
             <TableContentShowItem id="your-rights" title="7. Your Rights">
                 <>
                     <p className="text-gray-600 mb-4 leading-relaxed">
-                        Depending on your location, you may have certain rights
-                        regarding your personal information, including:
+                        Under applicable UAE data protection laws, you have the right to:
                     </p>
                     <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-1">
-                        <li>
-                            The right to access and receive a copy of your
-                            personal information
-                        </li>
-                        <li>
-                            The right to rectify or update inaccurate or
-                            incomplete information
-                        </li>
-                        <li>
-                            The right to request deletion of your personal
-                            information
-                        </li>
-                        <li>
-                            The right to restrict or object to processing of
-                            your personal information
-                        </li>
-                        <li>The right to data portability</li>
-                        <li>The right to withdraw consent at any time</li>
+                        <li>Access your personal data</li>
+                        <li>Request correction of inaccurate information</li>
+                        <li>Request deletion of your data where applicable</li>
+                        <li>Withdraw consent for marketing communications</li>
                     </ul>
                     <p className="text-gray-600 leading-relaxed">
-                        To exercise these rights, please contact us using the
-                        information provided in the "Contact Us" section below.
+                        Requests can be submitted using the contact details below.
                     </p>
                 </>
             </TableContentShowItem>
 
-            <TableContentShowItem id="children" title="8. Children's Privacy">
+            <TableContentShowItem id="cookies" title="8. Cookies and Tracking Technologies">
+                <>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        SpaceMatch.ae uses cookies and similar technologies to:
+                    </p>
+                    <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-1">
+                        <li>Improve website performance</li>
+                        <li>Analyze user behavior</li>
+                        <li>Personalize content and recommendations</li>
+                    </ul>
+                    <p className="text-gray-600 leading-relaxed">
+                        You can control cookie preferences through your browser settings.
+                    </p>
+                </>
+            </TableContentShowItem>
+
+            <TableContentShowItem id="international-transfers" title="9. International Data Transfers">
+                <>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        Your data may be processed or stored outside the UAE where necessary for service delivery.
+                    </p>
+                    <p className="text-gray-600 leading-relaxed">
+                        In such cases, we ensure appropriate safeguards are in place to protect your information.
+                    </p>
+                </>
+            </TableContentShowItem>
+
+            <TableContentShowItem id="marketing" title="10. Marketing Communications">
+                <>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        We may send you promotional messages, offers, or updates.
+                    </p>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        You can opt out at any time by:
+                    </p>
+                    <ul className="list-disc pl-6 mb-4 text-gray-600 space-y-1">
+                        <li>Clicking the unsubscribe link in emails</li>
+                        <li>Contacting us directly</li>
+                    </ul>
+                </>
+            </TableContentShowItem>
+
+            <TableContentShowItem id="third-party-links" title="11. Third-Party Links">
+                <>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                        Our platform may contain links to third-party websites.
+                    </p>
+                    <p className="text-gray-600 leading-relaxed">
+                        SpaceMatch.ae is not responsible for the privacy practices or content of those external sites.
+                    </p>
+                </>
+            </TableContentShowItem>
+
+            <TableContentShowItem id="changes" title="12. Updates to This Policy">
                 <p className="text-gray-600 leading-relaxed">
-                    Our services are not intended for children under 16 years of
-                    age. We do not knowingly collect personal information from
-                    children under 16. If you are a parent or guardian and
-                    believe your child has provided us with personal
-                    information, please contact us, and we will delete such
-                    information from our records.
+                    We may update this Privacy Policy from time to time. Changes will be published on this page, and continued use of the platform constitutes acceptance of the updated policy.
                 </p>
             </TableContentShowItem>
 
-            <TableContentShowItem
-                id="changes"
-                title="9. Changes to This Policy"
-            >
-                <p className="text-gray-600 leading-relaxed">
-                    We may update this Privacy Policy from time to time to
-                    reflect changes in our practices or for other operational,
-                    legal, or regulatory reasons. We will notify you of any
-                    material changes by posting the updated Privacy Policy on
-                    this page and updating the "Last Updated" date. We encourage
-                    you to review this Privacy Policy periodically to stay
-                    informed about how we are protecting your information.
-                </p>
-            </TableContentShowItem>
-
-            <TableContentShowItem id="contact" title="10. Contact Us">
+            <TableContentShowItem id="contact" title="13. Contact Us">
                 <p className="text-gray-600 mb-4 leading-relaxed">
-                    If you have any questions, concerns, or requests regarding
-                    this Privacy Policy or our privacy practices, please contact
-                    us at:
+                    If you have any questions or requests regarding your data:
                 </p>
                 <div className="bg-gray-50 p-6 rounded-lg">
                     <p className="text-gray-900 font-medium mb-2">
                         SpaceMatch Luxury Furniture
                     </p>
                     <p className="text-gray-600 mb-1">
-                        Email: privacy@spacematch.ae
+                        Email: legal@spacematch.ae
                     </p>
                     <p className="text-gray-600 mb-1">
                         Phone: +971 50 671 6344

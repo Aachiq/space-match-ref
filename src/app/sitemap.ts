@@ -8,7 +8,8 @@ const staticRoutes = [
   // ssg pages
   "faq",
   "privacy-policy",
-  "terms-of-services",
+  "terms-of-service",
+  "returns-refunds",
   "shipping-delivery",
 
   // ssr pages

@@ -18,18 +18,21 @@ export default function TermsRelatedPolicies() {
                         title='Privacy Policy'
                         description='How we collect, use, and protect your personal information.'
                         textAction='Read Privacy Policy'
+                        href='/privacy-policy'
                     />
                     <RelatedPolicyItem
                         icon={<FileText className="w-8 h-8 text-black mb-4" />}
-                        title='Returns & Exchanges'
+                        title='Returns & Refunds'
                         description='Information about our return process and refund policies.'
                         textAction='Read Returns Policy'
+                        href='/returns-refunds'
                     />
                     <RelatedPolicyItem
                         icon={<FileText className="w-8 h-8 text-black mb-4" />}
                         title='FAQ'
                         description='Frequently asked questions about our platform and services.'
                         textAction='Read FAQ'
+                        href='/faq'
                     />
                 </div>
             </div>
