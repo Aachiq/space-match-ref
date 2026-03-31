@@ -63,9 +63,8 @@ export default function ServicesSection() {
         </FramerMotion>
       </div>
 
-      {/* 2×2 grid — container-custom for padding, 2 cols on sm+ */}
-      <div className="container-custom">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+      {/* 2×2 grid — full viewport width, no gaps */}
+      <div className="grid grid-cols-1 sm:grid-cols-2">
           {services.map((service, index) => (
             <FramerMotion
               key={service.title}
@@ -118,7 +117,6 @@ export default function ServicesSection() {
               </div>
             </FramerMotion>
           ))}
-        </div>
       </div>
     </section>
   );
