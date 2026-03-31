@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const slides = [
@@ -32,16 +32,25 @@ const slides = [
 export default function HeroSection() {
   const [current, setCurrent] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const goTo = useCallback(
     (index: number) => {
       if (transitioning) return;
       setTransitioning(true);
       setCurrent(index);
-      setTimeout(() => setTransitioning(false), 700);
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
+      transitionTimer.current = setTimeout(() => setTransitioning(false), 700);
     },
     [transitioning],
   );
+
+  // Clean up transition timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    };
+  }, []);
 
   const prev = useCallback(() => {
     goTo((current - 1 + slides.length) % slides.length);
