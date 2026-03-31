@@ -6,7 +6,7 @@ const services = [
   {
     title: "Furniture Curation",
     description:
-      "We source and select only the finest pieces from world-renowned designers and craftsmen, ensuring every item meets our exacting standards.",
+      "We source and select only the finest pieces from world-renowned designers and craftsmen, ensuring every item meets our exacting standards of quality and style.",
     image:
       "https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=800&h=600",
     alt: "Curated luxury furniture",
@@ -16,17 +16,17 @@ const services = [
   {
     title: "AI Design Assistant",
     description:
-      "Our proprietary AI platform analyses your space and lifestyle to deliver personalised design recommendations for your home.",
+      "Our proprietary AI platform analyses your space and lifestyle to deliver personalised design recommendations, shortlisting the perfect combination of products for your home.",
     image:
       "https://images.pexels.com/photos/276724/pexels-photo-276724.jpeg?auto=compress&cs=tinysrgb&w=800&h=600",
     alt: "AI-powered interior design",
-    href: "/smart-ai-design",
+    href: "/designer-room-styles",
     cta: "Try AI Design",
   },
   {
     title: "Custom & Bespoke",
     description:
-      "For clients with a distinct vision, our bespoke service creates one-of-a-kind furniture and décor built to your exact specifications.",
+      "For clients with a distinct vision, our bespoke service creates one-of-a-kind furniture and décor, built to your exact specifications by master craftsmen.",
     image:
       "https://images.pexels.com/photos/4050437/pexels-photo-4050437.jpeg?auto=compress&cs=tinysrgb&w=800&h=600",
     alt: "Custom bespoke furniture craftsmanship",
@@ -36,7 +36,7 @@ const services = [
   {
     title: "Project Execution",
     description:
-      "Our expert project team coordinates every stage of your interior transformation, delivering on time, on budget, and beyond expectation.",
+      "From concept to completion, our expert project team coordinates every stage of your interior transformation, delivering on time, on budget, and beyond expectation.",
     image:
       "https://images.pexels.com/photos/1648776/pexels-photo-1648776.jpeg?auto=compress&cs=tinysrgb&w=800&h=600",
     alt: "Interior project execution",
@@ -109,7 +109,7 @@ export default function ServicesSection() {
                   <div className="mt-auto">
                     <Link
                       href={service.href}
-                      className="inline-block text-xs uppercase tracking-[0.2em] font-sans text-[#d6ac60] border-b border-[#d6ac60] pb-0.5 hover:opacity-70 transition-opacity duration-200"
+                      className="inline-block text-xs uppercase tracking-[0.2em] font-sans text-[#d6ac60] border-b border-transparent hover:border-[#d6ac60] pb-0.5 transition-colors duration-200"
                     >
                       {service.cta}
                     </Link>
