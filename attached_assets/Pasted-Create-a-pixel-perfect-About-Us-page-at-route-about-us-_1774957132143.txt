@@ -1,0 +1,159 @@
+Create a pixel-perfect “About Us” page at route `/about-us` in my Next.js (App Router) project using Tailwind CSS.
+
+IMPORTANT:
+- Match EXACTLY the layout, spacing, typography, and structure from the provided design image.
+- Use the provided image (available in project or uploaded) as the visual reference.
+- The design is luxury, minimal, elegant (beige, gold accents, serif headings).
+- Fully responsive (desktop first, then tablet/mobile).
+- No horizontal overflow at any breakpoint.
+
+----------------------------------
+PAGE STRUCTURE (TOP → BOTTOM)
+----------------------------------
+
+1. HERO SECTION
+- Full-width background image
+- Overlay gradient (dark subtle)
+- Center-left aligned text:
+  Title:
+  “About Spacematch — A New Standard in Luxury Furniture & Interior Solutions”
+- Elegant serif font (e.g. Playfair Display)
+- Subtle CTA button
+
+----------------------------------
+
+2. INTRO SPLIT SECTION
+- Two columns:
+  LEFT:
+    Large heading:
+    “Where Elegance Meets Precision.”
+  RIGHT:
+    Paragraph:
+    “Spacematch was founded on a singular belief — that exceptional spaces require exceptional partnerships. We curate, we advise, we deliver.
+     From the first consultation to final installation, every detail reflects our commitment to uncompromising quality.”
+  Small decorative image under text
+
+----------------------------------
+
+3. DUBAI SECTION
+- Two columns:
+  LEFT:
+    Title:
+    “Rooted in Dubai, Serving a Design-Driven Market”
+    Bullet points:
+      - Design Excellence
+      - Innovation at Scale
+      - Client-Centric Service
+  RIGHT:
+    Image of Dubai skyline
+
+----------------------------------
+
+4. SERVICES SECTION
+- Title centered:
+  “A Full Spectrum of Luxury Solutions”
+
+- Grid (2x2 cards):
+  Card 1: Furniture Curation
+  Card 2: AI Design Assistant
+  Card 3: Custom & Bespoke
+  Card 4: Project Execution
+
+- Each card:
+  - Image
+  - Title
+  - Short description
+  - Hover effect (slight zoom + shadow)
+
+----------------------------------
+
+5. STATEMENT SECTION
+- Full-width neutral background
+- Centered large serif text:
+  “A Future Where Every Space Tells a Story Worth Living.”
+- Supporting paragraph below
+
+----------------------------------
+
+6. CTA SPLIT SECTION
+- Two columns:
+  LEFT:
+    “Your Vision, Realized.”
+    Bullet points + button
+  RIGHT (dark background):
+    “Elevate Every Project.”
+    Bullet points + button
+
+----------------------------------
+
+7. VALUES SECTION
+- Centered:
+  “Precision. Elegance. Trust.”
+- Small supporting paragraph
+
+----------------------------------
+
+8. FINAL CTA SECTION
+- Dark luxury background
+- Centered:
+  “Begin Your Luxury Interior Journey.”
+- Button
+
+----------------------------------
+
+TECHNICAL REQUIREMENTS
+----------------------------------
+
+- Use Next.js App Router:
+  /app/about-us/page.tsx
+
+- Use Tailwind for all styling (no CSS files)
+- Use next/image for all images
+- Maintain consistent max-width container (e.g. max-w-7xl mx-auto)
+- Proper spacing (py-20, gap-12, etc.)
+- Use reusable components:
+  - Section
+  - Container
+  - Heading
+  - Card
+
+- Fonts:
+  - Serif for headings (Playfair Display or similar)
+  - Sans-serif for body (Inter)
+
+- Colors:
+  - Background: off-white / beige (#F8F5F2)
+  - Accent: gold (#C8A97E)
+  - Dark sections: deep brown/black
+
+----------------------------------
+
+IMAGE HANDLING
+----------------------------------
+
+- Extract and reuse images from the provided design
+- Store in /public/images/about/
+- Use descriptive filenames:
+  hero.jpg
+  dubai.jpg
+  furniture.jpg
+  etc.
+
+----------------------------------
+
+EXTRA DETAILS
+----------------------------------
+
+- Add subtle animations (fade-in on scroll)
+- Ensure perfect alignment and spacing consistency
+- Avoid default Tailwind look — make it premium
+- No placeholder content — use EXACT text provided above
+
+----------------------------------
+
+OUTPUT
+----------------------------------
+
+- Full page.tsx implementation
+- Any reusable components inside /components/about/
+- Clean, readable, production-quality code
