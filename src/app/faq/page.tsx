@@ -51,7 +51,7 @@ export default function page() {
                 icon={<Mail className="w-6 h-6 text-white" />}
                 title="Email Us"
                 description="Send us an email and we'll get back to you within 24 hours."
-                contactInfo="contact@marahb.ae"
+                contactInfo="contact@spacematch.ae"
               />
 
               <ContactCard
