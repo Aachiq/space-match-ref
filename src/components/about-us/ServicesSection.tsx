@@ -39,6 +39,7 @@ const services = [
 export default function ServicesSection() {
   return (
     <section className="py-24 bg-white">
+      {/* Heading stays inside max-width container */}
       <div className="container-custom">
         <FramerMotion
           initial={{ opacity: 0, y: 20 }}
@@ -51,38 +52,51 @@ export default function ServicesSection() {
             A Full Spectrum of Luxury Solutions
           </h2>
         </FramerMotion>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {services.map((service, index) => (
-            <FramerMotion
-              key={service.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="group relative overflow-hidden bg-white shadow-sm hover:shadow-xl transition-shadow duration-500"
-            >
-              <div className="relative w-full h-64 overflow-hidden">
+      {/* Full-width grid — no container wrapper */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {services.map((service, index) => (
+          <FramerMotion
+            key={service.title}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: index * 0.1 }}
+          >
+            {/* Card: pop-out on hover */}
+            <div className="group flex flex-col bg-white shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 h-full cursor-default">
+              {/* Image */}
+              <div className="relative w-full h-60 overflow-hidden flex-shrink-0">
                 <Image
                   src={service.image}
                   alt={service.alt}
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 />
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-500" />
               </div>
-              <div className="p-7">
-                <h3 className="font-playfair text-xl text-gray-900 mb-3">
+
+              {/* Text */}
+              <div className="p-7 flex flex-col flex-1">
+                <h3 className="font-playfair text-xl text-gray-900 mb-2">
                   {service.title}
                 </h3>
+
+                {/* Animated gold line: expands left → right in 0.5s on hover */}
+                <div
+                  className="h-px w-0 group-hover:w-full mb-4 transition-[width] duration-500 ease-out"
+                  style={{ backgroundColor: "#d6ac60" }}
+                />
+
                 <p className="text-gray-500 text-sm leading-relaxed">
                   {service.description}
                 </p>
               </div>
-            </FramerMotion>
-          ))}
-        </div>
+            </div>
+          </FramerMotion>
+        ))}
       </div>
     </section>
   );
