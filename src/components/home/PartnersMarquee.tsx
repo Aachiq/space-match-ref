@@ -22,7 +22,7 @@ export default function PartnersMarquee() {
         <div
           className="flex items-center"
           style={{
-            animation: "marquee-scroll 18s linear infinite",
+            animation: "partners-logo-scroll 18s linear infinite",
             width: "max-content",
           }}
         >

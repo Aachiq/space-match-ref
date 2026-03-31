@@ -59,8 +59,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      {/* Preload hero video poster — it is the LCP element on the homepage */}
-      <link rel="preload" as="image" href="/videos/poster_1.webp" fetchPriority="high" />
+      <head>
+        {/* Preload hero video poster — it is the LCP element on the homepage */}
+        <link rel="preload" as="image" href="/videos/poster_1.webp" fetchPriority="high" />
+      </head>
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-L3LJ2CGQ3J"
         strategy="afterInteractive"
