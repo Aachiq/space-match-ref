@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Palette, Cpu, HeartHandshake } from "lucide-react";
 import FramerMotion from "@/components/common/FramerMotion";
 
 const pillars = [
@@ -6,16 +7,19 @@ const pillars = [
     title: "Design Excellence",
     description:
       "We partner with the region's finest designers to deliver interiors that define contemporary luxury.",
+    Icon: Palette,
   },
   {
     title: "Innovation at Scale",
     description:
       "Technology-driven processes and AI tools let us execute large-scale projects with precision.",
+    Icon: Cpu,
   },
   {
     title: "Client-Centric Service",
     description:
       "Our personalised approach puts your vision at the centre of every decision we make.",
+    Icon: HeartHandshake,
   },
 ];
 
@@ -36,32 +40,18 @@ export default function DubaiSection() {
             </h2>
 
             <ul className="space-y-6">
-              {pillars.map((pillar) => (
-                <li key={pillar.title} className="flex items-start gap-4">
+              {pillars.map(({ title, description, Icon }) => (
+                <li key={title} className="flex items-start gap-4">
                   <span
-                    className="mt-1 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center"
+                    className="mt-1 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center"
                     style={{ backgroundColor: "#d6ac60" }}
                   >
-                    <svg
-                      className="w-3 h-3 text-white"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                    >
-                      <path
-                        d="M2 6l3 3 5-5"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                    <Icon className="w-4 h-4 text-white" strokeWidth={1.8} />
                   </span>
                   <div>
-                    <p className="font-medium text-gray-900 mb-1">
-                      {pillar.title}
-                    </p>
+                    <p className="font-medium text-gray-900 mb-1">{title}</p>
                     <p className="text-gray-500 text-sm leading-relaxed">
-                      {pillar.description}
+                      {description}
                     </p>
                   </div>
                 </li>
