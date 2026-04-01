@@ -3,7 +3,12 @@
 import { Product } from "@/types";
 import { Category } from "@/utils/categoriesApi";
 import { AnimatePresence } from "framer-motion";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ProductCard from "../product/ProductCard";
 import { motion } from "framer-motion";
@@ -21,12 +26,22 @@ import {
 } from "@/data/home";
 import { ProductSkeleton } from "./ProductSkeleton";
 import { trackEvent } from "@/lib/analytics";
-import { ChevronDown, ArrowUpDown, Search, SlidersHorizontal, X, ChevronLeft, ChevronRight, Check } from "lucide-react";
+import {
+  ChevronDown,
+  ArrowUpDown,
+  Search,
+  SlidersHorizontal,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+} from "lucide-react";
+import { PaginationMeta } from "@/services/product.service";
 
 interface ICategoryContentProps {
   productsByCategory?: Product[];
+  meta?: PaginationMeta;
 }
-
 // Static room type intro descriptions — extend or replace with DB values in the future
 const roomTypeIntros: Record<string, string> = {
   "living-room":
@@ -49,6 +64,7 @@ const roomTypeIntros: Record<string, string> = {
 
 export default function CategoryContent({
   productsByCategory,
+  meta,
 }: ICategoryContentProps) {
   const { roomType: category, subcategory, subsubcategory } = useParams();
 
@@ -75,7 +91,7 @@ export default function CategoryContent({
   const [selectedColors, setSelectedColors] = useState<string[]>(
     searchParams.get("colors") ? searchParams.get("colors")!.split(",").filter(Boolean) : [],
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!(productsByCategory && productsByCategory.length > 0));
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const [availableColors, setAvailableColors] = useState<string[]>([]);
 
@@ -85,9 +101,9 @@ export default function CategoryContent({
   const [itemsPerPage] = useState(24);
 
   // Server-side pagination metadata
-  const [totalProducts, setTotalProducts] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
+  const [totalProducts, setTotalProducts] = useState(meta?.total ?? 0);
+  const [totalPages, setTotalPages] = useState(meta?.totalPages ?? 0);
+  const [hasMore, setHasMore] = useState(meta?.hasMore ?? false);
 
   // New filter states
   const [selectedRoomType, setSelectedRoomType] = useState("all");
@@ -226,96 +242,17 @@ export default function CategoryContent({
     };
   };
 
-  // this api-call 1
-  const fetchProductsFromNewAPI = async (
-    roomType: string,
-    subcategory?: string,
-    subsubcategory?: string,
-    page: number = 1,
-  ) => {
-    try {
-      setLoading(true);
-      let baseUrl: string;
+  // Keep state in sync with SSR props (on URL navigation)
+  useEffect(() => {
+    const nextProducts = productsByCategory || [];
+    setAllProducts(nextProducts);
+    setFilteredProducts(nextProducts);
+    setLoading(false);
 
-      if (roomType === "all") {
-        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/all`;
-      } else if (subsubcategory) {
-        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/${roomType}/${subcategory}/${subsubcategory}`;
-      } else if (subcategory) {
-        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/${roomType}/${subcategory}`;
-      } else {
-        baseUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/${roomType}`;
-      }
-
-      // Build query parameters with filters
-      const params = new URLSearchParams();
-      params.append("page", page.toString());
-      params.append("limit", itemsPerPage.toString());
-
-      if (debouncedPriceMin > PRICE_SLIDER_MIN) {
-        params.append("priceMin", debouncedPriceMin.toString());
-      }
-      if (debouncedPriceMax < PRICE_SLIDER_MAX) {
-        params.append("priceMax", debouncedPriceMax.toString());
-      }
-
-      if (selectedColors.length > 0) {
-        params.append("colors", selectedColors.join(","));
-      }
-
-      if (searchQuery.trim()) {
-        params.append("search", searchQuery.trim());
-      }
-
-      if (sortBy && sortBy !== "featured") {
-        params.append("sortBy", sortBy);
-      }
-
-      // Add category filter
-      if (selectedCategory && selectedCategory !== "all") {
-        params.append("category", selectedCategory);
-      }
-
-      const url = `${baseUrl}?${params.toString()}`;
-
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(
-          `Response status: ${response.status} - ${response.statusText}`,
-        );
-      }
-
-      const json = await response.json();
-
-      if (json.result === "success" && json.data) {
-        const transformedProducts = json.data.map(transformProduct);
-        setAllProducts(transformedProducts);
-        setFilteredProducts(transformedProducts);
-
-        // Update server-side pagination metadata
-        if (json.meta) {
-          setTotalProducts(json.meta.total || 0);
-          setTotalPages(json.meta.totalPages || 0);
-          setHasMore(json.meta.hasMore || false);
-        }
-      } else {
-        setAllProducts([]);
-        setFilteredProducts([]);
-        setTotalProducts(0);
-        setTotalPages(0);
-        setHasMore(false);
-      }
-    } catch (error: any) {
-      console.error("Error fetching products:", error);
-      setAllProducts([]);
-      setFilteredProducts([]);
-      setTotalProducts(0);
-      setTotalPages(0);
-      setHasMore(false);
-    } finally {
-      setLoading(false);
-    }
-  };
+    setTotalProducts(meta?.total ?? nextProducts.length);
+    setTotalPages(meta?.totalPages ?? 0);
+    setHasMore(meta?.hasMore ?? false);
+  }, [productsByCategory, meta]);
 
 
   // Initialize room type, category, subcategory, and subsubcategory from URL
@@ -386,7 +323,6 @@ export default function CategoryContent({
     // Update URL
     skipNextFilterSync.current = true;
     navigate.push(`/category/${newRoomType}`);
-    // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
   };
 
   // Sync all filter state → URL via replace (no new history entry)
@@ -405,6 +341,7 @@ export default function CategoryContent({
     if (selectedCategory !== "all") params.set("category", selectedCategory);
     if (currentPage > 1) params.set("page", currentPage.toString());
     const qs = params.toString();
+    setLoading(true);
     navigate.replace(`${pathname}${qs ? `?${qs}` : ""}`);
   }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, selectedCategory, currentPage, searchQuery, pathname]);
 
@@ -416,37 +353,6 @@ export default function CategoryContent({
     }
     setSearchQuery(searchParams.get("search") || "");
   }, [searchParams]);
-
-  // Fetch products when component mounts, page changes, or filters change
-  useEffect(() => {
-    const roomTypeToFetch = Array.isArray(category)
-      ? category[0]
-      : category || "all";
-    const subcategoryToFetch = Array.isArray(subcategory)
-      ? subcategory[0]
-      : subcategory;
-    const subSubCategoryToFetch = Array.isArray(subsubcategory)
-      ? subsubcategory[0]
-      : subsubcategory;
-
-    fetchProductsFromNewAPI(
-      roomTypeToFetch,
-      subcategoryToFetch,
-      subSubCategoryToFetch,
-      currentPage,
-    );
-  }, [
-    category,
-    subcategory,
-    subsubcategory,
-    currentPage,
-    debouncedPriceMin,
-    debouncedPriceMax,
-    selectedColors,
-    searchQuery,
-    sortBy,
-    selectedCategory,
-  ]);
 
   // Extract available colors from products
   useEffect(() => {
