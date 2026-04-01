@@ -244,7 +244,9 @@ export default function CategoryContent({
 
   // Keep state in sync with SSR props (on URL navigation)
   useEffect(() => {
-    const nextProducts = productsByCategory || [];
+    const rawProducts = productsByCategory || [];
+    const nextProducts = rawProducts.map((p: any) => transformProduct(p));
+  
     setAllProducts(nextProducts);
     setFilteredProducts(nextProducts);
     setLoading(false);
