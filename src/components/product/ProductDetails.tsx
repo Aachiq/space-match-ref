@@ -2,7 +2,7 @@
 
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
-import { ChevronRight, Heart, RotateCcw, Shield, Truck } from "lucide-react";
+import { ChevronRight, Heart, RotateCcw, Shield, Truck, Headset } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -503,65 +503,45 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
               <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
                 <Truck size={18} className="text-[#d6ac60]" />
                 <div>
-                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight">
-                    Free Shipping
+                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">
+                    Free Delivery & Installation
                   </h4>
-                  <p className="text-[10px] text-gray-400 mt-1 leading-tight flex items-center justify-center gap-0.5">
-                    Over
-                    <img
-                      src="/ed.png"
-                      className="w-[0.9em] h-[0.9em] align-middle"
-                      alt=""
-                    />
-                    500
+                  <p className="text-[10px] text-gray-400 leading-tight flex items-center justify-center gap-0.5">
+                    Complimentary delivery and installation on orders over AED 500
                   </p>
                 </div>
               </div>
               <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
                 <RotateCcw size={18} className="text-[#d6ac60]" />
                 <div>
-                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight">
-                    30-Day Returns
+                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">
+                    7-Day Returns
                   </h4>
-                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">
-                    Hassle-free
+                  <p className="text-[10px] text-gray-400 leading-tight">
+                    For eligible items (damaged, defective, or incorrect)
                   </p>
                 </div>
               </div>
               <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
                 <Shield size={18} className="text-[#d6ac60]" />
                 <div>
-                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight">
-                    {product.warranty || "2-Year"} Warranty
+                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">
+                    {/* {product.warranty || "2-Year"} Warranty */}
+                    Secure Payment
                   </h4>
-                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">
-                    Manufacturer
+                  <p className="text-[10px] text-gray-400 leading-tight">
+                    Encrypted checkout keeping your payment safe
                   </p>
                 </div>
               </div>
               <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-[#d6ac60]"
-                >
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <path d="M12 16v-4"></path>
-                  <path d="M12 8h.01"></path>
-                </svg>
+                <Headset size={18} className="text-[#d6ac60]" />
                 <div>
-                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight">
-                    Secure Payment
+                  <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">
+                    Dedicated Support
                   </h4>
-                  <p className="text-[10px] text-gray-400 mt-1 leading-tight">
-                    Encrypted
+                  <p className="text-[10px] text-gray-400 leading-tight">
+                    Personalized help whenever you need it
                   </p>
                 </div>
               </div>
