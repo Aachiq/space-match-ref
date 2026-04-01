@@ -8,19 +8,14 @@ import CategoryContent from "@/components/category/CategoryContent";
 import { generatePageMetadata } from "@/utils/seo";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
+import { toPascalCase } from "../page";
 
 interface ISubCategoryParams {
   params: Promise<{
     roomType: RoomType;
     subcategory: string;
   }>;
-}
-
-function toPascalCase(slug: string) {
-  return slug
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateMetadata({ params }: ISubCategoryParams) {
@@ -46,13 +41,15 @@ export async function generateStaticParams() {
   );
 }
 
-export default async function page({ params }: ISubCategoryParams) {
+export default async function page({ params, searchParams }: ISubCategoryParams) {
   const { roomType, subcategory } = await params;
+  const queryParams = searchParams ? await searchParams : undefined;
 
   // fetch initial data by subCategory as ssr
   const productsBySubCategory = await getProductsBySubCategoryService(
     roomType,
     subcategory,
+    queryParams
   );
 
   return (
@@ -61,7 +58,7 @@ export default async function page({ params }: ISubCategoryParams) {
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
       <Suspense fallback={<div>Loading...</div>}>
-        <CategoryContent productsByCategory={productsBySubCategory.data} />
+        <CategoryContent productsByCategory={productsBySubCategory.data} meta={productsBySubCategory.meta} />
       </Suspense>
     </>
   );
