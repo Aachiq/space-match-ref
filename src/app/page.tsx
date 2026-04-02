@@ -41,7 +41,7 @@ export default function RootPage() {
           poster="/videos/poster_1.webp"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-black/30" />
+        {/* <div className="absolute inset-0 bg-black/30" /> */}
         <div className="absolute inset-0 flex items-end justify-center pb-[18vh]">
           <HeroShopNowLink />
         </div>
