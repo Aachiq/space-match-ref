@@ -25,6 +25,8 @@ export interface Designer {
   total_looks?: number;
   specialties?: string[];
   profile_image_url?: string;
+  banner_image_url?: string;
+  philosophy?: string;
   address?: string;
   location?: string;
 }
@@ -254,7 +256,8 @@ export default function DesignersWrapper() {
 
   return (
     <>
-      <ComingSoonOverlay
+      {/* ComingSoonOverlay commented out — uncomment to re-enable "Coming Soon" mode */}
+      {/* <ComingSoonOverlay
         title="Designers"
         subtitle="Coming Soon"
         description="Connect with our talented designers and explore their unique collections. Book consultations and create custom furniture pieces."
@@ -264,7 +267,8 @@ export default function DesignersWrapper() {
         notificationMessage="Be the first to connect with our designers"
         emailService={handleEmailSubmit}
         showForm={false}
-      />
+      /> */}
+      {backgroundContent}
       {bookingModalOpen && (
         <BookingModal
           isOpen={bookingModalOpen}
