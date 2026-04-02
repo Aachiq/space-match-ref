@@ -131,7 +131,7 @@ export default function Footer() {
 
           {/* Shop */}
           <div className="space-y-6">
-            <h4 className="font-semibold text-lg text-black uppercase">Shop</h4>
+            <h4 className="font-semibold text-lg text-gray-600 uppercase">Shop</h4>
             <ul className="space-y-3">
               {[
                 { href: "/category/living-room", label: "Living Room" },
