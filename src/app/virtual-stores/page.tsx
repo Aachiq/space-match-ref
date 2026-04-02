@@ -7,7 +7,7 @@ import { generatePageMetadata } from "@/utils/seo";
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Virtual Store List: SpaceMatch Online Store Dubai & UAE",
+    "Virtual Furniture Showroom UAE | Explore Luxury 3D Interiors | SpaceMatch",
     "Explore virtual stores at Spacematch, featuring immersive 3D environments where you can browse and visualize our luxury furniture collections.",
     "/virtual-stores",
   );
@@ -32,13 +32,11 @@ export default async function page() {
               className="text-center mb-12"
             >
               <h1 className="font-serif text-4xl md:text-5xl mb-4 text-gray-900">
-                Virtual Showrooms
+                Virtual Furniture Showroom Dubai
               </h1>
-              <p className="text-gray-600 max-w-2xl mx-auto">
-                Experience our furniture collections in immersive virtual
-                environments. Browse different styles and visualize how our pieces
-                work together in realistic settings.
-              </p>
+              <h2 className="text-gray-600 max-w-2xl mx-auto">
+                Our 3D virtual showrooms take you from inspiration to purchase confidence , see exactly how each luxury piece performs inside a complete, composed Dubai interior.
+              </h2>
             </FramerMotion>
 
             {/* Show Virtual Stores List*/}

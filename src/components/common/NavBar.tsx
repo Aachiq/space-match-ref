@@ -614,9 +614,8 @@ export default function NavBar() {
 
   // Loading spinner component
   const UserLoadingSpinner = () => (
-    <div className="icon-button-minimal flex items-center space-x-1">
+    <div className="icon-button-minimal h-10 w-10 flex items-center justify-center">
       <Loader2 size={18} className="animate-spin text-gray-400" />
-      <span className="hidden md:block text-sm text-gray-400">Loading...</span>
     </div>
   );
 
@@ -1035,7 +1034,7 @@ export default function NavBar() {
                   )}
                 </Link>
 
-                <div className="relative">
+                <div className="relative h-10 min-w-[40px] flex items-center justify-center">
                   {isAuthLoading ? (
                     <UserLoadingSpinner />
                   ) : isAuthenticated ? (
