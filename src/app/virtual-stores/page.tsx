@@ -8,7 +8,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
   return generatePageMetadata(
     "Virtual Furniture Showroom UAE | Explore Luxury 3D Interiors | SpaceMatch",
-    "Explore virtual stores at Spacematch, featuring immersive 3D environments where you can browse and visualize our luxury furniture collections.",
+    "Explore SpaceMatch immersive digital platform for luxury furniture in the UAE. Discover a curated selection of premium pieces presented inside 360° virtual showrooms, where refined aesthetics, smart technology, and a realistic shopping journey come together.",
     "/virtual-stores",
   );
 }

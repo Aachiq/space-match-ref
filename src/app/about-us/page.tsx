@@ -12,8 +12,8 @@ import FinalCtaSection from "@/components/about-us/FinalCtaSection";
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "About Spacematch | Luxury Furniture & Interior Solutions Dubai",
-    "Discover the Spacematch story — a luxury furniture and interior design platform rooted in Dubai. From curated collections and AI design tools to bespoke projects and expert execution, we deliver exceptional spaces across the UAE.",
+    "About Spacematch | Luxury Furniture Dubai & UAE",
+    "Discover the Spacematch story  a Dubai-based luxury furniture platform rooted in the UAE. From curated furniture collections and AI design tools to bespoke solutions and expert execution, we deliver exceptional living spaces across Dubai and the UAE.",
     "/about-us",
   );
 }
