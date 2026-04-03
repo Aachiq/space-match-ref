@@ -406,7 +406,7 @@ export default function CartContent() {
                       Returns & Exchanges
                     </Link>
                     <Link
-                      href="/about"
+                      href="/contact"
                       className="block text-gray-600 hover:text-gray-900 transition-colors"
                     >
                       Contact Customer Service

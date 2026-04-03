@@ -22,7 +22,10 @@ export default function AboutUsPage() {
   return (
     <>
       <SchemaMarkup
-        schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
+        schema={[
+          generateOrganizationSchema(), 
+          generateWebsiteSchema()
+        ]}
       />
       <main className="overflow-x-hidden">
         <HeroSection />

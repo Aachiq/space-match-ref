@@ -985,7 +985,7 @@ export default function NavBar() {
                     >
                       <div className="py-3">
                         <Link
-                          href="/about"
+                          href="/about-us"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
                           About Us
@@ -998,7 +998,7 @@ export default function NavBar() {
                           FAQ
                         </Link>
                         <Link
-                          href="/about#contact"
+                          href="/contact"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
                           Contact Us

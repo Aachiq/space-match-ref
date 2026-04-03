@@ -10,19 +10,17 @@ const slides = [
       "https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080",
     alt: "Spacematch luxury living room",
     heading:
-      "About Spacematch — A New Standard in Luxury Furniture & Interior Solutions",
+      "About Spacematch - Luxury Furniture for Elite UAE Home",
   },
   {
-    image:
-      "https://images.pexels.com/photos/1571453/pexels-photo-1571453.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080",
+    image: "/about/hero_1.webp",
     alt: "Spacematch luxury bedroom interior",
     heading: "Where Exceptional Design Meets Uncompromising Craftsmanship",
   },
   {
-    image:
-      "https://images.pexels.com/photos/2062431/pexels-photo-2062431.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080",
+    image: "/about/hero_2.webp",
     alt: "Spacematch luxury dining space",
-    heading: "Curating the World's Finest Interiors for Dubai & the UAE",
+    heading: "Exclusive Designer Furniture for Refined Dubai Living",
   },
 ];
 
@@ -85,7 +83,7 @@ export default function HeroSection() {
           {slides.map((slide, i) => (
             <h1
               key={slide.heading}
-              className="font-playfair text-4xl md:text-5xl lg:text-6xl text-white leading-tight absolute top-0 left-0 w-full transition-opacity duration-700 ease-in-out"
+              className="font-playfair font-semibold text-4xl md:text-5xl lg:text-6xl text-white leading-tight absolute top-0 left-0 w-full transition-opacity duration-700 ease-in-out"
               style={{ opacity: i === current ? 1 : 0 }}
               aria-hidden={i !== current}
             >

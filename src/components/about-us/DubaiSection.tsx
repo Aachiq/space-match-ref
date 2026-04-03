@@ -68,7 +68,7 @@ export default function DubaiSection() {
             className="relative w-full h-80 md:h-[28rem] overflow-hidden"
           >
             <Image
-              src="https://images.pexels.com/photos/3214972/pexels-photo-3214972.jpeg?auto=compress&cs=tinysrgb&w=1200&h=800"
+              src="/about/design_driven.webp"
               alt="Dubai skyline — Spacematch home market"
               fill
               className="object-cover"
