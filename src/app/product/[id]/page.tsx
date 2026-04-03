@@ -9,6 +9,7 @@ import { IProductItemDetails, TransformedProduct } from "@/types/product.types";
 import { WEBSITE_URL } from "@/utils/constants";
 import { getProductColorHex } from "@/utils/helpers";
 import {
+  generateBreadcrumbSchema,
   generateOrganizationSchema,
   generateProductSchema,
   generateWebsiteSchema,
@@ -148,7 +149,8 @@ export default async function page({ params }: IProductParams) {
             `${WEBSITE_URL}/product/${id}`,
           ),
           generateOrganizationSchema(),
-          generateWebsiteSchema()
+          generateWebsiteSchema(),
+          generateBreadcrumbSchema(transformedProduct),
         ]}
       />
       <ProductDetails product={transformedProduct} />

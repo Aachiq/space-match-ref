@@ -92,7 +92,17 @@ interface ProductSchema extends BaseSchema {
   }[];
 }
 
-export type SchemaType = OrganizationSchema | WebsiteSchema | ProductSchema;
+interface BreadcrumbListSchema extends BaseSchema {
+  "@type": "BreadcrumbList",
+  itemListElement: {
+    "@type": "ListItem";
+    position: number;
+    name: string;
+    item: string;
+  }[];
+}
+
+export type SchemaType = OrganizationSchema | WebsiteSchema | ProductSchema | BreadcrumbListSchema;
 
 // Schema generators
 export const generateOrganizationSchema = (): OrganizationSchema => ({
@@ -209,3 +219,39 @@ export const generateProductSchema = (
     },
   ],
 });
+
+
+export const generateBreadcrumbSchema = (product: TransformedProduct): BreadcrumbListSchema => {
+  const baseUrl = process.env.NEXT_PUBLIC_WEBSITE_URL;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: `${baseUrl}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: product.roomType || "Room",
+        item: `${baseUrl}/category/${product.roomType}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: product.subcategory || "SubCategory",
+        item: `${baseUrl}/category/${product.roomType}/${product.subcategory}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 4,
+        name: product.name,
+        item: `${baseUrl}/product/${product.id}`,
+      },
+    ],
+  };
+};
