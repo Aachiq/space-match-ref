@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@sanity/image-url": "^2.1.1",
     "@stripe/react-stripe-js": "^5.4.1",
     "@stripe/stripe-js": "^8.5.3",
     "@supabase/supabase-js": "^2.81.1",
@@ -16,6 +17,7 @@
     "html2pdf.js": "^0.12.1",
     "lucide-react": "^0.553.0",
     "next": "16.0.7",
+    "next-sanity": "^12.2.1",
     "posthog-js": "^1.357.1",
     "react": "19.2.0",
     "react-dom": "19.2.0",
