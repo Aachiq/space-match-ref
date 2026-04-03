@@ -19,9 +19,7 @@ export default function StatementSection() {
             style={{ backgroundColor: "#d6ac60" }}
           />
           <p className="text-gray-600 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-            We are building the definitive luxury interior platform for the
-            Middle East and beyond — where technology, taste, and craftsmanship
-            converge.
+            We are building the definitive luxury interior platform for the Middle East and beyond, where technology, taste, and craftsmanship converge.
           </p>
         </FramerMotion>
       </div>

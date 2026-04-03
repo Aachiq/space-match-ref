@@ -170,6 +170,7 @@ export default function Footer() {
               {[
                 { href: "/about#contact", label: "Contact Us" },
                 { href: "/faq", label: "FAQ" },
+                { href: "/about-us", label: "About" },
                 { href: "/shipping-delivery", label: "Shipping & Delivery" },
                 { href: "/designer-room-styles", label: "Smart AI Design" },
                 { href: "/pro-space", label: "Pro Space" },

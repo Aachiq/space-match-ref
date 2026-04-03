@@ -30,13 +30,10 @@ export default function IntroSection() {
           >
             <div>
               <p className="text-gray-600 text-base md:text-lg leading-relaxed mb-5">
-                Spacematch was founded on a singular belief — that exceptional
-                spaces require exceptional partnerships. We curate, we advise,
-                we deliver.
+                <strong>SpaceMatch</strong> was built on a clear mission ,delivering luxury furniture and accessories through curated selection, AI-powered room furnishing, and refined buying experiences. We curate, we guide, we deliver.
               </p>
               <p className="text-gray-600 text-base md:text-lg leading-relaxed">
-                From the first consultation to final installation, every detail
-                reflects our commitment to uncompromising quality.
+                From first interaction to final installation, we support buyers and projects with custom-made solutions, ensuring every space is furnished with precision, quality, and intent.
               </p>
             </div>
 

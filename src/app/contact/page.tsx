@@ -7,13 +7,13 @@ import { Mail, MapPin, Phone } from "lucide-react";
 
 export async function generateMetadata() {
     return generatePageMetadata(
-        "Spacematch | About",
+        "Spacematch | Contact",
         "Curating the finest furniture designs from around the world, bringing elegance and sophistication to your home.",
-        "/about",
+        "/contact",
     );
 }
 
-export default function About() {
+export default function Contact() {
     return (
        <>
         <SchemaMarkup
@@ -30,7 +30,7 @@ export default function About() {
                         className="text-center max-w-3xl mx-auto"
                     >
                         <h1 className="font-serif text-4xl md:text-5xl text-gray-900 mb-6">
-                            About SpaceMatch
+                            Contact SpaceMatch
                         </h1>
                         <p className="text-xl text-gray-600 mb-8 leading-relaxed">
                             Curating the finest furniture designs from around

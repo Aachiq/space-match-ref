@@ -32,8 +32,7 @@ export default function FinalCtaSection() {
             style={{ backgroundColor: "#d6ac60" }}
           />
           <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-10">
-            Let us help you transform your space into a sanctuary of exceptional
-            design, craftsmanship, and comfort.
+            Discover luxury furniture products in the UAE and connect with qualified buyers and premium interior projects.
           </p>
           <Link
             href="/category/all"
