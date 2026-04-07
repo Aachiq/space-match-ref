@@ -21,7 +21,7 @@ function FaqAccordion({ items }: { items: { question: string; answer: string }[]
             className="flex items-start justify-between w-full text-left gap-4"
             aria-expanded={open === i}
           >
-            <span className="text-[1rem] font-semibold text-[#1a1a4d] leading-snug tracking-tight font-sans">
+            <span className="text-[1rem] font-semibold text-[#1a1a4d] leading-snug tracking-tight">
               {item.question}
             </span>
             <span className="text-[#d6ac60] flex-shrink-0 mt-0.5">
@@ -41,7 +41,7 @@ function FaqAccordion({ items }: { items: { question: string; answer: string }[]
 
 export default function ArticleBody({ content }: ArticleBodyProps) {
   return (
-    <article className="max-w-[1100px] mx-auto px-6 pt-3 pb-10 md:pb-14 font-playfair text-[#2a2a2a]">
+    <article className="max-w-[1100px] mx-auto px-6 pt-3 pb-10 md:pb-14 font-montserrat text-[#2a2a2a]">
       {content.map((block, idx) => {
         switch (block.type) {
           case "paragraph":
@@ -76,7 +76,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
           case "stats":
             return (
               <div key={idx} className="my-10">
-                <p className="text-[0.62rem] font-semibold tracking-[0.22em] uppercase text-[#d6ac60] mb-5 font-sans">
+                <p className="text-[0.62rem] font-semibold tracking-[0.22em] uppercase text-[#d6ac60] mb-5">
                   {block.label}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
@@ -92,7 +92,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
                       <div className="text-[0.82rem] text-gray-800 font-medium mb-1.5 leading-snug">
                         {card.label}
                       </div>
-                      <div className="text-[0.68rem] text-gray-400 font-sans">{card.source}</div>
+                      <div className="text-[0.68rem] text-gray-400">{card.source}</div>
                     </div>
                   ))}
                 </div>
@@ -110,7 +110,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
               >
                 {block.sections.map((section, si) => (
                   <div key={si} className={si > 0 ? "mt-6" : ""}>
-                    <p className="text-[0.65rem] font-semibold tracking-[0.2em] uppercase text-[#d6ac60] mb-4 font-sans">
+                    <p className="text-[0.65rem] font-semibold tracking-[0.2em] uppercase text-[#d6ac60] mb-4">
                       {section.label}
                     </p>
                     <ul className="space-y-0">
@@ -135,7 +135,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
                 key={idx}
                 className="bg-[#F8F5F2] border-l-[3px] border-l-[#d6ac60] px-8 py-7 my-10"
               >
-                <p className="text-[0.65rem] font-semibold tracking-[0.2em] uppercase text-[#d6ac60] mb-4 font-sans">
+                <p className="text-[0.65rem] font-semibold tracking-[0.2em] uppercase text-[#d6ac60] mb-4">
                   {block.label}
                 </p>
                 <p
@@ -177,7 +177,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
                 </p>
                 <Link
                   href={block.linkHref}
-                  className="text-[0.72rem] font-semibold tracking-[0.16em] uppercase text-[#d6ac60] border border-[#d6ac60] px-5 py-2.5 hover:bg-[#d6ac60] hover:text-[#1a1a4d] transition-all duration-200 whitespace-nowrap flex-shrink-0 font-sans"
+                  className="text-[0.72rem] font-semibold tracking-[0.16em] uppercase text-[#d6ac60] border border-[#d6ac60] px-5 py-2.5 hover:bg-[#d6ac60] hover:text-[#1a1a4d] transition-all duration-200 whitespace-nowrap flex-shrink-0"
                 >
                   {block.linkText}
                 </Link>
@@ -236,7 +236,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
                     <div className="text-[0.82rem] text-gray-500 font-light leading-relaxed mb-3">
                       {mat.desc}
                     </div>
-                    <div className="text-[0.65rem] font-semibold tracking-[0.14em] uppercase text-[#d6ac60] font-sans">
+                    <div className="text-[0.65rem] font-semibold tracking-[0.14em] uppercase text-[#d6ac60]">
                       {mat.rating}
                     </div>
                   </div>
@@ -250,7 +250,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
                 {block.pills.map((pill, pi) => (
                   <span
                     key={pi}
-                    className="text-[0.78rem] px-4 py-2 border border-[rgba(214,172,96,0.3)] text-[#d6ac60] bg-[rgba(214,172,96,0.05)] tracking-wide font-sans"
+                    className="text-[0.78rem] px-4 py-2 border border-[rgba(214,172,96,0.3)] text-[#d6ac60] bg-[rgba(214,172,96,0.05)] tracking-wide"
                   >
                     {pill}
                   </span>
@@ -261,7 +261,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
           case "checklist":
             return (
               <div key={idx} className="bg-[#1a1a4d] px-8 py-8 md:px-10 md:py-10 my-12 relative">
-                <span className="absolute -top-3 left-8 bg-[#d6ac60] text-[#1a1a4d] text-[0.6rem] font-semibold tracking-[0.22em] uppercase px-3 py-1 font-sans">
+                <span className="absolute -top-3 left-8 bg-[#d6ac60] text-[#1a1a4d] text-[0.6rem] font-semibold tracking-[0.22em] uppercase px-3 py-1">
                   BUYING CHECKLIST
                 </span>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
@@ -303,7 +303,7 @@ export default function ArticleBody({ content }: ArticleBodyProps) {
                       <Link
                         key={bi}
                         href={btn.href}
-                        className={`inline-block text-[0.72rem] font-semibold tracking-[0.16em] uppercase px-8 py-3.5 transition-all duration-300 font-sans ${
+                        className={`inline-block text-[0.72rem] font-semibold tracking-[0.16em] uppercase px-8 py-3.5 transition-all duration-300 ${
                           btn.secondary
                             ? "border border-white/40 text-white/85 hover:border-[#d6ac60] hover:text-[#d6ac60]"
                             : "bg-[#d6ac60] text-[#1a1a4d] hover:bg-white hover:scale-105"
