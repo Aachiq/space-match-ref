@@ -102,7 +102,34 @@ interface BreadcrumbListSchema extends BaseSchema {
   }[];
 }
 
-export type SchemaType = OrganizationSchema | WebsiteSchema | ProductSchema | BreadcrumbListSchema;
+interface BlogPostingSchema extends BaseSchema {
+  "@type": "BlogPosting";
+  headline: string;
+  description: string;
+  image: string;
+  datePublished: string;
+  dateModified: string;
+  author: {
+    "@type": "Person" | "Organization";
+    name: string;
+  };
+  publisher: {
+    "@type": "Organization";
+    name: string;
+    logo: {
+      "@type": "ImageObject";
+      url: string;
+    };
+  };
+  mainEntityOfPage: {
+    "@type": "WebPage";
+    "@id": string;
+  };
+  articleSection: string;
+  wordCount?: number;
+}
+
+export type SchemaType = OrganizationSchema | WebsiteSchema | ProductSchema | BreadcrumbListSchema | BlogPostingSchema;
 
 // Schema generators
 export const generateOrganizationSchema = (): OrganizationSchema => ({
@@ -220,6 +247,76 @@ export const generateProductSchema = (
   ],
 });
 
+
+export const generateBlogPostingSchema = (blog: {
+  title: string;
+  seoDescription: string;
+  coverImage: string;
+  publishedAt: string;
+  updatedAt: string;
+  author: { name: string };
+  category: string;
+  slug: string;
+}): BlogPostingSchema => {
+  const siteUrl = WEBSITE_URL || "https://www.spacematch.ae";
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: blog.title,
+    description: blog.seoDescription,
+    image: blog.coverImage.startsWith("/") ? `${siteUrl}${blog.coverImage}` : blog.coverImage,
+    datePublished: blog.publishedAt,
+    dateModified: blog.updatedAt,
+    author: {
+      "@type": "Organization",
+      name: blog.author.name,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Spacematch",
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/images/logo-transparent.png`,
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${siteUrl}/blogs/${blog.slug}`,
+    },
+    articleSection: blog.category,
+  };
+};
+
+export const generateBlogBreadcrumbSchema = (blog: {
+  title: string;
+  slug: string;
+}): BreadcrumbListSchema => {
+  const siteUrl = WEBSITE_URL || "https://www.spacematch.ae";
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: siteUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Blog",
+        item: `${siteUrl}/blogs`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: blog.title,
+        item: `${siteUrl}/blogs/${blog.slug}`,
+      },
+    ],
+  };
+};
 
 export const generateBreadcrumbSchema = (product: TransformedProduct): BreadcrumbListSchema => {
   const baseUrl = process.env.NEXT_PUBLIC_WEBSITE_URL;
