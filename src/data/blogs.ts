@@ -46,7 +46,12 @@ export type ContentBlock =
   | { type: "materialGrid"; materials: Material[] }
   | { type: "stylePills"; pills: string[] }
   | { type: "checklist"; items: string[] }
-  | { type: "ctaBlock"; headline: string; subtext: string; buttons: CtaButton[] }
+  | {
+      type: "ctaBlock";
+      headline: string;
+      subtext: string;
+      buttons: CtaButton[];
+    }
   | { type: "faq"; items: FaqItem[] };
 
 export interface Blog {
@@ -93,7 +98,10 @@ const blogs: Blog[] = [
     eyebrow: "Spacematch Editorial · March 2026 · UAE Buying Guide",
     leadText:
       "The definitive 2026 guide for villa owners, penthouse buyers, and design-conscious residents — on layout, scale, materials, and moving from inspiration to a room worth coming home to.",
-    relatedSlugs: ["how-to-choose-luxury-sofa-dubai", "interior-design-trends-dubai-2026"],
+    relatedSlugs: [
+      "how-to-choose-luxury-sofa-dubai",
+      "interior-design-trends-dubai-2026",
+    ],
     content: [
       {
         type: "paragraph",
@@ -136,12 +144,12 @@ const blogs: Blog[] = [
       },
       {
         type: "paragraph",
-        html: "A living room that works in Dubai must balance elegance with practicality. Strong daylight changes how fabrics and finishes read. Tower apartments in Marina or Downtown demand stricter attention to scale and lift access. Villas in Emirates Hills or Mohammed Bin Rashid City allow broader compositions, but they also make weak zoning look obvious. The right approach is not \"which sofa is trending?\" but rather \"which furniture combination makes this room work beautifully, every day, in this city?\"",
+        html: 'A living room that works in Dubai must balance elegance with practicality. Strong daylight changes how fabrics and finishes read. Tower apartments in Marina or Downtown demand stricter attention to scale and lift access. Villas in Emirates Hills or Mohammed Bin Rashid City allow broader compositions, but they also make weak zoning look obvious. The right approach is not "which sofa is trending?" but rather "which furniture combination makes this room work beautifully, every day, in this city?"',
       },
       {
         type: "verdict",
         label: "Designer Insight",
-        html: "\"The most successful living rooms we design in the UAE are never built around a single hero piece or a trending style. They are built around the way a family actually lives — how they host, how they move through the space.\"<br/><br/><strong>Pallavi Dean</strong> — Founder &amp; Creative Director, Roar Design Studio, Dubai",
+        html: '"The most successful living rooms we design in the UAE are never built around a single hero piece or a trending style. They are built around the way a family actually lives — how they host, how they move through the space."<br/><br/><strong>Pallavi Dean</strong> — Founder &amp; Creative Director, Roar Design Studio, Dubai',
       },
       {
         type: "h2",
@@ -416,8 +424,7 @@ const blogs: Blog[] = [
         type: "faq",
         items: [
           {
-            question:
-              "What counts as luxury living room furniture in Dubai?",
+            question: "What counts as luxury living room furniture in Dubai?",
             answer:
               "In Dubai, luxury living room furniture means premium seating, tables, storage, rugs, and lighting chosen for design quality, material finish, comfort, and room cohesion — rather than price tag alone. The most sophisticated rooms are often defined by restraint: fewer, better pieces that work together with visual intention, rather than a full catalogue selection arranged around the walls.",
           },
@@ -428,8 +435,7 @@ const blogs: Blog[] = [
               "Always start with the sofa. It controls the room's scale, seating capacity, comfort level, and dominant visual weight — every other decision flows from it. Once the sofa is confirmed, set the rug footprint and coffee table. Only then should you select accent chairs, lighting, and storage. This sequence prevents costly layout errors and creates a room that feels resolved rather than assembled.",
           },
           {
-            question:
-              "Is modular seating a good choice for Dubai apartments?",
+            question: "Is modular seating a good choice for Dubai apartments?",
             answer:
               "Only when it respects the room's actual proportions. Modular systems can work beautifully in apartments with open-plan layouts or clear zoning opportunities — but an overscaled configuration will dominate a compact space and make it feel smaller, not more flexible. In most Downtown, Marina, or JBR apartments, a well-chosen standard sofa with considered accent chairs performs better than a sprawling modular system.",
           },
@@ -445,8 +451,7 @@ const blogs: Blog[] = [
               "Generally, no. The most considered approach is to build a coordinated room with complementary pieces that share a visual language — a consistent palette, material register, or formal vocabulary — rather than an identical suite. Matching sets read as resolved only momentarily; composed rooms with deliberate contrast tend to feel more premium and more personal over time.",
           },
           {
-            question:
-              "How do I make a large villa living room feel finished?",
+            question: "How do I make a large villa living room feel finished?",
             answer:
               "Through zoning and layering. A single seating group leaves a large room feeling incomplete. The solution is secondary seating — a pair of chairs, a reading corner, or a console area — supported by a generous rug that anchors each zone and layered lighting that creates warmth after dark. The goal is a room that feels grand and liveable simultaneously, not simply large.",
           },
@@ -466,211 +471,6 @@ const blogs: Blog[] = [
       },
     ],
   },
-  {
-    slug: "how-to-choose-luxury-sofa-dubai",
-    title: "How to Choose the Perfect Luxury Sofa for Your Dubai Home",
-    heroTitle: "How to Choose the Perfect Luxury Sofa for Your Dubai Home",
-    excerpt:
-      "From frame construction to fabric selection, here is the definitive guide to buying a luxury sofa that suits Dubai's climate, lifestyle, and design expectations.",
-    seoDescription:
-      "Buying a luxury sofa in Dubai? Learn how to evaluate frame quality, upholstery materials, scale, and comfort for UAE villas and apartments. Expert buying guide 2026.",
-    category: "Interior Design",
-    coverImage:
-      "https://d2xsxph8kpxj0f.cloudfront.net/310519663361544432/BD3ky5z5zNepzxQogH6CNj/luxury-living-room-dubai-TrBiw5cAWvdnewuZESXa6c.webp",
-    author: {
-      name: "Spacematch Editorial",
-      role: "Design Editor",
-    },
-    publishedAt: "2026-02-15",
-    updatedAt: "2026-03-10",
-    readTime: "10 min read",
-    eyebrow: "Spacematch Editorial · February 2026 · Buying Guide",
-    leadText:
-      "The sofa is the most consequential piece in any living room. Get it right and every other decision becomes easier. Get it wrong and no amount of styling will save the space.",
-    relatedSlugs: [
-      "luxury-living-room-furniture-dubai",
-      "interior-design-trends-dubai-2026",
-    ],
-    content: [
-      {
-        type: "paragraph",
-        html: "In Dubai's luxury residential market, the sofa is rarely just a seating piece. It anchors a room, defines a social axis, and — in the case of a well-chosen piece — becomes the visual statement everything else responds to. Choosing well requires more than liking a shape in a showroom.",
-      },
-      {
-        type: "h2",
-        text: "Frame Quality: The Foundation That Matters",
-      },
-      {
-        type: "paragraph",
-        html: "Kiln-dried hardwood frames (beech, ash, or oak) offer the most stable foundation. Avoid particleboard or untreated softwood frames — they flex under load and loosen over time. The best luxury sofas use corner-blocked frames with cross-bracing, ensuring decades of use without creaking or rocking.",
-      },
-      {
-        type: "h2",
-        text: "Upholstery for the UAE Climate",
-      },
-      {
-        type: "paragraph",
-        html: "Dubai's climate creates specific demands. Air-conditioned interiors keep temperatures consistent, but humidity fluctuations near coastal properties affect natural fabrics. Performance velvets and treated linens perform well year-round. For homes with direct sunlight exposure, UV-resistant performance fabrics outperform standard options significantly.",
-      },
-      {
-        type: "checklist",
-        items: [
-          "Kiln-dried hardwood frame with corner-blocking",
-          "8-way hand-tied or sinuous spring suspension",
-          "High-density foam with a down-wrapped top layer",
-          "Performance or treated upholstery for humidity resistance",
-          "Seat depth of at least 90 cm for genuine lounging comfort",
-          "Legs in solid wood or brushed metal — avoid hollow plastic caps",
-        ],
-      },
-      {
-        type: "h2",
-        text: "Scale: The Rule Most Buyers Break",
-      },
-      {
-        type: "paragraph",
-        html: "Dubai villas and penthouses are generous in floor space, and buyers frequently overestimate how large a sofa they can accommodate. The golden rule: leave at least 45 cm between your sofa and coffee table, and ensure 90 cm of clearance from any traffic pathway. A sofa that fills the room edge-to-edge makes the space feel cramped, not grand.",
-      },
-      {
-        type: "inlineCta",
-        text: "Explore Spacematch's curated sofa collection, selected for Dubai's distinctive living spaces.",
-        linkText: "Browse Sofas",
-        linkHref: "/category/sofas",
-      },
-      {
-        type: "h2",
-        text: "Comfort Tiers: What Luxury Actually Feels Like",
-      },
-      {
-        type: "paragraph",
-        html: "True luxury comfort is a combination of support and plushness, not one at the expense of the other. High-resilience foam (35 kg/m³ or above) prevents sagging over time, while a feather or down wrap gives the initial softness that reads as luxury. Avoid sofas where comfort is achieved entirely through softness — they lose their form quickly.",
-      },
-      {
-        type: "ctaBlock",
-        headline: "Not sure which sofa suits your space?",
-        subtext:
-          "Our design consultants can help you find the right piece — from scale and material to configuration and lead time.",
-        buttons: [
-          { text: "Book a Consultation", href: "/contact" },
-          { text: "View Sofas", href: "/category/sofas", secondary: true },
-        ],
-      },
-    ],
-  },
-  {
-    slug: "interior-design-trends-dubai-2026",
-    title: "Interior Design Trends Shaping Luxury Homes in Dubai 2026",
-    heroTitle: "Interior Design Trends Shaping Dubai's Luxury Homes in 2026",
-    excerpt:
-      "The directions that are defining high-end residential design in Dubai this year — from material pairings to spatial philosophy and the return of warmth.",
-    seoDescription:
-      "Discover the top interior design trends for luxury homes in Dubai in 2026. From warm minimalism to sculptural furniture and artisan materials — what's defining UAE interiors this year.",
-    category: "Luxury Trends",
-    coverImage:
-      "https://d2xsxph8kpxj0f.cloudfront.net/310519663361544432/BD3ky5z5zNepzxQogH6CNj/luxury-living-room-dubai-TrBiw5cAWvdnewuZESXa6c.webp",
-    author: {
-      name: "Spacematch Editorial",
-      role: "Trends Editor",
-    },
-    publishedAt: "2026-01-20",
-    updatedAt: "2026-03-01",
-    readTime: "9 min read",
-    eyebrow: "Spacematch Editorial · January 2026 · Luxury Trends",
-    leadText:
-      "Dubai's luxury residential market has always moved at its own pace — absorbing global influences while maintaining a distinct sensibility shaped by climate, culture, and the city's appetite for the extraordinary.",
-    relatedSlugs: [
-      "luxury-living-room-furniture-dubai",
-      "how-to-choose-luxury-sofa-dubai",
-    ],
-    content: [
-      {
-        type: "paragraph",
-        html: "2026 marks a meaningful shift in how Dubai's most discerning homeowners are approaching interiors. After years of pared-back minimalism, warmth is returning — not as maximalism, but as a considered layering of texture, material, and light.",
-      },
-      {
-        type: "h2",
-        text: "Warm Minimalism: The Dominant Direction",
-      },
-      {
-        type: "paragraph",
-        html: "The austere white-and-grey interiors of the previous decade are giving way to warmer palettes — aged oak, terracotta accents, warm limewash walls, and travertine surfaces. This approach maintains clean spatial logic while adding sensory depth. It is minimalism that feels inhabited rather than staged.",
-      },
-      {
-        type: "stylePills",
-        pills: [
-          "Aged Oak",
-          "Limewash Walls",
-          "Travertine",
-          "Terracotta Accents",
-          "Warm Stone",
-          "Matte Plaster",
-        ],
-      },
-      {
-        type: "h2",
-        text: "Sculptural Furniture as Statement Pieces",
-      },
-      {
-        type: "paragraph",
-        html: "Furniture is increasingly being treated as sculpture. Curved forms, unexpected silhouettes, and single expressive pieces — a console that doubles as an art object, a chair whose form alone earns its place in a room — are defining the best interiors in Dubai this year. Restraint in quantity, boldness in selection.",
-      },
-      {
-        type: "h2",
-        text: "Artisan Materials Over Manufactured Surfaces",
-      },
-      {
-        type: "paragraph",
-        html: "Handmade, tactile, and imperfect surfaces are commanding premium status. Handblown glass, hand-thrown ceramics, woven natural fibre rugs, and bespoke metalwork are appearing in spaces where polished composites previously dominated. The shift reflects a broader appetite for authenticity in a market that has historically favoured the immaculate.",
-      },
-      {
-        type: "stats",
-        label: "2026 Dubai Design Market",
-        cards: [
-          {
-            value: "67%",
-            label: "of luxury buyers",
-            source: "prioritise bespoke or artisan pieces",
-          },
-          {
-            value: "3×",
-            label: "growth in demand",
-            source: "for natural material furniture",
-          },
-          {
-            value: "AED 4.2B",
-            label: "luxury home furnishing market",
-            source: "UAE 2026 projection",
-          },
-        ],
-        narrative:
-          "The numbers confirm what design professionals have observed: Dubai's luxury market is maturing, and with that maturity comes a preference for quality, craft, and longevity over newness alone.",
-      },
-      {
-        type: "h2",
-        text: "Biophilic Integration",
-      },
-      {
-        type: "paragraph",
-        html: "Indoor greenery, living walls, and natural light optimisation are moving from aspirational to expected in high-end residential design. Dubai's climate makes outdoor-indoor continuity a design priority, and the best projects are those that blur the threshold between curated interior space and the landscape beyond.",
-      },
-      {
-        type: "inlineCta",
-        text: "Explore pieces that reflect these 2026 directions in the Spacematch collection.",
-        linkText: "Shop the Collection",
-        linkHref: "/category/living-room",
-      },
-      {
-        type: "ctaBlock",
-        headline: "Want help designing around these trends?",
-        subtext:
-          "Our design team can help you integrate 2026's defining directions into your specific space — from material selection to layout planning.",
-        buttons: [
-          { text: "Book a Design Consultation", href: "/contact" },
-          { text: "Explore the Collection", href: "/category/living-room", secondary: true },
-        ],
-      },
-    ],
-  },
 ];
 
 export function getAllBlogs(): Blog[] {
@@ -686,7 +486,7 @@ export function getRelatedBlogs(slug: string, limit = 3): Blog[] {
   if (!blog) return [];
 
   const relatedBySlug = blogs.filter(
-    (b) => b.slug !== slug && blog.relatedSlugs.includes(b.slug)
+    (b) => b.slug !== slug && blog.relatedSlugs.includes(b.slug),
   );
 
   if (relatedBySlug.length >= limit) return relatedBySlug.slice(0, limit);
@@ -695,14 +495,14 @@ export function getRelatedBlogs(slug: string, limit = 3): Blog[] {
     (b) =>
       b.slug !== slug &&
       !relatedBySlug.some((r) => r.slug === b.slug) &&
-      b.category === blog.category
+      b.category === blog.category,
   );
 
   const anyOther = blogs.filter(
     (b) =>
       b.slug !== slug &&
       !relatedBySlug.some((r) => r.slug === b.slug) &&
-      !sameCategory.some((r) => r.slug === b.slug)
+      !sameCategory.some((r) => r.slug === b.slug),
   );
 
   return [...relatedBySlug, ...sameCategory, ...anyOther].slice(0, limit);
