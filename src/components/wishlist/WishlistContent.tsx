@@ -244,11 +244,13 @@ export default function WishlistContent() {
                     >
                       <div className="relative">
                         <div className="aspect-square overflow-hidden bg-gray-50">
+                          {item.image && (
                           <img
-                            src={item.image || ""}
+                            src={item.image}
                             alt={item.name}
                             className="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
                           />
+                          )}
                         </div>
 
                         {/* Type and Source Badges */}
@@ -354,11 +356,13 @@ export default function WishlistContent() {
                     >
                       <div className="flex gap-6 p-6">
                         <div className="w-32 h-32 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0">
+                          {item.image && (
                           <img
-                            src={item.image || ""}
+                            src={item.image}
                             alt={item.name}
                             className="w-full h-full object-contain"
                           />
+                          )}
                         </div>
 
                         <div className="flex-1 min-w-0">
