@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useRef, useEffect } from "react";
 import { TransformedProduct } from "@/types/product.types";
 
 interface AccordionItemProps {
@@ -16,36 +15,69 @@ const AccordionItem = ({
   children,
   isOpen,
   onToggle,
-}: AccordionItemProps) => (
-  <div className="border-t border-gray-100">
-    <button
-      onClick={onToggle}
-      className="w-full py-5 flex items-center justify-between text-left group hover:opacity-80 transition-opacity duration-200"
-    >
-      <span className={`text-[12px] font-semibold tracking-[0.18em] uppercase transition-colors duration-200 ${isOpen ? "text-gray-900" : "text-gray-500 group-hover:text-gray-800"}`}>
-        {title}
-      </span>
-      <span className={`text-lg font-light transition-all duration-300 flex-shrink-0 ml-4 ${isOpen ? "text-[#d6ac60]" : "text-gray-400 group-hover:text-gray-600"}`}>
-        {isOpen ? "−" : "+"}
-      </span>
-    </button>
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          className="overflow-hidden"
-        >
-          <div className="pb-6 text-[13.5px] text-gray-500 leading-[1.8] space-y-3 pr-6">
-            {children}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </div>
-);
+}: AccordionItemProps) => {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | "auto">(isOpen ? "auto" : 0);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+
+    if (isOpen) {
+      const scrollHeight = el.scrollHeight;
+      setHeight(scrollHeight);
+      setIsAnimating(true);
+      const timer = setTimeout(() => {
+        setHeight("auto");
+        setIsAnimating(false);
+      }, 300);
+      return () => clearTimeout(timer);
+    } else {
+      const scrollHeight = el.scrollHeight;
+      setHeight(scrollHeight);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setHeight(0);
+          setIsAnimating(true);
+          const timer = setTimeout(() => {
+            setIsAnimating(false);
+          }, 300);
+        });
+      });
+    }
+  }, [isOpen]);
+
+  return (
+    <div className="border-t border-gray-100">
+      <button
+        onClick={onToggle}
+        className="w-full py-5 flex items-center justify-between text-left group hover:opacity-80 transition-opacity duration-200"
+      >
+        <span className={`text-[12px] font-semibold tracking-[0.18em] uppercase transition-colors duration-200 ${isOpen ? "text-gray-900" : "text-gray-500 group-hover:text-gray-800"}`}>
+          {title}
+        </span>
+        <span className={`text-lg font-light transition-all duration-300 flex-shrink-0 ml-4 ${isOpen ? "text-[#d6ac60]" : "text-gray-400 group-hover:text-gray-600"}`}>
+          {isOpen ? "−" : "+"}
+        </span>
+      </button>
+      <div
+        ref={contentRef}
+        style={{
+          height: height === "auto" ? "auto" : `${height}px`,
+          overflow: "hidden",
+          opacity: isOpen || isAnimating ? 1 : 0,
+          transition: "height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        }}
+        aria-hidden={!isOpen}
+      >
+        <div className="pb-6 text-[13.5px] text-gray-500 leading-[1.8] space-y-3 pr-6">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 interface IProductAccordionProps {
   product: TransformedProduct;
@@ -60,14 +92,12 @@ export default function ProductAccordion({ product, onOpenReviews }: IProductAcc
   const { dimensions, weight, assemblyRequired } = product;
   return (
     <div className="w-full mt-6 border-t border-gray-100">
-      {/* Description Item */}
       <AccordionItem
         title="Description"
         isOpen={openSection === "DESCRIPTION"}
         onToggle={() => toggle("DESCRIPTION")}
       >
         <p dangerouslySetInnerHTML={{ __html: product.description }}>
-          {/* {product.description} */}
         </p>
       </AccordionItem>
 

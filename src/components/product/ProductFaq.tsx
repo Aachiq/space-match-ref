@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef, useEffect } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 type FAQ = {
@@ -49,6 +48,78 @@ const faqs: FAQ[] = [
   },
 ];
 
+function FaqItem({ faq, isOpen, onToggle }: { faq: FAQ; isOpen: boolean; onToggle: () => void }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | "auto">(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+
+    if (isOpen) {
+      const scrollHeight = el.scrollHeight;
+      setHeight(scrollHeight);
+      setIsAnimating(true);
+      const timer = setTimeout(() => {
+        setHeight("auto");
+        setIsAnimating(false);
+      }, 200);
+      return () => clearTimeout(timer);
+    } else {
+      const scrollHeight = el.scrollHeight;
+      setHeight(scrollHeight);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setHeight(0);
+          setIsAnimating(true);
+          const timer = setTimeout(() => {
+            setIsAnimating(false);
+          }, 200);
+        });
+      });
+    }
+  }, [isOpen]);
+
+  return (
+    <div className="border-b border-gray-100">
+      <button
+        onClick={onToggle}
+        className={`w-full flex items-center justify-between py-5 text-left transition-colors duration-200 group ${isOpen ? "text-gray-900" : "text-gray-700 hover:text-gray-900"}`}
+      >
+        <h3 className="font-medium text-[15px] leading-snug pr-6">
+          {faq.question}
+        </h3>
+
+        <span className={`flex-shrink-0 transition-colors duration-200 ${isOpen ? "text-[#d6ac60]" : "text-gray-400 group-hover:text-gray-600"}`}>
+          {isOpen ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4" />
+          )}
+        </span>
+      </button>
+
+      <div
+        ref={contentRef}
+        style={{
+          height: height === "auto" ? "auto" : `${height}px`,
+          overflow: "hidden",
+          opacity: isOpen || isAnimating ? 1 : 0,
+          transition: "height 0.2s ease-out, opacity 0.2s ease-out",
+        }}
+        aria-hidden={!isOpen}
+      >
+        <div className="pb-5 pl-0 pr-8">
+          <p className="text-[13.5px] text-gray-500 leading-[1.85]">
+            {faq.answer}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ProductFaq() {
   const [expandedItem, setExpandedItem] = useState<number | null>(null);
 
@@ -59,14 +130,7 @@ export default function ProductFaq() {
   return (
     <section className="w-full mt-2 bg-white">
       <div className="max-w-3xl mx-auto px-6">
-        {/* Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="mb-10 text-center"
-        >
+        <div className="mb-10 text-center">
           <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#d6ac60] mb-3">
             Got Questions?
           </p>
@@ -74,62 +138,17 @@ export default function ProductFaq() {
             Client Inquiries
           </h2>
           <div className="mt-4 mx-auto w-12 h-px bg-[#d6ac60]" />
-        </motion.div>
+        </div>
 
-        {/* FAQ List */}
-        <div className="divide-y divide-gray-100">
-          {faqs.map((faq, index) => {
-            const isOpen = expandedItem === faq.id;
-
-            return (
-              <motion.div
-                key={faq.id}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: index * 0.05 }}
-                viewport={{ once: true }}
-              >
-                {/* Question */}
-                <button
-                  onClick={() => toggleItem(faq.id)}
-                  className={`w-full flex items-center justify-between py-5 text-left transition-colors duration-200 group ${isOpen ? "text-gray-900" : "text-gray-700 hover:text-gray-900"}`}
-                >
-                  <h3 className="font-medium text-[15px] leading-snug pr-6">
-                    {faq.question}
-                  </h3>
-
-                  <span className={`flex-shrink-0 transition-colors duration-200 ${isOpen ? "text-[#d6ac60]" : "text-gray-400 group-hover:text-gray-600"}`}>
-                    {isOpen ? (
-                      <ChevronUp className="w-4 h-4" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4" />
-                    )}
-                  </span>
-                </button>
-
-                {/* Answer */}
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      key="content"
-                      initial={{ opacity: 0, scaleY: 0 }}
-                      animate={{ opacity: 1, scaleY: 1 }}
-                      exit={{ opacity: 0, scaleY: 0 }}
-                      transition={{ duration: 0.18, ease: "easeOut" }}
-                      style={{ transformOrigin: "top" }}
-                      className="overflow-hidden"
-                    >
-                      <div className="pb-5 pl-0 pr-8">
-                        <p className="text-[13.5px] text-gray-500 leading-[1.85]">
-                          {faq.answer}
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
+        <div className="divide-y-0">
+          {faqs.map((faq) => (
+            <FaqItem
+              key={faq.id}
+              faq={faq}
+              isOpen={expandedItem === faq.id}
+              onToggle={() => toggleItem(faq.id)}
+            />
+          ))}
         </div>
       </div>
     </section>
