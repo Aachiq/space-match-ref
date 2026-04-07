@@ -24,28 +24,45 @@ const AccordionItem = ({
     const el = contentRef.current;
     if (!el) return;
 
+    let rafId1: number;
+    let rafId2: number;
+    let timerId: ReturnType<typeof setTimeout>;
+    let cancelled = false;
+
     if (isOpen) {
       const scrollHeight = el.scrollHeight;
       setHeight(scrollHeight);
       setIsAnimating(true);
-      const timer = setTimeout(() => {
-        setHeight("auto");
-        setIsAnimating(false);
+      timerId = setTimeout(() => {
+        if (!cancelled) {
+          setHeight("auto");
+          setIsAnimating(false);
+        }
       }, 300);
-      return () => clearTimeout(timer);
     } else {
       const scrollHeight = el.scrollHeight;
       setHeight(scrollHeight);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setHeight(0);
-          setIsAnimating(true);
-          const timer = setTimeout(() => {
-            setIsAnimating(false);
-          }, 300);
+      rafId1 = requestAnimationFrame(() => {
+        rafId2 = requestAnimationFrame(() => {
+          if (!cancelled) {
+            setHeight(0);
+            setIsAnimating(true);
+            timerId = setTimeout(() => {
+              if (!cancelled) {
+                setIsAnimating(false);
+              }
+            }, 300);
+          }
         });
       });
     }
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timerId);
+      cancelAnimationFrame(rafId1);
+      cancelAnimationFrame(rafId2);
+    };
   }, [isOpen]);
 
   return (
