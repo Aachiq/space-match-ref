@@ -44,6 +44,14 @@
   }
 }
 
+.font-montserrat p,
+.font-montserrat span,
+.font-montserrat a,
+.font-montserrat li,
+.font-montserrat button {
+  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+}
+
 @layer components {
   .container-custom {
     @apply px-4 mx-auto max-w-7xl sm:px-6 lg:px-8;

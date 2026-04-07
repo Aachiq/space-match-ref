@@ -7,6 +7,7 @@ export default {
         sans: ['Inter', 'sans-serif'],
         serif: ['Playfair Display', 'serif'],
         playfair: ['var(--font-playfair)', 'Playfair Display', 'serif'],
+        montserrat: ['var(--font-montserrat)', 'Montserrat', 'sans-serif'],
         hatton: ['Hatton', 'serif'],
         didot: ['Didot', 'Times New Roman', 'Times', 'serif'],
       },
