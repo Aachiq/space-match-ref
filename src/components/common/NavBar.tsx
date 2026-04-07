@@ -992,6 +992,13 @@ export default function NavBar() {
                         </Link>
 
                         <Link
+                          href="/blogs"
+                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
+                        >
+                          Blogs
+                        </Link>
+
+                        <Link
                           href="/faq"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors"
                         >
@@ -1228,6 +1235,13 @@ export default function NavBar() {
                       onClick={toggleMenu}
                     >
                       About Us
+                    </Link>
+                    <Link
+                      href="/blogs"
+                      className="mobile-nav-subitem"
+                      onClick={toggleMenu}
+                    >
+                      Blogs
                     </Link>
                     <Link
                       href="/faq"
