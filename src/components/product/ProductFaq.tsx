@@ -52,8 +52,14 @@ function FaqItem({ faq, isOpen, onToggle }: { faq: FAQ; isOpen: boolean; onToggl
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | "auto">(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
     const el = contentRef.current;
     if (!el) return;
 
