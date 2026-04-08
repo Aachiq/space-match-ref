@@ -1,7 +1,7 @@
 "use client"
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackEvent, identifyUser } from "@/lib/analytics";
 
 export default function AuthCallbackClientWrapper() {
@@ -11,8 +11,13 @@ export default function AuthCallbackClientWrapper() {
   const { checkAuth } = useAuth();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('Processing authentication...');
+  // Prevent the callback from running more than once (checkAuth reference changes on every render)
+  const hasRun = useRef(false);
 
   useEffect(() => {
+    if (hasRun.current) return;
+    hasRun.current = true;
+
     const handleCallback = async () => {
       const success = searchParams.get('success');
       const accessToken = searchParams.get('access_token');
@@ -58,9 +63,11 @@ export default function AuthCallbackClientWrapper() {
           setStatus('success');
           setMessage('Authentication successful! Redirecting...');
 
-          // Redirect to dashboard after short delay
+          // Redirect back to the originating page (e.g. product review) or dashboard
+          const returnUrl = localStorage.getItem('auth_return_url') || '/dashboard';
+          localStorage.removeItem('auth_return_url');
           setTimeout(() => {
-            navigate.push('/dashboard');
+            navigate.push(returnUrl);
           }, 2000);
 
         } catch (error) {

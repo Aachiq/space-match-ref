@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { trackEvent } from "@/lib/analytics";
 
 interface GoogleSignInProps {
+  returnTo?: string;
   onSuccess?: () => void;
   onError?: (error: string) => void;
   className?: string;
@@ -13,14 +14,20 @@ const GoogleSignIn: React.FC<GoogleSignInProps> = ({
   onSuccess,
   onError,
   className = '',
-  variant = 'signin'
+  variant = 'signin',
+  returnTo,
 }) => {
   const [loading, setLoading] = useState(false);
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
     trackEvent('google_sign_in_clicked', { variant });
-    
+
+    // Store the return URL so AuthCallbackClientWrapper can redirect back after OAuth
+    if (returnTo) {
+      localStorage.setItem('auth_return_url', returnTo);
+    }
+
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/google`, {
         method: 'POST',

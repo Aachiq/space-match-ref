@@ -93,6 +93,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (response.ok) {
         const data = await response.json();
         setUser(data.user || data.data);
+        setAuthToken(token); // keep isAuthenticated in sync with the validated token
       } else {
         clearAuthData();
       }

@@ -355,9 +355,7 @@ export default function NavBar() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [authInitialized, setAuthInitialized] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -370,7 +368,9 @@ export default function NavBar() {
 
   const { cart } = useCart();
   const { wishlist } = useWishlist();
-  const { user, isAuthenticated, signOut } = useAuth();
+  const { user, isAuthenticated, loading: authLoading, signOut } = useAuth();
+  // Spinner shows only while AuthContext is still doing its initial check
+  const isAuthLoading = authLoading || isSigningOut;
 
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
@@ -528,32 +528,6 @@ export default function NavBar() {
     if (headerRef.current) observer.observe(headerRef.current);
     return () => observer.disconnect();
   }, []);
-
-  // Handle auth loading state with more conservative approach
-  useEffect(() => {
-    // Wait for auth to be properly initialized
-    const timer = setTimeout(() => {
-      setAuthInitialized(true);
-    }, 1000); // Give more time for auth context to fully initialize
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    // Only stop loading after auth is initialized and we have a clear state
-    if (authInitialized) {
-      if (isAuthenticated === true && user) {
-        // User is definitely authenticated
-        setIsAuthLoading(false);
-      } else if (isAuthenticated === false && user === null) {
-        // Wait a bit more to ensure this isn't a transitional state
-        const timer = setTimeout(() => {
-          setIsAuthLoading(false);
-        }, 300);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [isAuthenticated, user, authInitialized]);
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 

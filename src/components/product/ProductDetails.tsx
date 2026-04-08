@@ -5,6 +5,7 @@ import { useWishlist } from "@/contexts/WishlistContext";
 import { ChevronRight, Heart, RotateCcw, Shield, Truck, Headset } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";
@@ -47,6 +48,20 @@ export default function ProductDetails({ product }: IProductDetailsProps) {
   const [showWishlistAuthModal, setShowWishlistAuthModal] = useState(false);
   const [pendingWishlistItem, setPendingWishlistItem] = useState<any>(null);
   const [showReviewsModal, setShowReviewsModal] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // Auto-open review modal when redirected back after OAuth sign-in
+  useEffect(() => {
+    if (searchParams.get("openReview") === "true") {
+      setShowReviewsModal(true);
+      // Clean the param from the URL without a page reload
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("openReview");
+      const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+      router.replace(newUrl);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (product) {

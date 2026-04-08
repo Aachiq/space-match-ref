@@ -230,6 +230,16 @@ const WishlistAuthModal = ({
                     variant={isSignUp ? "signup" : "signin"}
                     onSuccess={handleGoogleSuccess}
                     onError={handleGoogleError}
+                    returnTo={
+                      typeof window !== "undefined"
+                        ? variant === "review"
+                          ? window.location.pathname +
+                            (window.location.search
+                              ? window.location.search + "&openReview=true"
+                              : "?openReview=true")
+                          : window.location.href
+                        : undefined
+                    }
                   />
                   
                   <div className="relative">
