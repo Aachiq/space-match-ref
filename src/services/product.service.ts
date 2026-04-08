@@ -327,3 +327,53 @@ export const getSimilarProductsService = async (
         throw error;
     }
 };
+
+// ─── New Arrivals Page (/category/new) ────────────────────────────────────────
+
+export const getNewArrivalsPageService = async (
+    searchParams?: SearchParamsType
+): Promise<IProductsByRoomTypeDTOResponse> => {
+    const baseUrl = `${API_BACKEND}/api/category/new`;
+    try {
+        const queryString = queryParamsObjectToUrlString(searchParams);
+        const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
+        const response = await fetch(`${baseUrl}${queryString}`, { cache: cacheMode });
+        if (!response.ok) throw new Error(`Response status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        throw new Error("Failed to fetch new arrivals page data");
+    }
+};
+
+// ─── Bestsellers Page (/category/bestsellers) ─────────────────────────────────
+
+export interface BestsellersPageMeta {
+    total: number;
+    limit: number;
+    statistics?: {
+        total_bestsellers: number;
+        total_fills: number;
+    };
+    applied_filters?: AppliedFilters;
+}
+
+export interface BestsellersPageResponse {
+    result: "success" | "error";
+    data: Product[];
+    meta: BestsellersPageMeta;
+}
+
+export const getBestsellersPageService = async (
+    searchParams?: SearchParamsType
+): Promise<BestsellersPageResponse> => {
+    const baseUrl = `${API_BACKEND}/api/category/bestsellers`;
+    try {
+        const queryString = queryParamsObjectToUrlString(searchParams);
+        const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
+        const response = await fetch(`${baseUrl}${queryString}`, { cache: cacheMode });
+        if (!response.ok) throw new Error(`Response status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        throw new Error("Failed to fetch bestsellers page data");
+    }
+};

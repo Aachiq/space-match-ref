@@ -15,6 +15,10 @@ export default function robots(): MetadataRoute.Robots {
        "/reset-password/",
        "/designers",
        "/designers/",
+       "/new",
+       "/new/",
+       "/category/bestsellers",
+       "/category/bestsellers/"
       ],
     },
     sitemap: `${WEBSITE_URL}/sitemap.xml`,
