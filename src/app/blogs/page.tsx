@@ -2,7 +2,12 @@ import { Suspense } from "react";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
-import { getAllBlogs, getBlogsByCategory } from "@/data/blogs";
+import {
+  getAllPostsService,
+  getPostsByCategoryService,
+  getAllCategoriesService,
+} from "@/lib/sanity/service/post.service";
+import { mapPostsToBlog, mapCategories } from "@/lib/sanity/adapters";
 import BlogHero from "@/components/blog/BlogHero";
 import FeaturedSlider from "@/components/blog/FeaturedSlider";
 import CategoryTabs from "@/components/blog/CategoryTabs";
@@ -10,6 +15,8 @@ import BlogGrid from "@/components/blog/BlogGrid";
 import BlogPagination from "@/components/blog/BlogPagination";
 import BlogNewsletter from "@/components/blog/BlogNewsletter";
 import BlogShareSection from "@/components/blog/BlogShareSection";
+
+export const revalidate = 60;
 
 export async function generateMetadata() {
   return generatePageMetadata(
@@ -32,11 +39,21 @@ export default async function BlogsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const resolvedParams = await searchParams;
-  const category = resolvedParams.category || "All";
+  const categorySlug = resolvedParams.category || "all";
   const page = Math.max(1, Number(resolvedParams.page) || 1);
 
-  const allBlogs = getAllBlogs();
-  const filteredBlogs = getBlogsByCategory(category);
+  const [allPostsRaw, filteredPostsRaw, categoriesRaw] = await Promise.all([
+    getAllPostsService(),
+    categorySlug === "all"
+      ? getAllPostsService()
+      : getPostsByCategoryService(categorySlug),
+    getAllCategoriesService(),
+  ]);
+
+  const allBlogs = mapPostsToBlog(allPostsRaw);
+  const filteredBlogs = mapPostsToBlog(filteredPostsRaw);
+  const categories = mapCategories(categoriesRaw);
+
   const totalPages = Math.max(1, Math.ceil(filteredBlogs.length / BLOGS_PER_PAGE));
   const safePage = Math.min(page, totalPages);
   const paginatedBlogs = filteredBlogs.slice(
@@ -57,7 +74,7 @@ export default async function BlogsPage({
           <div className="max-w-6xl mx-auto px-6 md:px-10">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
               <Suspense fallback={<div className="h-10" />}>
-                <CategoryTabs />
+                <CategoryTabs categories={categories} />
               </Suspense>
               {filteredBlogs.length > 0 && (
                 <p className="text-[0.72rem] text-gray-400 tracking-wide">
@@ -72,7 +89,7 @@ export default async function BlogsPage({
               currentPage={safePage}
               totalPages={totalPages}
               basePath="/blogs"
-              category={category}
+              category={categorySlug}
             />
           </div>
         </section>

@@ -17,7 +17,7 @@ export default function BlogPagination({
 
   const buildHref = (page: number) => {
     const params = new URLSearchParams();
-    if (category && category !== "All") params.set("category", category);
+    if (category && category !== "all" && category !== "All") params.set("category", category);
     if (page > 1) params.set("page", String(page));
     const qs = params.toString();
     return qs ? `${basePath}?${qs}` : basePath;

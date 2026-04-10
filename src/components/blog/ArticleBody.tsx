@@ -2,12 +2,39 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { ContentBlock } from "@/data/blogs";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import type { Components } from "react-markdown";
+
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [
+    ...(defaultSchema.tagNames ?? []),
+    "div",
+    "iframe",
+  ],
+  attributes: {
+    ...defaultSchema.attributes,
+    div: [
+      ...(defaultSchema.attributes?.div ?? []),
+      "data-youtube",
+      "data-title",
+      ["className", /^.*$/],
+    ],
+    iframe: ["src", "title", "allow", "allowFullScreen", "className"],
+    img: ["src", "alt", "className", "loading", "width", "height"],
+    a: ["href", "target", "rel", "className"],
+  },
+};
 
 interface ArticleBodyProps {
   content: ContentBlock[];
+  markdown?: string;
 }
 
 function FaqAccordion({ items }: { items: { question: string; answer: string }[] }) {
@@ -39,7 +66,206 @@ function FaqAccordion({ items }: { items: { question: string; answer: string }[]
   );
 }
 
-export default function ArticleBody({ content }: ArticleBodyProps) {
+function YouTubeEmbed({ videoId, title }: { videoId: string; title?: string }) {
+  return (
+    <div className="my-9">
+      <div className="relative w-full rounded-sm overflow-hidden shadow-sm" style={{ paddingBottom: "56.25%" }}>
+        <iframe
+          className="absolute inset-0 w-full h-full"
+          src={`https://www.youtube.com/embed/${videoId}`}
+          title={title ?? "YouTube video"}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
+      {title && (
+        <p className="text-[0.82rem] text-gray-400 italic mt-3 leading-relaxed">{title}</p>
+      )}
+    </div>
+  );
+}
+
+const YOUTUBE_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
+
+function preprocessYouTubeEmbeds(text: string): string {
+  return text.replace(
+    /<YouTubeEmbed\s+([^>]*?)\/?>/g,
+    (_match, attrs) => {
+      const videoIdMatch = attrs.match(/videoId=["']([^"']+)["']/);
+      const titleMatch = attrs.match(/title=["']([^"']+)["']/);
+      const videoId = videoIdMatch?.[1] ?? "";
+      if (!videoId || !YOUTUBE_ID_PATTERN.test(videoId)) return "";
+      const title = titleMatch?.[1] ?? "";
+      const titleAttr = title ? ` data-title="${title}"` : "";
+      return `<div data-youtube="${videoId}"${titleAttr}></div>`;
+    },
+  );
+}
+
+const markdownComponents: Components = {
+  h1: ({ children }) => (
+    <h2 className="font-playfair text-[#1a1a4d] text-2xl md:text-[1.8rem] font-bold leading-snug tracking-tight mt-14 mb-5">
+      {children}
+    </h2>
+  ),
+  h2: ({ children }) => (
+    <h2 className="font-playfair text-[#1a1a4d] text-2xl md:text-[1.8rem] font-bold leading-snug tracking-tight mt-14 mb-5">
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="font-playfair text-[#1a1a4d] text-xl font-semibold leading-snug tracking-tight mt-8 mb-4">
+      {children}
+    </h3>
+  ),
+  h4: ({ children }) => (
+    <h4 className="font-playfair text-[#1a1a4d] text-lg font-semibold leading-snug tracking-tight mt-6 mb-3">
+      {children}
+    </h4>
+  ),
+  p: ({ children, node }) => {
+    const hasBlockChild = node?.children?.some(
+      (child) =>
+        child.type === "element" &&
+        ["img", "figure", "div", "iframe"].includes(child.tagName),
+    );
+    if (hasBlockChild) {
+      return <div className="text-[0.97rem] text-gray-700 font-light leading-[1.85] mb-5">{children}</div>;
+    }
+    return (
+      <p className="text-[0.97rem] text-gray-700 font-light leading-[1.85] mb-5">
+        {children}
+      </p>
+    );
+  },
+  strong: ({ children }) => (
+    <strong className="font-semibold text-[#1a1a4d]">{children}</strong>
+  ),
+  em: ({ children }) => <em>{children}</em>,
+  ul: ({ children }) => (
+    <ul className="list-disc ml-6 mb-5 space-y-1">{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="list-decimal ml-6 mb-5 space-y-1">{children}</ol>
+  ),
+  li: ({ children }) => (
+    <li className="text-[0.97rem] text-gray-700 font-light leading-[1.85]">
+      {children}
+    </li>
+  ),
+  a: ({ href, children }) => (
+    <a
+      href={href}
+      className="text-[#d6ac60] underline underline-offset-2 decoration-[#d6ac60]/40 hover:decoration-[#d6ac60] transition-colors duration-200"
+      target={href?.startsWith("http") ? "_blank" : undefined}
+      rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+    >
+      {children}
+    </a>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="border-l-[3px] border-l-[#d6ac60] bg-[#F8F5F2] px-6 py-5 my-8 [&>p]:mb-0 [&>p]:text-[0.95rem] [&>p]:text-gray-600 [&>p]:italic [&>p]:leading-relaxed">
+      {children}
+    </blockquote>
+  ),
+  img: ({ src, alt }) => (
+    <figure className="my-9">
+      <div className="relative w-full rounded-sm overflow-hidden shadow-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src ?? ""}
+          alt={alt ?? ""}
+          className="w-full h-auto"
+          loading="lazy"
+        />
+      </div>
+      {alt && (
+        <figcaption className="text-[0.82rem] text-gray-400 italic mt-3 leading-relaxed">
+          {alt}
+        </figcaption>
+      )}
+    </figure>
+  ),
+  hr: () => (
+    <hr className="my-10 border-t border-[rgba(214,172,96,0.2)]" />
+  ),
+  code: ({ className, children }) => {
+    const isInline = !className;
+    if (isInline) {
+      return (
+        <code className="bg-[#F8F5F2] text-[#1a1a4d] text-[0.88rem] px-1.5 py-0.5 rounded font-mono">
+          {children}
+        </code>
+      );
+    }
+    return (
+      <code className={className ?? ""}>
+        {children}
+      </code>
+    );
+  },
+  pre: ({ children }) => (
+    <pre className="bg-[#1a1a4d] text-white/90 text-[0.85rem] p-5 rounded-sm overflow-x-auto font-mono leading-relaxed my-6">
+      {children}
+    </pre>
+  ),
+  table: ({ children }) => (
+    <div className="overflow-x-auto my-8">
+      <table className="w-full border-collapse text-[0.92rem]">
+        {children}
+      </table>
+    </div>
+  ),
+  thead: ({ children }) => (
+    <thead className="bg-[#1a1a4d] text-white">{children}</thead>
+  ),
+  th: ({ children }) => (
+    <th className="px-4 py-3 text-left font-semibold text-[0.82rem] tracking-wide uppercase">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="px-4 py-3 border-b border-[rgba(214,172,96,0.12)] text-gray-700 font-light">
+      {children}
+    </td>
+  ),
+  div: ({ node, children, ...props }) => {
+    const dataYoutube = (node?.properties?.dataYoutube as string) ?? "";
+    if (dataYoutube) {
+      const dataTitle = (node?.properties?.dataTitle as string) ?? "";
+      return <YouTubeEmbed videoId={dataYoutube} title={dataTitle || undefined} />;
+    }
+    return <div {...props}>{children}</div>;
+  },
+};
+
+function MarkdownContent({ markdown }: { markdown: string }) {
+  const processed = useMemo(() => preprocessYouTubeEmbeds(markdown), [markdown]);
+
+  if (!processed || !processed.trim()) {
+    return null;
+  }
+
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
+      components={markdownComponents}
+    >
+      {processed}
+    </ReactMarkdown>
+  );
+}
+
+export default function ArticleBody({ content, markdown }: ArticleBodyProps) {
+  if (content.length === 0 && markdown) {
+    return (
+      <article className="max-w-[1100px] mx-auto px-6 pt-3 pb-10 md:pb-14 font-montserrat text-[#2a2a2a]">
+        <MarkdownContent markdown={markdown} />
+      </article>
+    );
+  }
+
   return (
     <article className="max-w-[1100px] mx-auto px-6 pt-3 pb-10 md:pb-14 font-montserrat text-[#2a2a2a]">
       {content.map((block, idx) => {

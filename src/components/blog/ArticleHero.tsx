@@ -6,6 +6,7 @@ interface ArticleHeroProps {
 }
 
 function renderHeroTitle(title: string) {
+  if (!title) return <></>;
   const doneRightIndex = title.toLowerCase().indexOf("done right");
   if (doneRightIndex === -1) return <>{title}</>;
 
@@ -47,7 +48,7 @@ export default function ArticleHero({ blog }: ArticleHeroProps) {
             {blog.eyebrow}
           </p>
 
-          <h1 className="font-playfair text-white text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-tight max-w-3xl mb-7">
+          <h1 className="font-playfair text-white text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight max-w-3xl mb-7">
             {renderHeroTitle(blog.heroTitle)}
           </h1>
 
@@ -68,7 +69,10 @@ export default function ArticleHero({ blog }: ArticleHeroProps) {
   return (
     <header
       className="relative py-24 md:py-32 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1a4d 0%, #2a2a5a 50%, #1a1a4d 100%)" }}
+      style={{
+        background:
+          "linear-gradient(135deg, #1a1a4d 0%, #2a2a5a 50%, #1a1a4d 100%)",
+      }}
     >
       <div
         className="absolute inset-0 pointer-events-none"

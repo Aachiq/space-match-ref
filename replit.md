@@ -4,6 +4,25 @@
 SpaceMatch is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-04-09: Blog revalidation and caching fix for faster Sanity updates
+  - Replaced `force-cache` with 60-second ISR + `sanity-posts` cache tag on all Sanity fetch calls in `post.service.ts`
+  - Set `export const revalidate = 60` on both `/blogs` and `/blogs/[slug]` pages
+  - Created `/api/revalidate` webhook endpoint for on-demand cache purging (protected by `SANITY_REVALIDATION_SECRET`)
+  - Env var `SANITY_REVALIDATION_SECRET` set; Sanity webhook should POST `{"secret":"<value>"}` to `https://<domain>/api/revalidate`
+- 2026-04-08: MDX rendering pipeline for Sanity blog posts
+  - Sanity stores blog content as MDX (JSX with inline `style={{...}}` objects)
+  - Created `src/lib/sanity/mdx-preprocessor.ts`: safe regex-based preprocessor converts JSX style objects to HTML style strings (no `new Function`/eval)
+  - Created `src/components/blog/MdxArticleBody.tsx`: client component using `react-markdown` + `rehype-raw` to render preprocessed HTML
+  - `blogs/[slug]/page.tsx` calls `preprocessMdxToHtml()` server-side, passes result as `html` prop to `MdxArticleBody`
+  - Renders all MDX sections: gradient hero banners, stat card grids, FAQ accordions (`<details>`), CloudFront images, gold-themed typography
+  - Falls back to `ArticleBody` for posts using ContentBlock[] format
+- 2026-04-08: Enhanced blog markdown renderer for rich Sanity content
+  - Replaced regex-based `MarkdownContent` parser with `react-markdown` + `remark-gfm` + `rehype-raw`
+  - Custom styled components: headings (Playfair), blockquotes (gold border), images (full-width figures), links (gold underline), tables, code blocks, horizontal rules
+  - YouTube embed support via `<YouTubeEmbed videoId="..." title="..." />` pattern → responsive 16:9 iframes
+  - Handles edge cases: empty markdown, block elements inside paragraphs (figure/div in p → div wrapper)
+  - Packages added: `react-markdown`, `remark-gfm`, `rehype-raw`
+  - File: `src/components/blog/ArticleBody.tsx` (MarkdownContent component)
 - 2026-03-31: New `/about-us` luxury brand page added
   - Route: `src/app/about-us/page.tsx` (8 sections, fully responsive)
   - Components: `src/components/about-us/` — HeroSection, IntroSection, DubaiSection, ServicesSection, StatementSection, CtaSplitSection, ValuesSection, FinalCtaSection
@@ -48,6 +67,16 @@ SpaceMatch is a luxury furniture and home decor e-commerce frontend built with N
 - **Real-time**: Socket.io client (`NEXT_PUBLIC_SOCKET_URL`)
 - **Email**: Brevo API (`BREVO_API_KEY`)
 - **Brand accent color**: `#d6ac60` (warm gold)
+
+## Testing
+- **Unit Tests**: Jest + React Testing Library, config in `jest.config.ts`, setup in `jest.setup.ts`
+  - Run: `npm test`
+  - Test files: `__tests__/unit/` (schema exports, ProductAccordion SSR, ProductFaq SSR)
+  - 24 tests, 2 snapshots
+- **E2E Tests**: Playwright test files in `__tests__/e2e/` (browse flow, blog SEO, robots/sitemap)
+  - Run: `npm run test:e2e` (requires Playwright browsers installed with system deps)
+  - Config: `playwright.config.ts`, targets localhost:5000
+  - Note: E2E tests require system libraries not available in Replit; use `runTest()` subagent for E2E validation in this environment, or run in CI/CD
 
 ## Key Directories
 - `src/app/` — Next.js App Router pages

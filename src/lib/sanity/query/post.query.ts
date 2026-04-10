@@ -1,0 +1,67 @@
+const POST_PROJECTION = `
+  _id,
+  "slug": slug.current,
+  title,
+  excerpt,
+  publishedAt,
+  updatedAt,
+  readTime,
+  eyebrow,
+  leadText,
+  "image": {
+    "url": image.imageFile.asset->url,
+    "alt": image.alt
+  },
+  "category": category->{
+    name,
+    "slug": slug.current
+  },
+  "author": author->{
+    name,
+    role
+  },
+  "seo": seo{
+    title,
+    description
+  },
+  markdown
+`;
+
+const DRAFT_FILTER = `!(_id in path("drafts.**"))`;
+
+export const POSTS_QUERY = `
+  *[_type == "post" && ${DRAFT_FILTER}] | order(publishedAt desc) {
+    ${POST_PROJECTION}
+  }
+`;
+
+export const POST_BY_SLUG_QUERY = `
+  *[_type == "post" && ${DRAFT_FILTER} && slug.current == $slug][0] {
+    ${POST_PROJECTION}
+  }
+`;
+
+export const POSTS_BY_CATEGORY_QUERY = `
+  *[_type == "post" && ${DRAFT_FILTER} && category->slug.current == $categorySlug] | order(publishedAt desc) {
+    ${POST_PROJECTION}
+  }
+`;
+
+export const RELATED_POSTS_QUERY = `
+  *[_type == "post" && ${DRAFT_FILTER} && category->slug.current == $categorySlug && slug.current != $slug] | order(publishedAt desc) [0...$limit] {
+    ${POST_PROJECTION}
+  }
+`;
+
+export const ALL_CATEGORIES_QUERY = `
+  *[_type == "category"] {
+    name,
+    "slug": slug.current
+  }
+`;
+
+export const ALL_POST_SLUGS_QUERY = `
+  *[_type == "post" && ${DRAFT_FILTER}] {
+    "slug": slug.current
+  }
+`;

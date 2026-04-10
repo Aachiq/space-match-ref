@@ -6,18 +6,26 @@ import {
   generateOrganizationSchema,
 } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
-import { getAllBlogs, getBlogBySlug, getRelatedBlogs } from "@/data/blogs";
+import {
+  getAllPostSlugsService,
+  getPostBySlugService,
+  getRelatedPostsService,
+} from "@/lib/sanity/service/post.service";
+import { mapPostToBlog, mapPostsToBlog } from "@/lib/sanity/adapters";
+import { preprocessMdxToHtml } from "@/lib/sanity/mdx-preprocessor";
 import ArticleHero from "@/components/blog/ArticleHero";
 import ArticleBreadcrumb from "@/components/blog/ArticleBreadcrumb";
 import ArticleBody from "@/components/blog/ArticleBody";
+import MdxArticleBody from "@/components/blog/MdxArticleBody";
 import RelatedBlogs from "@/components/blog/RelatedBlogs";
 import BlogShareSection from "@/components/blog/BlogShareSection";
 import BlogNewsletter from "@/components/blog/BlogNewsletter";
 
-export const revalidate = 86400;
+export const revalidate = 60;
 
 export async function generateStaticParams() {
-  return getAllBlogs().map((blog) => ({ slug: blog.slug }));
+  const slugs = await getAllPostSlugsService();
+  return slugs.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({
@@ -26,11 +34,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const blog = getBlogBySlug(slug);
-  if (!blog) return {};
+  const post = await getPostBySlugService(slug);
+  if (!post) return {};
 
+  const blog = mapPostToBlog(post);
+  const seoTitle = post.seo?.title || blog.title;
   return generatePageMetadata(
-    blog.title,
+    seoTitle,
     blog.seoDescription,
     `/blogs/${blog.slug}`,
     "index, follow",
@@ -44,11 +54,18 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const blog = getBlogBySlug(slug);
+  const post = await getPostBySlugService(slug);
 
-  if (!blog) notFound();
+  if (!post) notFound();
 
-  const relatedBlogs = getRelatedBlogs(blog.slug, 3);
+  const blog = mapPostToBlog(post);
+
+  const relatedPostsRaw = await getRelatedPostsService(
+    post.slug,
+    post.category?.slug ?? "",
+    3,
+  );
+  const relatedBlogs = mapPostsToBlog(relatedPostsRaw);
 
   return (
     <>
@@ -63,7 +80,11 @@ export default async function BlogDetailPage({
       <main className="bg-white">
         <ArticleHero blog={blog} />
         <ArticleBreadcrumb blog={blog} />
-        <ArticleBody content={blog.content} />
+        {post.markdown ? (
+          <MdxArticleBody html={preprocessMdxToHtml(post.markdown)} />
+        ) : (
+          <ArticleBody content={blog.content} />
+        )}
         {relatedBlogs.length > 0 && <RelatedBlogs blogs={relatedBlogs} />}
         <BlogShareSection />
         <BlogNewsletter />

@@ -1,0 +1,211 @@
+There is a blog page located at: app/blog/page.tsx.
+Currently, this page uses static data imported from blogs.ts.
+and post page located at "/app/blogs/[slug]/page.tsx" is show single post details using filter in same static data using "blogs.find((b) => b.slug === slug);" 
+The goal is to replace all this static data with dynamic data from Sanity.
+ -> but before make the first steo is setup sanity Inside project with required denepencies & create necessary "queries" and "services" code Inside "/lib/sanity/". the queries and services will be based on what we have in 2 pages "app/blog/page.tsx" and "/app/blogs/[id]/page.tsx". do just this step Don't start Calling them Inside the page.
+
+Requirements:
+
+Do NOT change anything else in the existing code.
+Keep all current logic, layout, and structure intact.
+
+Ensure that the existing Sanity schemas (Post, Category, Author) are properly used and leveraged in queries and data structure. Do not modify or ignore them.
+
+the schémas from 'Sanity' are :
+--> Post Schema:
+import { defineField, defineType } from 'sanity'
+
+export const RebotMetaTagOptions = [
+  { title: 'index/follow ', value: 'index/follow' },
+  { title: 'noindex/nofollow', value: 'noindex/nofollow' },
+]
+
+export const postType = defineType({
+  name: 'post',
+  title: 'Post',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'title',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      type: 'slug',
+      options: { source: 'title' },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'excerpt',
+      title: 'Excerpt',
+      type: 'text',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'publishedAt',
+      type: 'datetime',
+      initialValue: () => new Date().toISOString(),
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'updatedAt',
+      type: 'datetime',
+      initialValue: () => new Date().toISOString(),
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'leadText',
+      title: 'leadText',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'readTime',
+      title: 'ReadTime',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      type: 'markdown',
+      name: 'markdown',
+      title: 'mdx'
+    }),
+    defineField({
+      name: 'image',
+      title: 'Image',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'imageFile',
+          title: 'ImageFile',
+          type: 'image',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'alt',
+          title: 'Alt',
+          type: 'text',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'category',
+      title: 'Category',
+      type: 'reference',
+      to: [{ type: 'category' }],
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'author',
+      title: 'Author',
+      type: 'reference',
+      to: [{ type: 'author' }],
+      validation: (rule) => rule.required(),
+    }),
+
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Title',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'description',
+          title: 'Description',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        })
+      ],
+    }),
+  ],
+})
+
+--> Category Schema:
+import { defineType, defineField } from 'sanity'
+
+export const categoryType = defineType({
+  name: 'category',
+  title: 'Category',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      title: 'Name',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'name' },
+      validation: (rule) => rule.required(),
+    })
+  ],
+})
+
+--> Author Schema:
+import { defineType, defineField } from 'sanity'
+
+export const authorType = defineType({
+  name: 'author',
+  title: 'Author',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      title: 'Name',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'role',
+      title: 'Role',
+      type: 'string',
+    })
+  ],
+})
+
+Strict constraints:
+
+Do NOT refactor, redesign, or improve unrelated parts of the code.
+Do NOT change anything beyond what is necessary to replace static data with dynamic data.
+Do NOT break existing functionality.
+Get Inspired by this Pattern for the Queries & Services AND adapt to our fields based on schcemas I shared with you:
+export const POSTS_QUERY = `*[_type == "post" && isDraft != true] | order(publishedAt desc) {
+  _id,
+  slug,
+  title,
+  excerpt,
+  markdown,
+  "date": publishedAt,
+  "image": {
+    "url": image.imageFile.asset->url,
+    "alt": image.alt
+  },
+  "category": category->{
+    name,
+    slug
+  },
+  ….
+}`; 
+
+--> in the servcie folder i would like create file like "post.query.ts" and do somethign like: 
+export const getAllPostsService = async (): Promise<PostsListSanity[]> => {
+  const sanityPosts = await client.fetch(POSTS_QUERY, undefined, { cache: "force-cache" });
+  return sanityPosts;
+}
+
+-> if there is any data statuc like "Latest" or "related" or anything else that needs to fetch data from sanity, you should create it's own Query + Service and use it as SSR Inside the page. and remember : do just this step Don't start Calling them Inside the page.
