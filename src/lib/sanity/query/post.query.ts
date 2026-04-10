@@ -30,7 +30,7 @@ const POST_PROJECTION = `
 const DRAFT_FILTER = `!(_id in path("drafts.**"))`;
 
 export const POSTS_QUERY = `
-  *[_type == "post" && ${DRAFT_FILTER}] | order(publishedAt desc) {
+  *[_type == "post" && ${DRAFT_FILTER}] | order(updatedAt desc) {
     ${POST_PROJECTION}
   }
 `;
@@ -42,13 +42,13 @@ export const POST_BY_SLUG_QUERY = `
 `;
 
 export const POSTS_BY_CATEGORY_QUERY = `
-  *[_type == "post" && ${DRAFT_FILTER} && category->slug.current == $categorySlug] | order(publishedAt desc) {
+  *[_type == "post" && ${DRAFT_FILTER} && category->slug.current == $categorySlug] | order(updatedAt desc) {
     ${POST_PROJECTION}
   }
 `;
 
 export const RELATED_POSTS_QUERY = `
-  *[_type == "post" && ${DRAFT_FILTER} && category->slug.current == $categorySlug && slug.current != $slug] | order(publishedAt desc) [0...$limit] {
+  *[_type == "post" && ${DRAFT_FILTER} && category->slug.current == $categorySlug && slug.current != $slug] | order(updatedAt desc) [0...$limit] {
     ${POST_PROJECTION}
   }
 `;
