@@ -42,11 +42,19 @@ const markdownComponents: Components = {
       {children}
     </h2>
   ),
-  h2: ({ children }) => (
-    <h2 className="font-playfair text-2xl md:text-[1.8rem] font-bold leading-snug tracking-tight mt-14 mb-5">
+  h2: ({ children, ...props }) => (
+    <h2 
+      style={props.style} 
+      className="font-playfair text-2xl md:text-[1.8rem] font-bold leading-snug tracking-tight mt-14 mb-5"
+    >
       {children}
     </h2>
   ),
+  // h2: ({ children }) => (
+  //   <h2 className="font-playfair text-2xl md:text-[1.8rem] font-bold leading-snug tracking-tight mt-14 mb-5">
+  //     {children}
+  //   </h2>
+  // ),
   h3: ({ children }) => (
     <h3 className="font-playfair text-[#1a1a4d] text-xl font-semibold leading-snug tracking-tight mt-8 mb-4">
       {children}
