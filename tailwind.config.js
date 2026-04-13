@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       screens: {
-        'nav': '1440px',
+        'nav': '1024px',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
