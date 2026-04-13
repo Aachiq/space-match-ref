@@ -4,10 +4,13 @@ import ProductDetails from "@/components/product/ProductDetails";
 import {
   getAllProductsService,
   getProductByIdService,
+  getRelatedProductsService,
+  getSimilarProductsService,
 } from "@/services/product.service";
 import { IProductItemDetails, TransformedProduct } from "@/types/product.types";
 import { WEBSITE_URL } from "@/utils/constants";
 import { getProductColorHex } from "@/utils/helpers";
+import { kebab } from "@/utils/helpers";
 import {
   generateBreadcrumbSchema,
   generateOrganizationSchema,
@@ -16,7 +19,6 @@ import {
 } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 
-// handle color processing
 const processColors = (prod: IProductItemDetails) => {
   if (prod.color && typeof prod.color === "string") {
     const colorString = prod.color.trim();
@@ -47,20 +49,18 @@ const processColors = (prod: IProductItemDetails) => {
 };
 
 interface IProductParams {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }
+
 function toPascalCase(slug: string) {
   return slug
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 }
+
 export async function generateMetadata({ params }: IProductParams) {
   const { id } = await params;
-
-  // call virtualPostByID service
   const productItemResult = await getProductByIdService(id);
   if (productItemResult && productItemResult.product) {
     const { product } = productItemResult;
@@ -68,19 +68,13 @@ export async function generateMetadata({ params }: IProductParams) {
     const description = `Explore the exquisite ${product.name} by ${product.brand || "Unknown Designer"}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
     const imageUrl = product.front_png || "/spacematch.png";
     const url = `/product/${id}`;
-
     return generatePageMetadata(title, description, url, undefined, imageUrl);
   }
 }
 
 export async function generateStaticParams() {
   const products = await getAllProductsService();
-
-  return [
-    ...products.data.map((prod) => ({
-      id: prod.id,
-    })),
-  ];
+  return products.data.map((prod) => ({ id: prod.id }));
 }
 
 export default async function page({ params }: IProductParams) {
@@ -91,14 +85,12 @@ export default async function page({ params }: IProductParams) {
 
   const json = await getProductByIdService(id);
 
-  // Transform the API data to match your Product interface
   const transformedProduct: TransformedProduct = {
     id: json.product.id,
     name: json.product.name,
     description: json.product.description,
     price: json.product.price,
     originalPrice: json.product.retail_price || undefined,
-    // Add new pricing fields for discount calculation
     retail_price: json.product.wholesale_price,
     vat_percent: json.product.vat_percent,
     discount: json.product.discount,
@@ -111,9 +103,7 @@ export default async function page({ params }: IProductParams) {
       json.product.back_png || json.product.detail_png,
       json.product.lifestyle_png,
     ].filter(Boolean),
-
     colors: processColors(json.product),
-
     materials: json.product.materials || "",
     dimensions: {
       length: json.product.dimensions_l || 0,
@@ -122,7 +112,7 @@ export default async function page({ params }: IProductParams) {
     },
     weight: json.product.weight || 0,
     rating: 0,
-    reviews: 0, // Set reviews to 0 as requested
+    reviews: 0,
     inStock: json.product.stock_quantity > 0,
     stockQuantity: json.product.stock_quantity,
     features: [],
@@ -140,20 +130,52 @@ export default async function page({ params }: IProductParams) {
     tags: json.product.tag ? [json.product.tag] : [],
   };
 
+  const firstRoomType = transformedProduct.roomType?.split(",")[0].trim();
+  const subcategory = transformedProduct.subcategory;
+
+  // Fetch similar + related products in parallel server-side
+  const [similarRes, relatedRes] = await Promise.allSettled([
+    firstRoomType && subcategory
+      ? getSimilarProductsService({
+          productId: transformedProduct.id,
+          subcategory,
+          style: transformedProduct.style,
+          colors: transformedProduct.colors?.map((c) => c.name),
+          price: transformedProduct.price,
+          materials: transformedProduct.materials,
+          roomType: kebab(firstRoomType),
+        })
+      : Promise.resolve(null),
+    firstRoomType
+      ? getRelatedProductsService({
+          roomType: kebab(firstRoomType),
+          subcategory,
+          style: transformedProduct.style,
+          colors: transformedProduct.colors?.map((c) => c.name),
+          price: transformedProduct.price,
+          productId: transformedProduct.id,
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const similarProducts = similarRes.status === "fulfilled" ? (similarRes.value?.data ?? []) : [];
+  const relatedProducts = relatedRes.status === "fulfilled" ? (relatedRes.value?.data ?? []) : [];
+
   return (
     <>
       <SchemaMarkup
         schema={[
-          generateProductSchema(
-            transformedProduct,
-            `${WEBSITE_URL}/product/${id}`,
-          ),
+          generateProductSchema(transformedProduct, `${WEBSITE_URL}/product/${id}`),
           generateOrganizationSchema(),
           generateWebsiteSchema(),
           generateBreadcrumbSchema(transformedProduct),
         ]}
       />
-      <ProductDetails product={transformedProduct} />
+      <ProductDetails
+        product={transformedProduct}
+        similarProducts={similarProducts}
+        relatedProducts={relatedProducts}
+      />
     </>
   );
 }
