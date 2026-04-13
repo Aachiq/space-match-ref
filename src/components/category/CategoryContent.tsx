@@ -609,8 +609,8 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Room Type - Custom Dropdown - 2 columns */}
-            <div className="md:col-span-2" ref={roomTypeDropdownRef}>
+            {/* Room Type - Custom Dropdown - 3 columns */}
+            <div className="md:col-span-3" ref={roomTypeDropdownRef}>
               <div className="relative">
                 <button
                   type="button"
@@ -621,8 +621,8 @@ export default function CategoryContent({
                       : "border-gray-300 text-gray-700"
                   }`}
                 >
-                  <span className={selectedRoomType !== "all" ? "font-medium" : ""}>{currentRoomTypeLabel}</span>
-                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${showRoomTypeDropdown ? "rotate-180" : ""}`} />
+                  <span className={`truncate ${selectedRoomType !== "all" ? "font-medium" : ""}`}>{currentRoomTypeLabel}</span>
+                  <ChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${showRoomTypeDropdown ? "rotate-180" : ""}`} />
                 </button>
 
                 {showRoomTypeDropdown && (
@@ -653,8 +653,8 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Price Range Dropdown - 3 columns */}
-            <div className="md:col-span-3" ref={priceDropdownRef}>
+            {/* Price Range Dropdown - 2 columns */}
+            <div className="md:col-span-2" ref={priceDropdownRef}>
               <div className="relative">
                 <button
                   type="button"
@@ -665,12 +665,12 @@ export default function CategoryContent({
                       : "border-gray-300 text-gray-700"
                   }`}
                 >
-                  <span className={isPriceFilterActive ? "font-medium" : ""}>
+                  <span className={`truncate ${isPriceFilterActive ? "font-medium" : ""}`}>
                     {isPriceFilterActive
                       ? `${formatPrice(priceMin)} — ${formatPrice(priceMax)} AED`
                       : "Price"}
                   </span>
-                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${showPriceDropdown ? "rotate-180" : ""}`} />
+                  <ChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${showPriceDropdown ? "rotate-180" : ""}`} />
                 </button>
 
                 {showPriceDropdown && (
@@ -747,7 +747,7 @@ export default function CategoryContent({
             <div className="md:col-span-2">
               <button
                 onClick={handleOpenMoreFilters}
-                className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors border ${
+                className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors border whitespace-nowrap ${
                   selectedColors.length > 0 ||
                   selectedCategory !== "all" ||
                   selectedSubcategory !== "all" ||
@@ -756,7 +756,7 @@ export default function CategoryContent({
                     : "border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100"
                 }`}
               >
-                <SlidersHorizontal className="w-4 h-4" />
+                <SlidersHorizontal className="w-4 h-4 shrink-0" />
                 More Filters
                 {(selectedColors.length > 0 ||
                   selectedCategory !== "all" ||
@@ -803,7 +803,7 @@ export default function CategoryContent({
                   selectedSubcategory === "all" &&
                   selectedSubSubcategory === "all"
                 }
-                className={`w-full flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
+                className={`w-full flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap ${
                   sortBy === "featured" &&
                   !isPriceFilterActive &&
                   selectedColors.length === 0 &&
@@ -816,7 +816,7 @@ export default function CategoryContent({
                     : "bg-white text-[#b8923d] hover:bg-[#d6ac60]/5 border-[#d6ac60]/40 hover:border-[#d6ac60]"
                 }`}
               >
-                {!(
+                <X className={`w-3.5 h-3.5 shrink-0 ${
                   sortBy === "featured" &&
                   !isPriceFilterActive &&
                   selectedColors.length === 0 &&
@@ -825,7 +825,9 @@ export default function CategoryContent({
                   selectedCategory === "all" &&
                   selectedSubcategory === "all" &&
                   selectedSubSubcategory === "all"
-                ) && <X className="w-3.5 h-3.5" />}
+                    ? "opacity-30"
+                    : ""
+                }`} />
                 Clear
               </button>
             </div>

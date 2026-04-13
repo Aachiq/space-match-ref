@@ -29,6 +29,7 @@
 @layer base {
   html {
     @apply antialiased;
+    overflow-x: hidden;
   }
 
   body {

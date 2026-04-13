@@ -7,8 +7,9 @@ export default function Logo({ className = "h-10" }: { className?: string }) {
       aria-label="SpaceMatch.ae"
     >
       <text
-        x="0"
+        x="140"
         y="30"
+        textAnchor="middle"
         fontFamily="'Playfair Display', Georgia, serif"
         fontSize="32"
         fontWeight="600"

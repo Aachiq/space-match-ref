@@ -7,13 +7,13 @@ const logos = [
   "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/df01a164-fd54-4b53-90a3-65977e05f25c/geometry_logo__1763644333570.png",
 ];
 
-const repeated = [...logos, ...logos, ...logos, ...logos];
+const repeated = [...logos, ...logos, ...logos, ...logos, ...logos];
 
 export default function PartnersMarquee() {
   return (
-    <section className="pt-12 pb-20 bg-white border-t border-gray-100">
-      <div className="container-custom mb-12 text-center">
-        <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
+    <section className="pt-8 md:pt-12 pb-10 md:pb-20 bg-white border-t border-gray-100">
+      <div className="container-custom mb-6 md:mb-12 text-center">
+        <h2 className="font-playfair text-3xl md:text-5xl font-semibold text-gray-900">
           Our Partners
         </h2>
       </div>
@@ -27,11 +27,11 @@ export default function PartnersMarquee() {
           }}
         >
           {repeated.map((src, i) => (
-            <div key={i} className="flex-shrink-0 h-22 flex items-center px-12">
+            <div key={i} className="flex-shrink-0 h-22 flex items-center px-8">
               <Image
                 src={src}
                 alt={`Partner ${(i % logos.length) + 1}`}
-                width={150}
+                width={120}
                 height={80}
                 loading="lazy"
                 className="object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"

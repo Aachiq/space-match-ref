@@ -18,7 +18,9 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
   const slide = (dir: number) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * STEP, behavior: "smooth" });
+    const cardWidth = window.innerWidth >= 768 ? 300 : 260;
+    const step = cardWidth + GAP;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
   return (

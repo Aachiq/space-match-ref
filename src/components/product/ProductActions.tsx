@@ -195,8 +195,8 @@ export default function ProductActions({ product }: Props) {
       <ProductAccordion product={product} />
 
       {/* Features */}
-      <div className="border-t border-gray-100 mt-2 grid grid-cols-4 divide-x divide-gray-100">
-        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
+      <div className="border-t border-gray-100 mt-2 grid grid-cols-2 sm:grid-cols-4 divide-gray-100">
+        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5 border-r border-gray-100">
           <Truck size={18} className="text-[#d6ac60]" />
           <div>
             <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">
@@ -207,7 +207,7 @@ export default function ProductActions({ product }: Props) {
             </p>
           </div>
         </div>
-        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
+        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5 sm:border-r border-gray-100">
           <RotateCcw size={18} className="text-[#d6ac60]" />
           <div>
             <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">
@@ -218,7 +218,7 @@ export default function ProductActions({ product }: Props) {
             </p>
           </div>
         </div>
-        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
+        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5 border-r border-t sm:border-t-0 border-gray-100">
           <Shield size={18} className="text-[#d6ac60]" />
           <div>
             <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">
@@ -229,7 +229,7 @@ export default function ProductActions({ product }: Props) {
             </p>
           </div>
         </div>
-        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5">
+        <div className="flex flex-col items-center text-center px-3 py-5 gap-2.5 border-t sm:border-t-0 border-gray-100">
           <Headset size={18} className="text-[#d6ac60]" />
           <div>
             <h4 className="font-semibold text-[10px] uppercase tracking-widest text-gray-800 leading-tight min-h-[2.5rem] flex items-center justify-center">

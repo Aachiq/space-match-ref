@@ -374,6 +374,9 @@ export default function NavBar() {
 
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+  const [isMobileShopOpen, setIsMobileShopOpen] = useState(false);
+  const [activeMobileRoom, setActiveMobileRoom] = useState<string | null>(null);
+  const [mobileSearchQuery, setMobileSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useEffect(() => {
@@ -649,6 +652,19 @@ export default function NavBar() {
             <User size={16} className="mr-2 text-gray-400" />
             Dashboard
           </Link>
+          <Link
+            href="/dashboard/wishlist"
+            className="mobile-nav-item flex items-center"
+            onClick={toggleMenu}
+          >
+            <Heart size={16} className="mr-2 text-gray-400" />
+            Wishlist
+            {wishlist.itemCount > 0 && (
+              <span className="ml-2 w-5 h-5 bg-black text-white text-xs rounded-full flex items-center justify-center font-medium">
+                {wishlist.itemCount > 99 ? "99+" : wishlist.itemCount}
+              </span>
+            )}
+          </Link>
           <button
             onClick={() => {
               handleSignOut();
@@ -695,7 +711,7 @@ export default function NavBar() {
     <>
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 bg-white border-b border-gray-100"
+        className="sticky top-0 z-50 bg-white border-b border-gray-100 overflow-x-clip"
       >
         {/* Top banner */}
         <div className="bg-black text-white py-2">
@@ -716,10 +732,10 @@ export default function NavBar() {
 
         {/* Main navigation */}
         <div className="py-4">
-          <div className="px-3 lg:px-8">
+          <div className="px-3 nav:px-8">
             <div className="flex items-center justify-between">
               {/* Mobile menu button */}
-              <div className="flex items-center lg:hidden">
+              <div className="flex items-center nav:hidden">
                 <button
                   className="p-2 text-gray-600 hover:text-black transition-colors duration-200"
                   onClick={toggleMenu}
@@ -729,20 +745,20 @@ export default function NavBar() {
               </div>
 
               {/* Logo */}
-              <div className="flex-1 lg:flex-none lg:mr-10">
+              <div className="flex-1 nav:flex-none nav:mr-10">
                 <Link
                   href="/"
                   onClick={() =>
                     trackEvent("logo_clicked", { location: "header" })
                   }
-                  className="flex justify-center lg:justify-start"
+                  className="flex justify-center nav:justify-start"
                 >
                   <Logo className="h-8 md:h-9 w-auto" />
                 </Link>
               </div>
 
               {/* Desktop navigation - Minimal */}
-              <nav className="hidden lg:flex items-center justify-center gap-5 flex-1">
+              <nav className="hidden nav:flex items-center justify-center gap-3 nav:gap-5 flex-1">
                 {/* FURNITURE Menu - Horizontal Tab Style */}
                 <div
                   className="relative nav-link-minimal group"
@@ -894,7 +910,7 @@ export default function NavBar() {
                       link_url: "/virtual-stores",
                     })
                   }
-                  className="nav-link-minimal text-nowrap"
+                  className="nav-link-minimal whitespace-nowrap"
                 >
                   Virtual Stores
                 </Link>
@@ -907,7 +923,7 @@ export default function NavBar() {
                       link_url: "/custom-projects",
                     })
                   }
-                  className="nav-link-minimal"
+                  className="nav-link-minimal whitespace-nowrap"
                 >
                   Custom Projects
                 </Link>
@@ -920,7 +936,7 @@ export default function NavBar() {
                       link_url: "/designer-room-styles",
                     })
                   }
-                  className="nav-link-minimal flex items-center"
+                  className="nav-link-minimal flex items-center whitespace-nowrap"
                 >
                   Smart AI Design
                 </Link>
@@ -932,7 +948,7 @@ export default function NavBar() {
                       link_url: "/pro-space",
                     })
                   }
-                  className="nav-link-minimal flex items-center"
+                  className="nav-link-minimal flex items-center whitespace-nowrap"
                 >
                   Pro Space
                 </Link>
@@ -991,10 +1007,10 @@ export default function NavBar() {
               </nav>
 
               {/* Right side actions */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-1 nav:space-x-2">
                 <button
                   onClick={() => setIsSearchOpen(!isSearchOpen)}
-                  className="icon-button-minimal"
+                  className="icon-button-minimal hidden nav:inline-flex"
                 >
                   <Search size={18} />
                 </button>
@@ -1005,7 +1021,7 @@ export default function NavBar() {
                       ? "/dashboard/wishlist"
                       : "/signin?redirect_to=/dashboard/wishlist"
                   }
-                  className="icon-button-minimal relative"
+                  className="icon-button-minimal relative hidden nav:inline-flex"
                 >
                   <Heart size={18} />
                   {isAuthenticated && wishlist.itemCount > 0 && (
@@ -1058,7 +1074,7 @@ export default function NavBar() {
                   )}
                 </button>
 
-                {/* Notification Bell - Now aligned with other icons */}
+                {/* Notification Bell */}
                 {isAuthenticated && (
                   <div className="relative" ref={notifDropdownRef}>
                     <button
@@ -1135,24 +1151,67 @@ export default function NavBar() {
 
         {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-gray-100">
-            <div className="py-6 px-4 space-y-6">
-              {/* Mobile Search */}
-              <div className="relative">
-                <Search
-                  size={16}
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                />
-                <input
-                  type="text"
-                  placeholder="Search products..."
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 focus:outline-none focus:border-black text-sm"
-                />
+          <div className="nav:hidden bg-white border-t border-gray-100">
+            <div className="py-6 px-4 space-y-6 overflow-y-auto max-h-[calc(100vh-80px)]">
+              {/* Mobile Shop - Expandable with all categories */}
+              <div className="space-y-1">
+                <button
+                  onClick={() => setIsMobileShopOpen(!isMobileShopOpen)}
+                  className="mobile-nav-item flex items-center justify-between w-full"
+                >
+                  <span>Shop</span>
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-300 ${isMobileShopOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {isMobileShopOpen && (
+                  <div className="pl-4 border-l border-gray-200 space-y-1 mt-1">
+                    {Object.entries(roomTabs).map(([key, room]) => (
+                      <div key={key} className="space-y-1">
+                        {/* Room row: title links to Shop All, chevron expands subcategories */}
+                        <div className="flex items-center justify-between">
+                          <Link
+                            href={room.shopAllLink}
+                            className="mobile-nav-subitem flex-1"
+                            onClick={toggleMenu}
+                          >
+                            {room.title}
+                          </Link>
+                          <button
+                            onClick={() =>
+                              setActiveMobileRoom(
+                                activeMobileRoom === key ? null : key
+                              )
+                            }
+                            className="p-2 text-gray-400 hover:text-gray-700"
+                            aria-label={`Expand ${room.title}`}
+                          >
+                            <ChevronDown
+                              size={14}
+                              className={`transition-transform duration-300 ${activeMobileRoom === key ? "rotate-180" : ""}`}
+                            />
+                          </button>
+                        </div>
+                        {activeMobileRoom === key && (
+                          <div className="pl-4 border-l border-gray-100 space-y-1 mt-1">
+                            {room.items.map(({ name, link }) => (
+                              <Link
+                                key={name}
+                                href={link}
+                                className="mobile-nav-subitem block"
+                                onClick={toggleMenu}
+                              >
+                                {name}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              <Link href="#" className="mobile-nav-item" onClick={toggleMenu}>
-                Shop
-              </Link>
 
               <Link
                 href="/virtual-stores"
@@ -1227,6 +1286,18 @@ export default function NavBar() {
                   </div>
                 )}
               </div>
+
+              {/* Search - opens full SearchDrawer with live results */}
+              <button
+                onClick={() => {
+                  toggleMenu();
+                  setIsSearchOpen(true);
+                }}
+                className="w-full flex items-center gap-3 pl-3 pr-4 py-3 border border-gray-200 text-sm text-gray-400 hover:border-black transition-colors text-left"
+              >
+                <Search size={16} className="shrink-0 text-gray-400" />
+                <span>Search products...</span>
+              </button>
 
               {/* Mobile Auth Links with Loading State */}
               <MobileUserSection />

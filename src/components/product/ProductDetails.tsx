@@ -71,7 +71,7 @@ export default function ProductDetails({ product, similarProducts, relatedProduc
             </>
           )}
           <ChevronRight size={13} className="mx-1 text-gray-300" />
-          <span className="text-gray-600 font-medium truncate max-w-[200px]">{product.name}</span>
+          <span className="text-gray-600 font-medium break-words">{product.name}</span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-16">

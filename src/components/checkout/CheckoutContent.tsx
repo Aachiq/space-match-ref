@@ -297,14 +297,14 @@ export default function CheckoutContent() {
      <div className="min-h-screen bg-white text-black">
       <div className="container-custom py-8">
         <div className="flex items-center justify-between mb-8">
-          <Link href="/cart" className="inline-flex items-center text-gray-600 hover:text-black transition-colors">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Cart
+          <Link href="/cart" className="inline-flex items-center text-gray-600 hover:text-black transition-colors shrink-0">
+            <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
+            <span className="text-sm hidden xs:inline sm:inline">Back to Cart</span>
           </Link>
           <div className="text-center">
-            <h1 className="font-serif text-2xl md:text-3xl text-gray-900">CHECKOUT</h1>
+            <h1 className="font-serif text-xl sm:text-2xl md:text-3xl text-gray-900">CHECKOUT</h1>
           </div>
-          <div className="w-24"></div>
+          <div className="w-8 sm:w-24"></div>
         </div>
 
         {/* Progress Steps */}
@@ -318,14 +318,14 @@ export default function CheckoutContent() {
               }`}>
                 1
               </div>
-              <span className={`ml-2 text-sm ${
+              <span className={`ml-2 text-sm hidden sm:inline ${
                 activeStep === 'shipping' || activeStep === 'payment' || activeStep === 'review'
                   ? 'text-black font-medium'
                   : 'text-gray-500'
               }`}>
                 Shipping
               </span>
-              <div className={`w-24 h-0.5 mx-4 ${
+              <div className={`w-8 sm:w-24 h-0.5 mx-2 sm:mx-4 ${
                 activeStep === 'payment' || activeStep === 'review'
                   ? 'bg-black'
                   : 'bg-gray-200'
@@ -340,14 +340,14 @@ export default function CheckoutContent() {
               }`}>
                 2
               </div>
-              <span className={`ml-2 text-sm ${
+              <span className={`ml-2 text-sm hidden sm:inline ${
                 activeStep === 'payment' || activeStep === 'review'
                   ? 'text-black font-medium'
                   : 'text-gray-500'
               }`}>
                 Payment
               </span>
-              <div className={`w-24 h-0.5 mx-4 ${
+              <div className={`w-8 sm:w-24 h-0.5 mx-2 sm:mx-4 ${
                 activeStep === 'review'
                   ? 'bg-black'
                   : 'bg-gray-200'
@@ -362,7 +362,7 @@ export default function CheckoutContent() {
               }`}>
                 3
               </div>
-              <span className={`ml-2 text-sm ${
+              <span className={`ml-2 text-sm hidden sm:inline ${
                 activeStep === 'review'
                   ? 'text-black font-medium'
                   : 'text-gray-500'

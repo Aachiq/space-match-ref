@@ -129,10 +129,10 @@ export default function TrendingSection() {
   const current = tabs.find((t) => t.key === activeTab)!;
 
   return (
-    <section className="py-16 bg-[#faf9f7]">
+    <section className="py-8 md:py-16 bg-[#faf9f7]">
       <div className="container-custom">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-12 gap-4">
-          <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 md:mb-12 gap-3 md:gap-4">
+          <h2 className="font-playfair text-3xl md:text-5xl font-semibold text-gray-900">
             Trending Now
           </h2>
           <div className="flex gap-6 border-b border-gray-200">
@@ -152,11 +152,11 @@ export default function TrendingSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 sm:grid sm:grid-cols-2 sm:overflow-x-visible sm:pb-0 lg:grid-cols-4 lg:gap-6">
           {current.products.map((product) => (
             <div
               key={product.id}
-              className="group relative bg-white border border-gray-100 hover:border-[#d6ac60]/40 transition-all duration-300"
+              className="w-56 flex-shrink-0 sm:w-auto sm:flex-shrink group relative bg-white border border-gray-100 hover:border-[#d6ac60]/40 transition-all duration-300"
             >
               <div className="relative aspect-square overflow-hidden bg-gray-50">
                 {product.discount && product.discount > 0 ? (

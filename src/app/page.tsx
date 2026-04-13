@@ -30,7 +30,7 @@ export default function RootPage() {
       <h1 className="sr-only">Luxury Furniture for Elegant Modern Living</h1>
 
       {/* SECTION 1 — Hero */}
-      <section className="relative w-full h-[80vh] overflow-hidden">
+      <section className="relative w-full overflow-hidden leading-[0]">
         <video
           src="/videos/hero_demo.mp4"
           autoPlay
@@ -39,18 +39,18 @@ export default function RootPage() {
           playsInline
           preload="none"
           poster="/videos/poster_1.webp"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="w-full block outline-none border-none"
         />
         {/* <div className="absolute inset-0 bg-black/30" /> */}
-        <div className="absolute inset-0 flex items-end justify-center pb-[18vh]">
+        <div className="absolute inset-0 flex items-end justify-center pb-8 sm:pb-12 md:pb-16">
           <HeroShopNowLink />
         </div>
       </section>
 
       {/* SECTION 2 --- CATEGORIES SECTION --- */}
-      <section className="py-14 overflow-hidden bg-white">
-        <div className="text-center mb-12 px-4">
-          <h2 className="text-3xl md:text-5xl font-serif text-gray-800 mb-4">
+      <section className="py-8 md:py-14 overflow-hidden bg-white">
+        <div className="text-center mb-6 md:mb-12 px-4">
+          <h2 className="text-2xl md:text-5xl font-serif text-gray-800 mb-2 md:mb-4">
             Our Categories
           </h2>
           <p className="text-gray-500 italic text-sm">
@@ -68,10 +68,10 @@ export default function RootPage() {
       <TrendingSection />
 
       {/* SECTION 5 — Virtual Store */}
-      <section className="py-14 bg-white">
+      <section className="py-8 md:py-14 bg-white">
         <div className="container-custom">
-          <div className="text-center mb-12">
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900 mb-4">
+          <div className="text-center mb-6 md:mb-12">
+            <h2 className="font-playfair text-3xl md:text-5xl font-semibold text-gray-900 mb-3 md:mb-4">
               Virtual Showrooms
             </h2>
             <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">

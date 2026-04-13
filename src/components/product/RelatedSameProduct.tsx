@@ -45,7 +45,9 @@ function MarqueeTrack({ products = [] }: { products?: Product[] }) {
     if (!el) return;
 
     isPaused.current = true;
-    el.scrollBy({ left: dir * STEP, behavior: "smooth" });
+    const cardWidth = window.innerWidth >= 768 ? 300 : 260;
+    const step = cardWidth + GAP;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
 
     if (resumeTimeout.current) clearTimeout(resumeTimeout.current);
     resumeTimeout.current = setTimeout(() => {

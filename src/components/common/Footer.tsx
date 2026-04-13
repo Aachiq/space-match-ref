@@ -80,10 +80,10 @@ export default function Footer() {
 
   return (
     <footer className="bg-white border-t border-gray-200">
-      <div className="container-custom py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+      <div className="container-custom py-10 md:py-16">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
           {/* Company info */}
-          <div className="space-y-6">
+          <div className="col-span-2 md:col-span-1 space-y-6">
             <div>
               <Logo className="h-8 md:h-9 w-auto" />
             </div>
@@ -195,7 +195,7 @@ export default function Footer() {
           </div>
 
           {/* Contact + Newsletter */}
-          <div className="space-y-6">
+          <div className="col-span-2 md:col-span-1 space-y-6">
             <h4 className="font-semibold text-lg text-gray-600 uppercase">
               Contact
             </h4>

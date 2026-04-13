@@ -15,7 +15,7 @@ function useVisible() {
   useEffect(() => {
     const update = () => {
       const w = window.innerWidth;
-      setVisible(w < 640 ? 1 : w < 768 ? 2 : w < 1024 ? 3 : 4);
+      setVisible(w < 640 ? 1.5 : w < 768 ? 2 : w < 1024 ? 3 : 4);
     };
     update();
     window.addEventListener("resize", update);
