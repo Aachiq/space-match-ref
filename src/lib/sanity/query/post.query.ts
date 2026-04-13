@@ -2,6 +2,7 @@ const POST_PROJECTION = `
   _id,
   "slug": slug.current,
   title,
+  coloredTitle,
   excerpt,
   publishedAt,
   updatedAt,

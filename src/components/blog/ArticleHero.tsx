@@ -5,24 +5,27 @@ interface ArticleHeroProps {
   blog: Blog;
 }
 
-function renderHeroTitle(title: string) {
-  if (!title) return <></>;
-  const doneRightIndex = title.toLowerCase().indexOf("done right");
-  if (doneRightIndex === -1) return <>{title}</>;
+function renderHeroTitle(title: string, coloredTitle?: string) {
+  if (!title || !coloredTitle) return <>{title}</>;
 
-  const before = title.slice(0, doneRightIndex);
-  const highlight = title.slice(doneRightIndex, doneRightIndex + 10);
-  const after = title.slice(doneRightIndex + 10);
+  const index = title.toLowerCase().indexOf(coloredTitle.toLowerCase());
+  if (index === -1) return <>{title}</>;
+
+  const before = title.slice(0, index);
+  const match = title.slice(index, index + coloredTitle.length);
+  const after = title.slice(index + coloredTitle.length);
+  console.log("before :", before)
+  console.log("match :", match)
+  console.log('after :', )
 
   return (
     <>
       {before}
-      <em className="text-[#d6ac60] italic">{highlight}</em>
+      <em className="text-[#d6ac60] italic">{match}</em>
       {after}
     </>
   );
 }
-
 export default function ArticleHero({ blog }: ArticleHeroProps) {
   const formattedDate = new Date(blog.publishedAt).toLocaleDateString("en-US", {
     month: "long",
@@ -49,7 +52,7 @@ export default function ArticleHero({ blog }: ArticleHeroProps) {
           </p>
 
           <h1 className="font-playfair text-white text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight max-w-3xl mb-7">
-            {renderHeroTitle(blog.heroTitle)}
+            {renderHeroTitle(blog.heroTitle, blog.coloredTitle)}
           </h1>
 
           <p className="text-white/80 text-lg md:text-xl font-light leading-relaxed max-w-2xl mb-10">
@@ -95,7 +98,7 @@ export default function ArticleHero({ blog }: ArticleHeroProps) {
         </p>
 
         <h1 className="font-playfair text-white text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-tight max-w-3xl mb-7">
-          {renderHeroTitle(blog.heroTitle)}
+            {renderHeroTitle(blog.heroTitle, blog.coloredTitle)}
         </h1>
 
         <p className="text-white/80 text-lg md:text-xl font-light leading-relaxed max-w-2xl mb-10">

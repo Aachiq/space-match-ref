@@ -22,6 +22,7 @@ export interface PostSanity {
   _id: string;
   slug: string;
   title: string;
+  coloredTitle: string;
   excerpt: string;
   markdown: string;
   publishedAt: string;
