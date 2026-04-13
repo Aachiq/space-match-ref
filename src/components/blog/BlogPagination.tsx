@@ -30,12 +30,12 @@ export default function BlogPagination({
         return (
           <Link
             key={page}
+            scroll={false}
             href={buildHref(page)}
-            className={`w-9 h-9 flex items-center justify-center text-[0.78rem] font-semibold tracking-wider border transition-all duration-200 ${
-              isActive
+            className={`w-9 h-9 flex items-center justify-center text-[0.78rem] font-semibold tracking-wider border transition-all duration-200 ${isActive
                 ? "border-[#d6ac60] bg-[#d6ac60] text-[#1a1a4d]"
                 : "border-gray-200 text-gray-500 hover:border-[#d6ac60] hover:text-[#d6ac60]"
-            }`}
+              }`}
           >
             {page}
           </Link>

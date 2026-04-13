@@ -46,8 +46,8 @@ export default function FeaturedSlider({ blogs }: FeaturedSliderProps) {
           >
             {blogs.map((blog) => (
               <div
-                key={blog.slug}
                 className="flex-shrink-0 w-[300px] md:w-[320px] snap-start"
+                key={blog.slug}
               >
                 <BlogCard blog={blog} featured />
               </div>
