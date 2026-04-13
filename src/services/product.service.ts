@@ -369,8 +369,7 @@ export const getBestsellersPageService = async (
     const baseUrl = `${API_BACKEND}/api/category/bestsellers`;
     try {
         const queryString = queryParamsObjectToUrlString(searchParams);
-        const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
-        const response = await fetch(`${baseUrl}${queryString}`, { cache: cacheMode });
+        const response = await fetch(`${baseUrl}${queryString}`, { cache: "no-store" });
         if (!response.ok) throw new Error(`Response status: ${response.status}`);
         return await response.json();
     } catch (error) {
