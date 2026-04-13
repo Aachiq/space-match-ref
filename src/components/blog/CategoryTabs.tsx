@@ -20,7 +20,6 @@ export default function CategoryTabs({ categories }: CategoryTabsProps) {
   const tabs = categories.length > 0 ? categories : [{ name: "All", slug: "all" }];
 
   const handleSelect = (tab: CategoryTab) => {
-    console.log('searchParams :', searchParams)
     const params = new URLSearchParams(searchParams.toString());
     if (tab.slug === "all") {
       params.delete("category");

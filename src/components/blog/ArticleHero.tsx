@@ -14,9 +14,6 @@ function renderHeroTitle(title: string, coloredTitle?: string) {
   const before = title.slice(0, index);
   const match = title.slice(index, index + coloredTitle.length);
   const after = title.slice(index + coloredTitle.length);
-  console.log("before :", before)
-  console.log("match :", match)
-  console.log('after :', )
 
   return (
     <>
