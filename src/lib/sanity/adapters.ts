@@ -5,6 +5,7 @@ export function mapPostToBlog(post: PostSanity): Blog {
   return {
     slug: post.slug,
     title: post.title,
+    coloredTitle: post.coloredTitle,
     heroTitle: post.title,
     excerpt: post.excerpt,
     seoDescription: post.seo?.description ?? post.excerpt,
