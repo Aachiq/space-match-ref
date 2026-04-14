@@ -1238,11 +1238,11 @@ export default function NavBar() {
               </Link>
 
               <Link
-                href="/pro-space"
+                href="/become-a-partner"
                 className="mobile-nav-item"
                 onClick={toggleMenu}
               >
-                Pro Space
+                Become a Partner
               </Link>
 
               {/* Mobile MOREé Dropdown */}
