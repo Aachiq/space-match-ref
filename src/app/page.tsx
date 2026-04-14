@@ -152,7 +152,7 @@ export default function RootPage() {
         <div className="absolute inset-0 bg-black/30" />
         <div className="absolute inset-0 flex items-center justify-center">
           <Link
-            href="/how-it-works"
+            href="/about-us"
             className="border border-[#d6ac60] text-white px-10 py-4 text-sm font-medium uppercase tracking-[0.2em] hover:bg-[#d6ac60] hover:text-gray-900 transition-all duration-300"
           >
             How to Work With Us
