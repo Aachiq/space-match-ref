@@ -13,8 +13,7 @@ const categories = [
   {
     title: "Private Cinemas",
     description: "Immersive entertainment rooms with bespoke acoustics",
-    image:
-      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=80",
+    image: "/images/projects-cinema.webp",
   },
   {
     title: "Master Suites",
