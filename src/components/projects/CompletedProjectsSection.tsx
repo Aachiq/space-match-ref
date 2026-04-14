@@ -52,8 +52,7 @@ const projects = [
     weeks: 10,
     price: "AED 200,000 – 300,000",
     tags: ["Custom Cabinetry", "Smart Appliances", "Luxury Finishes"],
-    image:
-      "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600&q=80",
+    image: "/images/projects-kitchen.webp",
   },
   {
     badge: "Dining",
