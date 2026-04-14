@@ -50,7 +50,7 @@ export default function HeroSection() {
         >
           Bespoke Interiors.
           <br />
-          Seamlessly Curated.
+          <span style={{ color: "#c9a96e" }}>Seamlessly Curated.</span>
         </h1>
         <p
           className="text-base text-white mb-8 mx-auto leading-relaxed"
