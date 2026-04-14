@@ -6,7 +6,7 @@ import { Star } from "lucide-react";
 
 const testimonials = [
   {
-    name: "Sarah Al-Mansoori",
+    name: "Sarah Mansouri",
     location: "Dubai Marina",
     project: "COMPLETE VILLA FURNISHING",
     quote:
