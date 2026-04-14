@@ -941,16 +941,16 @@ export default function NavBar() {
                   Smart AI Design
                 </Link>
                 <Link
-                  href="/pro-space"
+                  href="/become-a-partner"
                   onClick={() =>
                     trackEvent("nav_link_clicked", {
-                      link_text: "Pro Space",
-                      link_url: "/pro-space",
+                      link_text: "Become a Partner",
+                      link_url: "/become-a-partner",
                     })
                   }
                   className="nav-link-minimal flex items-center whitespace-nowrap"
                 >
-                  Pro Space
+                  Become a Partner
                 </Link>
 
                 {/* ABOUT Dropdown */}
