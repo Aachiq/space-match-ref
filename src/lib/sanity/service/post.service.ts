@@ -7,6 +7,7 @@ import {
   RELATED_POSTS_QUERY,
   ALL_CATEGORIES_QUERY,
   ALL_POST_SLUGS_QUERY,
+  LATEST_POSTS_QUERY,
 } from "../query/post.query";
 
 const SANITY_FETCH_OPTIONS = {
@@ -49,4 +50,12 @@ export async function getAllCategoriesService(): Promise<CategorySanity[]> {
 
 export async function getAllPostSlugsService(): Promise<{ slug: string }[]> {
   return client.fetch<{ slug: string }[]>(ALL_POST_SLUGS_QUERY, {}, SANITY_FETCH_OPTIONS);
+}
+
+export async function getLatestPostsService(): Promise<PostsListSanity[]> {
+  return client.fetch<PostsListSanity[]>(
+    LATEST_POSTS_QUERY,
+    {},
+    SANITY_FETCH_OPTIONS,
+  );
 }

@@ -6,6 +6,7 @@ import {
   getAllPostsService,
   getPostsByCategoryService,
   getAllCategoriesService,
+  getLatestPostsService,
 } from "@/lib/sanity/service/post.service";
 import { mapPostsToBlog, mapCategories } from "@/lib/sanity/adapters";
 import BlogHero from "@/components/blog/BlogHero";
@@ -26,7 +27,7 @@ export async function generateMetadata() {
   );
 }
 
-const BLOGS_PER_PAGE = 2;
+const BLOGS_PER_PAGE = 6;
 
 interface SearchParams {
   category?: string;
@@ -43,7 +44,7 @@ export default async function BlogsPage({
   const page = Math.max(1, Number(resolvedParams.page) || 1);
 
   const [allPostsRaw, filteredPostsRaw, categoriesRaw] = await Promise.all([
-    getAllPostsService(),
+    getLatestPostsService(),
     categorySlug === "all"
       ? getAllPostsService()
       : getPostsByCategoryService(categorySlug),

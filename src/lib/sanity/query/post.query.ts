@@ -66,3 +66,11 @@ export const ALL_POST_SLUGS_QUERY = `
     "slug": slug.current
   }
 `;
+
+export const LATEST_POSTS_QUERY = `
+  *[_type == "post" && ${DRAFT_FILTER}]
+  | order(publishedAt desc)
+  [0...6] {
+    ${POST_PROJECTION}
+  }
+`;

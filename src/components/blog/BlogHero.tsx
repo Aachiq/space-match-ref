@@ -2,9 +2,6 @@
 
 import Image from "next/image";
 
-const HERO_IMAGE =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663361544432/BD3ky5z5zNepzxQogH6CNj/luxury-living-room-dubai-TrBiw5cAWvdnewuZESXa6c.webp";
-
 export default function BlogHero() {
   const handleScroll = () => {
     const target = document.getElementById("all-articles");
@@ -17,12 +14,12 @@ export default function BlogHero() {
   return (
     <section className="relative h-[70vh] min-h-[480px] max-h-[700px] flex items-center overflow-hidden">
       <Image
-        src={HERO_IMAGE}
+        src={"/images/blog/blog_hero.webp"}
         alt="Luxury Living Room — Spacematch Editorial"
-        fill
-        priority
         className="object-cover"
+        fill
         sizes="100vw"
+        priority
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/25 to-transparent" />
 

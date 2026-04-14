@@ -3,6 +3,7 @@ import ProSpaceWrapper from "@/components/pro-space/ProSpaceWrapper";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
+import PartnerWrapper from "@/components/partner/PartnerWrapper";
 
 export function generateMetadata() {
   return generatePageMetadata(
@@ -21,7 +22,7 @@ export default function ProSpacePage() {
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
     <Suspense fallback={<div>Loading...</div>}>
-      <ProSpaceWrapper />
+      <PartnerWrapper />
     </Suspense>
     </>
   );
