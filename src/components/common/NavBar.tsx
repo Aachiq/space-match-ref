@@ -916,11 +916,11 @@ export default function NavBar() {
                 </Link>
 
                 <Link
-                  href="/custom-projects"
+                  href="/projects"
                   onClick={() =>
                     trackEvent("nav_link_clicked", {
                       link_text: "Custom Projects",
-                      link_url: "/custom-projects",
+                      link_url: "/projects",
                     })
                   }
                   className="nav-link-minimal whitespace-nowrap"
@@ -1222,7 +1222,7 @@ export default function NavBar() {
               </Link>
 
               <Link
-                href="/custom-projects"
+                href="/projects"
                 className="mobile-nav-item flex items-center"
                 onClick={toggleMenu}
               >

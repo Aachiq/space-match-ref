@@ -174,7 +174,7 @@ export default function Footer() {
                 { href: "/shipping-delivery", label: "Shipping & Delivery" },
                 { href: "/designer-room-styles", label: "Smart AI Design" },
                 { href: "/become-a-partner", label: "Become a Partner" },
-                { href: "/custom-projects", label: "Projects" },
+                { href: "/projects", label: "Projects" },
               ].map(({ href, label }) => (
                 <li key={label}>
                   <Link
