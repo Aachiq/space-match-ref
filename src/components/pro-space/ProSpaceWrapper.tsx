@@ -5,7 +5,7 @@ import { Briefcase, Globe, Shield } from "lucide-react";
 export default function ProSpaceWrapper() {
   return (
     <ComingSoonOverlay
-      title="Pro Space"
+      title="Become a Partner"
       subtitle="Coming Soon"
       description="A dedicated space for professionals, businesses, and trade clients. Discover how Spacematch partners with interior designers, developers, and hospitality groups to deliver luxury at scale."
       icon={Briefcase}
