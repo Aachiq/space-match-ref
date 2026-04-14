@@ -1,0 +1,79 @@
+Update the "Inspiration from Completed Projects" section with the following exact content and structure:
+Section Header:
+
+Eyebrow label: FEATURED WORK (uppercase, orange/amber, letter-spaced)
+Heading: Inspiration from (Completed Projects) — "Completed Projects" in serif italic
+Subtext: "Explore real examples of custom projects we've coordinated, showcasing the seamless collaboration between multiple premium vendors."
+
+6 Project Cards in a 3-column grid (2 rows):
+
+Card 1
+
+Badge: Living Space
+Title: Luxury Living Room Transformation
+Description: Custom sectional sofa, Italian marble coffee table, and smart lighting system
+👤 4 Vendors · ⏱ 6 weeks
+💰 AED 150,000 – 200,000
+Tags: Custom Measurements Premium Fabrics Smart Integration
+
+Card 2
+
+Badge: Entertainment
+Title: Premium Home Theater Setup
+Description: Complete cinema experience with reclining seats, 4K projection, and acoustic panels
+👤 5 Vendors · ⏱ 8 weeks
+💰 AED 250,000 – 350,000
+Tags: Acoustic Design Cinema Seating Premium Audio
+
+Card 3
+
+Badge: Bedroom
+Title: Master Bedroom Suite
+Description: Bespoke bed frame, walk-in wardrobe system, and luxury linens
+👤 3 Vendors · ⏱ 5 weeks
+💰 AED 120,000 – 180,000
+Tags: Custom Wardrobe Premium Materials Lighting Design
+
+Card 4
+
+Badge: Kitchen
+Title: Contemporary Kitchen Renovation
+Description: Italian cabinetry, marble countertops, and integrated appliances
+👤 6 Vendors · ⏱ 10 weeks
+💰 AED 200,000 – 300,000
+Tags: Custom Cabinetry Smart Appliances Luxury Finishes
+
+Card 5
+
+Badge: Dining
+Title: Elegant Dining Experience
+Description: Custom dining table, designer chairs, and statement chandelier
+👤 3 Vendors · ⏱ 6 weeks
+💰 AED 80,000 – 130,000
+Tags: Handcrafted Table Designer Seating Ambient Lighting
+
+Card 6
+
+Badge: Office
+Title: Executive Home Office
+Description: Ergonomic desk setup, built-in storage, and professional lighting
+👤 4 Vendors · ⏱ 4 weeks
+💰 AED 60,000 – 100,000
+Tags: Ergonomic Design Cable Management Acoustic Panels
+
+
+Card Design:
+
+White background, light border, rounded corners
+Room category badge in top-left corner of the image (white pill/tag, small dark text)
+Card title in dark serif font, bold
+Description in gray, small font
+Vendor count, duration, and price each on their own line with small icons (person, clock, dollar/currency sign) in orange/amber
+Tags as small outlined pill-shaped labels at the bottom, light border, gray text
+Thin horizontal divider line above the tags/metadata area
+
+Bottom CTA:
+
+Small text: "Ready to start your own custom project?"
+Dark filled button: Submit Your Project Request →
+Centered below the grid

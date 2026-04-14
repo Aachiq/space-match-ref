@@ -4,6 +4,15 @@
 SpaceMatch is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-04-14: New `/projects` B2B showcase page for interior design portfolio
+  - Route: `src/app/projects/page.tsx` + `src/app/projects/layout.tsx` (SEO metadata)
+  - Components: `src/components/projects/` — ProjectsNavbar, HeroSection, AboutSection, CategoriesSection, CompletedProjectsSection, ProcessSection, PartnersSection, TestimonialsSection, CTASection, ProjectsFooter
+  - 9 sections: Hero (Gulf cityscape), About (value prop), Categories (3×2 grid), Completed Projects (6 cards with image carousels), Process (4-step timeline), Partners (6 brand names), Testimonials (3 cards), CTA, Footer
+  - Self-contained page navbar with transparent-to-solid scroll behavior, mobile hamburger menu
+  - Framer Motion scroll-triggered animations, hover effects on cards, gold accent #c9a96e
+  - Uses Inter font for body text, Playfair Display for headings
+  - LayoutGuard updated to hide global NavBar/Footer on `/projects` path
+  - All images via Unsplash placeholders using Next.js Image component
 - 2026-04-09: Blog revalidation and caching fix for faster Sanity updates
   - Replaced `force-cache` with 60-second ISR + `sanity-posts` cache tag on all Sanity fetch calls in `post.service.ts`
   - Set `export const revalidate = 60` on both `/blogs` and `/blogs/[slug]` pages

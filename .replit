@@ -29,14 +29,6 @@ waitForPort = 5000
 [workflows.workflow.metadata]
 outputType = "webview"
 
-[[ports]]
-localPort = 5000
-externalPort = 80
-
-[[ports]]
-localPort = 5904
-externalPort = 3000
-
 [deployment]
 deploymentTarget = "autoscale"
 run = ["npm", "run", "start"]
@@ -51,3 +43,7 @@ NEXT_PUBLIC_POSTHOG_HOST = "https://us.i.posthog.com"
 [postMerge]
 path = "scripts/post-merge-setup.sh"
 timeoutMs = 120000
+
+[[ports]]
+localPort = 5000
+externalPort = 80

@@ -1,0 +1,51 @@
+Add a Consultation Request Modal Form
+Add a multi-step modal form that opens when clicking any "Book a Consultation", "Schedule Your Consultation", or "Submit Your Project Request" button on the site. Use the same luxury design system already on the page (Playfair Display headings, gold #c9a96e accents, underline-only inputs with gold focus states).
+Modal Behavior
+
+Overlay: dark blur backdrop, modal centered, max-width 720px, border-radius 16px, white bg
+On mobile (<768px): modal goes full screen (100vw × 100vh, no border-radius)
+All field grids become single column on mobile
+Fade+slide-up animation on open, close on overlay click or × button or Escape key
+Lock body scroll while open
+
+3-Step Progress Bar at Top
+Gold segments for completed steps, gray for upcoming. Smooth animated transitions between steps.
+Step 1 — "Your Contact Details"
+Heading: "Your Contact Details" (serif, centered)
+Subtext: "Kindly share your details so we can offer you a tailored experience."
+Fields (2-col grid desktop, 1-col mobile):
+
+Full Name * (text, placeholder: "Enter your full name")
+Email Address * (email, placeholder: "your@email.com")
+Phone Number * (tel, placeholder: "+971 XX XXX XXXX")
+Location (Emirate) * (dropdown: Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain)
+
+Button: "Next →" (gold bg, disabled until valid)
+Step 2 — "Project Requirements"
+Heading: "Project Requirements" (serif, centered)
+Subtext: "Help us understand your vision so we can deliver the perfect solution."
+Fields (2-col grid desktop, 1-col mobile):
+
+Project Type * (dropdown: Full Interior Design, Single Room Renovation, Furniture Sourcing Only, Home Theater Setup, Kitchen Renovation, Office Fitout, Villa Transformation, Other)
+Property Type * (dropdown: Apartment, Villa, Penthouse, Townhouse, Commercial Office, Hotel/Hospitality, Retail Space, Other)
+Budget Range (AED) * (dropdown: Under 50k, 50k–150k, 150k–300k, 300k–500k, 500k–1M, 1M+)
+Expected Timeline * (dropdown: Less than 1 month, 1–3 months, 3–6 months, 6–12 months, Flexible)
+
+Buttons: "← Previous" (text link) | "Next →" (gold)
+Step 3 — "Your Project Vision"
+
+Project Vision * (textarea, placeholder: "Describe your vision, aesthetic preferences, and what you hope to achieve with this project...", full width, min-height 140px)
+Below it: a cream-background info box titled "What Happens Next" with 4 numbered steps:
+
+Our curation team reviews your requirements within 24 hours
+We hand-select the most suitable partners for your vision
+You receive a comprehensive proposal with design direction and timeline
+We coordinate seamless execution with white-glove service throughout
+
+
+
+Buttons: "← Previous" (text link) | "Submit Request →" (gold, shows spinner on submit)
+Success State
+After submit, replace form content with an animated gold checkmark + "Request Submitted Successfully" heading + thank-you message + Close button.
+Input Styling
+All inputs: no box border, only bottom underline (1px #d0d0d0). On focus, underline turns gold and label turns gold. Required asterisks in gold. Inline red error messages on invalid fields. Step transitions slide left/right with 0.3s ease.
