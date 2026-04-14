@@ -121,8 +121,8 @@ export default function AboutSection() {
           className="lg:w-[45%] relative min-h-[400px] lg:min-h-0"
         >
           <Image
-            src="https://images.unsplash.com/photo-1556909212-d5b604d0c90d?w=1200&q=80"
-            alt="Bright modern kitchen with dark island, black bar stools, pendant chandelier, and marble countertops"
+            src="/images/projects-about.webp"
+            alt="Luxury living room with curved sofa, city skyline view at night, warm ambient lighting"
             fill
             sizes="(max-width: 1024px) 100vw, 45vw"
             className="object-cover"
