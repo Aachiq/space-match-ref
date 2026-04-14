@@ -39,6 +39,9 @@ function MarqueeTrack({ products }: { products: Product[] }) {
   const isPaused = useRef(false);
   const animRef = useRef<number>(0);
   const speedRef = useRef(0.8);
+  const touchStartX = useRef(0);
+  const touchScrollLeft = useRef(0);
+  const isDragging = useRef(false);
 
   const CARD_WIDTH = 300;
   const GAP = 20;
@@ -67,6 +70,33 @@ function MarqueeTrack({ products }: { products: Product[] }) {
     el.scrollBy({ left: dir * STEP, behavior: "smooth" });
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    isPaused.current = true;
+    isDragging.current = true;
+    touchStartX.current = e.touches[0].clientX;
+    touchScrollLeft.current = trackRef.current?.scrollLeft ?? 0;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging.current || !trackRef.current) return;
+    const dx = touchStartX.current - e.touches[0].clientX;
+    const el = trackRef.current;
+    el.scrollLeft = touchScrollLeft.current + dx;
+    const half = el.scrollWidth / 2;
+    if (el.scrollLeft >= half) {
+      el.scrollLeft -= half;
+      touchScrollLeft.current -= half;
+    } else if (el.scrollLeft < 0) {
+      el.scrollLeft += half;
+      touchScrollLeft.current += half;
+    }
+  };
+
+  const handleTouchEnd = () => {
+    isDragging.current = false;
+    isPaused.current = false;
+  };
+
   return (
     <div
       className="relative"
@@ -80,6 +110,9 @@ function MarqueeTrack({ products }: { products: Product[] }) {
       <div
         ref={trackRef}
         className="flex gap-5 overflow-hidden whitespace-nowrap"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         {doubled.map((product, i) => (
           <div

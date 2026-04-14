@@ -291,7 +291,7 @@ export default function BestSellersContent({ bestSellersCategory }: IBestSellers
             </div>
 
             {/* Products Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {loading
                     ? Array.from({ length: 8 }, (_, index) => (
                         <ProductSkeleton key={`skeleton-${index}`} />
