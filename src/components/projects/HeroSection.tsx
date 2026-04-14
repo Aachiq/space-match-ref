@@ -67,15 +67,15 @@ export default function HeroSection() {
             style={{
               padding: "14px 28px",
               borderRadius: "6px",
-              backgroundColor: "white",
-              color: "#111",
+              backgroundColor: "#c9a96e",
+              color: "#fff",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#f0f0f0";
+              e.currentTarget.style.backgroundColor = "#b8943d";
               e.currentTarget.style.transform = "translateY(-2px)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "white";
+              e.currentTarget.style.backgroundColor = "#c9a96e";
               e.currentTarget.style.transform = "translateY(0)";
             }}
           >
@@ -93,15 +93,15 @@ export default function HeroSection() {
               padding: "14px 28px",
               borderRadius: "6px",
               backgroundColor: "transparent",
-              color: "white",
-              border: "1px solid rgba(255,255,255,0.7)",
+              color: "#c9a96e",
+              border: "1px solid #c9a96e",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "white";
-              e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.1)";
+              e.currentTarget.style.borderColor = "#b8943d";
+              e.currentTarget.style.backgroundColor = "rgba(201,169,110,0.1)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.7)";
+              e.currentTarget.style.borderColor = "#c9a96e";
               e.currentTarget.style.backgroundColor = "transparent";
             }}
           >
