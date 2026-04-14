@@ -11,7 +11,6 @@ import ProcessSection from "@/components/projects/ProcessSection";
 import PartnersSection from "@/components/projects/PartnersSection";
 import TestimonialsSection from "@/components/projects/TestimonialsSection";
 import CTASection from "@/components/projects/CTASection";
-import ProjectsFooter from "@/components/projects/ProjectsFooter";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -31,7 +30,6 @@ export default function ProjectsPage() {
         <PartnersSection />
         <TestimonialsSection />
         <CTASection />
-        <ProjectsFooter />
         <ConsultationModal />
 
         <style jsx global>{`
