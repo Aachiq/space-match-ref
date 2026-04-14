@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import NotFound from "@/app/not-found";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import ProductDetails from "@/components/product/ProductDetails";

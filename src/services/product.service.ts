@@ -41,7 +41,9 @@ export const getProductByIdService = async (
 ): Promise<IProductDetailsResponseDTO> => {
     try {
         const response = await fetch(`${API_BACKEND}/api/product?id=${id}`, {
-            cache: "force-cache",
+            next: {
+                revalidate: 60, // revalidate every 60 seconds
+            },
         });
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
