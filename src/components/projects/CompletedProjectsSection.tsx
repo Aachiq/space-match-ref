@@ -3,7 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import Image from "next/image";
-import { Users, Clock, DollarSign, ArrowRight } from "lucide-react";
+import { Users, Clock, ArrowRight } from "lucide-react";
 import { useConsultationModal } from "./ConsultationModalContext";
 
 const projects = [
@@ -142,10 +142,6 @@ function ProjectCard({
           <span className="flex items-center gap-2" style={{ color: "#666" }}>
             <Clock size={14} style={{ color: "#c9a96e" }} />
             {project.weeks} weeks
-          </span>
-          <span className="flex items-center gap-2" style={{ color: "#666" }}>
-            <DollarSign size={14} style={{ color: "#c9a96e" }} />
-            {project.price}
           </span>
         </div>
 
