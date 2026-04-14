@@ -30,7 +30,7 @@ export default function RootPage() {
       <h1 className="sr-only">Luxury Furniture for Elegant Modern Living</h1>
 
       {/* SECTION 1 — Hero */}
-      <section className="relative w-full h-[80vh] overflow-hidden leading-[0]">
+      <section className="relative w-full lg:h-[80vh] overflow-hidden leading-[0]">
         <video
           src="/videos/hero_demo.mp4"
           autoPlay
