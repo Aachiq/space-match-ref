@@ -65,7 +65,8 @@ export interface IProductItemDetails {
     customer_facing_price: null,
     vendor_payout: null,
     formatted_price: string,
-    formatted_retail_price: string
+    formatted_retail_price: string,
+    is_fabric: boolean
 }
 
 export interface TransformedProduct {
@@ -124,6 +125,7 @@ export interface TransformedProduct {
 
   isNew?: boolean;
   tags?: string[];
+  is_fabric?: boolean;
 };
 
 export interface IBestSellerProduct {

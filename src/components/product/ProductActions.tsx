@@ -127,7 +127,7 @@ export default function ProductActions({ product }: Props) {
       {product.colors && product.colors.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-500">Colour</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-500">Color</h3>
             <span className="text-sm text-gray-700">— {product.colors[selectedColor]?.name}</span>
           </div>
           <div className="flex space-x-2.5">
@@ -138,14 +138,22 @@ export default function ProductActions({ product }: Props) {
                   setSelectedColor(index);
                   trackEvent("product_color_selected", { product_id: product.id, color: color.name });
                 }}
-                className={`w-10 h-10 rounded-full border-2 focus:outline-none transition-all duration-200 ${
+                className={`w-10 h-10 rounded-full border-2 focus:outline-none transition-all duration-200 overflow-hidden ${
                   selectedColor === index
                     ? "border-[#d6ac60] ring-2 ring-[#d6ac60] ring-offset-2 shadow-sm"
                     : "border-gray-200 hover:border-gray-400 hover:scale-105"
                 }`}
-                style={{ backgroundColor: color.hex }}
+                style={product.is_fabric ? undefined : { backgroundColor: color.hex }}
                 title={color.name}
-              />
+              >
+                {product.is_fabric && product.side_png && (
+                  <img
+                    src={product.side_png}
+                    alt={color.name}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </button>
             ))}
           </div>
         </div>

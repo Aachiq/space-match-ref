@@ -235,14 +235,22 @@ const ProductCard: React.FC<ProductCardProps> = ({
                             e.preventDefault();
                             setSelectedColorIndex(index);
                           }}
-                          className={`w-4 h-4 rounded-full border transition-all ${
+                          className={`w-4 h-4 rounded-full border transition-all overflow-hidden ${
                             selectedColorIndex === index
                               ? "border-gray-800 ring-1 ring-gray-800 ring-offset-1"
                               : "border-gray-200 hover:border-gray-400"
                           }`}
-                          style={{ backgroundColor: color.hex }}
+                          style={product.is_fabric ? undefined : { backgroundColor: color.hex }}
                           title={color.name}
-                        />
+                        >
+                          {product.is_fabric && product.side_png && (
+                            <img
+                              src={product.side_png}
+                              alt={color.name}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                        </button>
                       ))}
                       {product.colors.length > 3 && (
                         <span className="text-[11px] text-gray-400 ml-0.5">

@@ -58,6 +58,7 @@ export interface Product {
   totalOrders?: number;
   bestsellerRank?: number;
   totalQuantitySold?: number;
+  is_fabric?: boolean;
 }
 
 export interface Color {

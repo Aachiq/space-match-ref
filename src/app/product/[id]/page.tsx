@@ -105,6 +105,9 @@ export default async function page({ params }: IProductParams) {
       json.product.back_png || json.product.detail_png,
       json.product.lifestyle_png,
     ].filter(Boolean),
+    side_png: json.product.side_png,
+    is_fabric: json.product.is_fabric || false,
+
     colors: processColors(json.product),
     materials: json.product.materials || "",
     dimensions: {

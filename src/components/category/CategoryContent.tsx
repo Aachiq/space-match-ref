@@ -239,6 +239,8 @@ export default function CategoryContent({
       finish: apiProduct.finish || "",
       shippingCost: apiProduct.shipping_cost || 0,
       tags: apiProduct.tag ? [apiProduct.tag] : [],
+      side_png: apiProduct.side_png || "",
+      is_fabric: apiProduct.is_fabric || false,
     };
   };
 
