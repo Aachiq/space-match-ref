@@ -1,0 +1,120 @@
+Build a full-page Next.js (or React + Vite) page at route /ai-room for a luxury furniture e-commerce brand called "The Design House". The page is an AI-powered virtual room designer called "Marahb Virtual Room Designer". It has 4 sequential steps rendered as a single-page flow (no separate routes needed, just state-based step rendering).
+
+=== DESIGN SYSTEM ===
+- Font: Inter or Playfair Display for headings
+- Primary color: #E07B2A (warm amber/orange)
+- Accent: #C9A96E (gold)
+- Background: #FAFAF8 (off-white)
+- Text: #1A1A1A
+- Cards: white with subtle border and shadow
+- Buttons: filled amber (#E07B2A) with white text, rounded-md
+- Secondary button: outlined, amber border
+- Overall aesthetic: clean, minimal, luxury interior design brand
+
+=== HEADER (persistent across all steps) ===
+- Logo left: "The Design House" in serif font
+- Center: navigation links (hidden on mobile)
+- Right: search icon + bag icon
+- Thin top progress bar showing current step (1-4) using amber color
+
+=== STEP 1: LANDING / HERO ===
+- Full-width hero image (use a placeholder gradient of warm beige tones or unsplash interior URL)
+- Overlay text: "Marahb Virtual Room Designer" in large serif white text
+- Below hero: "Reimagine Your Space with Marahb" heading (dark)
+- Subtitle: "Upload a photo of your room to be beautified with luxury furniture and accessories from our exclusive collection"
+- CTA button: "Start Designing" → goes to Step 2
+- 3 icon feature row:
+  1. Upload Your Room (upload icon)
+  2. AI Transformation (sparkle/wand icon)
+  3. Shop & Style (shopping bag icon)
+- Each with short description text below
+- Partner logos row: DAL, IKEA, DAVIS, Nuesco, and others (use placeholder text logos in grayscale)
+- "See the Transformation" section:
+  - Grid of 2-3 before/after room cards
+  - Each card has a split before/after image layout with a divider slider or just side-by-side labels
+  - Room types: Living Room, Bedroom, Dining Room
+- Footer: dark background, 4-column links (Our Location, Customer Service, Quick Links, Get connected), social icons, payment icons (Visa, Mastercard), copyright
+
+=== STEP 2: UPLOAD YOUR ROOM PHOTO ===
+- Breadcrumb: Step 1 > Step 2 > Step 3
+- Heading: "Step 2: AI Clears the Space"
+- Subheading: "Upload Your Room Photo"
+- Description: "Choose a well-lit photo with a clear view of your room for best results"
+- Large dashed-border upload dropzone in the center:
+  - Upload cloud icon
+  - "Drag and drop your image here"
+  - Two buttons side by side: "Browse Files" (outlined) and "Take Photo" (filled amber)
+  - Accepted formats note below: JPG, PNG, WEBP under 20MB
+- On file drop/select: show thumbnail preview inside the dropzone
+- 3 tip cards below in a row:
+  - ✅ Good Lighting: "Natural daylight or bright interior lighting gives the AI the best results"
+  - ✅ Wide Angle: "Capture the entire room to maximize furniture recommendations"  
+  - ✅ Clear View: "Remove clutter from the frame so the AI can analyze the space accurately"
+- Before/after example images: show 2 small room photos labeled "Before" and "After"
+- "Next: AI Transformation" button (amber, full-width on mobile) → advances to Step 3
+
+=== STEP 3: AI PROCESSING ===
+- Centered layout
+- The uploaded room image displayed in a card
+- Pulsing amber spinner/loader overlay on the image
+- Heading: "AI Processing Your Room"
+- Subtext: "Our AI is analyzing your space and preparing design advice"
+- Animated checklist that fills in sequentially:
+  ✓ Analyzing room dimensions
+  ✓ Detecting existing furniture
+  ✓ Identifying lighting conditions
+  ⏳ Generating design recommendations
+  ⏳ Curating furniture selections
+- Auto-advances to Step 4 after ~3 seconds (use setTimeout)
+
+=== STEP 4A: FURNITURE SELECTION ===
+- Heading: "Step 2: Select Your Furniture" (as shown in screenshot top-right)
+- Subheading: "Choose from our curated collection of luxury pieces recommended for your space"
+- Filter tabs: All Items | Sofas | Chairs | Tables | Lighting
+- Product grid (2 columns on desktop, 1 on mobile):
+  Each product card contains:
+  - Product image (use placeholder with background color)
+  - "RECOMMENDED" amber badge on select items
+  - Product name (e.g., "Miami Luxury Sofa", "Venetian Armchair", "Marble Coffee Table", "Crystal Floor Lamp")
+  - Brand name in small gray text
+  - Price in AED (e.g., AED 12,500)
+  - "Add to Room" button (amber outlined → fills when selected)
+  - Selected state: card gets amber border + checkmark
+- Bottom sticky bar: "View Design" button → advances to Step 4B
+
+=== STEP 4B: DREAM ROOM RESULT ===
+- Heading: "Your Dream Room is Ready!" centered
+- Subtext: "We've transformed your space with luxury pieces from Marahb"
+- Two-column layout:
+  LEFT (wider):
+    - Tabs: "Room Preview" | "View Description"
+    - AI-rendered room image (use a high-quality interior photo placeholder)
+    - Below image: action buttons: Download | Share | Details
+    - Design Style label: "Contemporary Luxury with Middle Eastern Influences"
+    - Color Palette: 3 color swatches (warm beige, charcoal, gold)
+  RIGHT (narrower):
+    - "Your Selection" panel with amber header
+    - List of selected furniture items with:
+      - Small thumbnail
+      - Name
+      - Price in AED
+    - Subtotal row
+    - Free shipping note
+    - Total row (bold)
+    - "Add All to Cart" button (large, full amber)
+- "Need Professional Assistance?" full-width CTA section:
+  - Dark background
+  - Heading + subtext about interior design consultation
+  - Two buttons: "Book a Consultation" | "Start New Design"
+- Footer (same as Step 1)
+
+=== TECHNICAL REQUIREMENTS ===
+- Use React with useState to manage: currentStep, uploadedImage, selectedFurniture[]
+- Tailwind CSS for all styling
+- Use Lucide React for icons
+- The uploaded image from Step 2 should carry through to Step 3 and Step 4
+- Product selection in 4A should carry through to 4B selected list
+- Mobile responsive at all breakpoints
+- Smooth step transitions using opacity/translate animation (framer-motion or CSS transitions)
+- No backend needed — all mock/static data
+- Add a floating "Back" button on steps 2-4 to go to previous step

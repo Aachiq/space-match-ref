@@ -1,0 +1,193 @@
+# Replit Build Prompt — SpaceMatch.ae Landing Page
+
+Build a fully responsive, single-page luxury interior design B2B website called **SpaceMatch.ae** using **Next.js (App Router) + Tailwind CSS**. The site is a private concierge platform that matches discerning B2B clients (hotels, developers, corporate offices) in the Gulf region with premium interior vendors. The aesthetic is **dark luxury** — think black, charcoal (#1a1a1a), warm gold (#c9a96e), crisp white, and soft grays. Typography should use a serif font for headings (e.g., Playfair Display) and a clean sans-serif for body text (e.g., Inter or DM Sans).
+
+---
+
+## GLOBAL DESIGN TOKENS
+
+- **Primary background:** #111111 (near-black for dark sections)
+- **Secondary background:** #ffffff (white for alternating sections)
+- **Accent color:** #c9a96e (warm gold — used for labels, hover states, underlines, buttons)
+- **Text primary:** #ffffff on dark / #1a1a1a on light
+- **Text muted:** #999999
+- **Card background:** #ffffff with subtle shadow `0 4px 24px rgba(0,0,0,0.08)`
+- **Border radius on cards:** 12px
+- **Section vertical padding:** 80px–120px
+- **Max content width:** 1200px, centered
+
+---
+
+## SECTION-BY-SECTION BREAKDOWN
+
+### 1. NAVBAR (sticky, transparent → solid on scroll)
+- Left: **SpaceMatch.ae** logo (text-based, "Space" in white, "Match" in gold, ".ae" in white)
+- Right: Navigation links — Home, Services, Projects, Process, Contact
+- Far right: **"Book a Consultation"** button (gold background, dark text, rounded-full)
+- On scroll: navbar gets a dark solid background with subtle backdrop-blur
+
+### 2. HERO SECTION (full viewport height)
+- **Background:** Dark overlay (gradient from black 70% to transparent) over a high-res cityscape image of a Gulf city skyline (use a placeholder image from Unsplash of Dubai/Abu Dhabi skyline at dusk)
+- **Headline (centered):** "Bespoke Interiors.\nSeamlessly Curated." — large serif font, white, ~56px desktop
+- **Subheadline:** "Our curators hand-select the most distinguished partners across the UAE to bring your vision to life with exquisite, white-glove execution." — muted white, max-width 600px, centered
+- **Two CTA buttons side by side:**
+  - "Book Your Private Project" — outlined white border, white text, transparent bg → gold bg on hover
+  - "View Completed Projects" — solid gold bg, dark text → slightly lighter gold on hover
+- **Subtle scroll-down indicator** (animated chevron at bottom)
+
+### 3. ABOUT / VALUE PROPOSITION SECTION (white background)
+- **Layout:** Two columns — left text (60%), right image (40%)
+- **Small gold label above heading:** "WHO WE ARE"
+- **Heading:** "A Private Concierge for Your Interior Vision" — dark serif, ~40px
+- **Body text (3 paragraphs):**
+  - "We are not a marketplace. We are your dedicated partner in creating exceptional living spaces through carefully curated collaboration with hand-selected artisans and premium vendors."
+  - "From bespoke furniture commissions to complete villa transformations, our team customizes every detail with the discretion and precision expected by discerning clientele across the Gulf region."
+  - "Each project begins with a private consultation, followed by vendor curation tailored to your aesthetic, timeline, and requirements — culminating in seamless, white-glove execution."
+- **Below text:** A row of 3–4 small stat/feature badges in rounded pill shapes (e.g., "Private Consultation", "Curated Vendors", "White-Glove Delivery", "Full Project Management")
+- **Right image:** A luxury interior living room photo (use Unsplash placeholder)
+- **Hover effect on image:** Subtle scale(1.02) with overflow hidden on container
+
+### 4. CATEGORIES SECTION — "What We Create Together" (light gray background #f7f7f7)
+- **Small gold label:** "OUR EXPERTISE"
+- **Heading centered:** "What We Create Together" — serif
+- **Subtext:** "From intimate spaces to complete estates, we orchestrate every element with meticulous attention to detail."
+- **Grid: 3 columns, 2 rows — 6 category cards:**
+  1. Living Spaces
+  2. Private Cinemas
+  3. Master Suites
+  4. Dining & Entertaining
+  5. Executive Offices
+  6. Complete Residences
+- **Each card:**
+  - Full-width image as background (use Unsplash luxury interior placeholders)
+  - Dark gradient overlay from bottom
+  - Category name (white, bold, ~20px) at bottom-left
+  - Short one-line description below the name in muted white
+  - Small "Explore →" text link in gold
+- **HOVER EFFECTS (important):**
+  - Image scales up to scale(1.08) with smooth transition (0.5s ease)
+  - Overlay darkens slightly
+  - Card lifts with `translateY(-6px)` and shadow increases
+  - "Explore →" text shifts right by 4px
+  - Transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+
+### 5. COMPLETED PROJECTS SECTION (white background)
+- **Small gold label:** "FEATURED WORK"
+- **Heading:** "Inspiration from *Completed Projects*" (the italic word in serif)
+- **Subtext:** "Explore real examples of custom projects we've coordinated, showcasing the seamless collaboration between multiple premium vendors."
+- **Grid: 3 columns, 2 rows — 6 project cards:**
+
+**Card structure (each):**
+- Image carousel/slider at top showing 2–3 interior photos with dots indicator and a small gold "Featured" badge on some
+- **Project title** bold, dark, ~18px (e.g., "Luxury Living Room Transformation", "Premium Home Theater Setup", "Master Bedroom Suite", "Contemporary Kitchen Renovation", "Elegant Dining Experience", "Executive Home Office")
+- **Short description** in muted gray, 2 lines max
+- **Metadata row:** icons + text for: "X Vendors" (people icon), "X Weeks" (clock icon)
+- **Price range:** "AED XX,000 – XX,000" in dark text
+- **Tags row:** Small rounded pill tags in light gray bg (e.g., "Custom Upholstery", "Premium Fabrics", "Acoustic Design", "Cinema Seating", "Smart Integration", "Luxury Finishes", etc.)
+
+**HOVER EFFECTS on project cards:**
+- Card lifts with `translateY(-8px)`
+- Shadow deepens: `0 20px 40px rgba(0,0,0,0.12)`
+- Image inside gets a subtle scale(1.05)
+- A thin gold top-border appears (2px) via a pseudo-element animating from width 0 to 100%
+- Transition: all 0.4s ease
+
+- **Below grid, centered:** "Ready to start your own custom project?"
+- **CTA button:** "Submit Your Project Request →" — dark bg, white text, gold on hover
+
+### 6. PROCESS SECTION — "How We Make It Seamless" (dark background #111)
+- **Small gold label:** "OUR PROCESS"
+- **Heading:** "How We Make It *Seamless*" — white serif
+- **Subtext in muted white**
+- **4-step horizontal timeline:**
+  - Each step: large gold number (01, 02, 03, 04) → bold title → short description below
+  - Steps connected by a thin gold horizontal line
+  - **Step titles:** "Submit Request" → "Vendor Matching" → "Review Proposals" → "Project Execution"
+  - **Descriptions:** Brief 1–2 line explanation of each step
+- **Hover on each step:** Number scales up, slight gold glow effect
+
+### 7. PARTNERS SECTION (white background)
+- **Heading centered:** "Our Partners"
+- **Logo row:** 4–5 partner logos displayed in grayscale, becoming full color/gold on hover
+- Use placeholder brand logos (just styled text in elegant fonts: "Henreya", "Blossom", "MOD", "GH", "Henreya")
+- Logos should be evenly spaced in a flex row with subtle opacity transition on hover
+
+### 8. TESTIMONIALS SECTION (dark background #111)
+- **Small gold label:** "CLIENT STORIES"
+- **Heading:** "Trusted by *Discerning Clients*" — white serif
+- **Subtext:** "Hear from clients who have transformed their spaces with our curated vendor network."
+- **3 testimonial cards in a row:**
+
+**Each card:**
+- Dark card bg (#1a1a1a) with subtle border (#2a2a2a)
+- 5 gold stars at top
+- Testimonial quote text in white, ~15px
+- Small image gallery (2–3 thumbnail images of the project)
+- Client name (white, bold)
+- Client title/location (muted gold)
+- Small gold verified badge
+
+**HOVER EFFECTS on testimonial cards:**
+- Card border transitions to gold (#c9a96e)
+- Subtle glow: `box-shadow: 0 0 30px rgba(201,169,110,0.15)`
+- Card lifts `translateY(-4px)`
+- Stars get a brief shimmer animation
+- Transition: all 0.3s ease
+
+### 9. CTA SECTION (gold/warm background gradient)
+- Background: warm dark gradient or a subtle gold-tinted dark bg
+- **Heading:** "Ready to Begin?" — large white serif
+- **Subtext:** "Schedule a private consultation to discuss your vision. Our curators create a tailored vendor portfolio matched to your aesthetic and budget."
+- **CTA button:** "Schedule Your Consultation" — white bg, dark text → invert on hover
+
+### 10. FOOTER (very dark #0a0a0a)
+- **4-column layout:**
+  - **Column 1 — Brand:** SpaceMatch.ae logo, short description ("Curating the finest furniture designs from around the world..."), social icons (Instagram, X, Facebook, LinkedIn)
+  - **Column 2 — Shop:** Living Room, Bedroom, Dining, Office, Kitchen, Entryway, Outdoor, Table
+  - **Column 3 — Quick Links:** Contact Us, FAQ, About, Shipping & Delivery, Smart AI Design, Pet Space
+  - **Column 4 — Contact:** Email (concierge@spacematch.ae), Phone (+971 XX XXX XXXX), Newsletter signup input with "Subscribe" button
+- Divider line, then copyright row at bottom
+
+---
+
+## HOVER & ANIMATION SPECIFICATIONS (APPLY GLOBALLY)
+
+1. **All cards:** `transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s ease;`
+2. **All images inside cards:** `transition: transform 0.6s ease; overflow: hidden on parent`
+3. **All buttons:** Smooth color/bg transition 0.3s, slight scale(1.02) on hover
+4. **Gold underline animation on headings:** On scroll into view, a gold underline draws from left to right under the italic/emphasized word
+5. **Scroll-triggered fade-in:** Sections fade in + slide up 20px when entering viewport (use Intersection Observer or framer-motion)
+6. **Parallax on hero:** Slight background parallax on scroll
+7. **Navbar:** Smooth background transition from transparent to solid on scroll
+
+---
+
+## RESPONSIVE BEHAVIOR
+
+- **Desktop (>1024px):** Full grid layouts as described
+- **Tablet (768–1024px):** 2-column grids, slightly reduced padding
+- **Mobile (<768px):** Single column, hamburger nav, stacked sections, full-width cards, reduced font sizes
+
+---
+
+## TECHNICAL REQUIREMENTS
+
+- **Framework:** Next.js 14+ App Router
+- **Styling:** Tailwind CSS v3+
+- **Fonts:** Google Fonts — Playfair Display (headings) + Inter or DM Sans (body)
+- **Icons:** Lucide React or Heroicons
+- **Animations:** Framer Motion for scroll-triggered animations
+- **Images:** Use Next.js `<Image>` with Unsplash placeholder URLs
+- **Performance:** Lazy load images, optimize for Core Web Vitals
+- **B2B tone:** Professional, exclusive, understated luxury — no playful language, no emojis, no casual tone
+
+---
+
+## KEY B2B CONSIDERATIONS
+
+- Language should emphasize **partnership, curation, discretion, and white-glove service**
+- Pricing is shown as ranges (AED), signaling transparency for procurement teams
+- Vendor count and timeline metadata on project cards help B2B buyers evaluate scope
+- The process section builds confidence in a structured, professional workflow
+- Testimonials include job titles and company context, not just first names
+- The CTA is "consultation" not "shop now" — this is a considered B2B purchase journey
