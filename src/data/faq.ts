@@ -121,11 +121,11 @@ export const faqItems: FAQItem[] = [
   {
     question: "How to Work With Us?",
     answer:
-      "To collaborate with us, please visit the dedicated “Pro Space” page. There, you can submit your application and provide all necessary details. Our team will review your request and guide you through the next steps.",
+      "To collaborate with us, please visit the dedicated “About” page. There, you can submit your application and provide all necessary details. Our team will review your request and guide you through the next steps.",
     category: "all",
     link: {
-      text: "Visit our Pro Space page to learn more",
-      href: "/pro-space",
+      text: "Visit our About page to learn more",
+      href: "/about-us",
     },
   },
 ];
