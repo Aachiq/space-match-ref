@@ -34,12 +34,13 @@ export default function RootPage() {
         <video
           src="/videos/hero_demo.mp4"
           autoPlay
-          muted
           loop
           playsInline
-          preload="none"
           poster="/videos/poster_1.webp"
           className="w-full block outline-none border-none"
+          muted={true}
+          webkit-playsinline="true"
+          preload="auto"
         />
         {/* <div className="absolute inset-0 bg-black/30" /> */}
         <div className="absolute bottom-8 left-0 right-0 flex justify-center md:bottom-[30%]">

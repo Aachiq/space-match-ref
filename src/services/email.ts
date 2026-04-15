@@ -204,3 +204,57 @@ export async function sendContactFormEmail({
     throw new Error(data.error || "Failed to send contact form email");
   return data;
 }
+
+
+interface IProjectEmailPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  location: string;
+  projectType: string;
+  propertyType: string;
+  budgetRange: string;
+  timeline: string;
+  vision: string;
+}
+
+export async function sendProjectFormEmail({
+  fullName,
+  email,
+  phone,
+  location,
+  projectType,
+  propertyType,
+  budgetRange,
+  timeline,
+  vision,
+}: IProjectEmailPayload) {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      toEmail: "contact@spacematch.ae",
+      toName: "SpaceMatch Projects",
+      type: "project",
+      templateParams: {
+        NAME: fullName,
+        EMAIL: email,
+        PHONE: phone,
+        LOCATION: location,
+        PROJECT_TYPE: projectType,
+        PROPERTY_TYPE: propertyType,
+        BUDGET: budgetRange,
+        TIMELINE: timeline,
+        VISION: vision,
+      },
+    }),
+  });
+
+  const data = await res.json();
+
+  if (!data.success) {
+    throw new Error(data.error || "Failed to send project form email");
+  }
+
+  return data;
+}

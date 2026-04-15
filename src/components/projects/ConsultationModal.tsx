@@ -4,6 +4,9 @@ import { useEffect, useState, useCallback, useRef, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, Loader2 } from "lucide-react";
 import { useConsultationModal } from "./ConsultationModalContext";
+import { sendProjectFormEmail } from "@/services/email";
+import { API_BACKEND } from "@/utils/constants";
+import { createProjectConsultationService } from "@/services/project.service";
 
 const EMIRATES = [
   "Dubai",
@@ -300,11 +303,30 @@ export default function ConsultationModal() {
 
   const handleSubmit = async () => {
     if (!validateAll()) return;
-    setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 1500));
-    setSubmitting(false);
-    setSubmitted(true);
+
+    try {
+      setSubmitting(true);
+
+      // Save Project to DB
+      await createProjectConsultationService(formData);
+
+      // Send email
+      await sendProjectFormEmail(formData);
+
+      // Success
+      setSubmitted(true);
+
+    } catch (err) {
+      console.error(err);
+      setErrors((prev) => ({
+        ...prev,
+        email: "Something went wrong. Try again.",
+      }));
+    } finally {
+      setSubmitting(false);
+    }
   };
+
 
   const isFormValid =
     formData.fullName.trim() &&
