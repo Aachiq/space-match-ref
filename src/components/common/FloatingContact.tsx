@@ -4,17 +4,25 @@ import { useState } from "react";
 import { Phone, X, MessageCircle } from "lucide-react";
 
 export default function FloatingContact() {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
-      {isExpanded && (
-        <div id="floating-contact-actions" className="flex flex-col items-end gap-3">
+      <div
+        id="floating-contact-actions"
+        aria-hidden={!isExpanded}
+        className={`flex flex-col items-end gap-3 transition-all duration-300 ease-out ${
+          isExpanded
+            ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+            : "opacity-0 translate-y-2 scale-95 pointer-events-none"
+        }`}
+      >
           <a
             href="https://wa.me/971506716344"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Contact us on WhatsApp"
+            tabIndex={isExpanded ? 0 : -1}
             className="group flex items-center gap-0 hover:gap-3 focus-within:gap-3 transition-all duration-300 animate-fade-in-up"
             style={{ animationDelay: "100ms" }}
           >
@@ -37,6 +45,7 @@ export default function FloatingContact() {
           <a
             href="tel:+971506716344"
             aria-label="Call us"
+            tabIndex={isExpanded ? 0 : -1}
             className="group flex items-center gap-0 hover:gap-3 focus-within:gap-3 transition-all duration-300 animate-fade-in-up"
           >
             <span className="max-w-0 group-hover:max-w-[120px] group-focus-within:max-w-[120px] overflow-hidden whitespace-nowrap transition-all duration-300 text-sm font-medium text-gray-700 bg-white/90 backdrop-blur-sm shadow-md px-0 group-hover:px-3 group-focus-within:px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
@@ -46,15 +55,14 @@ export default function FloatingContact() {
               <Phone className="w-[18px] h-[18px]" />
             </span>
           </a>
-        </div>
-      )}
+      </div>
 
       <button
         onClick={() => setIsExpanded(!isExpanded)}
         aria-label={isExpanded ? "Hide contact buttons" : "Show contact buttons"}
         aria-expanded={isExpanded}
         aria-controls="floating-contact-actions"
-        className="w-11 h-11 flex items-center justify-center rounded-full bg-gray-900/80 backdrop-blur-sm text-white/80 hover:text-white hover:bg-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white shadow-md transition-all duration-200"
+        className="w-11 h-11 flex items-center justify-center rounded-full border border-black/60 bg-white/95 backdrop-blur-sm text-gray-900 hover:text-black hover:bg-white hover:scale-105 focus-visible:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 shadow-[0_2px_16px_rgba(0,0,0,0.32)] transition-all duration-200"
       >
         {isExpanded ? (
           <X className="w-4 h-4" />
