@@ -91,6 +91,7 @@ export default function CategoryContent({
   const [selectedColors, setSelectedColors] = useState<string[]>(
     searchParams.get("colors") ? searchParams.get("colors")!.split(",").filter(Boolean) : [],
   );
+  const [filterFabric, setFilterFabric] = useState(searchParams.get("fabric") === "true");
   const [loading, setLoading] = useState(!(productsByCategory && productsByCategory.length > 0));
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const [availableColors, setAvailableColors] = useState<string[]>([]);
@@ -113,6 +114,7 @@ export default function CategoryContent({
   const [showMoreFiltersModal, setShowMoreFiltersModal] = useState(false);
   const [colorSearchQuery, setColorSearchQuery] = useState("");
   const [tempSelectedColors, setTempSelectedColors] = useState<string[]>([]);
+  const [tempFilterFabric, setTempFilterFabric] = useState(false);
   const [tempSortBy, setTempSortBy] = useState("featured");
   const [tempSelectedCategory, setTempSelectedCategory] = useState("all");
   const [tempSelectedSubcategory, setTempSelectedSubcategory] = useState("all");
@@ -342,12 +344,13 @@ export default function CategoryContent({
     if (debouncedPriceMin > PRICE_SLIDER_MIN) params.set("priceMin", debouncedPriceMin.toString());
     if (debouncedPriceMax < PRICE_SLIDER_MAX) params.set("priceMax", debouncedPriceMax.toString());
     if (selectedColors.length > 0) params.set("colors", selectedColors.join(","));
+    if (filterFabric) params.set("fabric", "true");
     if (selectedCategory !== "all") params.set("category", selectedCategory);
     if (currentPage > 1) params.set("page", currentPage.toString());
     const qs = params.toString();
     setLoading(true);
     navigate.replace(`${pathname}${qs ? `?${qs}` : ""}`);
-  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, selectedCategory, currentPage, searchQuery, pathname]);
+  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, filterFabric, selectedCategory, currentPage, searchQuery, pathname]);
 
   // Sync currentPage and searchQuery from URL (handles browser back/forward)
   useEffect(() => {
@@ -358,11 +361,12 @@ export default function CategoryContent({
     setSearchQuery(searchParams.get("search") || "");
   }, [searchParams]);
 
-  // Extract available colors from products
+  // Extract available colors from products (exclude fabric products — they don't have meaningful color names)
   useEffect(() => {
     if (allProducts.length > 0) {
       const colors = new Set<string>();
       allProducts.forEach((product) => {
+        if (product.is_fabric) return;
         if (product.colors && Array.isArray(product.colors)) {
           product.colors.forEach((colorObj) => {
             if (colorObj && colorObj.name && colorObj.name.trim()) {
@@ -482,35 +486,45 @@ export default function CategoryContent({
       subcategory: tempSelectedSubcategory,
     });
     setSelectedColors(tempSelectedColors);
+    setFilterFabric(tempFilterFabric);
     setSortBy(tempSortBy);
     setSelectedCategory(tempSelectedCategory);
     setSelectedSubcategory(tempSelectedSubcategory);
     setSelectedSubSubcategory(tempSelectedSubSubcategory);
     setCurrentPage(1);
 
-    // Update URL based on subcategory and subsubcategory
-    // Set skip flag to prevent filter sync effect from conflicting with this navigation
+    // Build query string with all current filter values so they survive the navigation
+    const filterParams = new URLSearchParams();
+    if (tempSelectedColors.length > 0) filterParams.set("colors", tempSelectedColors.join(","));
+    if (tempFilterFabric) filterParams.set("fabric", "true");
+    if (tempSortBy !== "featured") filterParams.set("sort", tempSortBy);
+    if (debouncedPriceMin > PRICE_SLIDER_MIN) filterParams.set("priceMin", debouncedPriceMin.toString());
+    if (debouncedPriceMax < PRICE_SLIDER_MAX) filterParams.set("priceMax", debouncedPriceMax.toString());
+    if (searchQuery) filterParams.set("search", searchQuery);
+    const filterQs = filterParams.toString();
+
+    // Navigate to the correct path, including filter params in the URL
     skipNextFilterSync.current = true;
     if (tempSelectedSubcategory === "all") {
-      navigate.push(`/category/${selectedRoomType}`);
+      navigate.push(`/category/${selectedRoomType}${filterQs ? `?${filterQs}` : ""}`);
     } else if (tempSelectedSubSubcategory === "all") {
       const kebabSubcat = kebab(tempSelectedSubcategory);
-      navigate.push(`/category/${selectedRoomType}/${kebabSubcat}`);
+      navigate.push(`/category/${selectedRoomType}/${kebabSubcat}${filterQs ? `?${filterQs}` : ""}`);
     } else {
       const kebabSubcat = kebab(tempSelectedSubcategory);
       const kebabSubSubcat = kebab(tempSelectedSubSubcategory);
       navigate.push(
-        `/category/${selectedRoomType}/${kebabSubcat}/${kebabSubSubcat}`,
+        `/category/${selectedRoomType}/${kebabSubcat}/${kebabSubSubcat}${filterQs ? `?${filterQs}` : ""}`,
       );
     }
 
     setShowMoreFiltersModal(false);
-    // Note: No need to call fetchProductsFromNewAPI here - the useEffect will handle it
   };
 
   // Handle more filters clear
   const handleClearMoreFilters = () => {
     setTempSelectedColors([]);
+    setTempFilterFabric(false);
     setTempSortBy("featured");
     setTempSelectedCategory("all");
     setTempSelectedSubcategory("all");
@@ -520,6 +534,7 @@ export default function CategoryContent({
   // Open more filters modal
   const handleOpenMoreFilters = () => {
     setTempSelectedColors([...selectedColors]);
+    setTempFilterFabric(filterFabric);
     setTempSortBy(sortBy);
     setTempSelectedCategory(selectedCategory);
     setTempSelectedSubcategory(selectedSubcategory);
@@ -751,6 +766,7 @@ export default function CategoryContent({
                 onClick={handleOpenMoreFilters}
                 className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors border whitespace-nowrap ${
                   selectedColors.length > 0 ||
+                  filterFabric ||
                   selectedCategory !== "all" ||
                   selectedSubcategory !== "all" ||
                   selectedSubSubcategory !== "all"
@@ -761,12 +777,14 @@ export default function CategoryContent({
                 <SlidersHorizontal className="w-4 h-4 shrink-0" />
                 More Filters
                 {(selectedColors.length > 0 ||
+                  filterFabric ||
                   selectedCategory !== "all" ||
                   selectedSubcategory !== "all" ||
                   selectedSubSubcategory !== "all") && (
                   <span className="bg-[#d6ac60] text-white text-xs px-2 py-0.5 rounded-full min-w-[20px] text-center">
                     {[
                       selectedColors.length > 0 ? 1 : 0,
+                      filterFabric ? 1 : 0,
                       selectedCategory !== "all" ? 1 : 0,
                       selectedSubcategory !== "all" ? 1 : 0,
                       selectedSubSubcategory !== "all" ? 1 : 0,
@@ -787,6 +805,7 @@ export default function CategoryContent({
                   setDebouncedPriceMin(PRICE_SLIDER_MIN);
                   setDebouncedPriceMax(PRICE_SLIDER_MAX);
                   setSelectedColors([]);
+                  setFilterFabric(false);
                   setSearchQuery("");
                   setSelectedRoomType("all");
                   setSelectedCategory("all");
@@ -799,6 +818,7 @@ export default function CategoryContent({
                   sortBy === "featured" &&
                   !isPriceFilterActive &&
                   selectedColors.length === 0 &&
+                  !filterFabric &&
                   !searchQuery.trim() &&
                   selectedRoomType === "all" &&
                   selectedCategory === "all" &&
@@ -809,6 +829,7 @@ export default function CategoryContent({
                   sortBy === "featured" &&
                   !isPriceFilterActive &&
                   selectedColors.length === 0 &&
+                  !filterFabric &&
                   !searchQuery.trim() &&
                   selectedRoomType === "all" &&
                   selectedCategory === "all" &&
@@ -822,6 +843,7 @@ export default function CategoryContent({
                   sortBy === "featured" &&
                   !isPriceFilterActive &&
                   selectedColors.length === 0 &&
+                  !filterFabric &&
                   !searchQuery.trim() &&
                   selectedRoomType === "all" &&
                   selectedCategory === "all" &&
@@ -899,7 +921,8 @@ export default function CategoryContent({
             selectedCategory !== "all" ||
             selectedSubcategory !== "all" ||
             selectedSubSubcategory !== "all" ||
-            selectedColors.length > 0;
+            selectedColors.length > 0 ||
+            filterFabric;
 
           if (!hasActiveFilters) return null;
 
@@ -962,6 +985,15 @@ export default function CategoryContent({
                 setCurrentPage(1);
                 const kebabSubcat = kebab(selectedSubcategory);
                 navigate.push(`/category/${selectedRoomType}/${kebabSubcat}`);
+              },
+            });
+          }
+          if (filterFabric) {
+            pills.push({
+              label: "Sample",
+              onRemove: () => {
+                setFilterFabric(false);
+                setCurrentPage(1);
               },
             });
           }
@@ -1122,6 +1154,19 @@ export default function CategoryContent({
                           Colors
                         </h3>
 
+                        {/* Sample (Fabric) Option */}
+                        <div className="mb-3">
+                          <label className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors border border-gray-200 w-fit">
+                            <input
+                              type="checkbox"
+                              checked={tempFilterFabric}
+                              onChange={(e) => setTempFilterFabric(e.target.checked)}
+                              className="w-4 h-4 rounded focus:ring-2 focus:ring-[#d6ac60]/40 accent-[#d6ac60]"
+                            />
+                            <span className="text-sm font-medium text-gray-700">Sample</span>
+                          </label>
+                        </div>
+
                         {/* Search Bar */}
                         <div className="relative mb-4">
                           <input
@@ -1262,7 +1307,7 @@ export default function CategoryContent({
         </AnimatePresence>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {loading
             ? Array.from({ length: 8 }, (_, index) => (
                 <ProductSkeleton key={`skeleton-${index}`} />

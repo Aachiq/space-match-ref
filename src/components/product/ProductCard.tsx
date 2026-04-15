@@ -241,7 +241,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
                               : "border-gray-200 hover:border-gray-400"
                           }`}
                           style={product.is_fabric ? undefined : { backgroundColor: color.hex }}
-                          title={color.name}
+                          title={product.is_fabric ? "Sample" : color.name}
                         >
                           {product.is_fabric && product.side_png && (
                             <img
