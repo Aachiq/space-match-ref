@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useConsultationModal } from "./ConsultationModalContext";
 import { sendProjectFormEmail } from "@/services/email";
 import { API_BACKEND } from "@/utils/constants";
@@ -232,6 +233,8 @@ export default function ConsultationModal() {
   const { isOpen, close } = useConsultationModal();
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -279,6 +282,8 @@ export default function ConsultationModal() {
     setTimeout(() => {
       setFormData(initialFormData);
       setErrors({});
+      setTermsAccepted(false);
+      setTermsError("");
       setSubmitted(false);
       setSubmitting(false);
     }, 300);
@@ -297,8 +302,10 @@ export default function ConsultationModal() {
     if (!formData.budgetRange) e.budgetRange = "Please select a budget range";
     if (!formData.timeline) e.timeline = "Please select a timeline";
     if (!formData.vision.trim()) e.vision = "Please describe your project vision";
+    if (!termsAccepted) setTermsError("You must accept the terms and conditions");
+    else setTermsError("");
     setErrors(e);
-    return Object.keys(e).length === 0;
+    return Object.keys(e).length === 0 && termsAccepted;
   };
 
   const handleSubmit = async () => {
@@ -338,7 +345,8 @@ export default function ConsultationModal() {
     formData.propertyType &&
     formData.budgetRange &&
     formData.timeline &&
-    formData.vision.trim();
+    formData.vision.trim() &&
+    termsAccepted;
 
   return (
     <AnimatePresence>
@@ -617,10 +625,38 @@ export default function ConsultationModal() {
                       </div>
                     </div>
 
+                    <div className="mb-6">
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={termsAccepted}
+                          onChange={(e) => {
+                            setTermsAccepted(e.target.checked);
+                            if (e.target.checked) setTermsError("");
+                          }}
+                          className="mt-0.5 h-4 w-4 accent-[#c9a96e]"
+                          aria-invalid={!!termsError}
+                          aria-describedby={termsError ? `${uid}-terms-error` : undefined}
+                        />
+                        <span className="text-sm text-gray-600 leading-relaxed">
+                          I accept the{" "}
+                          <Link href="/terms-of-service" className="underline hover:text-gray-800">
+                            terms and conditions
+                          </Link>
+                          .
+                        </span>
+                      </label>
+                      {termsError && (
+                        <span id={`${uid}-terms-error`} className="mt-1 block text-xs text-red-500" role="alert">
+                          {termsError}
+                        </span>
+                      )}
+                    </div>
+
                     <div className="flex justify-end">
                       <button
                         onClick={handleSubmit}
-                        disabled={submitting}
+                        disabled={submitting || !isFormValid}
                         className="px-8 py-3 rounded-full text-sm font-semibold cursor-pointer border-none transition-all duration-300 flex items-center gap-2"
                         style={{
                           backgroundColor: isFormValid ? "#c9a96e" : "#e5e5e5",
