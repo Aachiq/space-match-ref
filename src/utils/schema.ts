@@ -1,5 +1,6 @@
 import { WEBSITE_URL } from "./constants";
 import { TransformedProduct } from "@/types/product.types";
+import { kebab } from "./helpers";
 
 // Base schema types
 interface BaseSchema {
@@ -335,13 +336,13 @@ export const generateBreadcrumbSchema = (product: TransformedProduct): Breadcrum
         "@type": "ListItem",
         position: 2,
         name: product.roomType || "Room",
-        item: `${baseUrl}/category/${product.roomType}`,
+        item: `${baseUrl}/category/${product.roomType?.split(',')[0]}`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: product.subcategory || "SubCategory",
-        item: `${baseUrl}/category/${product.roomType}/${product.subcategory}`,
+        item: `${baseUrl}/category/${product.roomType?.split(',')[0]}/${kebab(product.subcategory)}`,
       },
       {
         "@type": "ListItem",

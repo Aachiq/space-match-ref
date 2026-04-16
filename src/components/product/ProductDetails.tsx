@@ -54,10 +54,10 @@ export default function ProductDetails({ product, similarProducts, relatedProduc
           </Link>
           <ChevronRight size={13} className="mx-1 text-gray-300" />
           <Link
-            href={`/category/${kebab(product.category)}`}
+            href={`/category/${kebab(product.category.split(',')[0])}`}
             className="hover:text-[#d6ac60] transition-colors duration-200 capitalize"
           >
-            {product.category}
+            {product.category.split(',')[0]}
           </Link>
           {product.subcategory && (
             <>

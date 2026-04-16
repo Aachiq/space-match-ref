@@ -14,7 +14,7 @@ export async function generateMetadata() {
   return generatePageMetadata(
     "Spacematch | Terms Of Service",
     "Review the Terms of Service for vendors on the SpaceMatch platform, outlining the rules and guidelines for using our services, including product listings, orders, payments, delivery, compliance, and more.",
-    "/terms-of-services",
+    "/terms-of-service",
   );
 }
 

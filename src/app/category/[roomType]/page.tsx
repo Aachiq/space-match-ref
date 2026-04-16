@@ -7,6 +7,7 @@ import {
 } from "@/services/product.service";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 export const toPascalCase = (slug: string) => {
@@ -79,6 +80,11 @@ export async function generateStaticParams() {
 export default async function page({ params, searchParams }: ICategoryParams) {
   const { roomType } = await params;
   const queryParams = searchParams ? await searchParams : undefined;
+
+  const validParams = ["living-room", "bedroom", "dining-room", "office", "kitchen", "entryway", "outdoor", "toilet", "all"]
+  if (!validParams.includes(roomType)) {
+    redirect("/category/all");
+  }
 
   // SSR fetch by (roomType + URL search params)
   const productsByRoomType = await getAllProductsByRoomTypeService(roomType, queryParams);

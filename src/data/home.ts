@@ -243,7 +243,7 @@ export const subSubcategoriesMap: SubSubcategoriesMapType = {
   "Bookcases & Shelving": ["Open Bookcases", "Wall-Mounted Shelves", "Ladder Shelves", "Corner Shelving"],
   "Cabinets & Storage Units": ["Sideboards", "Storage Cabinets", "Tall Cabinets", "Pantry Cabinets"],
   "Dining Tables": ["Round Tables", "Rectangular Tables", "Extendable Tables", "Bar Tables"],
-  "Dining Chairs & Benches": ["Upholstered Chairs", "Wooden Chairs", "Dining Benches", "Set of 2/4 Chairs"],
+  "Dining Chairs & Benches": ["Upholstered Chairs", "Wooden Chairs", "Dining Benches", "Set of 2 4 Chairs"],
   "Bar Stools": ["Adjustable Stools", "Backless Stools", "High Back Stools"],
   "Beds": ["King Size", "Queen Size", "Single", "Storage Beds", "Canopy Beds"],
   "Nightstands": ["1-Drawer", "2-Drawer", "Floating Nightstands"],
