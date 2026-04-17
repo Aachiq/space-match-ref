@@ -766,7 +766,7 @@ export default function NavBar() {
                   onMouseLeave={handleCategoryLeave}
                 >
                   <div className="flex items-center space-x-1 cursor-pointer">
-                    <Link href="/" className="cursor-pointer">
+                    <Link href="/category/all" className="cursor-pointer">
                       SHOP
                     </Link>
                     <ChevronDown
@@ -788,11 +788,10 @@ export default function NavBar() {
                             <button
                               key={key}
                               onClick={() => setActiveFurnitureTab(key)}
-                              className={`pb-4 text-sm font-medium transition-colors ${
-                                activeFurnitureTab === key
+                              className={`pb-4 text-sm font-medium transition-colors ${activeFurnitureTab === key
                                   ? "text-gray-900 border-b-2 border-[#d6ac60]"
                                   : "text-gray-600 hover:text-gray-900"
-                              }`}
+                                }`}
                             >
                               {roomTabs[key as keyof typeof roomTabs].title}
                             </button>
@@ -841,11 +840,10 @@ export default function NavBar() {
                           {/* show images */}
                           <div className="flex justify-between gap-3">
                             <Link
-                              href={`/category/${
-                                roomTabs[
+                              href={`/category/${roomTabs[
                                   activeFurnitureTab as keyof typeof roomTabs
                                 ].suggestedSubCategories[0].link
-                              }`}
+                                }`}
                               onClick={closeDropdown}
                               className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
                             >
@@ -869,11 +867,10 @@ export default function NavBar() {
                               </h3>
                             </Link>
                             <Link
-                              href={`/category/${
-                                roomTabs[
+                              href={`/category/${roomTabs[
                                   activeFurnitureTab as keyof typeof roomTabs
                                 ].suggestedSubCategories[1].link
-                              }`}
+                                }`}
                               className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
                             >
                               <Image
@@ -1159,12 +1156,22 @@ export default function NavBar() {
                   onClick={() => setIsMobileShopOpen(!isMobileShopOpen)}
                   className="mobile-nav-item flex items-center justify-between w-full"
                 >
-                  <span>Shop</span>
+                  <Link
+                    href='/category/all'
+                  >
+                    Shop
+                  </Link>
                   <ChevronDown
                     size={16}
                     className={`transition-transform duration-300 ${isMobileShopOpen ? "rotate-180" : ""}`}
                   />
                 </button>
+
+
+
+
+
+
                 {isMobileShopOpen && (
                   <div className="pl-4 border-l border-gray-200 space-y-1 mt-1">
                     {Object.entries(roomTabs).map(([key, room]) => (
@@ -1254,9 +1261,8 @@ export default function NavBar() {
                   <span>More</span>
                   <ChevronDown
                     size={16}
-                    className={`transition-transform duration-300 ${
-                      isMobileMoreOpen ? "rotate-180" : ""
-                    }`}
+                    className={`transition-transform duration-300 ${isMobileMoreOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
