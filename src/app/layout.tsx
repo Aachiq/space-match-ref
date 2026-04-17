@@ -69,6 +69,22 @@ export default function RootLayout({
         {/* Preload hero video poster — it is the LCP element on the homepage */}
         <link rel="preload" as="image" href="/videos/poster_1.webp" fetchPriority="high" />
       </head>
+      
+      <Script
+        src="https://analytics.ahrefs.com/analytics.js" 
+        data-key="qsCdm1GzdgtQf5f4sudUFg" 
+        strategy="afterInteractive"
+      />
+      <Script id="ahrefs-analytics" strategy="afterInteractive">
+        {`
+          var ahrefs_analytics_script = document.createElement('script');
+          ahrefs_analytics_script.async = true;
+          ahrefs_analytics_script.src = 'https://analytics.ahrefs.com/analytics.js';
+          ahrefs_analytics_script.setAttribute('data-key', 'qsCdm1GzdgtQf5f4sudUFg');
+          document.getElementsByTagName('head')[0].appendChild(ahrefs_analytics_script);
+        `}
+      </Script>
+
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-L3LJ2CGQ3J"
         strategy="afterInteractive"
