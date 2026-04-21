@@ -206,6 +206,47 @@ export async function sendContactFormEmail({
 }
 
 
+interface IDesignerApplicationEmailPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  studioName: string;
+  portfolioUrl: string;
+}
+
+export async function sendDesignerApplicationEmail({
+  fullName,
+  email,
+  phone,
+  studioName,
+  portfolioUrl,
+}: IDesignerApplicationEmailPayload) {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      toEmail: "contact@spacematch.ae",
+      toName: "SpaceMatch Designers",
+      type: "designer-application",
+      templateParams: {
+        NAME: fullName,
+        EMAIL: email,
+        PHONE: phone,
+        STUDIO_NAME: studioName,
+        PORTFOLIO_URL: portfolioUrl,
+      },
+    }),
+  });
+
+  const data = await res.json();
+
+  if (!data.success) {
+    throw new Error(data.error || "Failed to send designer application email");
+  }
+
+  return data;
+}
+
 interface IProjectEmailPayload {
   fullName: string;
   email: string;

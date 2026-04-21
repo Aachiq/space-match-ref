@@ -979,6 +979,13 @@ export default function NavBar() {
                         </Link>
 
                         <Link
+                          href="/interior-designers"
+                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
+                        >
+                          Interior Designers
+                        </Link>
+
+                        <Link
                           href="/blogs"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
@@ -1274,6 +1281,13 @@ export default function NavBar() {
                       onClick={toggleMenu}
                     >
                       About Us
+                    </Link>
+                    <Link
+                      href="/interior-designers"
+                      className="mobile-nav-subitem"
+                      onClick={toggleMenu}
+                    >
+                      Interior Designers
                     </Link>
                     <Link
                       href="/blogs"

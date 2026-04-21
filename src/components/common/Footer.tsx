@@ -171,6 +171,7 @@ export default function Footer() {
                 { href: "/contact", label: "Contact Us" },
                 { href: "/faq", label: "FAQ" },
                 { href: "/about-us", label: "About" },
+                { href: "/interior-designers", label: "Interior Designers" },
                 { href: "/shipping-delivery", label: "Shipping & Delivery" },
                 { href: "/designer-room-styles", label: "Smart AI Design" },
                 { href: "/become-a-partner", label: "Become a Partner" },
