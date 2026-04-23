@@ -220,7 +220,7 @@ export default function ReviewsModal({
 
   const handleAuthSuccess = () => {
     setShowAuthModal(false);
-    // Use token directly from localStorage — isAuthenticated in context may not have updated yet
+    // Use token directly from localStorage isAuthenticated in context may not have updated yet
     const token = getToken();
     openReviewForm(token);
   };
@@ -269,7 +269,7 @@ export default function ReviewsModal({
           }),
         });
 
-        // Already reviewed — switch to edit mode
+        // Already reviewed switch to edit mode
         if (res.status === 409) {
           const data = await res.json();
           if (data.existing_review_id) {
@@ -508,7 +508,7 @@ export default function ReviewsModal({
                     <p className="text-sm text-gray-400 py-6 text-center">
                       {fetchError
                         ? "Could not load reviews. Please try again later."
-                        : "No reviews yet — be the first to share your experience."}
+                        : "No reviews yet be the first to share your experience."}
                     </p>
                   )}
 

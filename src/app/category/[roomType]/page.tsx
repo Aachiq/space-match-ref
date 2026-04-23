@@ -29,14 +29,14 @@ const roomTypeDescriptions: Record<string, string> = {
   kitchen:
     "Discover premium kitchen furniture, islands, and storage solutions in Dubai. Functional elegance for every modern kitchen at Spacematch.",
   office:
-    "Shop designer home office furniture in Dubai — ergonomic desks, executive chairs, and storage. Productive and stylish workspaces at Spacematch.",
+    "Shop designer home office furniture in Dubai ergonomic desks, executive chairs, and storage. Productive and stylish workspaces at Spacematch.",
   "home-office":
-    "Shop designer home office furniture in Dubai — ergonomic desks, executive chairs, and storage. Productive and stylish workspaces at Spacematch.",
+    "Shop designer home office furniture in Dubai ergonomic desks, executive chairs, and storage. Productive and stylish workspaces at Spacematch.",
   bathroom:
     "Explore luxury bathroom furniture and vanities in Dubai. Transform your bathroom into a spa-inspired sanctuary with Spacematch.",
-  all: "Browse the full Spacematch collection — luxury furniture and home decor for every room in Dubai and across the UAE.",
+  all: "Browse the full Spacematch collection luxury furniture and home decor for every room in Dubai and across the UAE.",
   bestsellers:
-    "Shop Spacematch bestsellers — the most-loved luxury furniture and home decor pieces chosen by customers across Dubai and the UAE.",
+    "Shop Spacematch bestsellers the most-loved luxury furniture and home decor pieces chosen by customers across Dubai and the UAE.",
 };
 
 interface ICategoryParams {

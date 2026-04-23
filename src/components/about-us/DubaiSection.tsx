@@ -59,7 +59,7 @@ export default function DubaiSection() {
             </ul>
           </FramerMotion>
 
-          {/* RIGHT — Dubai skyline */}
+          {/* RIGHT Dubai skyline */}
           <FramerMotion
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -69,7 +69,7 @@ export default function DubaiSection() {
           >
             <Image
               src="/about/design_driven.webp"
-              alt="Dubai skyline — Spacematch home market"
+              alt="Dubai skyline Spacematch home market"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"

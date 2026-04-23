@@ -77,7 +77,7 @@ export default async function page({ searchParams }: INewPageParams) {
           </div>
         </section>
 
-        {/* Stats — derived from API response */}
+        {/* Stats derived from API response */}
         <section className="py-12 bg-gradient-to-r from-gray-900 to-gray-800 text-white">
           <div className="container-custom">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
@@ -97,7 +97,7 @@ export default async function page({ searchParams }: INewPageParams) {
           </div>
         </section>
 
-        {/* Products + Filters — same exact design as category/[roomType] */}
+        {/* Products + Filters same exact design as category/[roomType] */}
         <Suspense fallback={<div className="py-16 text-center text-gray-500">Loading...</div>}>
           <NewArrivalsPageContent
             productsByCategory={arrivalProductsData?.data}
@@ -105,7 +105,7 @@ export default async function page({ searchParams }: INewPageParams) {
           />
         </Suspense>
 
-        {/* Newsletter — uses same component as the rest of the site */}
+        {/* Newsletter uses same component as the rest of the site */}
         <NewsletterBar />
 
         {/* Call to Action */}

@@ -6,7 +6,7 @@ SpaceMatch is a luxury furniture and home decor e-commerce frontend built with N
 ## Recent Changes
 - 2026-04-14: New `/projects` B2B showcase page for interior design portfolio
   - Route: `src/app/projects/page.tsx` + `src/app/projects/layout.tsx` (SEO metadata)
-  - Components: `src/components/projects/` — ProjectsNavbar, HeroSection, AboutSection, CategoriesSection, CompletedProjectsSection, ProcessSection, PartnersSection, TestimonialsSection, CTASection, ProjectsFooter
+  - Components: `src/components/projects/` ProjectsNavbar, HeroSection, AboutSection, CategoriesSection, CompletedProjectsSection, ProcessSection, PartnersSection, TestimonialsSection, CTASection, ProjectsFooter
   - 9 sections: Hero (Gulf cityscape), About (value prop), Categories (3×2 grid), Completed Projects (6 cards with image carousels), Process (4-step timeline), Partners (6 brand names), Testimonials (3 cards), CTA, Footer
   - Self-contained page navbar with transparent-to-solid scroll behavior, mobile hamburger menu
   - Framer Motion scroll-triggered animations, hover effects on cards, gold accent #c9a96e
@@ -34,7 +34,7 @@ SpaceMatch is a luxury furniture and home decor e-commerce frontend built with N
   - File: `src/components/blog/ArticleBody.tsx` (MarkdownContent component)
 - 2026-03-31: New `/about-us` luxury brand page added
   - Route: `src/app/about-us/page.tsx` (8 sections, fully responsive)
-  - Components: `src/components/about-us/` — HeroSection, IntroSection, DubaiSection, ServicesSection, StatementSection, CtaSplitSection, ValuesSection, FinalCtaSection
+  - Components: `src/components/about-us/` HeroSection, IntroSection, DubaiSection, ServicesSection, StatementSection, CtaSplitSection, ValuesSection, FinalCtaSection
   - Includes SchemaMarkup (Organization + Website schemas), generatePageMetadata, FramerMotion scroll animations
   - Uses Pexels image URLs via `next/image`; gold accent `#d6ac60`, font-playfair headings, off-white/dark sections
 - 2026-03-03: PostHog analytics fully integrated with session recording and comprehensive event tracking
@@ -52,7 +52,7 @@ SpaceMatch is a luxury furniture and home decor e-commerce frontend built with N
   - Company Profile link added to all dashboard sidebars (Building icon)
   - `manager` role added to Profile type
 - 2026-03-02: Swapped slider behaviors between Categories and Luxury Favorites:
-  - Categories now uses arrow-based infinite slider (`CategoriesSlider.tsx`) — 4 visible, left/right chevrons, 400ms CSS transform transition
+  - Categories now uses arrow-based infinite slider (`CategoriesSlider.tsx`) 4 visible, left/right chevrons, 400ms CSS transform transition
   - Luxury Favorites now uses auto-scrolling continuous marquee (`favorites-marquee` CSS animation, 50s linear, pauses on hover)
 - 2026-02-25: Homepage and NavBar second-pass improvements:
   - NavBar replaced with new version: Shop (megamenu), Virtual Stores, Custom Projects, Smart AI Design, MORE dropdown (About, How To Work With Us, FAQ, Contact). Socket.io dependency removed from NavBar; notifications now use `getNotificationsService` helper (`src/services/notification.service.ts`)
@@ -88,13 +88,13 @@ SpaceMatch is a luxury furniture and home decor e-commerce frontend built with N
   - Note: E2E tests require system libraries not available in Replit; use `runTest()` subagent for E2E validation in this environment, or run in CI/CD
 
 ## Key Directories
-- `src/app/` — Next.js App Router pages
-- `src/components/home/` — Homepage components (LuxuryFavorites, TrendingSection, PartnersMarquee, NewsletterBar, etc.)
-- `src/components/` — Shared React components
-- `src/services/` — API service layer (calls external backend)
-- `src/utils/` — Utilities and constants
-- `src/types/` — TypeScript type definitions
-- `public/videos/` — Local video files for hero sections
+- `src/app/` Next.js App Router pages
+- `src/components/home/` Homepage components (LuxuryFavorites, TrendingSection, PartnersMarquee, NewsletterBar, etc.)
+- `src/components/` Shared React components
+- `src/services/` API service layer (calls external backend)
+- `src/utils/` Utilities and constants
+- `src/types/` TypeScript type definitions
+- `public/videos/` Local video files for hero sections
 
 ## Environment Variables
 See `.env.template` for required variables. The app requires an external backend to be fully functional.

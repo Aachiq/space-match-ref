@@ -22,7 +22,7 @@ export const revalidate = 60;
 export async function generateMetadata() {
   return generatePageMetadata(
     "Luxury Living Blog | Interior Design Insights Dubai | Spacematch",
-    "Explore Spacematch's luxury living blog — expert guides on interior design, furniture trends, and home styling for UAE villas, penthouses, and apartments.",
+    "Explore Spacematch's luxury living blog expert guides on interior design, furniture trends, and home styling for UAE villas, penthouses, and apartments.",
     "/blogs",
   );
 }

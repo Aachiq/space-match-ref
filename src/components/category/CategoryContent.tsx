@@ -42,7 +42,7 @@ interface ICategoryContentProps {
   productsByCategory?: Product[];
   meta?: PaginationMeta;
 }
-// Static room type intro descriptions — extend or replace with DB values in the future
+// Static room type intro descriptions extend or replace with DB values in the future
 const roomTypeIntros: Record<string, string> = {
   "living-room":
     "Elevate your living room with premium sofas, elegant tables, and refined designs crafted for modern Dubai homes.",
@@ -294,7 +294,7 @@ export default function CategoryContent({
       }
     } else {
       setSelectedSubcategory("all");
-      // selectedCategory intentionally not reset here — preserved from URL search params
+      // selectedCategory intentionally not reset here preserved from URL search params
     }
 
     if (subsubcategory) {
@@ -361,7 +361,7 @@ export default function CategoryContent({
     setSearchQuery(searchParams.get("search") || "");
   }, [searchParams]);
 
-  // Extract available colors from products (exclude fabric products — they don't have meaningful color names)
+  // Extract available colors from products (exclude fabric products they don't have meaningful color names)
   useEffect(() => {
     if (allProducts.length > 0) {
       const colors = new Set<string>();
@@ -684,7 +684,7 @@ export default function CategoryContent({
                 >
                   <span className={`truncate ${isPriceFilterActive ? "font-medium" : ""}`}>
                     {isPriceFilterActive
-                      ? `${formatPrice(priceMin)} — ${formatPrice(priceMax)} AED`
+                      ? `${formatPrice(priceMin)} ${formatPrice(priceMax)} AED`
                       : "Price"}
                   </span>
                   <ChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${showPriceDropdown ? "rotate-180" : ""}`} />
@@ -944,7 +944,7 @@ export default function CategoryContent({
           }
           if (isPriceFilterActive) {
             pills.push({
-              label: `${formatPrice(debouncedPriceMin)} — ${formatPrice(debouncedPriceMax)} AED`,
+              label: `${formatPrice(debouncedPriceMin)} ${formatPrice(debouncedPriceMax)} AED`,
               onRemove: () => {
                 setPriceMin(PRICE_SLIDER_MIN);
                 setPriceMax(PRICE_SLIDER_MAX);

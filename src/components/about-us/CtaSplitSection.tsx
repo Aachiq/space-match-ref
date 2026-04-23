@@ -18,7 +18,7 @@ const rightBullets = [
 export default function CtaSplitSection() {
   return (
     <section className="grid grid-cols-1 md:grid-cols-2">
-      {/* LEFT — Light */}
+      {/* LEFT Light */}
       <FramerMotion
         initial={{ opacity: 0, x: -20 }}
         whileInView={{ opacity: 1, x: 0 }}
@@ -48,7 +48,7 @@ export default function CtaSplitSection() {
         </Link>
       </FramerMotion>
 
-      {/* RIGHT — Dark */}
+      {/* RIGHT Dark */}
       <FramerMotion
         initial={{ opacity: 0, x: 20 }}
         whileInView={{ opacity: 1, x: 0 }}

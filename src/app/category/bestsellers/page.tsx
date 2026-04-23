@@ -78,7 +78,7 @@ export default async function page({ searchParams }: IBestsellersPageParams) {
           </div>
         </section>
 
-        {/* Stats — derived from API response */}
+        {/* Stats derived from API response */}
         {/* <section className="py-12 bg-gradient-to-r from-gray-900 to-gray-800 text-white">
           <div className="container-custom">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">

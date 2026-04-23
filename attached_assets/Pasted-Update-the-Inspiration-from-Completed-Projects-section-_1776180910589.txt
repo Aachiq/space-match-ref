@@ -2,7 +2,7 @@ Update the "Inspiration from Completed Projects" section with the following exac
 Section Header:
 
 Eyebrow label: FEATURED WORK (uppercase, orange/amber, letter-spaced)
-Heading: Inspiration from (Completed Projects) — "Completed Projects" in serif italic
+Heading: Inspiration from (Completed Projects) "Completed Projects" in serif italic
 Subtext: "Explore real examples of custom projects we've coordinated, showcasing the seamless collaboration between multiple premium vendors."
 
 6 Project Cards in a 3-column grid (2 rows):

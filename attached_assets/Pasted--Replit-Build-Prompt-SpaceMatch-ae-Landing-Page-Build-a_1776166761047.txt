@@ -1,6 +1,6 @@
-# Replit Build Prompt — SpaceMatch.ae Landing Page
+# Replit Build Prompt SpaceMatch.ae Landing Page
 
-Build a fully responsive, single-page luxury interior design B2B website called **SpaceMatch.ae** using **Next.js (App Router) + Tailwind CSS**. The site is a private concierge platform that matches discerning B2B clients (hotels, developers, corporate offices) in the Gulf region with premium interior vendors. The aesthetic is **dark luxury** — think black, charcoal (#1a1a1a), warm gold (#c9a96e), crisp white, and soft grays. Typography should use a serif font for headings (e.g., Playfair Display) and a clean sans-serif for body text (e.g., Inter or DM Sans).
+Build a fully responsive, single-page luxury interior design B2B website called **SpaceMatch.ae** using **Next.js (App Router) + Tailwind CSS**. The site is a private concierge platform that matches discerning B2B clients (hotels, developers, corporate offices) in the Gulf region with premium interior vendors. The aesthetic is **dark luxury** think black, charcoal (#1a1a1a), warm gold (#c9a96e), crisp white, and soft grays. Typography should use a serif font for headings (e.g., Playfair Display) and a clean sans-serif for body text (e.g., Inter or DM Sans).
 
 ---
 
@@ -8,7 +8,7 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 
 - **Primary background:** #111111 (near-black for dark sections)
 - **Secondary background:** #ffffff (white for alternating sections)
-- **Accent color:** #c9a96e (warm gold — used for labels, hover states, underlines, buttons)
+- **Accent color:** #c9a96e (warm gold used for labels, hover states, underlines, buttons)
 - **Text primary:** #ffffff on dark / #1a1a1a on light
 - **Text muted:** #999999
 - **Card background:** #ffffff with subtle shadow `0 4px 24px rgba(0,0,0,0.08)`
@@ -22,36 +22,36 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 
 ### 1. NAVBAR (sticky, transparent → solid on scroll)
 - Left: **SpaceMatch.ae** logo (text-based, "Space" in white, "Match" in gold, ".ae" in white)
-- Right: Navigation links — Home, Services, Projects, Process, Contact
+- Right: Navigation links Home, Services, Projects, Process, Contact
 - Far right: **"Book a Consultation"** button (gold background, dark text, rounded-full)
 - On scroll: navbar gets a dark solid background with subtle backdrop-blur
 
 ### 2. HERO SECTION (full viewport height)
 - **Background:** Dark overlay (gradient from black 70% to transparent) over a high-res cityscape image of a Gulf city skyline (use a placeholder image from Unsplash of Dubai/Abu Dhabi skyline at dusk)
-- **Headline (centered):** "Bespoke Interiors.\nSeamlessly Curated." — large serif font, white, ~56px desktop
-- **Subheadline:** "Our curators hand-select the most distinguished partners across the UAE to bring your vision to life with exquisite, white-glove execution." — muted white, max-width 600px, centered
+- **Headline (centered):** "Bespoke Interiors.\nSeamlessly Curated." large serif font, white, ~56px desktop
+- **Subheadline:** "Our curators hand-select the most distinguished partners across the UAE to bring your vision to life with exquisite, white-glove execution." muted white, max-width 600px, centered
 - **Two CTA buttons side by side:**
-  - "Book Your Private Project" — outlined white border, white text, transparent bg → gold bg on hover
-  - "View Completed Projects" — solid gold bg, dark text → slightly lighter gold on hover
+  - "Book Your Private Project" outlined white border, white text, transparent bg → gold bg on hover
+  - "View Completed Projects" solid gold bg, dark text → slightly lighter gold on hover
 - **Subtle scroll-down indicator** (animated chevron at bottom)
 
 ### 3. ABOUT / VALUE PROPOSITION SECTION (white background)
-- **Layout:** Two columns — left text (60%), right image (40%)
+- **Layout:** Two columns left text (60%), right image (40%)
 - **Small gold label above heading:** "WHO WE ARE"
-- **Heading:** "A Private Concierge for Your Interior Vision" — dark serif, ~40px
+- **Heading:** "A Private Concierge for Your Interior Vision" dark serif, ~40px
 - **Body text (3 paragraphs):**
   - "We are not a marketplace. We are your dedicated partner in creating exceptional living spaces through carefully curated collaboration with hand-selected artisans and premium vendors."
   - "From bespoke furniture commissions to complete villa transformations, our team customizes every detail with the discretion and precision expected by discerning clientele across the Gulf region."
-  - "Each project begins with a private consultation, followed by vendor curation tailored to your aesthetic, timeline, and requirements — culminating in seamless, white-glove execution."
+  - "Each project begins with a private consultation, followed by vendor curation tailored to your aesthetic, timeline, and requirements culminating in seamless, white-glove execution."
 - **Below text:** A row of 3–4 small stat/feature badges in rounded pill shapes (e.g., "Private Consultation", "Curated Vendors", "White-Glove Delivery", "Full Project Management")
 - **Right image:** A luxury interior living room photo (use Unsplash placeholder)
 - **Hover effect on image:** Subtle scale(1.02) with overflow hidden on container
 
-### 4. CATEGORIES SECTION — "What We Create Together" (light gray background #f7f7f7)
+### 4. CATEGORIES SECTION "What We Create Together" (light gray background #f7f7f7)
 - **Small gold label:** "OUR EXPERTISE"
-- **Heading centered:** "What We Create Together" — serif
+- **Heading centered:** "What We Create Together" serif
 - **Subtext:** "From intimate spaces to complete estates, we orchestrate every element with meticulous attention to detail."
-- **Grid: 3 columns, 2 rows — 6 category cards:**
+- **Grid: 3 columns, 2 rows 6 category cards:**
   1. Living Spaces
   2. Private Cinemas
   3. Master Suites
@@ -75,7 +75,7 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 - **Small gold label:** "FEATURED WORK"
 - **Heading:** "Inspiration from *Completed Projects*" (the italic word in serif)
 - **Subtext:** "Explore real examples of custom projects we've coordinated, showcasing the seamless collaboration between multiple premium vendors."
-- **Grid: 3 columns, 2 rows — 6 project cards:**
+- **Grid: 3 columns, 2 rows 6 project cards:**
 
 **Card structure (each):**
 - Image carousel/slider at top showing 2–3 interior photos with dots indicator and a small gold "Featured" badge on some
@@ -93,11 +93,11 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 - Transition: all 0.4s ease
 
 - **Below grid, centered:** "Ready to start your own custom project?"
-- **CTA button:** "Submit Your Project Request →" — dark bg, white text, gold on hover
+- **CTA button:** "Submit Your Project Request →" dark bg, white text, gold on hover
 
-### 6. PROCESS SECTION — "How We Make It Seamless" (dark background #111)
+### 6. PROCESS SECTION "How We Make It Seamless" (dark background #111)
 - **Small gold label:** "OUR PROCESS"
-- **Heading:** "How We Make It *Seamless*" — white serif
+- **Heading:** "How We Make It *Seamless*" white serif
 - **Subtext in muted white**
 - **4-step horizontal timeline:**
   - Each step: large gold number (01, 02, 03, 04) → bold title → short description below
@@ -114,7 +114,7 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 
 ### 8. TESTIMONIALS SECTION (dark background #111)
 - **Small gold label:** "CLIENT STORIES"
-- **Heading:** "Trusted by *Discerning Clients*" — white serif
+- **Heading:** "Trusted by *Discerning Clients*" white serif
 - **Subtext:** "Hear from clients who have transformed their spaces with our curated vendor network."
 - **3 testimonial cards in a row:**
 
@@ -136,16 +136,16 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 
 ### 9. CTA SECTION (gold/warm background gradient)
 - Background: warm dark gradient or a subtle gold-tinted dark bg
-- **Heading:** "Ready to Begin?" — large white serif
+- **Heading:** "Ready to Begin?" large white serif
 - **Subtext:** "Schedule a private consultation to discuss your vision. Our curators create a tailored vendor portfolio matched to your aesthetic and budget."
-- **CTA button:** "Schedule Your Consultation" — white bg, dark text → invert on hover
+- **CTA button:** "Schedule Your Consultation" white bg, dark text → invert on hover
 
 ### 10. FOOTER (very dark #0a0a0a)
 - **4-column layout:**
-  - **Column 1 — Brand:** SpaceMatch.ae logo, short description ("Curating the finest furniture designs from around the world..."), social icons (Instagram, X, Facebook, LinkedIn)
-  - **Column 2 — Shop:** Living Room, Bedroom, Dining, Office, Kitchen, Entryway, Outdoor, Table
-  - **Column 3 — Quick Links:** Contact Us, FAQ, About, Shipping & Delivery, Smart AI Design, Pet Space
-  - **Column 4 — Contact:** Email (concierge@spacematch.ae), Phone (+971 XX XXX XXXX), Newsletter signup input with "Subscribe" button
+  - **Column 1 Brand:** SpaceMatch.ae logo, short description ("Curating the finest furniture designs from around the world..."), social icons (Instagram, X, Facebook, LinkedIn)
+  - **Column 2 Shop:** Living Room, Bedroom, Dining, Office, Kitchen, Entryway, Outdoor, Table
+  - **Column 3 Quick Links:** Contact Us, FAQ, About, Shipping & Delivery, Smart AI Design, Pet Space
+  - **Column 4 Contact:** Email (concierge@spacematch.ae), Phone (+971 XX XXX XXXX), Newsletter signup input with "Subscribe" button
 - Divider line, then copyright row at bottom
 
 ---
@@ -174,12 +174,12 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 
 - **Framework:** Next.js 14+ App Router
 - **Styling:** Tailwind CSS v3+
-- **Fonts:** Google Fonts — Playfair Display (headings) + Inter or DM Sans (body)
+- **Fonts:** Google Fonts Playfair Display (headings) + Inter or DM Sans (body)
 - **Icons:** Lucide React or Heroicons
 - **Animations:** Framer Motion for scroll-triggered animations
 - **Images:** Use Next.js `<Image>` with Unsplash placeholder URLs
 - **Performance:** Lazy load images, optimize for Core Web Vitals
-- **B2B tone:** Professional, exclusive, understated luxury — no playful language, no emojis, no casual tone
+- **B2B tone:** Professional, exclusive, understated luxury no playful language, no emojis, no casual tone
 
 ---
 
@@ -190,4 +190,4 @@ Build a fully responsive, single-page luxury interior design B2B website called 
 - Vendor count and timeline metadata on project cards help B2B buyers evaluate scope
 - The process section builds confidence in a structured, professional workflow
 - Testimonials include job titles and company context, not just first names
-- The CTA is "consultation" not "shop now" — this is a considered B2B purchase journey
+- The CTA is "consultation" not "shop now" this is a considered B2B purchase journey

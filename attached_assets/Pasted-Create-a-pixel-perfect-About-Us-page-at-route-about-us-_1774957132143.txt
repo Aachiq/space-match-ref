@@ -16,7 +16,7 @@ PAGE STRUCTURE (TOP → BOTTOM)
 - Overlay gradient (dark subtle)
 - Center-left aligned text:
   Title:
-  “About Spacematch — A New Standard in Luxury Furniture & Interior Solutions”
+  “About Spacematch A New Standard in Luxury Furniture & Interior Solutions”
 - Elegant serif font (e.g. Playfair Display)
 - Subtle CTA button
 
@@ -29,7 +29,7 @@ PAGE STRUCTURE (TOP → BOTTOM)
     “Where Elegance Meets Precision.”
   RIGHT:
     Paragraph:
-    “Spacematch was founded on a singular belief — that exceptional spaces require exceptional partnerships. We curate, we advise, we deliver.
+    “Spacematch was founded on a singular belief that exceptional spaces require exceptional partnerships. We curate, we advise, we deliver.
      From the first consultation to final installation, every detail reflects our commitment to uncompromising quality.”
   Small decorative image under text
 
@@ -146,8 +146,8 @@ EXTRA DETAILS
 
 - Add subtle animations (fade-in on scroll)
 - Ensure perfect alignment and spacing consistency
-- Avoid default Tailwind look — make it premium
-- No placeholder content — use EXACT text provided above
+- Avoid default Tailwind look make it premium
+- No placeholder content use EXACT text provided above
 
 ----------------------------------
 

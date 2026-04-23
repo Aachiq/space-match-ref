@@ -2,32 +2,32 @@ Make the following 3 changes only. Do not touch anything else on the homepage.
 
 ---
 
-**1. Luxury Favorites — redesign layout and add smooth slider animation**
+**1. Luxury Favorites redesign layout and add smooth slider animation**
 
 Completely redesign the Luxury Favorites section to match this layout reference (image attached):
 
-- The product slider takes **full viewport width** — no container padding or max-width constraining it
+- The product slider takes **full viewport width** no container padding or max-width constraining it
 - Show **4 product cards** visible at a time, edge to edge
 - Cards are **tall portrait-ratio images** that take up most of the card height, with product name and price below in small clean text, and a "View Product" button at the bottom
 - Left and right **arrow buttons** sit on the sides of the slider, vertically centered, styled as minimal dark chevron icon
-- The slider is **infinite/circular** — after the last product it loops back to the first, in both directions
-- Add a **smooth sliding transition**: use `transition: transform 400ms ease-in-out` on the track so cards glide horizontally when arrows are clicked — no jumping
+- The slider is **infinite/circular** after the last product it loops back to the first, in both directions
+- Add a **smooth sliding transition**: use `transition: transform 400ms ease-in-out` on the track so cards glide horizontally when arrows are clicked no jumping
 - The filter tabs (Living Room / Bedroom / Dining Room / Office) stay at the top of the section exactly as they are
 - The "View All" button below the slider stays exactly as it is
 - Do not change any product data
 
 ---
 
-**2. Why Shop With Us — redesign to horizontal list layout**
+**2. Why Shop With Us redesign to horizontal list layout**
 
 Redesign this section to match the following layout (image attached):
 
 - The 4 values are displayed in a **single horizontal row**, all on one line, separated by spacing
 - Each value item has:
-  - A **large stroked icon on the LEFT** (not filled — filled looks terrible)
+  - A **large stroked icon on the LEFT** (not filled filled looks terrible)
   - **Text on the RIGHT** of the icon: bold title on top, smaller muted description below
-- The overall feel is clean, minimal, and inline — similar to a trust-badge strip
-- Use appropriate lucide-react icons with `strokeWidth={1.5}` — choose the most fitting icons yourself:
+- The overall feel is clean, minimal, and inline similar to a trust-badge strip
+- Use appropriate lucide-react icons with `strokeWidth={1.5}` choose the most fitting icons yourself:
   - Curated Luxury Brands → something that represents quality/luxury
   - AI-Powered Experience → something that represents AI or technology
   - Secure & Trusted Payments → something that represents security
@@ -36,7 +36,7 @@ Redesign this section to match the following layout (image attached):
 
 ---
 
-**3. Transform Your Space with AI — increase section height**
+**3. Transform Your Space with AI increase section height**
 
 The two-column card in this section feels too short and cramped. Increase its height:
 

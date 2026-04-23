@@ -34,11 +34,11 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_WEBSITE_URL || "https://www.spacematch.ae",
   ),
   title: {
-    default: "Spacematch — Luxury Furniture & Home Decor in Dubai, UAE",
+    default: "Spacematch Luxury Furniture & Home Decor in Dubai, UAE",
     // template: "%s | Spacematch",
   },
   description:
-    "Discover Spacematch — Dubai's premier destination for luxury furniture and home decor. Shop curated collections, explore virtual showrooms, and transform your space with elegance.",
+    "Discover Spacematch Dubai's premier destination for luxury furniture and home decor. Shop curated collections, explore virtual showrooms, and transform your space with elegance.",
   icons: {
     icon: "/favicon.png",
   },
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
         url: "/favicon.png",
         width: 1200,
         height: 630,
-        alt: "Spacematch — Luxury Furniture & Home Decor",
+        alt: "Spacematch Luxury Furniture & Home Decor",
       },
     ],
   },
@@ -66,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Preload hero video poster — it is the LCP element on the homepage */}
+        {/* Preload hero video poster it is the LCP element on the homepage */}
         <link rel="preload" as="image" href="/videos/poster_1.webp" fetchPriority="high" />
       </head>
       

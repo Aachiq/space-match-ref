@@ -226,7 +226,7 @@ export default function BestsellersPageContent({ productsByCategory, meta }: IBe
         {/* FILTERS ROW */}
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm mb-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4">
-            {/* Search — 5 cols */}
+            {/* Search 5 cols */}
             <div className="sm:col-span-2 md:col-span-5">
               <div className="relative">
                 <input
@@ -243,7 +243,7 @@ export default function BestsellersPageContent({ productsByCategory, meta }: IBe
               </div>
             </div>
 
-            {/* Price Range — 3 cols */}
+            {/* Price Range 3 cols */}
             <div className="md:col-span-3" ref={priceDropdownRef}>
               <div className="relative">
                 <button
@@ -251,7 +251,7 @@ export default function BestsellersPageContent({ productsByCategory, meta }: IBe
                   onClick={() => setShowPriceDropdown(!showPriceDropdown)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-lg outline-none transition-colors text-sm ${isPriceFilterActive ? "border-[#d6ac60] ring-1 ring-[#d6ac60]/30 text-gray-900" : "border-gray-300 text-gray-700"}`}
                 >
-                  <span className={isPriceFilterActive ? "font-medium" : ""}>{isPriceFilterActive ? `${formatPrice(priceMin)} — ${formatPrice(priceMax)} AED` : "Price"}</span>
+                  <span className={isPriceFilterActive ? "font-medium" : ""}>{isPriceFilterActive ? `${formatPrice(priceMin)} ${formatPrice(priceMax)} AED` : "Price"}</span>
                   <ChevronDown size={16} className={`text-gray-400 transition-transform ${showPriceDropdown ? "rotate-180" : ""}`} />
                 </button>
                 {showPriceDropdown && (
@@ -272,7 +272,7 @@ export default function BestsellersPageContent({ productsByCategory, meta }: IBe
               </div>
             </div>
 
-            {/* More Filters — 2 cols */}
+            {/* More Filters 2 cols */}
             <div className="md:col-span-2">
               <button
                 onClick={handleOpenMoreFilters}
@@ -288,7 +288,7 @@ export default function BestsellersPageContent({ productsByCategory, meta }: IBe
               </button>
             </div>
 
-            {/* Clear — 2 cols */}
+            {/* Clear 2 cols */}
             <div className="md:col-span-2">
               <button
                 onClick={() => { trackEvent("filter_cleared"); setSortBy("featured"); setPriceMin(PRICE_SLIDER_MIN); setPriceMax(PRICE_SLIDER_MAX); setDebouncedPriceMin(PRICE_SLIDER_MIN); setDebouncedPriceMax(PRICE_SLIDER_MAX); setSelectedColors([]); setSearchQuery(""); setSelectedCategory("all"); }}
@@ -335,7 +335,7 @@ export default function BestsellersPageContent({ productsByCategory, meta }: IBe
           if (!hasActive) return null;
           const pills: { label: string; onRemove: () => void }[] = [];
           if (searchQuery.trim()) pills.push({ label: `"${searchQuery.trim()}"`, onRemove: () => setSearchQuery("") });
-          if (isPriceFilterActive) pills.push({ label: `${formatPrice(debouncedPriceMin)} — ${formatPrice(debouncedPriceMax)} AED`, onRemove: () => { setPriceMin(PRICE_SLIDER_MIN); setPriceMax(PRICE_SLIDER_MAX); setDebouncedPriceMin(PRICE_SLIDER_MIN); setDebouncedPriceMax(PRICE_SLIDER_MAX); } });
+          if (isPriceFilterActive) pills.push({ label: `${formatPrice(debouncedPriceMin)} ${formatPrice(debouncedPriceMax)} AED`, onRemove: () => { setPriceMin(PRICE_SLIDER_MIN); setPriceMax(PRICE_SLIDER_MAX); setDebouncedPriceMin(PRICE_SLIDER_MIN); setDebouncedPriceMax(PRICE_SLIDER_MAX); } });
           if (selectedCategory !== "all") pills.push({ label: selectedCategory, onRemove: () => setSelectedCategory("all") });
           selectedColors.forEach((color) => pills.push({ label: color, onRemove: () => setSelectedColors(selectedColors.filter((c) => c !== color)) }));
           return (
@@ -416,7 +416,7 @@ export default function BestsellersPageContent({ productsByCategory, meta }: IBe
           )}
         </AnimatePresence>
 
-        {/* Products Grid — no pagination for bestsellers (ranked list) */}
+        {/* Products Grid no pagination for bestsellers (ranked list) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {loading
             ? Array.from({ length: 8 }, (_, i) => <ProductSkeleton key={`skeleton-${i}`} />)

@@ -7,7 +7,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export function generateMetadata() {
   return generatePageMetadata(
     "Pro Space | Spacematch",
-    "Spacematch Pro Space — dedicated solutions for interior designers, architects, and B2B clients. Trade programs, exclusive benefits, and professional support. Coming soon.",
+    "Spacematch Pro Space dedicated solutions for interior designers, architects, and B2B clients. Trade programs, exclusive benefits, and professional support. Coming soon.",
     "/pro-space",
     undefined,
     "/favicon.png",

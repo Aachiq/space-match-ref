@@ -67,7 +67,7 @@ export default function HeroSection() {
 
   return (
     <section className="relative w-full h-[90vh] min-h-[560px] overflow-hidden">
-      {/* Background images — crossfade */}
+      {/* Background images crossfade */}
       {slides.map((slide, i) => (
         <div
           key={slide.image}
@@ -88,7 +88,7 @@ export default function HeroSection() {
         </div>
       ))}
 
-      {/* Content — centred vertically and horizontally */}
+      {/* Content centred vertically and horizontally */}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
         {/* Heading block: fixed height so slides crossfade on top of each other */}
         <div className="relative w-full max-w-3xl" style={{ minHeight: "200px" }}>
@@ -104,7 +104,7 @@ export default function HeroSection() {
           ))}
         </div>
 
-        {/* Fixed CTA — always visible below heading block */}
+        {/* Fixed CTA always visible below heading block */}
         <div className="mt-10">
           <Link
             href="/category/all"

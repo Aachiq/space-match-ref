@@ -5,7 +5,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export function generateMetadata() {
   return generatePageMetadata(
     "Custom Projects | Spacematch",
-    "Explore our curated ready-to-go room projects — fully styled spaces designed for modern living. Coming soon to Spacematch.",
+    "Explore our curated ready-to-go room projects fully styled spaces designed for modern living. Coming soon to Spacematch.",
     "/custom-projects",
     undefined,
     "/favicon.png",

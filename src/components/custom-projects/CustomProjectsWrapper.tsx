@@ -28,7 +28,7 @@ export default function CustomProjectsWrapper() {
     <ComingSoonOverlay
       title="Custom Projects"
       subtitle="Coming Soon"
-      description="Discover our curated collection of fully styled, ready-to-go room projects. Each space is thoughtfully designed and handpicked — from statement pieces to finishing touches."
+      description="Discover our curated collection of fully styled, ready-to-go room projects. Each space is thoughtfully designed and handpicked from statement pieces to finishing touches."
       icon={Layers}
       features={[
         {
@@ -39,12 +39,12 @@ export default function CustomProjectsWrapper() {
         {
           icon: Palette,
           title: "Curated Aesthetics",
-          desc: "Each project is crafted around a cohesive style — from minimalist to bold luxury.",
+          desc: "Each project is crafted around a cohesive style from minimalist to bold luxury.",
         },
         {
           icon: Layers,
           title: "Every Room Type",
-          desc: "Living rooms, bedrooms, offices, and more — styled for modern Dubai living.",
+          desc: "Living rooms, bedrooms, offices, and more styled for modern Dubai living.",
         },
       ]}
       backgroundContent={

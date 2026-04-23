@@ -59,7 +59,7 @@ export default function ServicesSection() {
         </FramerMotion>
       </div>
 
-      {/* 2×2 grid — full viewport width, no gaps */}
+      {/* 2×2 grid full viewport width, no gaps */}
       <div className="grid grid-cols-1 sm:grid-cols-2">
           {services.map((service, index) => (
             <FramerMotion

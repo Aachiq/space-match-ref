@@ -1180,7 +1180,7 @@ export default function page() {
                           "
                         </p>
                         <p className="text-xs text-gray-600 mt-2">
-                          — {look.designer.display_name}
+                          {look.designer.display_name}
                         </p>
                       </div>
                     </div>

@@ -256,7 +256,7 @@ export default function DesignersWrapper() {
 
   return (
     <>
-      {/* ComingSoonOverlay commented out — uncomment to re-enable "Coming Soon" mode */}
+      {/* ComingSoonOverlay commented out uncomment to re-enable "Coming Soon" mode */}
       {/* <ComingSoonOverlay
         title="Designers"
         subtitle="Coming Soon"

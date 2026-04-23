@@ -15,7 +15,7 @@ export default function BlogHero() {
     <section className="relative h-[70vh] min-h-[480px] max-h-[700px] flex items-center overflow-hidden">
       <Image
         src={"/images/blog/blog_hero.webp"}
-        alt="Luxury Living Room — Spacematch Editorial"
+        alt="Luxury Living Room Spacematch Editorial"
         className="object-cover"
         fill
         sizes="100vw"

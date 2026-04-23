@@ -59,7 +59,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
             setEmail(user.email);
             fetchSavedCards();
         } else if (!authLoading) {
-            // Guest user — no saved cards to fetch
+            // Guest user no saved cards to fetch
             setLoadingCards(false);
         }
     }, [user, authLoading]);
@@ -309,7 +309,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                             </div>
                         </div>
                     </div>
-                    {/* Save card checkbox — only for authenticated users */}
+                    {/* Save card checkbox only for authenticated users */}
                     {isAuthenticated && (
                         <div className="flex items-center">
                             <input

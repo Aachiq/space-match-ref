@@ -29,7 +29,7 @@ export default function RootPage() {
       {/* Hidden H1 for SEO */}
       <h1 className="sr-only">Luxury Furniture for Elegant Modern Living</h1>
 
-      {/* SECTION 1 — Hero */}
+      {/* SECTION 1 Hero */}
       <section className="relative w-full lg:h-[80vh] overflow-hidden leading-[0]">
         <video
           src="/videos/hero_demo.mp4"
@@ -62,13 +62,13 @@ export default function RootPage() {
         <CategoriesSlider categories={roomTypes} />
       </section>
 
-      {/* SECTION 3 — Luxury Favorites */}
+      {/* SECTION 3 Luxury Favorites */}
       <LuxuryFavorites />
 
-      {/* SECTION 4 — Trending */}
+      {/* SECTION 4 Trending */}
       <TrendingSection />
 
-      {/* SECTION 5 — Virtual Store */}
+      {/* SECTION 5 Virtual Store */}
       <section className="py-8 md:py-14 bg-white">
         <div className="container-custom">
           <div className="text-center mb-6 md:mb-12">
@@ -93,10 +93,10 @@ export default function RootPage() {
         </div>
       </section>
 
-      {/* SECTION 6 — Why Shop With Us */}
+      {/* SECTION 6 Why Shop With Us */}
       <ShopWithUs />
 
-      {/* SECTION 7 — Transform Your Space with AI */}
+      {/* SECTION 7 Transform Your Space with AI */}
       {/* <section className="pt-20 bg-white">
         <div className="container-custom mb-12 text-center">
           <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-gray-900">
@@ -132,10 +132,10 @@ export default function RootPage() {
         </div>
       </section> */}
 
-      {/* SECTION 8 — Our Partners */}
+      {/* SECTION 8 Our Partners */}
       <PartnersMarquee />
 
-      {/* SECTION 9 — Closing CTA Video */}
+      {/* SECTION 9 Closing CTA Video */}
       <section
         className="relative w-full overflow-hidden"
         style={{ height: "65vh" }}
@@ -161,7 +161,7 @@ export default function RootPage() {
         </div>
       </section>
 
-      {/* SECTION 10 — Newsletter Bar */}
+      {/* SECTION 10 Newsletter Bar */}
       <NewsletterBar />
     </div>
     </>

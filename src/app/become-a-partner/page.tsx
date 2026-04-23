@@ -8,7 +8,7 @@ import PartnerWrapper from "@/components/partner/PartnerWrapper";
 export function generateMetadata() {
   return generatePageMetadata(
     "Become a Partner | Spacematch",
-    "Spacematch Become a Partner — dedicated solutions for interior designers, architects, and B2B clients. Trade programs, exclusive benefits, and professional support. Coming soon.",
+    "Spacematch Become a Partner dedicated solutions for interior designers, architects, and B2B clients. Trade programs, exclusive benefits, and professional support. Coming soon.",
     "/pro-space",
     undefined,
     "/favicon.png",

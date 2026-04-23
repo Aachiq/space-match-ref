@@ -75,7 +75,7 @@ export default function ProductDetails({ product, similarProducts, relatedProduc
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-16">
-          {/* Product Images — client component for zoom/thumbnail interactivity */}
+          {/* Product Images client component for zoom/thumbnail interactivity */}
           <ProductImageGallery
             images={product.images as string[]}
             name={product.name}

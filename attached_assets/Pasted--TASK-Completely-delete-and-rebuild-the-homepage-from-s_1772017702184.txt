@@ -1,46 +1,46 @@
-**TASK: Completely delete and rebuild the homepage from scratch. Do not keep any existing homepage code. The navbar and footer already exist — do not touch them.**
+**TASK: Completely delete and rebuild the homepage from scratch. Do not keep any existing homepage code. The navbar and footer already exist do not touch them.**
 
-The overall brand aesthetic is luxury home furniture — warm neutrals, cream, off-white, and deep charcoal. The brand accent color is **#d6ac60** (warm gold). Use this color sparingly but intentionally — on section titles, hover states, underlines, CTA borders, icon accents, and active states. Do NOT overuse it. Section titles should use an elegant serif font (try Playfair Display from Google Fonts). Body and UI text stays in the existing sans-serif.
+The overall brand aesthetic is luxury home furniture warm neutrals, cream, off-white, and deep charcoal. The brand accent color is **#d6ac60** (warm gold). Use this color sparingly but intentionally on section titles, hover states, underlines, CTA borders, icon accents, and active states. Do NOT overuse it. Section titles should use an elegant serif font (try Playfair Display from Google Fonts). Body and UI text stays in the existing sans-serif.
 
-The reference screenshots I'm attaching show layout and section structure ONLY. Do not replicate their visual style — build a premium, modern version with your own aesthetic judgment.
+The reference screenshots I'm attaching show layout and section structure ONLY. Do not replicate their visual style build a premium, modern version with your own aesthetic judgment.
 
 ---
 
-## SECTION 1 — Hero (Full Screen Video Background)
+## SECTION 1 Hero (Full Screen Video Background)
 
 - Full viewport height (`100vh`), full width
-- Background: looping muted autoplay video. The video file path will be `/public/videos/home hero video.mp4` — reference it as a local file. Add a dark overlay (rgba black, ~40% opacity) over the video so the CTA button is readable
+- Background: looping muted autoplay video. The video file path will be `/public/videos/home hero video.mp4` reference it as a local file. Add a dark overlay (rgba black, ~40% opacity) over the video so the CTA button is readable
 - No headline or subheadline. Just a single CTA button centered slightly toward the bottom third of the section
-- CTA button text: **"Shop Now"** — links to `/category/all`
-- Button style: elegant, minimal — consider an outlined button with white text and a subtle gold (#d6ac60) border or hover fill
+- CTA button text: **"Shop Now"** links to `/category/all`
+- Button style: elegant, minimal consider an outlined button with white text and a subtle gold (#d6ac60) border or hover fill
 - Video must loop seamlessly, be muted, and autoplay. Add `playsinline` attribute for mobile
 
 ---
 
-## SECTION 2 — Our Categories
+## SECTION 2 Our Categories
 
-- Section title: **"Our Categories"** — serif font, centered
-- Subtitle: **"Discover our curated collections across all your favourite brands"** — centered, muted, smaller text
+- Section title: **"Our Categories"** serif font, centered
+- Subtitle: **"Discover our curated collections across all your favourite brands"** centered, muted, smaller text
 - Layout: horizontal slider showing 4 cards at a time on desktop, scrollable. Each card is a category tile
 - On hover: card image scales up slightly (1.05) with a smooth CSS transition and a subtle overlay appears with the category name more prominent
 - Each card links to `/category/[slug]`
 
 **Categories (in order):**
-1. Living Room — image: `https://images.unsplash.com/photo-1631679706909-1844bbd07221?q=80&w=1092&auto=format&fit=crop` — links to `/category/living-room`
-2. Bedroom — image: `https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=880&auto=format&fit=crop` — links to `/category/bedroom`
-3. Dining Room — image: `https://images.unsplash.com/photo-1617806118233-18e1de247200?q=80&w=1632&auto=format&fit=crop` — links to `/category/dining-room`
-4. Office — image: `https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1170&auto=format&fit=crop` — links to `/category/office`
-5. Kitchen — image: `https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=1568&auto=format&fit=crop` — links to `/category/kitchen`
-6. Entryway — image: `https://images.unsplash.com/photo-1600494448868-9fbd1ac2d9f5?q=80&w=1074&auto=format&fit=crop` — links to `/category/entryway`
-7. Outdoor — image: `https://images.unsplash.com/photo-1467385829985-2b0fb82b5193?q=80&w=1171&auto=format&fit=crop` — links to `/category/outdoor`
-8. Toilet — image: `https://images.unsplash.com/photo-1631889993959-41b4e9c6e3c5?q=80&w=1074&auto=format&fit=crop` — links to `/category/toilet`
+1. Living Room image: `https://images.unsplash.com/photo-1631679706909-1844bbd07221?q=80&w=1092&auto=format&fit=crop` links to `/category/living-room`
+2. Bedroom image: `https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=880&auto=format&fit=crop` links to `/category/bedroom`
+3. Dining Room image: `https://images.unsplash.com/photo-1617806118233-18e1de247200?q=80&w=1632&auto=format&fit=crop` links to `/category/dining-room`
+4. Office image: `https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1170&auto=format&fit=crop` links to `/category/office`
+5. Kitchen image: `https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=1568&auto=format&fit=crop` links to `/category/kitchen`
+6. Entryway image: `https://images.unsplash.com/photo-1600494448868-9fbd1ac2d9f5?q=80&w=1074&auto=format&fit=crop` links to `/category/entryway`
+7. Outdoor image: `https://images.unsplash.com/photo-1467385829985-2b0fb82b5193?q=80&w=1171&auto=format&fit=crop` links to `/category/outdoor`
+8. Toilet image: `https://images.unsplash.com/photo-1631889993959-41b4e9c6e3c5?q=80&w=1074&auto=format&fit=crop` links to `/category/toilet`
 
 ---
 
-## SECTION 3 — Luxury Favorites
+## SECTION 3 Luxury Favorites
 
-- Title on the LEFT: **"Luxury Favorites"** — serif font, gold (#d6ac60) or dark
-- Filter tabs on the TOP RIGHT: **Living Room | Bedroom | Dining Room | Office** — clicking each tab switches the displayed products. Active tab has a gold underline or border
+- Title on the LEFT: **"Luxury Favorites"** serif font, gold (#d6ac60) or dark
+- Filter tabs on the TOP RIGHT: **Living Room | Bedroom | Dining Room | Office** clicking each tab switches the displayed products. Active tab has a gold underline or border
 - Display: **9 products in a 3×3 grid**
 - Each product card shows:
   - Product image (use `front_png` field)
@@ -53,7 +53,7 @@ The reference screenshots I'm attaching show layout and section structure ONLY. 
   - Dining Room → `/category/dining-room`
   - Office → `/category/office`
 
-**Static product data — use this exactly:**
+**Static product data use this exactly:**
 
 ### Living Room (9 products):
 ```js
@@ -117,9 +117,9 @@ The reference screenshots I'm attaching show layout and section structure ONLY. 
 
 ---
 
-## SECTION 4 — Trending
+## SECTION 4 Trending
 
-- Three tabs: **New Arrivals | Best Seller | Most Popular** — active tab has gold (#d6ac60) underline
+- Three tabs: **New Arrivals | Best Seller | Most Popular** active tab has gold (#d6ac60) underline
 - Display: 4 product cards in a row
 - Each card shows:
   - Product image
@@ -159,42 +159,42 @@ The reference screenshots I'm attaching show layout and section structure ONLY. 
 
 ---
 
-## SECTION 5 — Virtual Store
+## SECTION 5 Virtual Store
 
 **Do not rebuild this section.** It already exists in the current homepage. Keep it exactly as it is. Only adjust its surrounding spacing/padding if needed to match the flow of the new page design.
 
 ---
 
-## SECTION 6 — Why Shop With Us
+## SECTION 6 Why Shop With Us
 
-- Title: **"Why Shop With Us"** — centered, serif font
+- Title: **"Why Shop With Us"** centered, serif font
 - 4 value cards in a row (2×2 on mobile), each with an icon, a bold title, and a short description
 - Use elegant minimal icons (lucide or similar)
 
 **Values:**
-1. 🏆 **Curated Luxury Brands** — Handpicked, premium, and verified sellers.
-2. 🤖 **AI-Powered Experience** — Advanced AI and augmented reality for intelligent discovery.
-3. 🔒 **Secure & Trusted Payments** — Fully protected and guaranteed transactions.
-4. 💬 **Dedicated Support Team** — 24/7 personalized assistance.
+1. 🏆 **Curated Luxury Brands** Handpicked, premium, and verified sellers.
+2. 🤖 **AI-Powered Experience** Advanced AI and augmented reality for intelligent discovery.
+3. 🔒 **Secure & Trusted Payments** Fully protected and guaranteed transactions.
+4. 💬 **Dedicated Support Team** 24/7 personalized assistance.
 
 ---
 
-## SECTION 7 — Transform Your Space with AI
+## SECTION 7 Transform Your Space with AI
 
-- Section title above the card: **"Transform Your Space with AI"** — centered, serif font
+- Section title above the card: **"Transform Your Space with AI"** centered, serif font
 - The content is a large two-column card:
   - **Left side** (dark background, near-black): 
     - Headline in gold (#d6ac60): **"Unleash Your Vision: Instant AI Room Transformation"**
-    - Body text: *"Experience intelligent design. Upload your space, and our AI will expertly analyze, recommend the finest products and decor — the perfect, personalized interior tailored to your style."*
-    - CTA button: **"Design Your Space Now"** — outlined, gold border, white text. Links to `/category/all`
-  - **Right side**: image — `https://resources.spacely.ai/content/images/size/w1200/2025/05/Marketing-Chat-Living-Room-Color-CTA.png`
+    - Body text: *"Experience intelligent design. Upload your space, and our AI will expertly analyze, recommend the finest products and decor the perfect, personalized interior tailored to your style."*
+    - CTA button: **"Design Your Space Now"** outlined, gold border, white text. Links to `/category/all`
+  - **Right side**: image `https://resources.spacely.ai/content/images/size/w1200/2025/05/Marketing-Chat-Living-Room-Color-CTA.png`
 - The card should have a subtle rounded border and feel premium
 
 ---
 
-## SECTION 8 — Our Partners
+## SECTION 8 Our Partners
 
-- Title: **"Our Partners"** — centered, serif font
+- Title: **"Our Partners"** centered, serif font
 - Infinite auto-scrolling logo strip (marquee/ticker animation, left to right, continuous loop, no pause on hover)
 - Logos display at a consistent height (~60px), grayscale filter, full opacity on hover
 
@@ -209,24 +209,24 @@ Duplicate the logos in the strip to ensure seamless infinite scroll.
 
 ---
 
-## SECTION 9 — Closing CTA (Full Screen Video Background)
+## SECTION 9 Closing CTA (Full Screen Video Background)
 
-- Same full-width layout as the hero, but NOT full viewport height — use around 60–70vh
+- Same full-width layout as the hero, but NOT full viewport height use around 60–70vh
 - Background: looping muted autoplay video. File path: `/public/videos/home contact section video.mp4`
 - Dark overlay (~45% opacity) over the video
 - A single CTA button **centered in the middle of the section** (not bottom-aligned like the hero)
-- CTA text: **"How to Work With Us"** — links to `/how-it-works`
+- CTA text: **"How to Work With Us"** links to `/how-it-works`
 - Button style: same elegant outlined style as the hero CTA
 
 ---
 
 ## GENERAL NOTES
 
-- Do NOT use any placeholder services (placehold.co, picsum, etc.) — all images are provided above as real URLs
+- Do NOT use any placeholder services (placehold.co, picsum, etc.) all images are provided above as real URLs
 - All prices display as "AED [price]"
-- Ensure the page is fully responsive — mobile, tablet, desktop
+- Ensure the page is fully responsive mobile, tablet, desktop
 - Use smooth transitions and subtle hover animations throughout
-- Maintain consistent section padding (generous whitespace — this is a luxury brand)
+- Maintain consistent section padding (generous whitespace this is a luxury brand)
 - The Playfair Display font should only be used for section titles and major headings, not body text
 - Do NOT modify the navbar, footer, or any page other than the homepage
 - After building, test that all image URLs load correctly and all links point to the correct routes

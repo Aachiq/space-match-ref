@@ -116,5 +116,5 @@ Build a full-page Next.js (or React + Vite) page at route /ai-room for a luxury 
 - Product selection in 4A should carry through to 4B selected list
 - Mobile responsive at all breakpoints
 - Smooth step transitions using opacity/translate animation (framer-motion or CSS transitions)
-- No backend needed — all mock/static data
+- No backend needed all mock/static data
 - Add a floating "Back" button on steps 2-4 to go to previous step
