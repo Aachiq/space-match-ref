@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { WEBSITE_URL } from "./constants";
 
-type RobotMetaTagType = "index, follow" | "noindex, nofollow";
+export type RobotMetaTagType = "index, follow" | "noindex, nofollow";
 
 export function generatePageMetadata(
     title: string,
@@ -45,6 +45,6 @@ export function generatePageMetadata(
         alternates: {
             canonical: url,
         },
-        robots: RebotMetaTag ? RebotMetaTag : "index, follow",
+        robots: RebotMetaTag,
     };
 }

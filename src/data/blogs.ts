@@ -60,7 +60,9 @@ export interface Blog {
   heroTitle: string;
   coloredTitle: string;
   excerpt: string;
+  seoTitle: string;
   seoDescription: string;
+  seoOpImage: string;
   category: string;
   coverImage: string;
   heroImage?: string;

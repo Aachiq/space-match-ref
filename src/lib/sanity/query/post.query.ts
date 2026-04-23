@@ -23,7 +23,11 @@ const POST_PROJECTION = `
   },
   "seo": seo{
     title,
-    description
+    description,
+    RebotMetaTag,
+    openGraphTitle,
+    openGraphDescription,
+    openGraphImage
   },
   markdown
 `;

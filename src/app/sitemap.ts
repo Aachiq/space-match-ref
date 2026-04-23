@@ -1,4 +1,5 @@
 import { roomTypes } from "@/data/home";
+import { getAllPostsService } from "@/lib/sanity/service/post.service";
 import { getAllProductsService } from "@/services/product.service";
 import { getVirtualStoresService } from "@/services/virtualStore.service";
 import { WEBSITE_URL } from "@/utils/constants";
@@ -26,11 +27,13 @@ const staticRoutes = [
   "category/bestsellers",
   "category/all",
 
+  "/blogs"
 ]
 
 export default async function sitemap() {
   const stores = await getVirtualStoresService();
   const products = await getAllProductsService(2000);
+  const posts = await getAllPostsService();
 
   const staticRoutesList = staticRoutes.map(route => ({
     url: `${WEBSITE_URL}/${route}`,
@@ -68,12 +71,18 @@ export default async function sitemap() {
     }))
   })
 
+  const blogPostsRoutesList = posts.map((item) => ({
+    url: `${WEBSITE_URL}/blogs/${item.slug}`,
+    lastModified: item.updatedAt
+  }))
+
   return [
     ...staticRoutesList,
     ...virtualStoresRoutesList,
     ...productsRoutesList,
     ...categoriesPages,
     ...subCategoriesRoutesList,
-    ...subSubCategoriesRoutesList
+    ...subSubCategoriesRoutesList,
+    ...blogPostsRoutesList
   ];
 }

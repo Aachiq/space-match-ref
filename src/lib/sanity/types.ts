@@ -1,3 +1,5 @@
+import { RobotMetaTagType } from "@/utils/seo";
+
 export interface SanityImage {
   url: string;
   alt?: string;
@@ -16,6 +18,13 @@ export interface AuthorSanity {
 export interface SeoSanity {
   title: string;
   description: string;
+  RebotMetaTag: RobotMetaTagType;
+  openGraphTitle: string;
+  openGraphDescription: string;
+  openGraphImage: {
+    alt: string;
+    url: string;
+  };
 }
 
 export interface PostSanity {

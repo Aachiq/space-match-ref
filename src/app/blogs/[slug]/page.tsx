@@ -38,15 +38,20 @@ export async function generateMetadata({
   if (!post) return {};
 
   const blog = mapPostToBlog(post);
+
   const seoTitle = post.seo?.title || blog.title;
+  const seoDescription = post.seo?.description || blog.excerpt;
+  const reobotMetaTag = post.seo?.RebotMetaTag || "index, follow";
+
   return generatePageMetadata(
     seoTitle,
-    blog.seoDescription,
+    seoDescription,
     `/blogs/${blog.slug}`,
-    "index, follow",
-    blog.coverImage,
+    reobotMetaTag,
+    blog.seoOpImage,
   );
 }
+
 
 export default async function BlogDetailPage({
   params,
