@@ -342,10 +342,6 @@ export default function InteriorDesignersPage() {
             </button>
           </div>
         </div>
-        <div className={s.scrollIndicator}>
-          <div className={s.scrollLine} />
-          <span>SCROLL</span>
-        </div>
       </section>
 
       {/* MARQUEE */}
