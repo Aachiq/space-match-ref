@@ -29,7 +29,8 @@ export default function CartContent() {
     // Simulate API call
     setTimeout(() => {
       setIsApplyingPromo(false);
-      if (promoCode.toLowerCase() === "welcome10") {
+      const success = promoCode.toLowerCase() === "welcome10";
+      if (success) {
         alert("Promo code applied! 10% discount added.");
       } else {
         alert("Invalid promo code. Please try again.");

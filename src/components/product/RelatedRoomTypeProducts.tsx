@@ -6,6 +6,7 @@ import { MarqueeTrackRelatedRoom } from "./MarqueeTrackRelatedRoom";
 
 
 export default function RelatedRoomTypeproducts({
+  product,
   products,
 }: {
   product: TransformedProduct;
@@ -32,7 +33,7 @@ export default function RelatedRoomTypeproducts({
           <div className="mt-4 mx-auto w-12 h-px bg-[#d6ac60]" />
         </FramerMotion>
 
-        <MarqueeTrackRelatedRoom products={products} />
+        <MarqueeTrackRelatedRoom products={products} sourceProductId={product.id} />
       </div>
     </section>
   );

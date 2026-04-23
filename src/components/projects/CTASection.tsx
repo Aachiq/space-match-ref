@@ -43,7 +43,7 @@ export default function CTASection() {
             will curate a bespoke proposal tailored to your requirements.
           </p>
           <button
-            onClick={open}
+            onClick={() => open("cta_section")}
             className="px-10 py-4 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 cursor-pointer border-none"
             style={{ backgroundColor: "white", color: "#111" }}
             onMouseEnter={(e) => {

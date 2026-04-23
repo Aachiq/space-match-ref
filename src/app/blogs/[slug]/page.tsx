@@ -85,8 +85,8 @@ export default async function BlogDetailPage({
         ) : (
           <ArticleBody content={blog.content} />
         )}
-        {relatedBlogs.length > 0 && <RelatedBlogs blogs={relatedBlogs} />}
-        <BlogShareSection />
+        {relatedBlogs.length > 0 && <RelatedBlogs blogs={relatedBlogs} sourceBlogId={blog.slug} />}
+        <BlogShareSection blogId={blog.slug} blogTitle={blog.title} />
         <BlogNewsletter />
       </main>
     </>

@@ -4,9 +4,10 @@ import Link from "next/link";
 
 interface RelatedBlogsProps {
   blogs: Blog[];
+  sourceBlogId?: string;
 }
 
-export default function RelatedBlogs({ blogs }: RelatedBlogsProps) {
+export default function RelatedBlogs({ blogs, sourceBlogId }: RelatedBlogsProps) {
   if (blogs.length === 0) return null;
 
   return (
@@ -29,8 +30,13 @@ export default function RelatedBlogs({ blogs }: RelatedBlogsProps) {
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {blogs.map((blog) => (
-            <BlogCard key={blog.slug} blog={blog} />
+          {blogs.map((blog, index) => (
+            <BlogCard
+              key={blog.slug}
+              blog={blog}
+              sourceBlogId={sourceBlogId}
+              position={index}
+            />
           ))}
         </div>
       </div>

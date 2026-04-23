@@ -6,13 +6,26 @@ import Link from "next/link";
 import { Share2, Clock } from "lucide-react";
 import { Blog } from "@/data/blogs";
 import ShareModal from "./ShareModal";
+import { trackEvent } from "@/lib/analytics";
 
 interface BlogCardProps {
   blog: Blog;
   featured?: boolean;
+  sourceBlogId?: string;
+  position?: number;
 }
 
-export default function BlogCard({ blog, featured = false }: BlogCardProps) {
+export default function BlogCard({ blog, featured = false, sourceBlogId, position }: BlogCardProps) {
+  const trackRelatedClick = () => {
+    if (sourceBlogId) {
+      trackEvent('related_blog_clicked', {
+        source_blog_id: sourceBlogId,
+        related_blog_id: blog.slug,
+        related_blog_title: blog.title,
+        position: position ?? null,
+      });
+    }
+  };
   const [shareOpen, setShareOpen] = useState(false);
 
   const formattedDate = new Date(blog.publishedAt).toLocaleDateString("en-US", {
@@ -28,7 +41,7 @@ export default function BlogCard({ blog, featured = false }: BlogCardProps) {
   return (
     <>
       <article className="group bg-white flex flex-col h-full border border-[rgba(214,172,96,0.15)] hover:border-[#d6ac60] hover:shadow-md transition-all duration-300">
-        <Link href={`/blogs/${blog.slug}`} className="block overflow-hidden relative">
+        <Link href={`/blogs/${blog.slug}`} onClick={trackRelatedClick} className="block overflow-hidden relative">
           <div className={`relative overflow-hidden ${featured ? "h-[200px]" : "h-[220px]"}`}>
             <Image
               src={blog.coverImage}
@@ -59,7 +72,7 @@ export default function BlogCard({ blog, featured = false }: BlogCardProps) {
             </div>
           )}
 
-          <Link href={`/blogs/${blog.slug}`} className="block flex-1">
+          <Link href={`/blogs/${blog.slug}`} onClick={trackRelatedClick} className="block flex-1">
             <h3 className="font-playfair text-[1.05rem] font-semibold text-[#1a1a4d] leading-snug mb-2 group-hover:text-[#d6ac60] transition-colors duration-200 line-clamp-2">
               {blog.title}
             </h3>
@@ -105,6 +118,7 @@ export default function BlogCard({ blog, featured = false }: BlogCardProps) {
         onClose={() => setShareOpen(false)}
         url={shareUrl}
         title={blog.title}
+        blogId={blog.slug}
       />
     </>
   );

@@ -2,20 +2,31 @@
 
 import { useState } from "react";
 import { X, Link2, Check } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 interface ShareModalProps {
   isOpen: boolean;
   onClose: () => void;
   url: string;
   title: string;
+  blogId?: string;
 }
 
-export default function ShareModal({ isOpen, onClose, url, title }: ShareModalProps) {
+export default function ShareModal({ isOpen, onClose, url, title, blogId }: ShareModalProps) {
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
+  const trackShare = (platform: string) => {
+    trackEvent('blog_shared', {
+      blog_id: blogId || null,
+      blog_title: title,
+      platform,
+    });
+  };
+
   const handleCopyLink = async () => {
+    trackShare('copy_link');
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -33,11 +44,13 @@ export default function ShareModal({ isOpen, onClose, url, title }: ShareModalPr
   };
 
   const handleWhatsApp = () => {
+    trackShare('whatsapp');
     const text = encodeURIComponent(`${title} ${url}`);
     window.open(`https://wa.me/?text=${text}`, "_blank");
   };
 
   const handleLinkedIn = () => {
+    trackShare('linkedin');
     const encodedUrl = encodeURIComponent(url);
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, "_blank");
   };

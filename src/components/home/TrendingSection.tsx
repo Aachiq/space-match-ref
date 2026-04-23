@@ -139,7 +139,9 @@ export default function TrendingSection() {
             {tabs.map((tab) => (
               <button
                 key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
+                onClick={() => {
+                  setActiveTab(tab.key);
+                }}
                 className={`pb-3 text-sm font-medium whitespace-nowrap transition-all duration-200 border-b-2 -mb-px ${
                   activeTab === tab.key
                     ? "border-[#d6ac60] text-gray-900"

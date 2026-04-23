@@ -81,6 +81,7 @@ export default function ProductDetails({ product, similarProducts, relatedProduc
             name={product.name}
             hasDiscount={hasDiscount}
             discountPercent={discountPercent}
+            productId={product.id}
           />
 
           {/* Right Column */}

@@ -5,6 +5,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { Users, Clock, ArrowRight } from "lucide-react";
 import { useConsultationModal } from "./ConsultationModalContext";
+import { trackEvent } from "@/lib/analytics";
 
 const projects = [
   {
@@ -89,11 +90,18 @@ function ProjectCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="rounded-lg overflow-hidden flex flex-col"
+      className="rounded-lg overflow-hidden flex flex-col cursor-pointer"
       style={{
         backgroundColor: "white",
         border: "1px solid #e8e8e8",
       }}
+      onClick={() =>
+        trackEvent("projects_project_card_clicked", {
+          project_id: project.title.toLowerCase().replace(/\s+/g, "_"),
+          project_title: project.title,
+          category: project.badge,
+        })
+      }
     >
       <div className="relative w-full" style={{ aspectRatio: "16/10" }}>
         <Image
@@ -224,7 +232,7 @@ export default function CompletedProjectsSection() {
             Ready to start your own custom project?
           </p>
           <button
-            onClick={open}
+            onClick={() => open("completed_projects_section")}
             className="inline-flex items-center gap-2 text-sm font-semibold px-7 py-3 rounded-full transition-all duration-300 cursor-pointer border-none"
             style={{ backgroundColor: "#111", color: "white" }}
             onMouseEnter={(e) => {

@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { trackEvent } from "@/lib/analytics";
 
 type Category = {
   id: string;
@@ -36,8 +37,18 @@ export default function CategoriesSlider({ categories }: { categories: Category[
   }, [visible]);
 
   const slide = useCallback((dir: 1 | -1) => {
-    setPos((p) => Math.min(Math.max(p + dir, 0), maxPos));
-  }, [maxPos]);
+    setPos((p) => {
+      const next = Math.min(Math.max(p + dir, 0), maxPos);
+      if (next !== p) {
+        trackEvent('home_carousel_navigated', {
+          carousel: 'categories',
+          direction: dir === 1 ? 'next' : 'previous',
+          current_index: next,
+        });
+      }
+      return next;
+    });
+  }, [maxPos, total]);
 
   const offset = -(pos * cardPct);
   const isAtStart = pos <= 0;

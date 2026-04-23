@@ -10,8 +10,20 @@ import { roomTypes } from '@/data';
 
 import FramerMotion from '../common/FramerMotion';
 import Link from 'next/link';
+import { trackEvent } from "@/lib/analytics";
 
 export default function RoomTypeSwiper() {
+  const handleNavigated = (
+    direction: 'next' | 'previous',
+    _variant: 'desktop' | 'mobile',
+    currentIndex: number,
+  ) => {
+    trackEvent('home_carousel_navigated', {
+      carousel: 'room_types',
+      direction,
+      current_index: currentIndex,
+    });
+  };
   return (
     <div>
       {/* Desktop Horizontal Swiper */}
@@ -21,6 +33,8 @@ export default function RoomTypeSwiper() {
               spaceBetween={24}
               slidesPerView="auto"
               navigation={true}
+              onNavigationNext={(s) => handleNavigated('next', 'desktop', s.activeIndex)}
+              onNavigationPrev={(s) => handleNavigated('previous', 'desktop', s.activeIndex)}
               autoplay={{
                 delay: 4000,
                 disableOnInteraction: false,
@@ -68,6 +82,8 @@ export default function RoomTypeSwiper() {
               spaceBetween={16}
               slidesPerView={1.1}
               pagination={{ clickable: true }}
+              onSlideNextTransitionStart={(s) => handleNavigated('next', 'mobile', s.activeIndex)}
+              onSlidePrevTransitionStart={(s) => handleNavigated('previous', 'mobile', s.activeIndex)}
               className="room-types-mobile-swiper"
               style={{
                 paddingBottom: '40px',

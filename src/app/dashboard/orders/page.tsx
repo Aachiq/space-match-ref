@@ -818,6 +818,15 @@ export default function page() {
                   <Link
                     key={item.id}
                     href={item.path}
+                    onClick={() => {
+                      const previous = sidebarItems.find((i) => isActiveRoute(i.path))?.id || null;
+                      if (previous !== item.id) {
+                        trackEvent('dashboard_tab_switched', {
+                          tab: item.id,
+                          previous_tab: previous,
+                        });
+                      }
+                    }}
                     className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                       isActiveRoute(item.path)
                         ? "bg-black text-white"
@@ -847,7 +856,19 @@ export default function page() {
                     <Filter className="w-4 h-4 text-gray-600" />
                     <select
                       value={orderFilter}
-                      onChange={(e) => setOrderFilter(e.target.value)}
+                      onChange={(e) => {
+                        const newValue = e.target.value;
+                        const newCount =
+                          newValue === "all"
+                            ? orders.length
+                            : orders.filter((o) => o.status.toLowerCase() === newValue).length;
+                        trackEvent('orders_filtered', {
+                          filter_type: 'status',
+                          filter_value: newValue,
+                          results_count: newCount,
+                        });
+                        setOrderFilter(newValue);
+                      }}
                       className="border border-gray-300 rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-black"
                     >
                       <option value="all">All Orders</option>

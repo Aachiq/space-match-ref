@@ -121,7 +121,7 @@ export default function HeroSection() {
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
           <button
-            onClick={open}
+            onClick={() => open("hero")}
             className="flex items-center gap-2 text-sm font-medium transition-all duration-300 cursor-pointer border-none"
             style={{
               padding: "14px 28px",

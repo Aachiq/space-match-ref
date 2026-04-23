@@ -2,7 +2,9 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { Star } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 const testimonials = [
   {
@@ -37,17 +39,20 @@ const testimonials = [
 function TestimonialCard({
   testimonial,
   index,
+  cardRef,
 }: {
   testimonial: (typeof testimonials)[0];
   index: number;
+  cardRef: (el: HTMLDivElement | null) => void;
 }) {
   return (
     <motion.div
+      ref={cardRef}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.12 }}
-      className="bg-white rounded-lg overflow-hidden flex flex-col"
+      className="bg-white rounded-lg overflow-hidden flex flex-col snap-center shrink-0 w-[85%] sm:w-auto"
       style={{
         border: "1px solid #e8e8e8",
         padding: "24px",
@@ -107,6 +112,41 @@ function TestimonialCard({
 }
 
 export default function TestimonialsSection() {
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const navigate = (direction: "prev" | "next") => {
+    const nextIndex =
+      direction === "next"
+        ? (activeIndex + 1) % testimonials.length
+        : (activeIndex - 1 + testimonials.length) % testimonials.length;
+    setActiveIndex(nextIndex);
+    trackEvent("projects_testimonial_navigated", {
+      direction,
+      index: nextIndex,
+    });
+    cardRefs.current[nextIndex]?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  };
+
+  const jumpTo = (nextIndex: number) => {
+    if (nextIndex === activeIndex) return;
+    const direction = nextIndex > activeIndex ? "next" : "prev";
+    setActiveIndex(nextIndex);
+    trackEvent("projects_testimonial_navigated", {
+      direction,
+      index: nextIndex,
+    });
+    cardRefs.current[nextIndex]?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  };
+
   return (
     <section
       id="testimonials"
@@ -141,10 +181,51 @@ export default function TestimonialsSection() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory md:grid md:grid-cols-3 md:overflow-visible pb-4 md:pb-0">
           {testimonials.map((t, i) => (
-            <TestimonialCard key={t.name} testimonial={t} index={i} />
+            <TestimonialCard
+              key={t.name}
+              testimonial={t}
+              index={i}
+              cardRef={(el) => {
+                cardRefs.current[i] = el;
+              }}
+            />
           ))}
+        </div>
+
+        <div className="flex items-center justify-center gap-4 mt-8">
+          <button
+            type="button"
+            aria-label="Previous testimonial"
+            onClick={() => navigate("prev")}
+            className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center transition-colors hover:border-gray-400"
+          >
+            <ChevronLeft size={18} style={{ color: "#444" }} />
+          </button>
+          <div className="flex gap-2">
+            {testimonials.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Go to testimonial ${i + 1}`}
+                onClick={() => jumpTo(i)}
+                className="h-2 rounded-full transition-all"
+                style={{
+                  width: i === activeIndex ? 24 : 8,
+                  backgroundColor: i === activeIndex ? "#c9a96e" : "#d1d1d1",
+                }}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Next testimonial"
+            onClick={() => navigate("next")}
+            className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center transition-colors hover:border-gray-400"
+          >
+            <ChevronRight size={18} style={{ color: "#444" }} />
+          </button>
         </div>
       </div>
     </section>

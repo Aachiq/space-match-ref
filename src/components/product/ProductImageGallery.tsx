@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { trackEvent } from "@/lib/analytics";
 
 interface Props {
   images: string[];
   name: string;
   hasDiscount: boolean;
   discountPercent: number;
+  productId?: string;
 }
 
-export default function ProductImageGallery({ images, name, hasDiscount, discountPercent }: Props) {
+export default function ProductImageGallery({ images, name, hasDiscount, discountPercent, productId }: Props) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 });
@@ -63,7 +65,15 @@ export default function ProductImageGallery({ images, name, hasDiscount, discoun
           {images.map((image, index) => (
             <button
               key={index}
-              onClick={() => setSelectedImage(index)}
+              onClick={() => {
+                trackEvent('product_image_thumbnail_clicked', {
+                  product_id: productId,
+                  product_name: name,
+                  image_index: index,
+                  image_url: image,
+                });
+                setSelectedImage(index);
+              }}
               className={`aspect-square overflow-hidden bg-[#f7f5f2] border-2 transition-all duration-200 hover:opacity-90 ${
                 selectedImage === index
                   ? "border-[#d6ac60] shadow-sm"

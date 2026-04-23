@@ -1,4 +1,6 @@
+"use client";
 import Image from "next/image";
+import { trackEvent } from "@/lib/analytics";
 
 const logos = [
   "https://marahb-media.s3.us-east-1.amazonaws.com/virtual-stores/2292dd22-0ebd-4849-bb19-200ccbb93739/heveya_logo_1771855055420.png",
@@ -26,18 +28,31 @@ export default function PartnersMarquee() {
             width: "max-content",
           }}
         >
-          {repeated.map((src, i) => (
-            <div key={i} className="flex-shrink-0 h-22 flex items-center px-8">
-              <Image
-                src={src}
-                alt={`Partner ${(i % logos.length) + 1}`}
-                width={120}
-                height={80}
-                loading="lazy"
-                className="object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
-              />
-            </div>
-          ))}
+          {repeated.map((src, i) => {
+            const partnerIndex = i % logos.length;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() =>
+                  trackEvent('partner_logo_clicked', {
+                    partner_name: `partner_${partnerIndex + 1}`,
+                    partner_url: src,
+                  })
+                }
+                className="flex-shrink-0 h-22 flex items-center px-8 cursor-pointer"
+              >
+                <Image
+                  src={src}
+                  alt={`Partner ${partnerIndex + 1}`}
+                  width={120}
+                  height={80}
+                  loading="lazy"
+                  className="object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

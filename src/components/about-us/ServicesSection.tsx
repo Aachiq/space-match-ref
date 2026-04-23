@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import FramerMotion from "@/components/common/FramerMotion";
+import ServiceTileLink from "./ServiceTileLink";
 
 const services = [
   {
@@ -102,12 +102,13 @@ export default function ServicesSection() {
 
                   {/* CTA */}
                   <div className="mt-auto">
-                    <Link
+                    <ServiceTileLink
                       href={service.href}
+                      serviceName={service.title}
                       className="inline-block text-center bg-[#d6ac60] text-white text-xs font-medium py-2 px-4 uppercase tracking-widest border border-[#d6ac60] hover:bg-white hover:text-[#d6ac60] transition-all duration-200"
                     >
                       {service.cta}
-                    </Link>
+                    </ServiceTileLink>
                   </div>
                 </div>
               </div>

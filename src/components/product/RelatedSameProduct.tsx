@@ -4,6 +4,7 @@ import FramerMotion from "../common/FramerMotion";
 import MarqueeTrackSameProducts from "./MarqueeTrackSameProducts";
 
 export default function RelatedSameProduct({
+  product,
   products,
 }: {
   product: TransformedProduct;
@@ -31,7 +32,7 @@ export default function RelatedSameProduct({
         </FramerMotion>
 
         {/* <MarqueeTrack products={products} /> */}
-        <MarqueeTrackSameProducts products={products} />
+        <MarqueeTrackSameProducts products={products} sourceProductId={product.id} />
       </div>
     </section>
   );

@@ -11,7 +11,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { ArrowLeft, CheckCircle, ChevronDown, Edit, MapPin, Shield, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 
 
@@ -22,7 +22,43 @@ export default function CheckoutContent() {
 
   const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
   const [activeStep, setActiveStep] = useState<'shipping' | 'payment' | 'review'>('shipping');
-  const [shippingMethod, setShippingMethod] = useState<'standard' | 'express' | 'premium'>('standard');
+  const [shippingMethod, setShippingMethodState] = useState<'standard' | 'express' | 'premium'>('standard');
+  const [summaryExpanded, setSummaryExpanded] = useState(true);
+  const SHIPPING_PRICES: Record<'standard' | 'express' | 'premium', number> = {
+    standard: 0,
+    express: 50,
+    premium: 150,
+  };
+  const lastTrackedShippingMethod = useRef(shippingMethod);
+  const setShippingMethod = (method: 'standard' | 'express' | 'premium') => {
+    if (method !== lastTrackedShippingMethod.current) {
+      lastTrackedShippingMethod.current = method;
+      trackEvent('shipping_method_selected', {
+        method,
+        price: SHIPPING_PRICES[method],
+        cart_value: cart.total,
+      });
+    }
+    setShippingMethodState(method);
+  };
+  const [promoCode, setPromoCode] = useState("");
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+  const handleApplyPromo = () => {
+    if (!promoCode.trim()) return;
+    setIsApplyingPromo(true);
+    setTimeout(() => {
+      setIsApplyingPromo(false);
+      const success = promoCode.trim().toLowerCase() === "welcome10";
+      const discountAmount = success ? Math.round(cart.total * 0.1) : 0;
+      trackEvent('coupon_applied', {
+        code: promoCode,
+        success,
+        discount_amount: discountAmount,
+        cart_value: cart.total,
+        ...(success ? {} : { error: 'invalid_code' }),
+      });
+    }, 600);
+  };
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank' | 'cod'>('card');
   const [isProcessing, setIsProcessing] = useState(false);
   const [stockError, setStockError] = useState<{
@@ -1003,8 +1039,24 @@ export default function CheckoutContent() {
           {/* Order Summary Sidebar */}
           <div>
             <div className="bg-gray-50 rounded-lg p-6 sticky top-24 border border-gray-200">
-              <h2 className="font-medium text-lg text-gray-900 mb-6">Order Summary</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  const willExpand = !summaryExpanded;
+                  trackEvent('checkout_order_summary_toggled', {
+                    expanded: willExpand,
+                    cart_value: cart.total,
+                    item_count: cart.itemCount,
+                  });
+                  setSummaryExpanded(willExpand);
+                }}
+                className="font-medium text-lg text-gray-900 mb-6 flex items-center justify-between w-full"
+              >
+                <span>Order Summary</span>
+                <span className="text-sm text-gray-500">{summaryExpanded ? '−' : '+'}</span>
+              </button>
 
+              {summaryExpanded && (<>
               <div className="space-y-4 mb-6">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Subtotal ({cart.itemCount} items)</span>
@@ -1063,16 +1115,22 @@ export default function CheckoutContent() {
                   <input
                     type="text"
                     placeholder="Enter code"
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value)}
                     className="flex-1 px-4 py-2 bg-white border border-gray-300 rounded-l-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
                   />
                   <button
                     type="button"
-                    className="bg-black text-white px-4 py-2 rounded-r-lg hover:bg-gray-900 transition-colors"
+                    onClick={handleApplyPromo}
+                    disabled={isApplyingPromo}
+                    className="bg-black text-white px-4 py-2 rounded-r-lg hover:bg-gray-900 transition-colors disabled:opacity-60"
                   >
-                    Apply
+                    {isApplyingPromo ? "..." : "Apply"}
                   </button>
                 </div>
               </div>
+
+              </>)}
 
               <div className="mt-6 pt-6 border-t border-gray-200">
                 <h3 className="font-medium text-gray-900 mb-4">Need Help?</h3>

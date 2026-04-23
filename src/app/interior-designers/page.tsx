@@ -5,6 +5,7 @@ import Link from "next/link";
 import s from "./InteriorDesigners.module.css";
 import { createDesignerApplicationService } from "@/services/designerApplication.service";
 import { sendDesignerApplicationEmail } from "@/services/email";
+import { trackEvent } from "@/lib/analytics";
 
 const MARQUEE_ITEMS = [
   "Premium Portfolio",
@@ -73,6 +74,7 @@ export default function InteriorDesignersPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isDesktop, setIsDesktop] = useState(false);
+  const applicationStartedRef = useRef(false);
 
   const heroRef = useRef<HTMLElement>(null);
   const cursorDotRef = useRef<HTMLDivElement>(null);
@@ -204,6 +206,13 @@ export default function InteriorDesignersPage() {
       const top = el.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT - 8;
       window.scrollTo({ top, behavior: "smooth" });
     }
+    trackEvent("designer_section_cta_clicked", { target_section: id });
+  }, []);
+
+  const handleApplicationStart = useCallback(() => {
+    if (applicationStartedRef.current) return;
+    applicationStartedRef.current = true;
+    trackEvent("designer_application_started");
   }, []);
 
   const showToast = useCallback((msg: string, type: "success" | "error" = "success") => {
@@ -248,6 +257,10 @@ export default function InteriorDesignersPage() {
       const firstEl = form.querySelector(`[name="${firstKey}"]`) as HTMLElement | null;
       firstEl?.scrollIntoView({ behavior: "smooth", block: "center" });
       showToast("Please fix the errors above", "error");
+      trackEvent("designer_application_failed", {
+        error_message: "validation_failed",
+        field_errors: Object.keys(errs),
+      });
       return;
     }
 
@@ -268,9 +281,17 @@ export default function InteriorDesignersPage() {
 
       setFormSuccess(true);
       showToast("Application submitted successfully!", "success");
+      trackEvent("designer_application_submitted", {
+        has_company: !!company,
+        has_portfolio_url: !!portfolio,
+      });
     } catch (err) {
       console.error(err);
       showToast("Something went wrong. Please try again.", "error");
+      trackEvent("designer_application_failed", {
+        error_message: err instanceof Error ? err.message : "unknown_error",
+        field_errors: [],
+      });
     }
   };
 
@@ -331,7 +352,15 @@ export default function InteriorDesignersPage() {
       <div className={s.marquee}>
         <div className={s.marqueeTrack}>
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span className={s.marqueeItem} key={i}>
+            <span
+              className={s.marqueeItem}
+              key={i}
+              role="button"
+              tabIndex={0}
+              onClick={() =>
+                trackEvent("designer_marquee_clicked", { item_label: item })
+              }
+            >
               {item} <span className={s.marqueeSep}>✦</span>
             </span>
           ))}
@@ -599,7 +628,20 @@ export default function InteriorDesignersPage() {
                   <p>All fields marked * are required.</p>
                 </div>
                 <div className={s.formCardBody}>
-                  <form onSubmit={handleSubmit} noValidate>
+                  <form
+                    onSubmit={handleSubmit}
+                    noValidate
+                    onFocusCapture={(e) => {
+                      const t = e.target as HTMLElement;
+                      if (
+                        t.tagName === "INPUT" ||
+                        t.tagName === "TEXTAREA" ||
+                        t.tagName === "SELECT"
+                      ) {
+                        handleApplicationStart();
+                      }
+                    }}
+                  >
                     <div className={s.formGroup}>
                       <label className={s.formLabel}>FULL NAME *</label>
                       <input
@@ -654,7 +696,17 @@ export default function InteriorDesignersPage() {
                       {errors.portfolio && <div className={s.formError}>{errors.portfolio}</div>}
                     </div>
                     <div className={s.consentRow}>
-                      <input type="checkbox" name="consent" id="consent" className={s.consentCheck} />
+                      <input
+                        type="checkbox"
+                        name="consent"
+                        id="consent"
+                        className={s.consentCheck}
+                        onChange={(e) =>
+                          trackEvent("designer_application_consent_toggled", {
+                            consent: e.target.checked,
+                          })
+                        }
+                      />
                       <label htmlFor="consent" className={s.consentLabel}>
                         I agree to SpaceMatch&apos;s{" "}
                         <Link href="/terms" target="_blank" rel="noopener noreferrer">Terms</Link>

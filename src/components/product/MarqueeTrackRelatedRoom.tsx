@@ -3,8 +3,9 @@ import { Product } from "@/types";
 import { useRef } from "react";
 import HomeWishlistButton from "../home/HomeWishlistButton";
 import Link from "next/link";
+import { trackEvent } from "@/lib/analytics";
 
-export function MarqueeTrackRelatedRoom({ products = [] }: { products?: Product[] }) {
+export function MarqueeTrackRelatedRoom({ products = [], sourceProductId }: { products?: Product[]; sourceProductId?: string }) {
   const doubled = [...products, ...products];
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -53,6 +54,14 @@ export function MarqueeTrackRelatedRoom({ products = [] }: { products?: Product[
               </div>
               <Link
                 href={`/product/${product.id}`}
+                onClick={() => {
+                  trackEvent('related_product_clicked', {
+                    source_product_id: sourceProductId,
+                    related_product_id: product.id,
+                    related_product_name: product.name,
+                    position: i,
+                  });
+                }}
                 className="inline-block px-6 py-2.5 text-[10px] font-semibold uppercase tracking-widest bg-gray-900 text-white border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
               >
                 View Product

@@ -20,6 +20,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
+import { trackEvent } from "@/lib/analytics";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -333,6 +334,15 @@ export default function page() {
                   <Link
                     key={item.id}
                     href={item.path}
+                    onClick={() => {
+                      const previous = sidebarItems.find((i) => isActiveRoute(i.path))?.id || null;
+                      if (previous !== item.id) {
+                        trackEvent('dashboard_tab_switched', {
+                          tab: item.id,
+                          previous_tab: previous,
+                        });
+                      }
+                    }}
                     className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                       isActiveRoute(item.path)
                         ? "bg-black text-white"

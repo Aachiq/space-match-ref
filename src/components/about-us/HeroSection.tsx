@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 const slides = [
   {
@@ -34,6 +35,10 @@ export default function HeroSection() {
       if (transitioning) return;
       setTransitioning(true);
       setCurrent(index);
+      trackEvent("about_hero_slide_changed", {
+        slide_index: index,
+        interaction: "manual",
+      });
       if (transitionTimer.current) clearTimeout(transitionTimer.current);
       transitionTimer.current = setTimeout(() => setTransitioning(false), 700);
     },
@@ -48,7 +53,14 @@ export default function HeroSection() {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrent((c) => (c + 1) % slides.length);
+      setCurrent((c) => {
+        const next = (c + 1) % slides.length;
+        trackEvent("about_hero_slide_changed", {
+          slide_index: next,
+          interaction: "auto",
+        });
+        return next;
+      });
     }, 5000);
     return () => clearInterval(timer);
   }, []);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { trackEvent } from "@/lib/analytics";
 
 interface CategoryTab {
   name: string;
@@ -20,6 +21,12 @@ export default function CategoryTabs({ categories }: CategoryTabsProps) {
   const tabs = categories.length > 0 ? categories : [{ name: "All", slug: "all" }];
 
   const handleSelect = (tab: CategoryTab) => {
+    if (tab.slug !== activeSlug) {
+      trackEvent('blog_category_switched', {
+        category: tab.slug,
+        previous_category: activeSlug,
+      });
+    }
     const params = new URLSearchParams(searchParams.toString());
     if (tab.slug === "all") {
       params.delete("category");

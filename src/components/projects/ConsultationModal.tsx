@@ -8,6 +8,7 @@ import { useConsultationModal } from "./ConsultationModalContext";
 import { sendProjectFormEmail } from "@/services/email";
 import { API_BACKEND } from "@/utils/constants";
 import { createProjectConsultationService } from "@/services/project.service";
+import { trackEvent } from "@/lib/analytics";
 
 const EMIRATES = [
   "Dubai",
@@ -241,13 +242,74 @@ export default function ConsultationModal() {
   const triggerRef = useRef<Element | null>(null);
   const uid = useId();
 
+  const sectionCompletedRef = useRef<{ contact: boolean; requirements: boolean; vision: boolean }>({
+    contact: false,
+    requirements: false,
+    vision: false,
+  });
+  const requirementsTrackedRef = useRef(false);
+
   const updateField = useCallback(
     (field: keyof FormData, value: string) => {
-      setFormData((prev) => ({ ...prev, [field]: value }));
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
+      setFormData((prev) => {
+        const next = { ...prev, [field]: value };
+
+        if (field === "budgetRange" && value) {
+          trackEvent("consultation_budget_selected", { budget_range: value });
+        }
+        if (field === "timeline" && value) {
+          trackEvent("consultation_timeline_selected", { timeline: value });
+        }
+
+        const contactDone = !!(
+          next.fullName.trim() &&
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.email) &&
+          next.phone.trim() &&
+          next.location
+        );
+        if (contactDone && !sectionCompletedRef.current.contact) {
+          sectionCompletedRef.current.contact = true;
+          trackEvent("consultation_step_completed", {
+            step_index: 1,
+            step_name: "contact_details",
+          });
+        }
+
+        const requirementsDone = !!(
+          next.projectType &&
+          next.propertyType &&
+          next.budgetRange &&
+          next.timeline
+        );
+        if (requirementsDone && !sectionCompletedRef.current.requirements) {
+          sectionCompletedRef.current.requirements = true;
+          trackEvent("consultation_step_completed", {
+            step_index: 2,
+            step_name: "project_requirements",
+          });
+        }
+        if (next.projectType && next.propertyType && !requirementsTrackedRef.current) {
+          requirementsTrackedRef.current = true;
+          trackEvent("consultation_requirements_selected", {
+            requirements: [next.projectType, next.propertyType],
+          });
+        }
+
+        const visionDone = !!next.vision.trim();
+        if (visionDone && !sectionCompletedRef.current.vision) {
+          sectionCompletedRef.current.vision = true;
+          trackEvent("consultation_step_completed", {
+            step_index: 3,
+            step_name: "vision",
+          });
+        }
+
         return next;
+      });
+      setErrors((prev) => {
+        const nextErrors = { ...prev };
+        delete nextErrors[field];
+        return nextErrors;
       });
     },
     []
@@ -277,7 +339,17 @@ export default function ConsultationModal() {
     return () => window.removeEventListener("keydown", handleEsc);
   }, [isOpen]);
 
+  const computeLastStep = useCallback(() => {
+    if (sectionCompletedRef.current.vision) return 3;
+    if (sectionCompletedRef.current.requirements) return 2;
+    if (sectionCompletedRef.current.contact) return 1;
+    return 0;
+  }, []);
+
   const handleClose = () => {
+    if (!submitted) {
+      trackEvent("consultation_modal_dismissed", { last_step: computeLastStep() });
+    }
     close();
     setTimeout(() => {
       setFormData(initialFormData);
@@ -286,6 +358,8 @@ export default function ConsultationModal() {
       setTermsError("");
       setSubmitted(false);
       setSubmitting(false);
+      sectionCompletedRef.current = { contact: false, requirements: false, vision: false };
+      requirementsTrackedRef.current = false;
     }, 300);
   };
 
@@ -309,7 +383,13 @@ export default function ConsultationModal() {
   };
 
   const handleSubmit = async () => {
-    if (!validateAll()) return;
+    if (!validateAll()) {
+      trackEvent("consultation_submission_failed", {
+        error_message: "validation_failed",
+        step_index: computeLastStep(),
+      });
+      return;
+    }
 
     try {
       setSubmitting(true);
@@ -322,9 +402,19 @@ export default function ConsultationModal() {
 
       // Success
       setSubmitted(true);
+      trackEvent("consultation_submitted", {
+        consultation_type: formData.projectType,
+        budget_range: formData.budgetRange,
+        timeline: formData.timeline,
+        has_vision_text: !!formData.vision.trim(),
+      });
 
     } catch (err) {
       console.error(err);
+      trackEvent("consultation_submission_failed", {
+        error_message: err instanceof Error ? err.message : "unknown_error",
+        step_index: computeLastStep(),
+      });
       setErrors((prev) => ({
         ...prev,
         email: "Something went wrong. Try again.",

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { TransformedProduct } from "@/types/product.types";
 import ReviewsModal from "./ReviewsModal";
+import { trackEvent } from "@/lib/analytics";
 
 interface AccordionItemProps {
   title: string;
@@ -119,7 +120,16 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
     }
   }, [searchParams]);
 
-  const toggle = (id: string) => setOpenSection(openSection === id ? null : id);
+  const toggle = (id: string) => {
+    const willExpand = openSection !== id;
+    trackEvent('product_accordion_toggled', {
+      product_id: product.id,
+      product_name: product.name,
+      section: id.toLowerCase(),
+      expanded: willExpand,
+    });
+    setOpenSection(willExpand ? id : null);
+  };
 
   const { dimensions, weight, assemblyRequired } = product;
 
@@ -270,7 +280,14 @@ export default function ProductAccordion({ product }: IProductAccordionProps) {
               Read what our customers say about this product, or share your own experience.
             </p>
             <button
-              onClick={() => setShowReviewsModal(true)}
+              onClick={() => {
+                trackEvent('product_review_modal_opened', {
+                  product_id: product.id,
+                  product_name: product.name,
+                  source: 'accordion',
+                });
+                setShowReviewsModal(true);
+              }}
               className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.15em] uppercase text-gray-800 hover:text-[#d6ac60] transition-colors duration-200 border-b border-gray-300 hover:border-[#d6ac60] pb-0.5"
             >
               See all reviews &amp; write a review

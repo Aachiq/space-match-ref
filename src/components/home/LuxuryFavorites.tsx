@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeWishlistButton from "./HomeWishlistButton";
+import { trackEvent } from "@/lib/analytics";
 import {
   getLuxuryFavoritesService,
   IProductsByRoomTypeDTOResponse,
@@ -67,6 +68,12 @@ function MarqueeTrack({ products }: { products: Product[] }) {
   const slide = (dir: number) => {
     const el = trackRef.current;
     if (!el) return;
+    const currentIndex = Math.round(el.scrollLeft / STEP) + dir;
+    trackEvent('home_carousel_navigated', {
+      carousel: 'luxury_favorites',
+      direction: dir === 1 ? 'next' : 'previous',
+      current_index: Math.max(0, currentIndex),
+    });
     el.scrollBy({ left: dir * STEP, behavior: "smooth" });
   };
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { trackEvent } from "@/lib/analytics";
 import {
   Home, Package, Heart, MapPin, CreditCard, User, HelpCircle, MessageCircle,
   Building, ChevronRight, Loader2,
@@ -124,6 +125,15 @@ export default function CompanyProfilePage() {
                     <Link
                       key={item.id}
                       href={item.path}
+                      onClick={() => {
+                        const previous = sidebarItems.find((i) => pathname === i.path)?.id || null;
+                        if (previous !== item.id) {
+                          trackEvent('dashboard_tab_switched', {
+                            tab: item.id,
+                            previous_tab: previous,
+                          });
+                        }
+                      }}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors mb-0.5 ${
                         isActive ? 'bg-black text-white' : 'text-gray-700 hover:bg-gray-100'
                       }`}

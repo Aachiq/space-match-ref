@@ -2,6 +2,7 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 const categories = [
   {
@@ -62,6 +63,7 @@ function CategoryCard({
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onClick={() => trackEvent("projects_category_selected", { category: category.title })}
     >
       <div
         className="absolute inset-0 bg-cover bg-center transition-transform duration-700"

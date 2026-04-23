@@ -57,7 +57,7 @@ export default function ProjectsNavbar() {
             </button>
           ))}
           <button
-            onClick={open}
+            onClick={() => open("navbar_desktop")}
             className="text-sm px-5 py-2.5 rounded-full font-medium transition-all duration-300 cursor-pointer border-none"
             style={{
               backgroundColor: "#c9a96e",
@@ -106,7 +106,7 @@ export default function ProjectsNavbar() {
               <button
                 onClick={() => {
                   setMobileOpen(false);
-                  open();
+                  open("navbar_mobile");
                 }}
                 className="text-sm px-5 py-2.5 rounded-full font-medium border-none cursor-pointer mt-2"
                 style={{ backgroundColor: "#c9a96e", color: "#111" }}
