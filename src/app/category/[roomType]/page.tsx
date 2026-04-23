@@ -39,6 +39,7 @@ const roomTypeDescriptions: Record<string, string> = {
     "Shop Spacematch bestsellers the most-loved luxury furniture and home decor pieces chosen by customers across Dubai and the UAE.",
 };
 
+
 interface ICategoryParams {
   params: Promise<{
     roomType: RoomType;
@@ -90,13 +91,13 @@ export default async function page({ params, searchParams }: ICategoryParams) {
   const productsByRoomType = await getAllProductsByRoomTypeService(roomType, queryParams);
 
   return (
-    <> 
+    <>
       <SchemaMarkup
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
       <Suspense fallback={<div>Loading...</div>}>
-        <CategoryContent 
-          productsByCategory={productsByRoomType.data} 
+        <CategoryContent
+          productsByCategory={productsByRoomType.data}
           // send pagination meta for (totalPages, limit ++)
           meta={productsByRoomType.meta}
         />

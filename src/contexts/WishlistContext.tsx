@@ -35,6 +35,11 @@ interface WishlistItem {
   updated_at?: string;
   collectionName?: string;
   collectionId?: string;
+  product: {
+    id: string,
+    slug: string,
+    public_id: string
+  }
 }
 
 interface WishlistState {

@@ -56,7 +56,7 @@ const LuxuryProductCard: React.FC<LuxuryProductCardProps> = ({
       transition={{ duration: 0.6, delay: index * 0.1 }}
       className={`group relative overflow-hidden bg-white border border-gray-100 hover:border-gray-200 transition-all duration-300 ${className}`}
     >
-      <Link href={`/product/${product.id}`} className="block h-full">
+      <Link href={`/product/${product.slug}`} className="block h-full">
         {/* Image Container - Pure White Background */}
         <div className="relative aspect-square overflow-hidden bg-white flex items-center justify-center p-8">
           <img

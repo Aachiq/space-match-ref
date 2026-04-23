@@ -51,7 +51,7 @@ export default async function sitemap() {
   }))
 
   const productsRoutesList = products.data.map((product) => ({
-    url: `${WEBSITE_URL}/product/${product.id}`,
+    url: `${WEBSITE_URL}/product/${product.slug}`,
     lastModified: product.updated_at,
   }))
 

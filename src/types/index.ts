@@ -6,6 +6,7 @@ export interface ProductDimensions {
 
 export interface Product {
   id: string;
+  slug: string;
   name: string;
   brand: string;
   front_png?: string;

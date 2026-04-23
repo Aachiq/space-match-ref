@@ -704,6 +704,7 @@ export const transformFurnitureProduct = (apiProduct: FurnitureProductTransformi
 
   return {
     id: apiProduct.id,
+    slug: apiProduct.slug,
     name: apiProduct.name,
     brand: apiProduct.brand || 'Unknown Brand',
     front_png: apiProduct.front_png || '',

@@ -195,6 +195,7 @@ export default function CategoryContent({
 
     return {
       id: apiProduct.id,
+      slug: apiProduct.slug,
       name: apiProduct.name,
       brand: apiProduct.brand || "Unknown Brand",
       front_png: primaryImageUrl || "",

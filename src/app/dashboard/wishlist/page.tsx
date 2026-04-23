@@ -123,7 +123,7 @@ export default function page() {
   const getItemLink = (item: any) => {
     switch (item.type) {
       case 'product':
-        return `/product/${item.product_id}`;
+        return `/product/${item.product.slug}`;
       case 'room-style':
         return `/designer-room-styles`;
       case 'designer-collection':

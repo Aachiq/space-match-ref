@@ -53,7 +53,7 @@ export function MarqueeTrackRelatedRoom({ products = [], sourceProductId }: { pr
                 </div>
               </div>
               <Link
-                href={`/product/${product.id}`}
+                href={`/product/${product.slug}`}
                 onClick={() => {
                   trackEvent('related_product_clicked', {
                     source_product_id: sourceProductId,

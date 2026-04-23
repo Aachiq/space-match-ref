@@ -238,7 +238,7 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                         <div key={product.id} className="group flex flex-col">
                           <div className="relative aspect-square bg-gray-50 mb-3 overflow-hidden">
                             <Link
-                              href={`/product/${product.id}`}
+                              href={`/product/${product.slug}`}
                               onClick={onClose}
                               className="block w-full h-full"
                             >
@@ -293,7 +293,7 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
 
                           <div className="space-y-1.5">
                             <Link
-                              href={`/product/${product.id}`}
+                              href={`/product/${product.slug}`}
                               onClick={onClose}
                             >
                               <h3 className="text-sm font-medium text-gray-900 tracking-wide truncate hover:text-[#d6ac60] transition-colors">

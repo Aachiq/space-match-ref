@@ -165,7 +165,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         className={`bg-white hover:shadow-lg transition-all duration-300 group h-full flex flex-col ${className}`}
       >
         <div className="relative aspect-square overflow-hidden bg-gray-50">
-          <Link href={`/product/${product.id}`}>
+          <Link href={`/product/${product.slug}`}>
             <img
               src={primaryImage}
               alt={product.name}
@@ -203,11 +203,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
                 <Heart
                   size={15}
                   strokeWidth={1.8}
-                  className={`transition-colors duration-200 ${
-                    inWishlist
+                  className={`transition-colors duration-200 ${inWishlist
                       ? "text-[#d6ac60] fill-[#d6ac60]"
                       : "text-gray-400 group-hover/heart:text-[#d6ac60]"
-                  }`}
+                    }`}
                 />
               )}
             </button>
@@ -216,7 +215,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
         <div className="p-4 space-y-2 flex flex-col flex-1 border-t border-gray-100">
           <div>
-            <Link href={`/product/${product.id}`}>
+            <Link href={`/product/${product.slug}`}>
               <h3 className="text-sm font-medium text-gray-900 hover:text-[#d6ac60] transition-colors truncate">
                 {product.name}
               </h3>
@@ -235,11 +234,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
                             e.preventDefault();
                             setSelectedColorIndex(index);
                           }}
-                          className={`w-4 h-4 rounded-full border transition-all overflow-hidden ${
-                            selectedColorIndex === index
+                          className={`w-4 h-4 rounded-full border transition-all overflow-hidden ${selectedColorIndex === index
                               ? "border-gray-800 ring-1 ring-gray-800 ring-offset-1"
                               : "border-gray-200 hover:border-gray-400"
-                          }`}
+                            }`}
                           style={product.is_fabric ? undefined : { backgroundColor: color.hex }}
                           title={product.is_fabric ? "Sample" : color.name}
                         >

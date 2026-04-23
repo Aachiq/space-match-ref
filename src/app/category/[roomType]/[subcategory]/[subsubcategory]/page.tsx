@@ -69,7 +69,7 @@ export default async function page({ params, searchParams }: ISubSubCategoryPara
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
       <Suspense fallback={<div>Loading...</div>}>
-        <CategoryContent productsByCategory={productsBySubSubCategory.data} meta={productsBySubSubCategory.meta}/>
+        <CategoryContent productsByCategory={productsBySubSubCategory.data} meta={productsBySubSubCategory.meta} />
       </Suspense>
     </>
   );

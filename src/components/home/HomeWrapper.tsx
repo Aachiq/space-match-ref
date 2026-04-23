@@ -445,7 +445,7 @@ export default function HomeWrapper({ initialProductsList }: IHomeWrapperProps) 
                       transition={{ duration: 0.3, delay: index * 0.05 }}
                       className="bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden"
                     >
-                      <Link href={`/product/${product.id}`} className="flex flex-col sm:flex-row gap-4 p-4">
+                      <Link href={`/product/${product.slug}`} className="flex flex-col sm:flex-row gap-4 p-4">
                         {/* Product Image */}
                         <div className="relative w-full sm:w-48 h-48 sm:h-32 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
                           {product.front_png !== null && product.images.length > 0 &&

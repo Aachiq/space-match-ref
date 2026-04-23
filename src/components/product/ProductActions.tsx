@@ -187,7 +187,7 @@ export default function ProductActions({ product }: Props) {
         </div>
 
         <a
-          href={`https://wa.me/971506716344?text=I'm interested in ${product.name}%0A${WEBSITE_URL}/product/${product.id}`}
+          href={`https://wa.me/971506716344?text=I'm interested in ${product.name}%0A${WEBSITE_URL}/product/${product.slug}`}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full flex items-center justify-center gap-2.5 bg-transparent text-green-700 py-3 hover:bg-green-50 transition-colors duration-200 border border-green-300 rounded-none text-sm font-medium tracking-wide"

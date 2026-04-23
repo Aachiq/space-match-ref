@@ -2,6 +2,7 @@ import { ProductDimensions, Color } from ".";
 
 export interface IProductItemDetails {
     id: string,
+    slug: string;
     vendor_id: string,
     name: string,
     description: string,
@@ -71,6 +72,7 @@ export interface IProductItemDetails {
 
 export interface TransformedProduct {
   id: string;
+  slug: string;
   name: string;
   description: string;
 
@@ -197,6 +199,7 @@ export interface IBestSellerProduct {
 
 export interface FurnitureProductItem {
     id: string;
+    slug: string;
     vendor_id: string | null;
     name: string;
     description: string;
@@ -262,6 +265,7 @@ export interface FurnitureProductItem {
 
 export interface FurnitureProductTransformingApi {
     id: string,
+    slug: string;
     vendor_id: string | null,
     name: string,
     description: string,
@@ -328,6 +332,7 @@ export interface FurnitureProductTransformingApi {
 
 export interface FurnitureTransformedOutputProduct {
   id: string;
+  slug: string;
   name: string;
   brand: string;
   front_png: string | null;

@@ -5,7 +5,7 @@ import SchemaMarkup from "@/components/common/SchemaMarkup";
 import ProductDetails from "@/components/product/ProductDetails";
 import {
   getAllProductsService,
-  getProductByIdService,
+  getProductBySlugService,
   getRelatedProductsService,
   getSimilarProductsService,
 } from "@/services/product.service";
@@ -51,7 +51,7 @@ const processColors = (prod: IProductItemDetails) => {
 };
 
 interface IProductParams {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }
 
 function toPascalCase(slug: string) {
@@ -62,14 +62,14 @@ function toPascalCase(slug: string) {
 }
 
 export async function generateMetadata({ params }: IProductParams) {
-  const { id } = await params;
-  const productItemResult = await getProductByIdService(id);
+  const { slug } = await params;
+  const productItemResult = await getProductBySlugService(slug);
   if (productItemResult && productItemResult.product) {
     const { product } = productItemResult;
     const title = `${product.name} - ${toPascalCase(product.room_type)} Furniture Dubai & UAE | SpaceMatch`;
     const description = `Explore the exquisite ${product.name} by ${product.brand || "Unknown Designer"}. Discover its features, pricing, and availability. Perfect for enhancing your ${product.room_type || product.category} decor. Shop now at Spacematch!`;
     const imageUrl = product.front_png || "/spacematch.png";
-    const url = `/product/${id}`;
+    const url = `/product/${slug}`;
     return generatePageMetadata(title, description, url, undefined, imageUrl);
   }
 }
@@ -81,14 +81,16 @@ export async function generateStaticParams() {
 
 export default async function page({ params }: IProductParams) {
   const parmasUrl = await params;
-  const id = parmasUrl?.id;
+  const slug = parmasUrl?.slug;
 
-  if (!id) NotFound();
-
-  const json = await getProductByIdService(id);
+  if (!slug) NotFound();
+  
+  // get product by slug instead of id
+  const json = await getProductBySlugService(slug);
 
   const transformedProduct: TransformedProduct = {
     id: json.product.id,
+    slug: json.product.slug,
     name: json.product.name,
     description: json.product.description,
     price: json.product.price,
@@ -170,7 +172,7 @@ export default async function page({ params }: IProductParams) {
     <>
       <SchemaMarkup
         schema={[
-          generateProductSchema(transformedProduct, `${WEBSITE_URL}/product/${id}`),
+          generateProductSchema(transformedProduct, `${WEBSITE_URL}/product/${slug}`),
           generateOrganizationSchema(),
           generateWebsiteSchema(),
           generateBreadcrumbSchema(transformedProduct),

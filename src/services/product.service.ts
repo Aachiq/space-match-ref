@@ -54,6 +54,29 @@ export const getProductByIdService = async (
     }
 };
 
+interface IProductDetailsBySlugResponseDTO {
+    result: string;
+    product: IProductItemDetails;
+}
+
+export const getProductBySlugService = async (
+    slug: string,
+): Promise<IProductDetailsBySlugResponseDTO> => {
+    try {
+        const response = await fetch(`${API_BACKEND}/api/product?slug=${slug}`, {
+            next: {
+                revalidate: 60, // revalidate every 60 seconds
+            },
+        });
+        if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
+        }
+        return await response.json();
+    } catch (error) {
+        throw new Error("Failed to fetch product by Id");
+    }
+};
+
 export interface IProductsResponseDTO {
     result: string;
     data: FurnitureProductItem[];
@@ -175,6 +198,7 @@ export const getAllProductsByRoomTypeService = async (
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
+
         return await response.json();
     } catch (error) {
         throw new Error("Failed to fetch products by RoomType ");

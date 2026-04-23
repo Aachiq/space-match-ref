@@ -167,7 +167,7 @@ function MarqueeTrack({ products }: { products: Product[] }) {
                 </div>
               </div>
               <Link
-                href={`/product/${product.id}`}
+                href={`/product/${product.slug}`}
                 className="inline-block px-6 py-2.5 text-xs font-medium uppercase tracking-widest bg-gray-900 text-white border border-gray-900 hover:bg-white hover:text-gray-900 transition-all duration-200"
               >
                 View Product
