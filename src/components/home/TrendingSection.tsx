@@ -94,7 +94,7 @@ const bestSeller: Product[] = [
 
 const mostPopular: Product[] = [
   {
-    slug: "",
+    slug: "serena-26df6d7d",
     id: "7a72ef55-0676-4ced-a1e6-8487ee84b120",
     name: "SERENA",
     price: "34,755",
@@ -103,7 +103,7 @@ const mostPopular: Product[] = [
       "https://marahb-media.s3.us-east-1.amazonaws.com/vendors/55b788bf-4982-49bb-8447-57d986677ed4/products/7a72ef55-0676-4ced-a1e6-8487ee84b120/front_png.jpg",
   },
   {
-    slug: "serena-26df6d7d",
+    slug: "heveya-linen-fitted-sheet-set-super-king-natural-f1016ef6",
     id: "94efec82-442f-4464-9a97-65f9b95721a2",
     name: "Heveya® Linen Fitted Sheet - Super King, Natural",
     price: "680",
