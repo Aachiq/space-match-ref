@@ -5,9 +5,9 @@
   --id-gold:      #f1c975;
   --id-gold-dk:   #c9973e;
   --id-gold-lt:   #f7dda0;
-  --id-navy:      #1a1a4d;
-  --id-navy-dk:   #11112e;
-  --id-navy-lt:   #252568;
+  --id-navy:      #111111;
+  --id-navy-dk:   #0d0d0d;
+  --id-navy-lt:   #1a1a1a;
   --id-white:     #ffffff;
   --id-cream:     #f8f6f2;
   --id-text:      #1a1a2e;
@@ -135,6 +135,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-bottom: 10vh;
   background: var(--id-navy-dk);
   overflow: hidden;
 }
@@ -155,14 +156,14 @@
 .heroOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, rgba(17,17,46,.92) 0%, rgba(17,17,46,.72) 52%, rgba(17,17,46,.38) 100%);
+  background: linear-gradient(105deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.38) 100%);
 }
 
 .heroContent {
   position: relative;
   z-index: 2;
   text-align: center;
-  max-width: 740px;
+  max-width: 1100px;
   padding: 0 24px;
 }
 
@@ -194,10 +195,10 @@
 
 .heroTitle {
   font-family: var(--id-serif);
-  font-size: clamp(2.9rem, 6.2vw, 5.8rem);
+  font-size: clamp(2.4rem, 5.8vw, 5.4rem);
   font-weight: 300;
   color: var(--id-white);
-  line-height: 1.1;
+  line-height: 1.15;
   margin: 0 0 24px;
 }
 .heroTitle em {
@@ -378,7 +379,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(17,17,30,.82);
+  background: rgba(0,0,0,.82);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(241,201,117,.3);
   border-radius: 50px;
@@ -840,7 +841,7 @@
   position: absolute;
   bottom: 10px;
   left: 12px;
-  background: rgba(17,17,30,.8);
+  background: rgba(0,0,0,.8);
   color: var(--id-gold);
   font-size: .6rem;
   font-weight: 600;
@@ -1033,7 +1034,7 @@
 .formInput:focus {
   outline: none;
   border-color: var(--id-navy);
-  box-shadow: 0 0 0 3px rgba(26,26,77,.07);
+  box-shadow: 0 0 0 3px rgba(0,0,0,.07);
 }
 .formInput::placeholder { color: var(--id-text-3); }
 .formInput.err { border-color: #c53030; }
@@ -1149,7 +1150,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(17,17,46,.95);
+  background: rgba(0,0,0,.95);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(241,201,117,.15);
   border-radius: 50px;
@@ -1226,7 +1227,7 @@
 }
 
 @media (max-width: 768px) {
-  .heroTitle  { font-size: clamp(2.2rem, 7vw, 3rem); }
+  .heroTitle  { font-size: clamp(2.2rem, 7vw, 3.2rem); }
   .heroBtns   { flex-direction: column; align-items: center; }
   .section    { padding: 60px 20px; }
   .aboutImgFloat { display: none; }
