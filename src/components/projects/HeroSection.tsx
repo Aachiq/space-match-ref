@@ -1,8 +1,8 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
-import { ArrowRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useConsultationModal } from "./ConsultationModalContext";
 
 export default function HeroSection() {
@@ -12,7 +12,24 @@ export default function HeroSection() {
     target: sectionRef,
     offset: ["start start", "end start"],
   });
+
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+
+  // NEW FEATURE: images slider
+  const images = [
+    "/images/projects/hero/img1.webp", // exterior (1st)
+    "/images/projects/hero/img2.webp",
+  ];
+
+  const [index, setIndex] = useState(0);
+
+  const nextImage = () => {
+    setIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const prevImage = () => {
+    setIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
 
   return (
     <section
@@ -21,20 +38,62 @@ export default function HeroSection() {
       className="relative w-full flex items-center justify-center overflow-hidden"
       style={{ height: "calc(100vh - 88px)", position: "relative" }}
     >
+      {/* BACKGROUND IMAGE (NOW ROTATABLE) */}
       <motion.div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1920&q=80')",
+          backgroundImage: `url(${images[index]})`,
           y: bgY,
           scale: 1.1,
         }}
       />
-      <div
+
+      {/* overlay */}
+      {/* <div
         className="absolute inset-0"
         style={{ backgroundColor: "rgba(0,0,0,0.45)" }}
-      />
+      /> */}
 
+      {/* ✅ NEW: arrows for rotation */}
+      <button
+        onClick={prevImage}
+        className="absolute left-5 z-20 text-white p-2"
+        style={{ top: "50%", transform: "translateY(-50%)" }}
+      >
+        <ChevronLeft size={30} />
+      </button>
+
+      <button
+        onClick={nextImage}
+        className="absolute right-5 z-20 text-white p-2"
+        style={{ top: "50%", transform: "translateY(-50%)" }}
+      >
+        <ChevronRight size={30} />
+      </button>
+
+      {/* dots indicator */}
+      <div
+        className="absolute bottom-6 z-20 flex gap-2"
+        style={{ left: "50%", transform: "translateX(-50%)" }}
+      >
+        {images.map((_, i) => (
+          <div
+            key={i}
+            onClick={() => setIndex(i)}
+            style={{
+              width: i === index ? "18px" : "8px",
+              height: "8px",
+              backgroundColor: i === index ? "#c9a96e" : "white",
+              borderRadius: "999px",
+              cursor: "pointer",
+              transition: "0.3s",
+              opacity: 0.8,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* overlay content (UNCHANGED) */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}

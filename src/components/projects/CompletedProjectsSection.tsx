@@ -16,8 +16,7 @@ const projects = [
     weeks: 6,
     price: "AED 150,000 – 200,000",
     tags: ["Custom Measurements", "Premium Fabrics", "Smart Integration"],
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600&q=80",
+    image: "/images/projects/inspiration_section/living_room.webp",
   },
   {
     badge: "Entertainment",
@@ -28,8 +27,7 @@ const projects = [
     weeks: 8,
     price: "AED 250,000 – 350,000",
     tags: ["Acoustic Design", "Cinema Seating", "Premium Audio"],
-    image:
-      "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80",
+    image: "/images/projects/inspiration_section/theatre.webp",
   },
   {
     badge: "Bedroom",
@@ -40,8 +38,7 @@ const projects = [
     weeks: 5,
     price: "AED 120,000 – 180,000",
     tags: ["Custom Wardrobe", "Premium Materials", "Lighting Design"],
-    image:
-      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=600&q=80",
+    image: "/images/projects/inspiration_section/bedroom.jfif",
   },
   {
     badge: "Kitchen",
@@ -52,7 +49,7 @@ const projects = [
     weeks: 10,
     price: "AED 200,000 – 300,000",
     tags: ["Custom Cabinetry", "Smart Appliances", "Luxury Finishes"],
-    image: "/images/projects-kitchen.webp",
+    image: "/images/projects/inspiration_section/kitchen.webp",
   },
   {
     badge: "Dining",
@@ -75,8 +72,7 @@ const projects = [
     weeks: 4,
     price: "AED 60,000 – 100,000",
     tags: ["Ergonomic Design", "Cable Management", "Acoustic Panels"],
-    image:
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80",
+    image: "/images/projects/inspiration_section/office.webp",
   },
 ];
 

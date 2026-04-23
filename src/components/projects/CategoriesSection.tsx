@@ -7,36 +7,32 @@ const categories = [
   {
     title: "Living Spaces",
     description: "Open-plan living areas designed for elegance and comfort",
-    image:
-      "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=600&q=80",
+    image: "/images/projects/whatCreate_section/living_space.webp",
   },
   {
     title: "Private Cinemas",
     description: "Immersive entertainment rooms with bespoke acoustics",
-    image: "/images/projects-cinema.webp",
+    image: "/images/projects/whatCreate_section/private_cinema.webp",
   },
   {
     title: "Master Suites",
     description: "Serene bedrooms crafted for ultimate relaxation",
-    image:
-      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=600&q=80",
+    image: "/images/projects/whatCreate_section/bedroom.jfif",
   },
   {
     title: "Dining & Entertaining",
     description: "Sophisticated spaces for hosting and fine dining",
-    image:
-      "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600&q=80",
+    image: "/images/projects/whatCreate_section/dining.webp",
   },
   {
     title: "Executive Offices",
     description: "Prestigious workspaces that command respect",
-    image: "/images/projects-office.webp",
+    image: "/images/projects/whatCreate_section/office.webp",
   },
   {
     title: "Complete Residences",
     description: "Full turnkey homes designed from foundation to finish",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80",
+    image: "/images/projects/whatCreate_section/complete_residence.webp",
   },
 ];
 
