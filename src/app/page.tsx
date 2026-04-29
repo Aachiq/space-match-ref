@@ -13,7 +13,7 @@ import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schem
 
 export async function generateMetadata() {
   return generatePageMetadata(
-    "Luxury Furniture Dubai & Dubai & UAE | SpaceMatch",
+    "Luxury Furniture Dubai & UAE | SpaceMatch",
     "Discover Spacematch, your premier destination for luxury furniture and home decor. Explore our curated collections, seasonal selections, and exclusive virtual showrooms to transform your living spaces with elegance and style.",
     "/",
   );
