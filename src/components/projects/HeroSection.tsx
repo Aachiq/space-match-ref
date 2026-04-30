@@ -53,6 +53,23 @@ export default function HeroSection() {
             exit={{ opacity: 0 }}
             transition={{ duration: 1, ease: "linear" }} // slower + smoother
           />
+          
+          {/* SHADOW OVERLAY */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `
+                linear-gradient(to bottom, 
+                  rgba(0, 0, 0, 0.4) 0%,
+                  rgba(0, 0, 0, 0.2) 30%,
+                  rgba(0, 0, 0, 0.1) 50%,
+                  rgba(0, 0, 0, 0.3) 80%,
+                  rgba(0, 0, 0, 0.5) 100%
+                )
+              `,
+              pointerEvents: "none",
+            }}
+          />
     </div>
 
       {/* dots indicator */}
