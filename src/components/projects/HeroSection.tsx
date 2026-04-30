@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { ArrowRight } from "lucide-react";
 import { useConsultationModal } from "./ConsultationModalContext";
 
 export default function HeroSection() {
@@ -23,13 +23,14 @@ export default function HeroSection() {
 
   const [index, setIndex] = useState(0);
 
-  const nextImage = () => {
-    setIndex((prev) => (prev + 1) % images.length);
-  };
+  // AUTO SLIDER (ADDED)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % images.length);
+    }, 5000); // change every 5s
 
-  const prevImage = () => {
-    setIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
+    return () => clearInterval(interval);
+  }, [images.length]);
 
   return (
     <section
@@ -38,38 +39,21 @@ export default function HeroSection() {
       className="relative w-full flex items-center justify-center overflow-hidden"
       style={{ height: "calc(100vh - 88px)", position: "relative" }}
     >
-      {/* BACKGROUND IMAGE (NOW ROTATABLE) */}
-      <motion.div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{
-          backgroundImage: `url(${images[index]})`,
-          y: bgY,
-          scale: 1.1,
-        }}
-      />
-
-      {/* overlay */}
-      {/* <div
-        className="absolute inset-0"
-        style={{ backgroundColor: "rgba(0,0,0,0.45)" }}
-      /> */}
-
-      {/* ✅ NEW: arrows for rotation */}
-      <button
-        onClick={prevImage}
-        className="absolute left-5 z-20 text-white p-2"
-        style={{ top: "50%", transform: "translateY(-50%)" }}
-      >
-        <ChevronLeft size={30} />
-      </button>
-
-      <button
-        onClick={nextImage}
-        className="absolute right-5 z-20 text-white p-2"
-        style={{ top: "50%", transform: "translateY(-50%)" }}
-      >
-        <ChevronRight size={30} />
-      </button>
+      {/* BACKGROUND IMAGE (STATIC) */}
+      <div className="absolute inset-0 overflow-hidden">
+          <motion.div
+            key={index}
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: `url(${images[index]})`,
+              y: bgY,
+            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1, ease: "linear" }} // slower + smoother
+          />
+    </div>
 
       {/* dots indicator */}
       <div
@@ -111,6 +95,7 @@ export default function HeroSection() {
           <br />
           <span style={{ color: "#c9a96e" }}>Seamlessly Curated.</span>
         </h1>
+
         <p
           className="text-base text-white mb-8 mx-auto leading-relaxed"
           style={{ maxWidth: "500px", opacity: 0.9 }}
@@ -119,6 +104,7 @@ export default function HeroSection() {
           the UAE to bring your vision to life with discreet, white-glove
           execution.
         </p>
+
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
           <button
             onClick={() => open("hero")}
@@ -141,6 +127,7 @@ export default function HeroSection() {
             Begin Your Private Project
             <ArrowRight size={16} />
           </button>
+
           <button
             onClick={() =>
               document
@@ -167,10 +154,8 @@ export default function HeroSection() {
             View Completed Projects
           </button>
         </div>
-        <p
-          className="text-xs text-white"
-          style={{ opacity: 0.5 }}
-        >
+
+        <p className="text-xs text-white" style={{ opacity: 0.5 }}>
           All inquiries handled with strict confidentiality
         </p>
       </motion.div>
