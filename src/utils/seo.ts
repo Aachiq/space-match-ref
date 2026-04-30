@@ -8,7 +8,8 @@ export function generatePageMetadata(
     description: string,
     path?: string,
     RebotMetaTag?: RobotMetaTagType,
-    imageUrl?: string
+    imageUrl?: string,
+    keywords?: string
 ): Metadata {
     const baseUrl = `${WEBSITE_URL}`;
     const url = path ? (path.startsWith("http") ? path : `${baseUrl}${path}`) : baseUrl;
@@ -46,5 +47,6 @@ export function generatePageMetadata(
             canonical: url,
         },
         robots: RebotMetaTag,
+        keywords: keywords
     };
 }

@@ -38,19 +38,24 @@ interface IProductDetailsResponseDTO {
 
 export const getProductByIdService = async (
     id: string,
-): Promise<IProductDetailsResponseDTO> => {
+): Promise<IProductDetailsResponseDTO | null> => {
     try {
         const response = await fetch(`${API_BACKEND}/api/product?id=${id}`, {
             next: {
                 revalidate: 60, // revalidate every 60 seconds
             },
         });
+        if (response.status === 404) {
+            return null;
+        }
+
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
         return await response.json();
     } catch (error) {
-        throw new Error("Failed to fetch product by Id");
+        console.error("ID fetch error:", error);
+        return null;
     }
 };
 
@@ -61,19 +66,26 @@ interface IProductDetailsBySlugResponseDTO {
 
 export const getProductBySlugService = async (
     slug: string,
-): Promise<IProductDetailsBySlugResponseDTO> => {
+): Promise<IProductDetailsBySlugResponseDTO | null> => {
     try {
         const response = await fetch(`${API_BACKEND}/api/product?slug=${slug}`, {
             next: {
                 revalidate: 60, // revalidate every 60 seconds
             },
         });
+        console.log('### response :', response)
+
+        if (response.status === 404) {
+            return null;
+        }
+
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
         return await response.json();
     } catch (error) {
-        throw new Error("Failed to fetch product by Id");
+        console.error("Slug fetch error:", error);
+        return null; 
     }
 };
 

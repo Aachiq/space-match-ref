@@ -24,6 +24,7 @@ const POST_PROJECTION = `
   "seo": seo{
     title,
     description,
+    keywords,
     RebotMetaTag,
     openGraphTitle,
     openGraphDescription,

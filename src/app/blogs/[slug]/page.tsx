@@ -42,6 +42,7 @@ export async function generateMetadata({
   const seoTitle = post.seo?.title || blog.title;
   const seoDescription = post.seo?.description || blog.excerpt;
   const reobotMetaTag = post.seo?.RebotMetaTag || "index, follow";
+  const keywords = post.seo?.keywords;
 
   return generatePageMetadata(
     seoTitle,
@@ -49,6 +50,7 @@ export async function generateMetadata({
     `/blogs/${blog.slug}`,
     reobotMetaTag,
     blog.seoOpImage,
+    keywords
   );
 }
 

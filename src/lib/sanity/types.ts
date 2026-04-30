@@ -18,6 +18,7 @@ export interface AuthorSanity {
 export interface SeoSanity {
   title: string;
   description: string;
+  keywords: string;
   RebotMetaTag: RobotMetaTagType;
   openGraphTitle: string;
   openGraphDescription: string;

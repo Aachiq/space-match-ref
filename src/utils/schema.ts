@@ -58,6 +58,7 @@ interface WebsiteSchema extends BaseSchema {
 interface ProductSchema extends BaseSchema {
   "@type": "Product";
   name: string;
+  slug: string;
   description: string;
   sku: string;
   brand: {
@@ -71,11 +72,11 @@ interface ProductSchema extends BaseSchema {
     priceCurrency: string;
     price: number | string;
     availability:
-      | "https://schema.org/InStock"
-      | "https://schema.org/OutOfStock";
+    | "https://schema.org/InStock"
+    | "https://schema.org/OutOfStock";
     itemCondition:
-      | "https://schema.org/NewCondition"
-      | "https://schema.org/UsedCondition";
+    | "https://schema.org/NewCondition"
+    | "https://schema.org/UsedCondition";
   };
   color?: string[];
   material?: string;
@@ -197,6 +198,7 @@ export const generateProductSchema = (
   "@context": "https://schema.org",
   "@type": "Product",
   name: product.name,
+  slug: product.slug,
   description: product.description,
   sku: product.sku || "",
   brand: {
@@ -348,7 +350,7 @@ export const generateBreadcrumbSchema = (product: TransformedProduct): Breadcrum
         "@type": "ListItem",
         position: 4,
         name: product.name,
-        item: `${baseUrl}/product/${product.id}`,
+        item: `${baseUrl}/product/${product.slug}`,
       },
     ],
   };

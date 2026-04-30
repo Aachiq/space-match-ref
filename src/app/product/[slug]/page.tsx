@@ -5,6 +5,7 @@ import SchemaMarkup from "@/components/common/SchemaMarkup";
 import ProductDetails from "@/components/product/ProductDetails";
 import {
   getAllProductsService,
+  getProductByIdService,
   getProductBySlugService,
   getRelatedProductsService,
   getSimilarProductsService,
@@ -20,6 +21,7 @@ import {
   generateWebsiteSchema,
 } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
+import { redirect } from "next/navigation";
 
 const processColors = (prod: IProductItemDetails) => {
   if (prod.color && typeof prod.color === "string") {
@@ -76,7 +78,7 @@ export async function generateMetadata({ params }: IProductParams) {
 
 export async function generateStaticParams() {
   const products = await getAllProductsService();
-  return products.data.map((prod) => ({ id: prod.id }));
+  return products.data.map((prod) => ({ id: prod.slug }));
 }
 
 export default async function page({ params }: IProductParams) {
@@ -84,9 +86,24 @@ export default async function page({ params }: IProductParams) {
   const slug = parmasUrl?.slug;
 
   if (!slug) NotFound();
-  
+
   // get product by slug instead of id
   const json = await getProductBySlugService(slug);
+  let product = json?.product;
+
+  // If not found by slug fallback to ID 
+  if (!product) {
+    const productById = await getProductByIdService(slug);
+
+    product = productById?.product;
+
+    // If found by ID redirect to slug URL
+    if (product?.slug) {
+      redirect(`/product/${product.slug}`);
+    } else {
+      if (!product) NotFound();
+    }
+  }
 
   const transformedProduct: TransformedProduct = {
     id: json.product.id,
@@ -144,24 +161,24 @@ export default async function page({ params }: IProductParams) {
   const [similarRes, relatedRes] = await Promise.allSettled([
     firstRoomType && subcategory
       ? getSimilarProductsService({
-          productId: transformedProduct.id,
-          subcategory,
-          style: transformedProduct.style,
-          colors: transformedProduct.colors?.map((c) => c.name),
-          price: transformedProduct.price,
-          materials: transformedProduct.materials,
-          roomType: kebab(firstRoomType),
-        })
+        productId: transformedProduct.id,
+        subcategory,
+        style: transformedProduct.style,
+        colors: transformedProduct.colors?.map((c) => c.name),
+        price: transformedProduct.price,
+        materials: transformedProduct.materials,
+        roomType: kebab(firstRoomType),
+      })
       : Promise.resolve(null),
     firstRoomType
       ? getRelatedProductsService({
-          roomType: kebab(firstRoomType),
-          subcategory,
-          style: transformedProduct.style,
-          colors: transformedProduct.colors?.map((c) => c.name),
-          price: transformedProduct.price,
-          productId: transformedProduct.id,
-        })
+        roomType: kebab(firstRoomType),
+        subcategory,
+        style: transformedProduct.style,
+        colors: transformedProduct.colors?.map((c) => c.name),
+        price: transformedProduct.price,
+        productId: transformedProduct.id,
+      })
       : Promise.resolve(null),
   ]);
 
