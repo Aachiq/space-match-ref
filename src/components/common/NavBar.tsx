@@ -126,6 +126,13 @@ const roomTabs = {
       "Sitting Ball",
       "Curtains & Blinds",
       "Room Fragrance & Diffusers",
+      "Sheets",
+      "Duvets & Covers",
+      "Pillows",
+      "Mattress Protection",
+      "Bedcovers & Quilts",
+      "Throws & Blankets",
+      "Cushions",
     ].map((name) => ({ name, link: `/category/bedroom/${kebab(name)}` })),
     suggestedSubCategories: [
       {
