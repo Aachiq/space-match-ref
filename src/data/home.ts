@@ -6,7 +6,8 @@ export const PRODUCT_CATEGORIES: ProductCatgeoriesType[] = [
   { id: 2, name: "Appliances" },
   { id: 3, name: "Lighting" },
   { id: 4, name: "Decor & Accessories" },
-  { id: 5, name: "Outdoor" }
+  { id: 5, name: "Outdoor" },
+  { id: 6, name: "Bedding" }
 ];
 
 // Room types data from HomePage
@@ -83,7 +84,9 @@ export const roomTabs: Record<string, RoomTabItem> = {
       "Side Tables", "Beds", "Nightstands", "Dressers & Chests", "Wardrobes & Closets",
       "Vanity Tables & Mirrors", "Table Lamps", "Floor Lamps", "Desk Lamps",
       "Wall Art & Paintings", "Mirrors", "Candles & Holders", "Cushions & Throws",
-      "Rugs", "Curtains & Blinds", "Room Fragrance & Diffusers"
+      "Rugs", "Curtains & Blinds", "Room Fragrance & Diffusers",
+      "Sheets", "Duvets & Covers", "Pillows", "Mattress Protection",
+      "Bedcovers & Quilts", "Throws & Blankets", "Cushions"
     ],
   },
   "dining-room": {
@@ -221,6 +224,15 @@ export const subcategoryToCategory: SubcategoryToCategory = {
   "Outdoor Cushions": "Outdoor",
   "Outdoor Accessories & Covers": "Outdoor",
 
+  // Bedding (category_id: 6)
+  "Sheets": "Bedding",
+  "Duvets & Covers": "Bedding",
+  "Pillows": "Bedding",
+  "Mattress Protection": "Bedding",
+  "Bedcovers & Quilts": "Bedding",
+  "Throws & Blankets": "Bedding",
+  "Cushions": "Bedding",
+
   // Toilet/Bathroom specific subcategories
   "Vanity Units": "Furniture",
   "Wall Cabinets & Storage": "Furniture",
@@ -297,12 +309,21 @@ export const subSubcategoriesMap: SubSubcategoriesMapType = {
   "BBQs & Grills": ["Charcoal", "Gas", "Portable"],
   "Outdoor Cushions": ["Seat Pads", "Backrest Cushions", "Weatherproof Sets"],
   "Outdoor Accessories & Covers": ["Furniture Covers", "Tool Sets", "Hooks"],
-  "Sitting Ball": ["Sitting Ball"]
+  "Sitting Ball": ["Sitting Ball"],
+
+  // Bedding sub-subcategories
+  "Sheets": ["Sheet Set", "Fitted Sheet", "Flat Sheet"],
+  "Duvets & Covers": ["Duvet", "Duvet Cover", "Duvet Set"],
+  "Pillows": ["Sleeping Pillow", "Pillowcase", "Pillow Protector"],
+  "Mattress Protection": ["Mattress Cover", "Mattress Protector", "Mattress Topper"],
+  "Bedcovers & Quilts": ["Bedcover", "Quilt", "Coverlet"],
+  "Throws & Blankets": ["Throw", "Blanket"],
+  "Cushions": ["Cushion", "Cushion Cover", "Cushion Insert"]
 };
 
 export const roomTypeToCategories: SubSubcategoriesMapType = {
   "living-room": ["Furniture", "Lighting", "Decor & Accessories"],
-  "bedroom": ["Furniture", "Lighting", "Decor & Accessories"],
+  "bedroom": ["Furniture", "Lighting", "Decor & Accessories", "Bedding"],
   "dining-room": ["Furniture", "Lighting", "Decor & Accessories"],
   "office": ["Furniture", "Lighting", "Decor & Accessories"],
   "kitchen": ["Furniture", "Appliances", "Lighting", "Decor & Accessories"],
