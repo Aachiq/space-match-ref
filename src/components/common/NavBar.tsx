@@ -127,7 +127,7 @@ const roomTabs = {
       "Curtains & Blinds",
       "Room Fragrance & Diffusers",
       "Sheets",
-      "Matress"
+      "Matress",
       "Duvets & Covers",
       "Pillows",
       "Mattress Protection",
