@@ -1,0 +1,391 @@
+We already have working pages:
+
+/app/blogs/page.tsx
+/app/blogs/[slug]/page.tsx
+
+These:
+
+fetch data from Sanity (post schema)
+render UI correctly
+include pagination, categories, SEO, schema markup, etc.
+
+We also now have in Sanity:
+
+Content Type Schema
+contentType (document)
+referenced inside post schema:
+import { defineType, defineField } from 'sanity'
+
+export const contentType = defineType({
+  name: 'contentType',
+  title: 'Content Type',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      title: 'Name',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'name' },
+      validation: (rule) => rule.required(),
+    }),
+  ],
+})
+
+and this is post Schema: 
+import { defineField, defineType } from 'sanity'
+
+export const RebotMetaTagOptions = [
+  { title: 'index/follow ', value: 'index/follow' },
+  { title: 'noindex/nofollow', value: 'noindex/nofollow' },
+]
+
+export const postType = defineType({
+  name: 'post',
+  title: 'Post',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Full Title',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'coloredTitle',
+      title: 'Colored Part of Title',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      type: 'slug',
+      options: { source: 'title' },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'excerpt',
+      title: 'Excerpt',
+      type: 'text',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'publishedAt',
+      type: 'datetime',
+      initialValue: () => new Date().toISOString(),
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'updatedAt',
+      type: 'datetime',
+      initialValue: () => new Date().toISOString(),
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'leadText',
+      title: 'leadText',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'readTime',
+      title: 'ReadTime',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      type: 'markdown',
+      name: 'markdown',
+      title: 'mdx'
+    }),
+    defineField({
+      name: 'image',
+      title: 'Image',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'imageFile',
+          title: 'ImageFile',
+          type: 'image',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'alt',
+          title: 'Alt',
+          type: 'text',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'category',
+      title: 'Category',
+      type: 'reference',
+      to: [{ type: 'category' }],
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'author',
+      title: 'Author',
+      type: 'reference',
+      to: [{ type: 'author' }],
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'contentType',
+      title: 'Content Type',
+      type: 'reference',
+      to: [{ type: 'contentType' }],
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Title',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'description',
+          title: 'Description',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'keywords',
+          title: 'Keywords',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'RebotMetaTag',
+          title: 'Rebot MetaTag',
+          type: 'string',
+          options: {
+            list: RebotMetaTagOptions.map(({ title, value }) => ({ title, value })),
+          },
+          validation: (rule) => rule.required(),
+          initialValue: RebotMetaTagOptions[0].value
+        }),
+        defineField({
+          name: 'openGraphTitle',
+          title: 'OpenGraph Title',
+          type: 'string',
+        }),
+        defineField({
+          name: 'openGraphDescription',
+          title: 'OpenGraph Description',
+          type: 'text',
+        }),
+        defineField({
+          name: 'openGraphImage',
+          title: 'OpenGraph Image',
+          type: 'image',
+        }),
+      ],
+    }),
+     defineField({
+      name: 'keywords_related_products',
+      title: 'Keywords Related Products',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Title',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        }),
+      ],
+    }),
+
+    defineField({
+      name: 'isDraft',
+      title: 'Draft',
+      type: 'boolean',
+      initialValue: true,
+    }),
+  ],
+}) 
+and this is Category schema: 
+import { defineType, defineField } from 'sanity'
+
+export const categoryType = defineType({
+  name: 'category',
+  title: 'Category',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      title: 'Name',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'name' },
+      validation: (rule) => rule.required(),
+    })
+  ],
+})
+
+Allowed values (via CMS documents):
+
+collections
+hubs
+tools
+guides
+services
+pillars
+blogs
+
+Each post belongs to ONE contentType.
+
+## Required Refactor
+1. Routing Change (IMPORTANT)
+
+Convert:
+
+/app/blogs/page.tsx
+/app/blogs/[slug]/page.tsx
+
+Into:
+
+/app/[contentType]/page.tsx
+/app/[contentType]/[slug]/page.tsx
+⚠️ STRICT CONSTRAINTS
+
+You MUST:
+
+❌ NOT change UI components
+❌ NOT modify design / styling
+❌ NOT refactor frontend architecture
+❌ NOT duplicate components
+❌ NOT break existing blog UX
+❌ NOT introduce new UI logic
+
+You MUST:
+
+✅ reuse ALL existing components
+✅ reuse ALL existing adapters
+✅ reuse ALL existing services (only adjust queries)
+✅ preserve SEO logic, schema markup, pagination, filters
+✅ preserve MDX/markdown rendering logic
+🧩 Required Logic Change
+Content filtering rule:
+
+Every query must now include:
+
+contentType->slug.current == $contentType
+
+OR equivalent GROQ filter based on reference.
+
+## Pages Migration Rules
+1. /app/[contentType]/page.tsx
+
+This replaces blogs listing page.
+
+Must:
+
+accept params.contentType
+filter posts by contentType slug
+reuse ALL existing blog page logic:
+pagination
+categories
+featured slider
+newsletter
+SEO metadata
+schema markup
+
+BUT:
+
+replace all /blogs references with /${contentType} dynamically
+2. /app/[contentType]/[slug]/page.tsx
+
+This replaces blog detail page.
+
+Must:
+
+fetch post by:
+slug
+AND contentType
+ensure correct isolation between content types
+
+Must preserve:
+
+ArticleHero
+ArticleBody / MDX renderer
+RelatedPosts
+SEO schema
+Breadcrumb schema
+Newsletter + Share section
+
+## Data Rules (Sanity)
+
+Update all queries/services:
+
+Before:
+*[_type == "post" && slug.current == $slug]
+After:
+*[_type == "post" && slug.current == $slug && contentType->slug.current == $contentType]
+
+## Dynamic Routes Behavior
+
+The system must support:
+
+/blogs
+/guides
+/services
+/collections
+/tools
+/hubs
+/pillars
+
+Each route:
+
+uses SAME UI
+uses SAME components
+uses SAME logic
+only filters data by contentType
+
+## Important Constraints
+DO NOT create separate folders per content type
+DO NOT duplicate blog logic
+DO NOT create new UI components unless strictly required
+DO NOT break ISR/revalidate behavior
+DO NOT remove SEO or schema logic
+
+## Expected Final Result
+
+A single scalable routing system:
+
+/[contentType] → list page
+/[contentType]/[slug] → detail page
+
+Powered by:
+
+single post schema
+contentType reference field
+dynamic filtering
+
+## Success Criteria
+All existing blog functionality still works under /blogs
+New routes work for all content types
+No UI changes visible to users
+No regression in SEO or performance
+Fully reusable architecture for future CMS expansion
