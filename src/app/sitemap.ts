@@ -70,8 +70,9 @@ export default async function sitemap() {
     }))
   })
 
-  const contentTypeListingRoutes = CONTENT_TYPES.map((ct) => ({
-    url: `${WEBSITE_URL}/${ct}`,
+  // add content type pages to sitemap
+  const contentTypeListingRoutes = CONTENT_TYPES.map((item) => ({
+    url: `${WEBSITE_URL}/${item}`,
     lastModified: new Date(),
   }));
 

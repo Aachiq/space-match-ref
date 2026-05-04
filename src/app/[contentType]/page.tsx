@@ -18,6 +18,7 @@ import BlogGrid from "@/components/blog/BlogGrid";
 import BlogPagination from "@/components/blog/BlogPagination";
 import BlogNewsletter from "@/components/blog/BlogNewsletter";
 import BlogShareSection from "@/components/blog/BlogShareSection";
+import NotFound from "../not-found";
 
 export const revalidate = 60;
 
@@ -50,11 +51,17 @@ export default async function ContentTypeListingPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { contentType } = await params;
-  if (!isValidContentType(contentType)) notFound();
+  
+  // handle not found content type 
+  if (!isValidContentType(contentType)){
+    return NotFound()
+  };
+
   const resolvedParams = await searchParams;
   const categorySlug = resolvedParams.category || "all";
   const page = Math.max(1, Number(resolvedParams.page) || 1);
 
+  // call services of sanity data
   const [allPostsRaw, filteredPostsRaw, categoriesRaw] = await Promise.all([
     getLatestPostsService(contentType),
     categorySlug === "all"

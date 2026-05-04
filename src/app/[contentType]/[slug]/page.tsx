@@ -24,11 +24,15 @@ import { CONTENT_TYPES, isValidContentType } from "@/lib/sanity/content-types";
 
 export const revalidate = 60;
 
+// include content type in statuc params
 export async function generateStaticParams() {
   const results = await Promise.all(
     CONTENT_TYPES.map(async (contentType) => {
       const slugs = await getPostSlugsByContentTypeService(contentType);
-      return slugs.map((s) => ({ contentType, slug: s.slug }));
+      return slugs.map((s) => ({ 
+        contentType, 
+        slug: s.slug 
+      }));
     }),
   );
   return results.flat();
@@ -67,11 +71,16 @@ export default async function ContentTypeDetailPage({
   params: Promise<{ contentType: string; slug: string }>;
 }) {
   const { contentType, slug } = await params;
+
+  // re-check not found content type in post details page
   if (!isValidContentType(contentType)) notFound();
+
+  // fetch post by slug service
   const post = await getPostBySlugService(slug, contentType);
 
   if (!post) notFound();
 
+  // map sanity data to fit data-UI
   const blog = mapPostToBlog(post);
 
   const relatedPostsRaw = await getRelatedPostsService(
