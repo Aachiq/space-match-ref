@@ -251,16 +251,19 @@ export const generateProductSchema = (
 });
 
 
-export const generateBlogPostingSchema = (blog: {
-  title: string;
-  seoDescription: string;
-  coverImage: string;
-  publishedAt: string;
-  updatedAt: string;
-  author: { name: string };
-  category: string;
-  slug: string;
-}): BlogPostingSchema => {
+export const generateBlogPostingSchema = (
+  blog: {
+    title: string;
+    seoDescription: string;
+    coverImage: string;
+    publishedAt: string;
+    updatedAt: string;
+    author: { name: string };
+    category: string;
+    slug: string;
+  },
+  contentType = "blogs",
+): BlogPostingSchema => {
   const siteUrl = WEBSITE_URL || "https://www.spacematch.ae";
   return {
     "@context": "https://schema.org",
@@ -284,16 +287,19 @@ export const generateBlogPostingSchema = (blog: {
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${siteUrl}/blogs/${blog.slug}`,
+      "@id": `${siteUrl}/${contentType}/${blog.slug}`,
     },
     articleSection: blog.category,
   };
 };
 
-export const generateBlogBreadcrumbSchema = (blog: {
-  title: string;
-  slug: string;
-}): BreadcrumbListSchema => {
+export const generateBlogBreadcrumbSchema = (
+  blog: {
+    title: string;
+    slug: string;
+  },
+  contentType = "blogs",
+): BreadcrumbListSchema => {
   const siteUrl = WEBSITE_URL || "https://www.spacematch.ae";
   return {
     "@context": "https://schema.org",
@@ -309,13 +315,13 @@ export const generateBlogBreadcrumbSchema = (blog: {
         "@type": "ListItem",
         position: 2,
         name: "Blog",
-        item: `${siteUrl}/blogs`,
+        item: `${siteUrl}/${contentType}`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: blog.title,
-        item: `${siteUrl}/blogs/${blog.slug}`,
+        item: `${siteUrl}/${contentType}/${blog.slug}`,
       },
     ],
   };

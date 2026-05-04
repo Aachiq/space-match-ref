@@ -1,6 +1,7 @@
 const POST_PROJECTION = `
   _id,
   "slug": slug.current,
+  "contentType": contentType->slug.current,
   title,
   coloredTitle,
   excerpt,
@@ -36,25 +37,25 @@ const POST_PROJECTION = `
 const DRAFT_FILTER = `!(_id in path("drafts.**"))`;
 
 export const POSTS_QUERY = `
-  *[_type == "post" && isDraft != true && ${DRAFT_FILTER}] | order(updatedAt desc) {
+  *[_type == "post" && isDraft != true && ${DRAFT_FILTER} && contentType->slug.current == $contentType] | order(updatedAt desc) {
     ${POST_PROJECTION}
   }
 `;
 
 export const POST_BY_SLUG_QUERY = `
-  *[_type == "post" && ${DRAFT_FILTER} && slug.current == $slug][0] {
+  *[_type == "post" && ${DRAFT_FILTER} && slug.current == $slug && contentType->slug.current == $contentType][0] {
     ${POST_PROJECTION}
   }
 `;
 
 export const POSTS_BY_CATEGORY_QUERY = `
-  *[_type == "post" && isDraft != true && ${DRAFT_FILTER} && category->slug.current == $categorySlug] | order(updatedAt desc) {
+  *[_type == "post" && isDraft != true && ${DRAFT_FILTER} && category->slug.current == $categorySlug && contentType->slug.current == $contentType] | order(updatedAt desc) {
     ${POST_PROJECTION}
   }
 `;
 
 export const RELATED_POSTS_QUERY = `
-  *[_type == "post" && isDraft != true && ${DRAFT_FILTER} && category->slug.current == $categorySlug && slug.current != $slug] | order(updatedAt desc) [0...$limit] {
+  *[_type == "post" && isDraft != true && ${DRAFT_FILTER} && category->slug.current == $categorySlug && slug.current != $slug && contentType->slug.current == $contentType] | order(updatedAt desc) [0...$limit] {
     ${POST_PROJECTION}
   }
 `;
@@ -72,8 +73,22 @@ export const ALL_POST_SLUGS_QUERY = `
   }
 `;
 
+export const POSTS_SLUGS_BY_CONTENT_TYPE_QUERY = `
+  *[_type == "post" && ${DRAFT_FILTER} && contentType->slug.current == $contentType] {
+    "slug": slug.current
+  }
+`;
+
+export const ALL_POSTS_FOR_SITEMAP_QUERY = `
+  *[_type == "post" && isDraft != true && ${DRAFT_FILTER}] | order(updatedAt desc) {
+    "slug": slug.current,
+    updatedAt,
+    "contentType": contentType->slug.current
+  }
+`;
+
 export const LATEST_POSTS_QUERY = `
-  *[_type == "post" && isDraft != true && ${DRAFT_FILTER}]
+  *[_type == "post" && isDraft != true && ${DRAFT_FILTER} && contentType->slug.current == $contentType]
   | order(publishedAt desc)
   [0...6] {
     ${POST_PROJECTION}

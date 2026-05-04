@@ -34,14 +34,15 @@ export default function BlogCard({ blog, featured = false, sourceBlogId, positio
     year: "numeric",
   });
 
+  const contentType = blog.contentType || "blogs";
   const shareUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/blogs/${blog.slug}`
-    : `/blogs/${blog.slug}`;
+    ? `${window.location.origin}/${contentType}/${blog.slug}`
+    : `/${contentType}/${blog.slug}`;
 
   return (
     <>
       <article className="group bg-white flex flex-col h-full border border-[rgba(214,172,96,0.15)] hover:border-[#d6ac60] hover:shadow-md transition-all duration-300">
-        <Link href={`/blogs/${blog.slug}`} onClick={trackRelatedClick} className="block overflow-hidden relative">
+        <Link href={`/${contentType}/${blog.slug}`} onClick={trackRelatedClick} className="block overflow-hidden relative">
           <div className={`relative overflow-hidden ${featured ? "h-[200px]" : "h-[220px]"}`}>
             <Image
               src={blog.coverImage}
@@ -72,7 +73,7 @@ export default function BlogCard({ blog, featured = false, sourceBlogId, positio
             </div>
           )}
 
-          <Link href={`/blogs/${blog.slug}`} onClick={trackRelatedClick} className="block flex-1">
+          <Link href={`/${contentType}/${blog.slug}`} onClick={trackRelatedClick} className="block flex-1">
             <h3 className="font-playfair text-[1.05rem] font-semibold text-[#1a1a4d] leading-snug mb-2 group-hover:text-[#d6ac60] transition-colors duration-200 line-clamp-2">
               {blog.title}
             </h3>

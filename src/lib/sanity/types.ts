@@ -31,6 +31,7 @@ export interface SeoSanity {
 export interface PostSanity {
   _id: string;
   slug: string;
+  contentType: string;
   title: string;
   coloredTitle: string;
   excerpt: string;

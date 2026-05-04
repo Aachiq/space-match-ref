@@ -1,9 +1,10 @@
 import { roomTypes } from "@/data/home";
-import { getAllPostsService } from "@/lib/sanity/service/post.service";
+import { getAllPostsForSitemapService } from "@/lib/sanity/service/post.service";
 import { getAllProductsService } from "@/services/product.service";
 import { getVirtualStoresService } from "@/services/virtualStore.service";
 import { WEBSITE_URL } from "@/utils/constants";
 import { getRoomTypeBySubCategory, kebab, roomTypeWithSubcategories, SubCatWithSubSubCategoriesArray } from "@/utils/helpers";
+import { CONTENT_TYPES } from "@/lib/sanity/content-types";
 
 const staticRoutes = [
   // ssg pages
@@ -26,14 +27,12 @@ const staticRoutes = [
   // static slug-categories pages
   "category/bestsellers",
   "category/all",
-
-  "/blogs"
 ]
 
 export default async function sitemap() {
   const stores = await getVirtualStoresService();
   const products = await getAllProductsService(2000);
-  const posts = await getAllPostsService();
+  const posts = await getAllPostsForSitemapService();
 
   const staticRoutesList = staticRoutes.map(route => ({
     url: `${WEBSITE_URL}/${route}`,
@@ -71,13 +70,19 @@ export default async function sitemap() {
     }))
   })
 
+  const contentTypeListingRoutes = CONTENT_TYPES.map((ct) => ({
+    url: `${WEBSITE_URL}/${ct}`,
+    lastModified: new Date(),
+  }));
+
   const blogPostsRoutesList = posts.map((item) => ({
-    url: `${WEBSITE_URL}/blogs/${item.slug}`,
+    url: `${WEBSITE_URL}/${item.contentType ?? "blogs"}/${item.slug}`,
     lastModified: item.updatedAt
   }))
 
   return [
     ...staticRoutesList,
+    ...contentTypeListingRoutes,
     ...virtualStoresRoutesList,
     ...productsRoutesList,
     ...categoriesPages,

@@ -4,6 +4,7 @@ import type { Blog } from "@/data/blogs";
 export function mapPostToBlog(post: PostSanity): Blog {
   return {
     slug: post.slug,
+    contentType: post.contentType ?? "blogs",
     title: post.title,
     coloredTitle: post.coloredTitle,
     heroTitle: post.title,

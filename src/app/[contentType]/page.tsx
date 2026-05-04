@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
@@ -9,6 +10,7 @@ import {
   getLatestPostsService,
 } from "@/lib/sanity/service/post.service";
 import { mapPostsToBlog, mapCategories } from "@/lib/sanity/adapters";
+import { isValidContentType } from "@/lib/sanity/content-types";
 import BlogHero from "@/components/blog/BlogHero";
 import FeaturedSlider from "@/components/blog/FeaturedSlider";
 import CategoryTabs from "@/components/blog/CategoryTabs";
@@ -19,11 +21,17 @@ import BlogShareSection from "@/components/blog/BlogShareSection";
 
 export const revalidate = 60;
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ contentType: string }>;
+}) {
+  const { contentType } = await params;
+  if (!isValidContentType(contentType)) return {};
   return generatePageMetadata(
     "Luxury Living Blog | Interior Design Insights Dubai | Spacematch",
     "Explore Spacematch's luxury living blog expert guides on interior design, furniture trends, and home styling for UAE villas, penthouses, and apartments.",
-    "/blogs",
+    `/${contentType}`,
   );
 }
 
@@ -34,20 +42,24 @@ interface SearchParams {
   page?: string;
 }
 
-export default async function BlogsPage({
+export default async function ContentTypeListingPage({
+  params,
   searchParams,
 }: {
+  params: Promise<{ contentType: string }>;
   searchParams: Promise<SearchParams>;
 }) {
+  const { contentType } = await params;
+  if (!isValidContentType(contentType)) notFound();
   const resolvedParams = await searchParams;
   const categorySlug = resolvedParams.category || "all";
   const page = Math.max(1, Number(resolvedParams.page) || 1);
 
   const [allPostsRaw, filteredPostsRaw, categoriesRaw] = await Promise.all([
-    getLatestPostsService(),
+    getLatestPostsService(contentType),
     categorySlug === "all"
-      ? getAllPostsService()
-      : getPostsByCategoryService(categorySlug),
+      ? getAllPostsService(contentType)
+      : getPostsByCategoryService(categorySlug, contentType),
     getAllCategoriesService(),
   ]);
 
@@ -89,7 +101,7 @@ export default async function BlogsPage({
             <BlogPagination
               currentPage={safePage}
               totalPages={totalPages}
-              basePath="/blogs"
+              basePath={`/${contentType}`}
               category={categorySlug}
             />
           </div>
