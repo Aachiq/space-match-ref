@@ -999,43 +999,6 @@ export default function NavBar() {
                         >
                           Blogs
                         </Link>
-                        <Link
-                          href="/collections"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          Collections
-                        </Link>
-                        <Link
-                          href="/guides"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          Guides
-                        </Link>
-
-                        <Link
-                          href="/services"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          Services
-                        </Link>
-                        <Link
-                          href="/tools"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          Tools
-                        </Link>
-                        <Link
-                          href="/hubs"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          Hubs
-                        </Link>
-                        <Link
-                          href="/pillars"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          Pillars
-                        </Link>
 
                         <Link
                           href="/contact"
