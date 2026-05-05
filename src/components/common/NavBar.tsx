@@ -957,29 +957,42 @@ export default function NavBar() {
                 >
                   Become a Partner
                 </Link>
-
-                {/* ABOUT Dropdown */}
-                                <div
+                
+                {/* More dropDown */}
+                <div
                   className="relative nav-link-minimal"
-                  onMouseEnter={() => handleCategoryHover("contenthub")}
+                  onMouseEnter={() => handleCategoryHover("more")}
                   onMouseLeave={handleCategoryLeave}
                 >
                   <div className="flex items-center space-x-1 cursor-pointer">
-                    <span>Content Hub</span>
+                    <span>MORE</span>
                     <ChevronDown
                       size={14}
                       className="group-hover:rotate-180 transition-transform duration-300"
                     />
                   </div>
 
-                  {activeCategory === "contenthub" && (
+                  {activeCategory === "more" && (
                     <div
                       className="absolute left-0 mt-6 w-56 bg-white shadow-lg border border-gray-100 z-50"
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
                     >
                       <div className="py-3">
-                       
+                        <Link
+                          href="/about-us"
+                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
+                        >
+                          About Us
+                        </Link>
+
+                        <Link
+                          href="/interior-designers"
+                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
+                        >
+                          Interior Designers
+                        </Link>
+
                         <Link
                           href="/blogs"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
@@ -1022,44 +1035,6 @@ export default function NavBar() {
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
                           Pillars
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                {/* More dropDown */}
-                <div
-                  className="relative nav-link-minimal"
-                  onMouseEnter={() => handleCategoryHover("more")}
-                  onMouseLeave={handleCategoryLeave}
-                >
-                  <div className="flex items-center space-x-1 cursor-pointer">
-                    <span>MORE</span>
-                    <ChevronDown
-                      size={14}
-                      className="group-hover:rotate-180 transition-transform duration-300"
-                    />
-                  </div>
-
-                  {activeCategory === "more" && (
-                    <div
-                      className="absolute left-0 mt-6 w-56 bg-white shadow-lg border border-gray-100 z-50"
-                      onMouseEnter={handleDropdownEnter}
-                      onMouseLeave={handleDropdownLeave}
-                    >
-                      <div className="py-3">
-                        <Link
-                          href="/about-us"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          About Us
-                        </Link>
-
-                        <Link
-                          href="/interior-designers"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
-                        >
-                          Interior Designers
                         </Link>
 
                         <Link

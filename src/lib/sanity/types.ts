@@ -48,3 +48,16 @@ export interface PostSanity {
 }
 
 export type PostsListSanity = PostSanity;
+
+export interface ContentTypeSanity {
+    _id: string;
+    slug: string;
+    hero: {
+      editorial: string;
+      title: string;
+      coloredTitle: string;
+      description: string;
+      actionText: string;
+      coverImage: SanityImage;
+    }
+}

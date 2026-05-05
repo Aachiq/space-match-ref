@@ -19,6 +19,7 @@ import BlogPagination from "@/components/blog/BlogPagination";
 import BlogNewsletter from "@/components/blog/BlogNewsletter";
 import BlogShareSection from "@/components/blog/BlogShareSection";
 import NotFound from "../not-found";
+import { getAllContentTypesService } from "@/lib/sanity/service/contentType.service";
 
 export const revalidate = 60;
 
@@ -70,6 +71,8 @@ export default async function ContentTypeListingPage({
     getAllCategoriesService(),
   ]);
 
+  const contentTypes = await getAllContentTypesService(contentType);
+
   const allBlogs = mapPostsToBlog(allPostsRaw);
   const filteredBlogs = mapPostsToBlog(filteredPostsRaw);
   const categories = mapCategories(categoriesRaw);
@@ -86,7 +89,7 @@ export default async function ContentTypeListingPage({
       <SchemaMarkup schema={[generateOrganizationSchema(), generateWebsiteSchema()]} />
 
       <main>
-        <BlogHero />
+        <BlogHero contentTypes={contentTypes}/>
 
         <FeaturedSlider blogs={allBlogs} />
 

@@ -34,7 +34,7 @@ const POST_PROJECTION = `
   markdown
 `;
 
-const DRAFT_FILTER = `!(_id in path("drafts.**"))`;
+export const DRAFT_FILTER = `!(_id in path("drafts.**"))`;
 
 export const POSTS_QUERY = `
   *[_type == "post" && isDraft != true && ${DRAFT_FILTER} && contentType->slug.current == $contentType] | order(updatedAt desc) {
