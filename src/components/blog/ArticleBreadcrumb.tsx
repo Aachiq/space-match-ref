@@ -19,7 +19,7 @@ export default function ArticleBreadcrumb({ blog }: ArticleBreadcrumbProps) {
         </li>
         <li aria-hidden="true" className="text-gray-300">›</li>
         <li>
-          <Link href="/blogs" className="hover:text-[#d6ac60] transition-colors duration-200">
+          <Link href={`/${blog.contentType || "blogs"}`} className="hover:text-[#d6ac60] transition-colors duration-200">
             Blog
           </Link>
         </li>

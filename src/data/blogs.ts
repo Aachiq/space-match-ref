@@ -56,6 +56,7 @@ export type ContentBlock =
 
 export interface Blog {
   slug: string;
+  contentType: string;
   title: string;
   heroTitle: string;
   coloredTitle: string;

@@ -5,7 +5,7 @@ interface ArticleHeroProps {
   blog: Blog;
 }
 
-function renderHeroTitle(title: string, coloredTitle?: string) {
+export function renderHeroTitle(title: string, coloredTitle?: string) {
   if (!title || !coloredTitle) return <>{title}</>;
 
   const index = title.toLowerCase().indexOf(coloredTitle.toLowerCase());

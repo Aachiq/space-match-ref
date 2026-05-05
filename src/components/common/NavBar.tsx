@@ -957,8 +957,8 @@ export default function NavBar() {
                 >
                   Become a Partner
                 </Link>
-
-                {/* ABOUT Dropdown */}
+                
+                {/* More dropDown */}
                 <div
                   className="relative nav-link-minimal"
                   onMouseEnter={() => handleCategoryHover("more")}
@@ -1001,12 +1001,6 @@ export default function NavBar() {
                         </Link>
 
                         <Link
-                          href="/faq"
-                          className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors"
-                        >
-                          FAQ
-                        </Link>
-                        <Link
                           href="/contact"
                           className="block px-6 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-black transition-colors capitalize"
                         >
@@ -1016,6 +1010,7 @@ export default function NavBar() {
                     </div>
                   )}
                 </div>
+
               </nav>
 
               {/* Right side actions */}

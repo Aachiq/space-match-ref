@@ -7,9 +7,9 @@ import {
 } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 import {
-  getAllPostSlugsService,
   getPostBySlugService,
   getRelatedPostsService,
+  getPostSlugsByContentTypeService,
 } from "@/lib/sanity/service/post.service";
 import { mapPostToBlog, mapPostsToBlog } from "@/lib/sanity/adapters";
 import { preprocessMdxToHtml } from "@/lib/sanity/mdx-preprocessor";
@@ -20,21 +20,32 @@ import MdxArticleBody from "@/components/blog/MdxArticleBody";
 import RelatedBlogs from "@/components/blog/RelatedBlogs";
 import BlogShareSection from "@/components/blog/BlogShareSection";
 import BlogNewsletter from "@/components/blog/BlogNewsletter";
+import { CONTENT_TYPES, isValidContentType } from "@/lib/sanity/content-types";
 
 export const revalidate = 60;
 
+// include content type in statuc params
 export async function generateStaticParams() {
-  const slugs = await getAllPostSlugsService();
-  return slugs.map((s) => ({ slug: s.slug }));
+  const results = await Promise.all(
+    CONTENT_TYPES.map(async (contentType) => {
+      const slugs = await getPostSlugsByContentTypeService(contentType);
+      return slugs.map((s) => ({ 
+        contentType, 
+        slug: s.slug 
+      }));
+    }),
+  );
+  return results.flat();
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ contentType: string; slug: string }>;
 }) {
-  const { slug } = await params;
-  const post = await getPostBySlugService(slug);
+  const { contentType, slug } = await params;
+  if (!isValidContentType(contentType)) return {};
+  const post = await getPostBySlugService(slug, contentType);
   if (!post) return {};
 
   const blog = mapPostToBlog(post);
@@ -47,30 +58,36 @@ export async function generateMetadata({
   return generatePageMetadata(
     seoTitle,
     seoDescription,
-    `/blogs/${blog.slug}`,
+    `/${contentType}/${blog.slug}`,
     reobotMetaTag,
     blog.seoOpImage,
-    keywords
+    keywords,
   );
 }
 
-
-export default async function BlogDetailPage({
+export default async function ContentTypeDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ contentType: string; slug: string }>;
 }) {
-  const { slug } = await params;
-  const post = await getPostBySlugService(slug);
+  const { contentType, slug } = await params;
+
+  // re-check not found content type in post details page
+  if (!isValidContentType(contentType)) notFound();
+
+  // fetch post by slug service
+  const post = await getPostBySlugService(slug, contentType);
 
   if (!post) notFound();
 
+  // map sanity data to fit data-UI
   const blog = mapPostToBlog(post);
 
   const relatedPostsRaw = await getRelatedPostsService(
     post.slug,
     post.category?.slug ?? "",
     3,
+    contentType,
   );
   const relatedBlogs = mapPostsToBlog(relatedPostsRaw);
 
@@ -79,8 +96,8 @@ export default async function BlogDetailPage({
       <SchemaMarkup
         schema={[
           generateOrganizationSchema(),
-          generateBlogPostingSchema(blog),
-          generateBlogBreadcrumbSchema(blog),
+          generateBlogPostingSchema(blog, contentType),
+          generateBlogBreadcrumbSchema(blog, contentType),
         ]}
       />
 
