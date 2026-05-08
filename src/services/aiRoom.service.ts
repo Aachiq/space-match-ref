@@ -63,6 +63,10 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
     "We lost track of your design job. Please start a new one.",
   INTERNAL_ERROR:
     "Something went wrong on our end. Please try again.",
+  TIMEOUT:
+    "Generation timed out — please try again.",
+  CANCELLED:
+    "Request cancelled.",
 };
 
 export function friendlyAiRoomMessage(err: unknown, fallback: string): string {
@@ -206,6 +210,7 @@ export async function generateDesign(
     colour_palette?: string | null;
     room_type?: string | null;
     products: AiRoomProduct[];
+    signal?: AbortSignal;
   }
 ): Promise<GenerateDesignResponse> {
   const form = new FormData();
@@ -225,10 +230,25 @@ export async function generateDesign(
   // TODO(temp diagnostic, task #104): remove once backend field-mapping bug is fixed.
   logFormData("[aiRoom.service] POST /api/ai-room/generate-design — FormData entries", form);
 
-  const response = await fetch(`${API_BACKEND}/api/ai-room/generate-design`, {
-    method: "POST",
-    body: form,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BACKEND}/api/ai-room/generate-design`, {
+      method: "POST",
+      body: form,
+      signal: opts.signal,
+    });
+  } catch (err: unknown) {
+    // Convert AbortError into a typed AiRoomError so the caller can surface a
+    // friendly message (TIMEOUT) or silently swallow user cancellations.
+    if (err instanceof DOMException && err.name === "AbortError") {
+      const reason = opts.signal?.reason;
+      if (reason === "timeout") {
+        throw new AiRoomError("TIMEOUT", "Generation timed out", 0);
+      }
+      throw new AiRoomError("CANCELLED", "Request cancelled", 0);
+    }
+    throw err;
+  }
 
   if (!response.ok) await throwApiError(response);
 

@@ -12,6 +12,7 @@ import {
   pollDesign,
   friendlyAiRoomMessage,
   friendlyMessageForCode,
+  AiRoomError,
   AiRoomProduct,
   AiRoomPosition,
 } from "@/services/aiRoom.service";
@@ -948,7 +949,7 @@ function ResultStep({
         <div className="grid lg:grid-cols-5 gap-8">
           <div className="lg:col-span-3 space-y-4">
             <div className="rounded-xl overflow-hidden bg-white border border-gray-100 shadow-sm">
-              {isPolling ? (
+              {(isPolling || isGenerating) ? (
                 <div className="aspect-[16/10] flex flex-col items-center justify-center gap-3" style={{ backgroundColor: `${GOLD}11` }}>
                   <motion.div
                     animate={{ scale: [1, 1.2, 1] }}
@@ -1187,6 +1188,25 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   }, [selectedStyle, selectedPalette, selectedRoomType, selectedBudget]);
 
   const generatingRef = useRef(false);
+  const generateAbortRef = useRef<AbortController | null>(null);
+
+  const cancelInFlightGenerate = useCallback((reason: "user_cancel" | "timeout") => {
+    if (generateAbortRef.current) {
+      generateAbortRef.current.abort(reason);
+      generateAbortRef.current = null;
+    }
+  }, []);
+
+  // Abort any in-flight generate when the tool unmounts (modal closes, etc.).
+  useEffect(() => {
+    return () => {
+      if (generateAbortRef.current) {
+        generateAbortRef.current.abort("user_cancel");
+        generateAbortRef.current = null;
+      }
+    };
+  }, []);
+
   const runGenerateDesign = useCallback(async () => {
     if (!uploadedFile) return;
     if (generatingRef.current) return;
@@ -1200,6 +1220,9 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     setGeneratedImageUrl(null);
     setGeneratedJobId(null);
     setGeneratedPositions(null);
+    // Show the full-area loader on the Result step immediately, instead of
+    // leaving the user staring at the Furniture step's tiny button spinner.
+    setSubStep("result");
 
     trackEvent("ai_room_v2_generate_started", {
       product_count: chosen.length,
@@ -1208,17 +1231,25 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       room_type: selectedRoomType,
     });
 
+    // Abort any prior in-flight request before starting a new one.
+    if (generateAbortRef.current) {
+      generateAbortRef.current.abort("user_cancel");
+    }
+    const controller = new AbortController();
+    generateAbortRef.current = controller;
+    const timeoutId = setTimeout(() => controller.abort("timeout"), 90_000);
+
     try {
       const result = await generateDesign(uploadedFile, {
         style: selectedStyle,
         colour_palette: selectedPalette,
         room_type: selectedRoomType,
         products: chosen,
+        signal: controller.signal,
       });
 
       if (!result.image_url && !result.job_id) {
         setGenerationError("AI generation returned no image. Please try again.");
-        setSubStep("result");
         trackEvent("ai_room_v2_generate_failed", { via: "sync", error: "EMPTY_RESPONSE" });
         return;
       }
@@ -1226,7 +1257,6 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       setGeneratedImageUrl(result.image_url);
       setGeneratedJobId(result.job_id);
       setGeneratedPositions(result.positions);
-      setSubStep("result");
 
       const duration_ms = Date.now() - startedAt;
       if (result.image_url) {
@@ -1235,11 +1265,18 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
         trackEvent("ai_room_v2_generate_queued", { job_id: result.job_id, duration_ms });
       }
     } catch (err: unknown) {
+      // Silently swallow user-cancelled requests (e.g. modal closed,
+      // back-to-furniture clicked, or a fresh generate-attempt aborted us).
+      if (err instanceof AiRoomError && err.code === "CANCELLED") {
+        return;
+      }
       const message = friendlyAiRoomMessage(err, "Could not generate your room. Please try again.");
+      const errCode = err instanceof AiRoomError ? err.code : message;
       setGenerationError(message);
-      setSubStep("result");
-      trackEvent("ai_room_v2_generate_failed", { via: "sync", error: message });
+      trackEvent("ai_room_v2_generate_failed", { via: "sync", error: errCode });
     } finally {
+      clearTimeout(timeoutId);
+      if (generateAbortRef.current === controller) generateAbortRef.current = null;
       setIsGenerating(false);
       generatingRef.current = false;
     }
@@ -1351,7 +1388,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             isGenerating={isGenerating}
             onRetryGenerate={runGenerateDesign}
             onStartNew={handleStartNew}
-            onBack={() => setSubStep("furniture")}
+            onBack={() => { cancelInFlightGenerate("user_cancel"); setSubStep("furniture"); }}
           />
         )}
       </AnimatePresence>
