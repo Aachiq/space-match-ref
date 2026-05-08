@@ -5,11 +5,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { trackEvent } from "@/lib/analytics";
 import { useCart } from "@/contexts/CartContext";
+import Link from "next/link";
 import {
   matchProducts,
   generateDesign,
   pollDesign,
+  friendlyAiRoomMessage,
+  friendlyMessageForCode,
   AiRoomProduct,
+  AiRoomPosition,
 } from "@/services/aiRoom.service";
 import {
   Upload,
@@ -396,8 +400,6 @@ function PreferencesStep({
 const PROCESSING_CHECKS = [
   "Uploading your room image",
   "Matching products to your style",
-  "Sending design brief to AI",
-  "Generating your new room",
 ];
 
 function ProcessingStep({
@@ -412,7 +414,7 @@ function ProcessingStep({
   const advancedRef = useRef(false);
 
   useEffect(() => {
-    if (matchStage >= 2 && !advancedRef.current) {
+    if (matchStage >= PROCESSING_CHECKS.length && !advancedRef.current) {
       advancedRef.current = true;
       const t = setTimeout(() => {
         onAdvanceToFurniture();
@@ -499,6 +501,7 @@ function FurnitureStep({
   selectedFurniture,
   onToggle,
   onViewDesign,
+  isGenerating,
   onRetry,
   onBack,
 }: {
@@ -508,6 +511,7 @@ function FurnitureStep({
   selectedFurniture: string[];
   onToggle: (id: string) => void;
   onViewDesign: () => void;
+  isGenerating: boolean;
   onRetry: () => void;
   onBack: () => void;
 }) {
@@ -657,11 +661,17 @@ function FurnitureStep({
             </div>
             <button
               onClick={onViewDesign}
-              disabled={selectedFurniture.length === 0 || isLoading}
-              className="px-8 py-3 rounded-md text-white font-semibold transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+              disabled={selectedFurniture.length === 0 || isLoading || isGenerating}
+              className="px-8 py-3 rounded-md text-white font-semibold transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center gap-2"
               style={{ backgroundColor: GOLD }}
             >
-              {isLoading ? "Loading…" : "View Design"}
+              {isGenerating ? (
+                <><Loader2 size={16} className="animate-spin" /> Generating…</>
+              ) : isLoading ? (
+                "Loading…"
+              ) : (
+                <><Sparkles size={15} /> Generate Room</>
+              )}
             </button>
           </div>
         </div>
@@ -673,9 +683,11 @@ function FurnitureStep({
 function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
+  hotspots,
 }: {
   beforeSrc: string;
   afterSrc: string;
+  hotspots?: Array<{ productId: string; x: number; y: number; product: AiRoomProduct | undefined }>;
 }) {
   const [sliderX, setSliderX] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -706,6 +718,44 @@ function BeforeAfterSlider({
       <img src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - sliderX}% 0 0)` }}>
         <img src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
+        {hotspots?.map((hs) => {
+          const inner = (
+            <span
+              className="block w-5 h-5 rounded-full bg-white/95 shadow-lg ring-2 transition-transform hover:scale-125 cursor-pointer"
+              style={{ borderColor: GOLD, boxShadow: `0 0 0 2px ${GOLD}, 0 4px 10px rgba(0,0,0,0.35)` }}
+            />
+          );
+          const wrapStyle: React.CSSProperties = {
+            left: `${hs.x}%`,
+            top: `${hs.y}%`,
+            transform: "translate(-50%, -50%)",
+          };
+          if (hs.product?.slug) {
+            return (
+              <Link
+                key={hs.productId}
+                href={`/product/${hs.product.slug}`}
+                className="absolute z-20"
+                style={wrapStyle}
+                title={hs.product.name}
+                aria-label={`View ${hs.product.name}`}
+                onMouseDown={(e) => e.stopPropagation()}
+              >
+                {inner}
+              </Link>
+            );
+          }
+          return (
+            <span
+              key={hs.productId}
+              className="absolute z-20"
+              style={wrapStyle}
+              aria-hidden
+            >
+              {inner}
+            </span>
+          );
+        })}
       </div>
       <div
         className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg z-10"
@@ -729,7 +779,11 @@ function ResultStep({
   selectedFurniture,
   generatedImageUrl,
   jobId,
+  positions,
   uploadedImage,
+  generationError,
+  isGenerating,
+  onRetryGenerate,
   onStartNew,
   onBack,
 }: {
@@ -737,12 +791,17 @@ function ResultStep({
   selectedFurniture: string[];
   generatedImageUrl: string | null;
   jobId: string | null;
+  positions: AiRoomPosition[] | null;
   uploadedImage: string | null;
+  generationError: string | null;
+  isGenerating: boolean;
+  onRetryGenerate: () => void;
   onStartNew: () => void;
   onBack: () => void;
 }) {
   const { addToCart } = useCart();
   const [resolvedImage, setResolvedImage] = useState<string | null>(generatedImageUrl);
+  const [resolvedPositions, setResolvedPositions] = useState<AiRoomPosition[] | null>(positions);
   const [pollError, setPollError] = useState<string | null>(null);
   const [isPolling, setIsPolling] = useState(!!jobId && !generatedImageUrl);
   const [cartLoading, setCartLoading] = useState(false);
@@ -750,24 +809,40 @@ function ResultStep({
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
+    setResolvedImage(generatedImageUrl);
+    if (generatedImageUrl) setPollError(null);
+  }, [generatedImageUrl]);
+  useEffect(() => { setResolvedPositions(positions); }, [positions]);
+  useEffect(() => {
+    if (isGenerating) setPollError(null);
+  }, [isGenerating]);
+
+  useEffect(() => {
     if (!jobId || generatedImageUrl) return;
     setIsPolling(true);
+    setPollError(null);
     pollRef.current = setInterval(async () => {
       try {
         const result = await pollDesign(jobId);
         if (result.status === "complete" && result.image_url) {
           clearInterval(pollRef.current!);
           setResolvedImage(result.image_url);
+          if (result.positions) setResolvedPositions(result.positions);
           setIsPolling(false);
+          trackEvent("ai_room_v2_generate_completed", { via: "poll" });
         } else if (result.status === "failed") {
           clearInterval(pollRef.current!);
-          setPollError(result.error ?? "AI generation failed. Please try again.");
+          const raw = result.error ?? "AI generation failed. Please try again.";
+          setPollError(friendlyMessageForCode(raw, raw));
           setIsPolling(false);
+          trackEvent("ai_room_v2_generate_failed", { via: "poll", error: raw });
         }
-      } catch {
+      } catch (err) {
         clearInterval(pollRef.current!);
-        setPollError("Lost connection while generating. Please try again.");
+        const msg = friendlyAiRoomMessage(err, "Lost connection while generating. Please try again.");
+        setPollError(msg);
         setIsPolling(false);
+        trackEvent("ai_room_v2_generate_failed", { via: "poll", error: msg });
       }
     }, 3000);
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
@@ -838,17 +913,36 @@ function ResultStep({
                   <p className="text-sm font-medium" style={{ color: GOLD }}>Generating your room…</p>
                   <p className="text-xs text-gray-400">This may take up to 30 seconds</p>
                 </div>
-              ) : pollError ? (
+              ) : (pollError || generationError) ? (
                 <div className="aspect-[16/10] flex flex-col items-center justify-center gap-3 px-8 text-center" style={{ backgroundColor: `${GOLD}08` }}>
                   <AlertCircle size={36} className="text-red-400" />
                   <p className="text-sm font-semibold text-red-700">Generation failed</p>
-                  <p className="text-xs text-gray-500">{pollError}</p>
-                  <button onClick={onStartNew} className="px-4 py-2 rounded text-white text-sm font-medium" style={{ backgroundColor: GOLD }}>
-                    Start over
-                  </button>
+                  <p className="text-xs text-gray-500">{pollError ?? generationError}</p>
+                  <div className="flex gap-2 mt-2">
+                    <button
+                      onClick={onRetryGenerate}
+                      disabled={isGenerating}
+                      className="px-4 py-2 rounded text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      style={{ backgroundColor: GOLD }}
+                    >
+                      {isGenerating ? <><Loader2 size={14} className="animate-spin" /> Retrying…</> : "Try again"}
+                    </button>
+                    <button onClick={onStartNew} className="px-4 py-2 rounded text-sm font-medium border border-gray-200 hover:bg-gray-50">
+                      Start over
+                    </button>
+                  </div>
                 </div>
               ) : resolvedImage && uploadedImage ? (
-                <BeforeAfterSlider beforeSrc={uploadedImage} afterSrc={resolvedImage} />
+                <BeforeAfterSlider
+                  beforeSrc={uploadedImage}
+                  afterSrc={resolvedImage}
+                  hotspots={resolvedPositions?.map((pos) => ({
+                    productId: pos.productId,
+                    x: pos.x,
+                    y: pos.y,
+                    product: products.find((p) => p.id === pos.productId),
+                  }))}
+                />
               ) : resolvedImage ? (
                 <div className="relative aspect-[16/10]">
                   <Image src={resolvedImage} alt="Your AI-designed room" fill sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover rounded-xl" />
@@ -983,6 +1077,9 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [productsError, setProductsError] = useState<string | null>(null);
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
   const [generatedJobId, setGeneratedJobId] = useState<string | null>(null);
+  const [generatedPositions, setGeneratedPositions] = useState<AiRoomPosition[] | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState<string | null>(null);
   const [matchStage, setMatchStage] = useState(0);
 
   const [selectedFurniture, setSelectedFurniture] = useState<string[]>([]);
@@ -1000,7 +1097,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
 
   const goToStep = (s: number) => setStep(s);
 
-  const startApiCalls = useCallback(async (file: File) => {
+  const runMatchProducts = useCallback(async (file: File) => {
     const opts = {
       style: selectedStyle,
       colour_palette: selectedPalette,
@@ -1015,37 +1112,78 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     setMatchedProducts([]);
     setGeneratedImageUrl(null);
     setGeneratedJobId(null);
+    setGeneratedPositions(null);
+    setGenerationError(null);
 
     setMatchStage(1);
 
     try {
-      const [matchResult, designResult] = await Promise.all([
-        matchProducts(file, opts),
-        generateDesign(file, {
-          style: opts.style,
-          colour_palette: opts.colour_palette,
-          room_type: opts.room_type,
-        }),
-      ]);
-
-      setMatchStage(2);
+      const matchResult = await matchProducts(file, opts);
       setMatchedProducts(matchResult.products);
-      setGeneratedImageUrl(designResult.image_url);
-      setGeneratedJobId(designResult.job_id);
-      setMatchStage(3);
+      setMatchStage(2);
 
       const duration_ms = Date.now() - startedAt;
-      trackEvent("ai_room_analysis_completed", { duration_ms, source: "v2" });
-      trackEvent("ai_room_v2_analysis_completed", { duration_ms });
+      trackEvent("ai_room_v2_match_completed", { duration_ms, count: matchResult.products.length });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      const message = friendlyAiRoomMessage(err, "Something went wrong. Please try again.");
       setProductsError(message);
       setMatchStage(2);
-      trackEvent("ai_room_analysis_failed", { error: message, source: "v2" });
+      trackEvent("ai_room_v2_match_failed", { error: message });
     } finally {
       setProductsLoading(false);
     }
   }, [selectedStyle, selectedPalette, selectedRoomType, selectedBudget]);
+
+  const generatingRef = useRef(false);
+  const runGenerateDesign = useCallback(async () => {
+    if (!uploadedFile) return;
+    if (generatingRef.current) return;
+    const chosen = matchedProducts.filter((p) => selectedFurniture.includes(p.id));
+    if (chosen.length === 0) return;
+    generatingRef.current = true;
+
+    const startedAt = Date.now();
+    setIsGenerating(true);
+    setGenerationError(null);
+    setGeneratedImageUrl(null);
+    setGeneratedJobId(null);
+    setGeneratedPositions(null);
+
+    trackEvent("ai_room_v2_generate_started", {
+      product_count: chosen.length,
+      style: selectedStyle,
+      palette: selectedPalette,
+      room_type: selectedRoomType,
+    });
+
+    try {
+      const result = await generateDesign(uploadedFile, {
+        style: selectedStyle,
+        colour_palette: selectedPalette,
+        room_type: selectedRoomType,
+        products: chosen,
+      });
+      setGeneratedImageUrl(result.image_url);
+      setGeneratedJobId(result.job_id);
+      setGeneratedPositions(result.positions);
+      setSubStep("result");
+
+      const duration_ms = Date.now() - startedAt;
+      if (result.image_url) {
+        trackEvent("ai_room_v2_generate_completed", { via: "sync", duration_ms });
+      } else if (result.job_id) {
+        trackEvent("ai_room_v2_generate_queued", { job_id: result.job_id, duration_ms });
+      }
+    } catch (err: unknown) {
+      const message = friendlyAiRoomMessage(err, "Could not generate your room. Please try again.");
+      setGenerationError(message);
+      setSubStep("result");
+      trackEvent("ai_room_v2_generate_failed", { via: "sync", error: message });
+    } finally {
+      setIsGenerating(false);
+      generatingRef.current = false;
+    }
+  }, [uploadedFile, matchedProducts, selectedFurniture, selectedStyle, selectedPalette, selectedRoomType]);
 
   const handleStartProcessing = useCallback(() => {
     if (!uploadedFile) return;
@@ -1054,8 +1192,8 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     setSubStep("furniture");
     setMatchStage(0);
     goToStep(3);
-    startApiCalls(uploadedFile);
-  }, [uploadedFile, selectedStyle, selectedPalette, selectedBudget, selectedRoomType, startApiCalls]);
+    runMatchProducts(uploadedFile);
+  }, [uploadedFile, selectedStyle, selectedPalette, selectedBudget, selectedRoomType, runMatchProducts]);
 
   const handleAdvanceToFurniture = useCallback(() => {
     setSubStep("furniture");
@@ -1076,6 +1214,9 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     setProductsError(null);
     setGeneratedImageUrl(null);
     setGeneratedJobId(null);
+    setGeneratedPositions(null);
+    setGenerationError(null);
+    setIsGenerating(false);
     setMatchStage(0);
     setSelectedFurniture([]);
     setSubStep("furniture");
@@ -1131,7 +1272,8 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
                 prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
               )
             }
-            onViewDesign={() => setSubStep("result")}
+            onViewDesign={runGenerateDesign}
+            isGenerating={isGenerating}
             onRetry={handleStartNew}
             onBack={() => goToStep(3)}
           />
@@ -1143,7 +1285,11 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             selectedFurniture={selectedFurniture}
             generatedImageUrl={generatedImageUrl}
             jobId={generatedJobId}
+            positions={generatedPositions}
             uploadedImage={uploadedImage}
+            generationError={generationError}
+            isGenerating={isGenerating}
+            onRetryGenerate={runGenerateDesign}
             onStartNew={handleStartNew}
             onBack={() => setSubStep("furniture")}
           />

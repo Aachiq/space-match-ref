@@ -18,20 +18,64 @@ export interface MatchProductsResponse {
   total: number;
 }
 
+export interface AiRoomPosition {
+  productId: string;
+  x: number;
+  y: number;
+}
+
 export interface GenerateDesignResponse {
   image_url: string | null;
   job_id: string | null;
+  positions: AiRoomPosition[] | null;
 }
 
 export interface PollDesignResponse {
   status: "pending" | "complete" | "failed";
   image_url: string | null;
+  positions: AiRoomPosition[] | null;
   error?: string;
 }
 
-export interface AiRoomApiError {
+export class AiRoomError extends Error {
   code: string;
-  message: string;
+  status: number;
+  constructor(code: string, message: string, status: number) {
+    super(message);
+    this.name = "AiRoomError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+const FRIENDLY_MESSAGES: Record<string, string> = {
+  INVALID_IMAGE_FORMAT:
+    "That image format isn't supported. Please upload a JPG, PNG, or WEBP file.",
+  IMAGE_TOO_LARGE:
+    "That image is too large. Please upload one under 20 MB.",
+  NO_PRODUCTS_FOUND:
+    "We couldn't find products matching your style. Try adjusting your preferences.",
+  RATE_LIMIT_EXCEEDED:
+    "You've hit the hourly limit (5 generations per hour). Please try again later.",
+  AI_SERVICE_UNAVAILABLE:
+    "The AI design service is temporarily unavailable. Please try again in a few minutes.",
+  JOB_NOT_FOUND:
+    "We lost track of your design job. Please start a new one.",
+  INTERNAL_ERROR:
+    "Something went wrong on our end. Please try again.",
+};
+
+export function friendlyAiRoomMessage(err: unknown, fallback: string): string {
+  if (err instanceof AiRoomError) {
+    return FRIENDLY_MESSAGES[err.code] ?? err.message ?? fallback;
+  }
+  if (err instanceof Error) return err.message || fallback;
+  return fallback;
+}
+
+export function friendlyMessageForCode(codeOrMessage: string | null | undefined, fallback: string): string {
+  if (!codeOrMessage) return fallback;
+  return FRIENDLY_MESSAGES[codeOrMessage] ?? codeOrMessage;
 }
 
 const BUDGET_RANGE_MAP: Record<string, string> = {
@@ -46,13 +90,17 @@ export function mapBudgetRange(label: string | null): string | undefined {
   return BUDGET_RANGE_MAP[label] ?? undefined;
 }
 
-async function parseApiError(response: Response): Promise<string> {
+async function throwApiError(response: Response): Promise<never> {
+  let code = "INTERNAL_ERROR";
+  let message = `Request failed (${response.status})`;
   try {
     const body = await response.json();
-    return body?.error?.message ?? `Request failed (${response.status})`;
+    if (body?.error?.code) code = body.error.code;
+    if (body?.error?.message) message = body.error.message;
   } catch {
-    return `Request failed (${response.status})`;
+    // ignore
   }
+  throw new AiRoomError(code, message, response.status);
 }
 
 export async function matchProducts(
@@ -77,10 +125,7 @@ export async function matchProducts(
     body: form,
   });
 
-  if (!response.ok) {
-    const msg = await parseApiError(response);
-    throw new Error(msg);
-  }
+  if (!response.ok) await throwApiError(response);
 
   return response.json() as Promise<MatchProductsResponse>;
 }
@@ -91,8 +136,7 @@ export async function generateDesign(
     style?: string | null;
     colour_palette?: string | null;
     room_type?: string | null;
-    product_ids?: string[];
-    product_descriptions?: string[];
+    products: AiRoomProduct[];
   }
 ): Promise<GenerateDesignResponse> {
   const form = new FormData();
@@ -100,25 +144,28 @@ export async function generateDesign(
   if (opts.style) form.append("style", opts.style);
   if (opts.colour_palette) form.append("colour_palette", opts.colour_palette);
   if (opts.room_type) form.append("room_type", opts.room_type);
-  if (opts.product_ids?.length)
-    form.append("product_ids", JSON.stringify(opts.product_ids));
-  if (opts.product_descriptions?.length)
-    form.append(
-      "product_descriptions",
-      JSON.stringify(opts.product_descriptions)
-    );
+
+  const productsPayload = opts.products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    img: p.image_url,
+  }));
+  form.append("products", JSON.stringify(productsPayload));
 
   const response = await fetch(`${API_BACKEND}/api/ai-room/generate-design`, {
     method: "POST",
     body: form,
   });
 
-  if (!response.ok) {
-    const msg = await parseApiError(response);
-    throw new Error(msg);
-  }
+  if (!response.ok) await throwApiError(response);
 
-  return response.json() as Promise<GenerateDesignResponse>;
+  const data = (await response.json()) as Partial<GenerateDesignResponse>;
+  return {
+    image_url: data.image_url ?? null,
+    job_id: data.job_id ?? null,
+    positions: data.positions ?? null,
+  };
 }
 
 export async function pollDesign(jobId: string): Promise<PollDesignResponse> {
@@ -126,10 +173,13 @@ export async function pollDesign(jobId: string): Promise<PollDesignResponse> {
     `${API_BACKEND}/api/ai-room/generate-design/${jobId}`
   );
 
-  if (!response.ok) {
-    const msg = await parseApiError(response);
-    throw new Error(msg);
-  }
+  if (!response.ok) await throwApiError(response);
 
-  return response.json() as Promise<PollDesignResponse>;
+  const data = (await response.json()) as Partial<PollDesignResponse>;
+  return {
+    status: (data.status ?? "pending") as PollDesignResponse["status"],
+    image_url: data.image_url ?? null,
+    positions: data.positions ?? null,
+    error: data.error,
+  };
 }
