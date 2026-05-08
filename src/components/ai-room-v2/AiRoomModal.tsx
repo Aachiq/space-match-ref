@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import AiRoomTool from "./AiRoomTool";
+import AiRoomErrorBoundary from "./AiRoomErrorBoundary";
 
 const GOLD = "#C9A96E";
 
@@ -92,7 +93,9 @@ export default function AiRoomModal() {
             </div>
 
             <div className="overflow-y-auto flex-1">
-              <AiRoomTool onClose={() => setOpen(false)} />
+              <AiRoomErrorBoundary onClose={() => setOpen(false)}>
+                <AiRoomTool onClose={() => setOpen(false)} />
+              </AiRoomErrorBoundary>
             </div>
           </motion.div>
         </motion.div>
