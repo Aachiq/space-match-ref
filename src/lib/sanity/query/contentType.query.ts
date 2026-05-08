@@ -15,7 +15,7 @@ const CONTENT_TYPE_PROJECTION = `
 `;
 
 export const CONTENT_TYPE_QUERY = `
-  *[_type == "contentType" && slug.current == $contentType && ${DRAFT_FILTER}][0]{
+  *[_type == "contentType" && ${DRAFT_FILTER}]{
     ${CONTENT_TYPE_PROJECTION}
   }
 `;

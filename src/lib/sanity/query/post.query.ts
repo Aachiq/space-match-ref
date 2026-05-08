@@ -9,7 +9,6 @@ const POST_PROJECTION = `
   updatedAt,
   readTime,
   eyebrow,
-  leadText,
   "image": {
     "url": image.imageFile.asset->url,
     "alt": image.alt

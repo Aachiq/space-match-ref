@@ -12,7 +12,7 @@ import {
   LATEST_POSTS_QUERY,
 } from "../query/post.query";
 
-const SANITY_FETCH_OPTIONS = {
+export const SANITY_FETCH_OPTIONS = {
   next: { revalidate: 60, tags: ["sanity-posts"] },
 } as const;
 

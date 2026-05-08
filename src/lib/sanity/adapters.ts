@@ -23,7 +23,6 @@ export function mapPostToBlog(post: PostSanity): Blog {
     updatedAt: post.updatedAt ?? post.publishedAt,
     readTime: post.readTime,
     eyebrow: post.eyebrow,
-    leadText: post.leadText,
     content: [],
     relatedSlugs: [],
   };

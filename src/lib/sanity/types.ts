@@ -40,7 +40,6 @@ export interface PostSanity {
   updatedAt: string;
   readTime: string;
   eyebrow: string;
-  leadText: string;
   image: SanityImage;
   category: CategorySanity;
   author: AuthorSanity;
