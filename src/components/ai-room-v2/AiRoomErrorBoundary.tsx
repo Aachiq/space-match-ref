@@ -1,24 +1,22 @@
 "use client";
 
-import { Component, ReactNode, MutableRefObject } from "react";
+import { Component, ReactNode } from "react";
 import { AlertCircle } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
 const GOLD = "#C9A96E";
 
-export type AiRoomRetryRef = MutableRefObject<(() => void) | null>;
-
 interface Props {
   children: ReactNode;
   onClose?: () => void;
   /**
-   * Ref populated by AiRoomTool with its current `runGenerateDesign`
-   * function. The fallback's "Try again" button invokes it after clearing
-   * the error so the user retries the same generate call (the modal,
-   * uploaded image, selections, and scroll position all stay intact when
-   * the error is non-render — e.g. a render glitch in the result step).
+   * Called by the fallback's "Try again" button after the boundary
+   * resets. Intended to invoke the parent's current
+   * `runGenerateDesign`. Because this boundary lives INSIDE AiRoomTool,
+   * the parent's state (uploaded file, selections, etc.) is preserved
+   * across the catch, so the retry runs against the same context.
    */
-  retryRef?: AiRoomRetryRef;
+  onRetry?: () => void;
 }
 
 interface State {
@@ -41,17 +39,14 @@ export default class AiRoomErrorBoundary extends Component<Props, State> {
   }
 
   handleReset = () => {
-    const { retryRef } = this.props;
+    const { onRetry } = this.props;
     this.setState({ error: null }, () => {
-      // Defer reading retryRef.current until AFTER the children have
-      // re-mounted and their useEffect has re-registered the latest
-      // runGenerateDesign. (The pre-error retry function was nulled
-      // by the unmount cleanup, so we cannot capture it before reset.)
+      // Defer the retry one tick so the children re-mount first, then
+      // the parent's runGenerateDesign runs against its preserved state.
       setTimeout(() => {
-        const retry = retryRef?.current;
-        if (typeof retry === "function") {
+        if (typeof onRetry === "function") {
           try {
-            retry();
+            onRetry();
           } catch {
             // boundary will re-catch the next render error if any
           }

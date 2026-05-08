@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import React, { useEffect } from "react";
+import React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import AiRoomErrorBoundary from "@/components/ai-room-v2/AiRoomErrorBoundary";
 
@@ -11,17 +11,9 @@ jest.mock("@/lib/analytics", () => ({
 
 interface ChildProps {
   shouldThrow: boolean;
-  retryRef: React.MutableRefObject<(() => void) | null>;
-  retry: () => void;
 }
 
-function Child({ shouldThrow, retryRef, retry }: ChildProps) {
-  useEffect(() => {
-    retryRef.current = retry;
-    return () => {
-      if (retryRef.current === retry) retryRef.current = null;
-    };
-  }, [retryRef, retry]);
+function Child({ shouldThrow }: ChildProps) {
   if (shouldThrow) throw new Error("boom");
   return <div>tool-mounted</div>;
 }
@@ -36,40 +28,38 @@ describe("AiRoomErrorBoundary", () => {
     errorSpy.mockRestore();
   });
 
-  it("shows the fallback when a child throws and invokes the retryRef on Try again", async () => {
+  it("shows the fallback when a child throws and invokes onRetry on Try again", async () => {
     jest.useFakeTimers();
-    const retry = jest.fn();
-    const retryRef: React.MutableRefObject<(() => void) | null> = { current: null };
+    const onRetry = jest.fn();
 
     const { rerender } = render(
-      <AiRoomErrorBoundary retryRef={retryRef}>
-        <Child shouldThrow={true} retryRef={retryRef} retry={retry} />
+      <AiRoomErrorBoundary onRetry={onRetry}>
+        <Child shouldThrow={true} />
       </AiRoomErrorBoundary>
     );
 
-    // Fallback is shown; the throwing child never mounted, so retryRef is null.
+    // Fallback is shown.
     expect(screen.getByText("Something went wrong")).toBeInTheDocument();
-    expect(retryRef.current).toBeNull();
 
-    // Swap to a non-throwing child so the next render after reset succeeds.
+    // Parent state would be preserved — simulate by swapping to a
+    // non-throwing child so the next render after reset succeeds.
     rerender(
-      <AiRoomErrorBoundary retryRef={retryRef}>
-        <Child shouldThrow={false} retryRef={retryRef} retry={retry} />
+      <AiRoomErrorBoundary onRetry={onRetry}>
+        <Child shouldThrow={false} />
       </AiRoomErrorBoundary>
     );
 
-    // Boundary is still in error state until the user clicks Try again.
+    // Boundary still in error state until the user clicks Try again.
     expect(screen.getByText("Something went wrong")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Try again"));
 
-    // After reset the child remounts, its effect re-registers the retry
-    // callback, and the boundary's queued setTimeout fires it.
+    // After reset, the boundary's queued setTimeout fires onRetry.
     await act(async () => {
       jest.runAllTimers();
     });
 
-    await waitFor(() => expect(retry).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onRetry).toHaveBeenCalledTimes(1));
     expect(screen.getByText("tool-mounted")).toBeInTheDocument();
     jest.useRealTimers();
   });

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { trackEvent } from "@/lib/analytics";
 import { useCart } from "@/contexts/CartContext";
 import Link from "next/link";
+import AiRoomErrorBoundary from "./AiRoomErrorBoundary";
 import {
   matchProducts,
   generateDesign,
@@ -1113,7 +1114,7 @@ function ResultStep({
   );
 }
 
-export default function AiRoomTool({ onClose, retryRef }: { onClose?: () => void; retryRef?: React.MutableRefObject<(() => void) | null> }) {
+export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [step, setStep] = useState(1);
   const [subStep, setSubStep] = useState<"furniture" | "result">("furniture");
 
@@ -1290,17 +1291,6 @@ export default function AiRoomTool({ onClose, retryRef }: { onClose?: () => void
     }
   }, [uploadedFile, matchedProducts, selectedFurniture, selectedStyle, selectedPalette, selectedRoomType]);
 
-  // Expose the latest runGenerateDesign to the parent error boundary so its
-  // "Try again" button retries the same generate call instead of forcing a
-  // full tool reset.
-  useEffect(() => {
-    if (!retryRef) return;
-    retryRef.current = runGenerateDesign;
-    return () => {
-      if (retryRef.current === runGenerateDesign) retryRef.current = null;
-    };
-  }, [retryRef, runGenerateDesign]);
-
   const handleStartProcessing = useCallback(() => {
     if (!uploadedFile) return;
     trackEvent("ai_room_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType, source: "v2" });
@@ -1344,6 +1334,7 @@ export default function AiRoomTool({ onClose, retryRef }: { onClose?: () => void
   return (
     <div id="ai-tool" style={{ backgroundColor: BG }}>
       <StepperHeader currentStep={Math.ceil(effectiveStep)} />
+      <AiRoomErrorBoundary onClose={onClose} onRetry={runGenerateDesign}>
       <AnimatePresence mode="wait">
         {step === 1 && (
           <UploadStep
@@ -1411,6 +1402,7 @@ export default function AiRoomTool({ onClose, retryRef }: { onClose?: () => void
           />
         )}
       </AnimatePresence>
+      </AiRoomErrorBoundary>
     </div>
   );
 }
