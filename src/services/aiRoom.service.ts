@@ -152,14 +152,14 @@ function logFormData(label: string, form: FormData): void {
         lines.push(`${key}: File { name: ${JSON.stringify(value.name)}, type: ${JSON.stringify(value.type)}, size: ${value.size} }`);
       } else {
         const str = String(value);
-        if (str.length > 200) {
-          lines.push(`${key}: <string, length ${str.length}> ${JSON.stringify(str.slice(0, 200))}…`);
+        if (key === "products") {
+          lines.push(`${key}: <stringified JSON, length ${str.length}>`);
         } else {
           lines.push(`${key}: ${JSON.stringify(str)}`);
         }
       }
     });
-    console.groupCollapsed(label);
+    console.group(label);
     for (const line of lines) console.info(line);
     console.groupEnd();
   } catch {
