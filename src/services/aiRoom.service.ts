@@ -141,6 +141,32 @@ function normalisePositions(raw: unknown): AiRoomPosition[] | null {
     .filter((p) => p.productId);
 }
 
+// TODO(temp diagnostic, task #104): remove `logFormData` + its call sites once
+// the `"designStyle": "colour_palette"` mismatch with Railway is root-caused.
+function logFormData(label: string, form: FormData): void {
+  if (typeof window === "undefined") return;
+  try {
+    const lines: string[] = [];
+    form.forEach((value, key) => {
+      if (typeof File !== "undefined" && value instanceof File) {
+        lines.push(`${key}: File { name: ${JSON.stringify(value.name)}, type: ${JSON.stringify(value.type)}, size: ${value.size} }`);
+      } else {
+        const str = String(value);
+        if (str.length > 200) {
+          lines.push(`${key}: <string, length ${str.length}> ${JSON.stringify(str.slice(0, 200))}…`);
+        } else {
+          lines.push(`${key}: ${JSON.stringify(str)}`);
+        }
+      }
+    });
+    console.groupCollapsed(label);
+    for (const line of lines) console.info(line);
+    console.groupEnd();
+  } catch {
+    // never let diagnostic logging break the request
+  }
+}
+
 export async function matchProducts(
   roomImageFile: File,
   opts: {
@@ -157,6 +183,9 @@ export async function matchProducts(
   if (opts.room_type) form.append("room_type", opts.room_type);
   const mappedBudget = mapBudgetRange(opts.budget_range ?? null);
   if (mappedBudget) form.append("budget_range", mappedBudget);
+
+  // TODO(temp diagnostic, task #104): remove once backend field-mapping bug is fixed.
+  logFormData("[aiRoom.service] POST /api/ai-room/match-products — FormData entries", form);
 
   const response = await fetch(`${API_BACKEND}/api/ai-room/match-products`, {
     method: "POST",
@@ -192,6 +221,9 @@ export async function generateDesign(
     img: p.image_url,
   }));
   form.append("products", JSON.stringify(productsPayload));
+
+  // TODO(temp diagnostic, task #104): remove once backend field-mapping bug is fixed.
+  logFormData("[aiRoom.service] POST /api/ai-room/generate-design — FormData entries", form);
 
   const response = await fetch(`${API_BACKEND}/api/ai-room/generate-design`, {
     method: "POST",
