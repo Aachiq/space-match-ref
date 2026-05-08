@@ -205,11 +205,20 @@ export async function generateDesign(
     jobId?: string;
   };
   const data = (await response.json()) as RawGenerate;
-  return {
+  const normalised: GenerateDesignResponse = {
     image_url: data.image_url ?? data.imageUrl ?? null,
     job_id: data.job_id ?? data.jobId ?? null,
     positions: normalisePositions(data.positions),
   };
+  if (!normalised.image_url && !normalised.job_id) {
+    console.error(
+      "[aiRoom.service] generate-design raw response missing image_url/job_id. Raw keys:",
+      Object.keys(data ?? {}),
+      "Raw payload:",
+      data
+    );
+  }
+  return normalised;
 }
 
 export async function pollDesign(jobId: string): Promise<PollDesignResponse> {

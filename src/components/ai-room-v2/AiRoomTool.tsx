@@ -29,37 +29,31 @@ import {
   ArrowLeft,
   AlertCircle,
   ChevronsLeftRight,
-  ImageIcon,
 } from "lucide-react";
+
+const PLACEHOLDER_IMG = "/placeholder.png";
 
 function ProductImage({
   src,
   alt,
   sizes,
-  iconSize = 32,
 }: {
   src: string | null | undefined;
   alt: string;
   sizes: string;
-  iconSize?: number;
 }) {
-  const [errored, setErrored] = useState(false);
-  const valid = !!src && !errored;
-  if (!valid) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-        <ImageIcon size={iconSize} className="text-gray-300" />
-      </div>
-    );
-  }
+  const initial = src && src.length > 0 ? src : PLACEHOLDER_IMG;
+  const [current, setCurrent] = useState(initial);
   return (
     <Image
-      src={src as string}
+      src={current}
       alt={alt}
       fill
       sizes={sizes}
       className="object-cover"
-      onError={() => setErrored(true)}
+      onError={() => {
+        if (current !== PLACEHOLDER_IMG) setCurrent(PLACEHOLDER_IMG);
+      }}
     />
   );
 }
@@ -73,16 +67,17 @@ function FallbackImg({
   alt: string;
   className?: string;
 }) {
-  const [errored, setErrored] = useState(false);
-  if (errored) {
-    return (
-      <div className={`flex items-center justify-center bg-gray-100 ${className ?? ""}`}>
-        <ImageIcon size={48} className="text-gray-300" />
-      </div>
-    );
-  }
+  const initial = src && src.length > 0 ? src : PLACEHOLDER_IMG;
+  const [current, setCurrent] = useState(initial);
   return (
-    <img src={src} alt={alt} className={className} onError={() => setErrored(true)} />
+    <img
+      src={current}
+      alt={alt}
+      className={className}
+      onError={() => {
+        if (current !== PLACEHOLDER_IMG) setCurrent(PLACEHOLDER_IMG);
+      }}
+    />
   );
 }
 
@@ -647,7 +642,6 @@ function FurnitureStep({
                             src={product.image_url}
                             alt={product.name}
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            iconSize={36}
                           />
                           {product.recommended && (
                             <span
@@ -999,7 +993,11 @@ function ResultStep({
                 />
               ) : resolvedImage ? (
                 <div className="relative aspect-[16/10]">
-                  <Image src={resolvedImage} alt="Your AI-designed room" fill sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover rounded-xl" />
+                  <ProductImage
+                    src={resolvedImage}
+                    alt="Your AI-designed room"
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent rounded-xl" />
                   <div className="absolute bottom-4 left-4 flex items-center gap-2">
                     <Sparkles size={14} style={{ color: GOLD }} />
@@ -1042,7 +1040,7 @@ function ResultStep({
                   {selectedProducts.map((p) => (
                     <div key={p.id} className="flex items-center gap-3 pb-3 border-b border-gray-50">
                       <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 relative">
-                        <ProductImage src={p.image_url} alt={p.name} sizes="44px" iconSize={18} />
+                        <ProductImage src={p.image_url} alt={p.name} sizes="44px" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate" style={{ color: TEXT }}>{p.name}</p>
@@ -1219,7 +1217,6 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       });
 
       if (!result.image_url && !result.job_id) {
-        console.error("[AiRoomTool] generate-design returned neither image_url nor job_id", result);
         setGenerationError("AI generation returned no image. Please try again.");
         setSubStep("result");
         trackEvent("ai_room_v2_generate_failed", { via: "sync", error: "EMPTY_RESPONSE" });
