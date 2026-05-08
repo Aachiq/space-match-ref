@@ -103,6 +103,44 @@ async function throwApiError(response: Response): Promise<never> {
   throw new AiRoomError(code, message, response.status);
 }
 
+type RawProduct = Partial<AiRoomProduct> & {
+  imageUrl?: string;
+  img?: string;
+  matchScore?: number;
+};
+
+function normaliseProduct(raw: RawProduct): AiRoomProduct {
+  return {
+    id: String(raw.id ?? ""),
+    name: raw.name ?? "",
+    brand: raw.brand ?? "",
+    price: typeof raw.price === "number" ? raw.price : Number(raw.price ?? 0),
+    currency: raw.currency ?? "AED",
+    category: raw.category ?? "Other",
+    image_url: raw.image_url ?? raw.imageUrl ?? raw.img ?? "",
+    slug: raw.slug ?? "",
+    recommended: !!raw.recommended,
+    match_score:
+      typeof raw.match_score === "number"
+        ? raw.match_score
+        : typeof raw.matchScore === "number"
+          ? raw.matchScore
+          : 0,
+  };
+}
+
+type RawPosition = Partial<AiRoomPosition> & { product_id?: string };
+function normalisePositions(raw: unknown): AiRoomPosition[] | null {
+  if (!Array.isArray(raw)) return null;
+  return raw
+    .map((p: RawPosition) => ({
+      productId: String(p.productId ?? p.product_id ?? ""),
+      x: typeof p.x === "number" ? p.x : Number(p.x ?? 0),
+      y: typeof p.y === "number" ? p.y : Number(p.y ?? 0),
+    }))
+    .filter((p) => p.productId);
+}
+
 export async function matchProducts(
   roomImageFile: File,
   opts: {
@@ -127,7 +165,9 @@ export async function matchProducts(
 
   if (!response.ok) await throwApiError(response);
 
-  return response.json() as Promise<MatchProductsResponse>;
+  const data = (await response.json()) as { products?: RawProduct[]; total?: number };
+  const products = Array.isArray(data.products) ? data.products.map(normaliseProduct) : [];
+  return { products, total: typeof data.total === "number" ? data.total : products.length };
 }
 
 export async function generateDesign(
@@ -160,11 +200,15 @@ export async function generateDesign(
 
   if (!response.ok) await throwApiError(response);
 
-  const data = (await response.json()) as Partial<GenerateDesignResponse>;
+  type RawGenerate = Partial<GenerateDesignResponse> & {
+    imageUrl?: string;
+    jobId?: string;
+  };
+  const data = (await response.json()) as RawGenerate;
   return {
-    image_url: data.image_url ?? null,
-    job_id: data.job_id ?? null,
-    positions: data.positions ?? null,
+    image_url: data.image_url ?? data.imageUrl ?? null,
+    job_id: data.job_id ?? data.jobId ?? null,
+    positions: normalisePositions(data.positions),
   };
 }
 
@@ -175,11 +219,12 @@ export async function pollDesign(jobId: string): Promise<PollDesignResponse> {
 
   if (!response.ok) await throwApiError(response);
 
-  const data = (await response.json()) as Partial<PollDesignResponse>;
+  type RawPoll = Partial<PollDesignResponse> & { imageUrl?: string };
+  const data = (await response.json()) as RawPoll;
   return {
     status: (data.status ?? "pending") as PollDesignResponse["status"],
-    image_url: data.image_url ?? null,
-    positions: data.positions ?? null,
+    image_url: data.image_url ?? data.imageUrl ?? null,
+    positions: normalisePositions(data.positions),
     error: data.error,
   };
 }

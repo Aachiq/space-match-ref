@@ -29,7 +29,62 @@ import {
   ArrowLeft,
   AlertCircle,
   ChevronsLeftRight,
+  ImageIcon,
 } from "lucide-react";
+
+function ProductImage({
+  src,
+  alt,
+  sizes,
+  iconSize = 32,
+}: {
+  src: string | null | undefined;
+  alt: string;
+  sizes: string;
+  iconSize?: number;
+}) {
+  const [errored, setErrored] = useState(false);
+  const valid = !!src && !errored;
+  if (!valid) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
+        <ImageIcon size={iconSize} className="text-gray-300" />
+      </div>
+    );
+  }
+  return (
+    <Image
+      src={src as string}
+      alt={alt}
+      fill
+      sizes={sizes}
+      className="object-cover"
+      onError={() => setErrored(true)}
+    />
+  );
+}
+
+function FallbackImg({
+  src,
+  alt,
+  className,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+}) {
+  const [errored, setErrored] = useState(false);
+  if (errored) {
+    return (
+      <div className={`flex items-center justify-center bg-gray-100 ${className ?? ""}`}>
+        <ImageIcon size={48} className="text-gray-300" />
+      </div>
+    );
+  }
+  return (
+    <img src={src} alt={alt} className={className} onError={() => setErrored(true)} />
+  );
+}
 
 const GOLD = "#C9A96E";
 const TEXT = "#1A1A1A";
@@ -588,12 +643,11 @@ function FurnitureStep({
                         }}
                       >
                         <div className="relative aspect-[16/10] bg-gray-50 overflow-hidden">
-                          <Image
+                          <ProductImage
                             src={product.image_url}
                             alt={product.name}
-                            fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            className="object-cover"
+                            iconSize={36}
                           />
                           {product.recommended && (
                             <span
@@ -715,9 +769,9 @@ function BeforeAfterSlider({
       onMouseLeave={onMouseUp}
       onTouchMove={onTouchMove}
     >
-      <img src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
+      <FallbackImg src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - sliderX}% 0 0)` }}>
-        <img src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
+        <FallbackImg src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
         {hotspots?.map((hs) => {
           const inner = (
             <span
@@ -988,7 +1042,7 @@ function ResultStep({
                   {selectedProducts.map((p) => (
                     <div key={p.id} className="flex items-center gap-3 pb-3 border-b border-gray-50">
                       <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 relative">
-                        <Image src={p.image_url} alt={p.name} fill sizes="44px" className="object-cover" />
+                        <ProductImage src={p.image_url} alt={p.name} sizes="44px" iconSize={18} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate" style={{ color: TEXT }}>{p.name}</p>
@@ -1163,6 +1217,15 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
         room_type: selectedRoomType,
         products: chosen,
       });
+
+      if (!result.image_url && !result.job_id) {
+        console.error("[AiRoomTool] generate-design returned neither image_url nor job_id", result);
+        setGenerationError("AI generation returned no image. Please try again.");
+        setSubStep("result");
+        trackEvent("ai_room_v2_generate_failed", { via: "sync", error: "EMPTY_RESPONSE" });
+        return;
+      }
+
       setGeneratedImageUrl(result.image_url);
       setGeneratedJobId(result.job_id);
       setGeneratedPositions(result.positions);
