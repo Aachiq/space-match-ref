@@ -1,0 +1,165 @@
+Build two new pages for the SpaceMatch platform. Reuse all existing components, design tokens, 
+and fetch helpers already in the project. Match the existing site aesthetic exactly: gold/amber 
+accents, dark CTA sections, luxury typography.
+
+---
+
+## PART 1 — Update existing /projects page
+
+In the "What We Create Together" (OUR EXPERTISE) section, wrap each category card in a 
+Next.js <Link>. Keep identical card design, add subtle hover scale (transform: scale(1.02)) 
+to signal interactivity.
+
+Slug mapping:
+- Living Spaces          → /projects/living-spaces
+- Private Cinemas        → /projects/private-cinemas
+- Master Suites          → /projects/master-suites
+- Dining & Entertaining  → /projects/dining-and-entertaining
+- Executive Offices      → /projects/executive-offices
+- Complete Residences    → /projects/complete-residences
+
+---
+
+## PART 2 — Category listing page
+File: app/projects/[category]/page.tsx
+
+### Slug-to-display-name map (define this as a const at the top of the file)
+{
+  "living-spaces":           "Living Spaces",
+  "private-cinemas":         "Private Cinemas",
+  "master-suites":           "Master Suites",
+  "dining-and-entertaining": "Dining & Entertaining",
+  "executive-offices":       "Executive Offices",
+  "complete-residences":     "Complete Residences"
+}
+
+If the category param is not in this map, call notFound().
+
+### Data fetching
+- GET /api/projects/filters → populate Style and Vendor dropdowns
+- GET /api/projects?search=[category-slug]&style=...&vendor=...&budgetMin=...&budgetMax=...&page=1&limit=12
+- The category slug is always sent as the search param and never exposed as a user-facing filter
+- Re-fetch when any filter changes
+- Sync active filters (style, vendor, budget, page) to URL query string
+
+### Layout (top to bottom)
+
+1. Hero banner
+   - Full-width, dark overlay on a luxury interior image
+   - Gold uppercase category badge top-left (e.g. "LIVING SPACES")
+   - Large white bold heading = category display name
+   - Same height and style as the hero on the main /projects page
+
+2. Filter toolbar
+   - Left: muted "X Projects" count
+   - Three dropdowns: STYLE (All Styles), VENDOR / SUPPLIER (All Vendors), BUDGET (All Budgets)
+   - Budgets populated from budgetRanges in /api/projects/filters
+   - For "Over 500K AED" (max: 0): send only budgetMin=500000 with no budgetMax
+   - On any change: re-fetch with updated params + update URL
+
+3. Project grid
+   - 4 columns desktop, 2 tablet, 1 mobile
+   - Reuse the shared ProjectCard component
+   - Each card: cover image (4:3), bold title, muted subtitle, supplier name, 
+     star rating + review count, budget range in AED, style tag pills, "View Project →" 
+     link to /projects/[category]/[id]
+   - Skeleton cards while loading
+   - Empty state: "No projects found. Try adjusting your filters."
+   - Error state: "Something went wrong." + retry button
+
+4. Pagination
+   - Math.ceil(total / limit) for page count
+   - Show prev / next + numbered pages
+   - Clicking a page number scrolls to top of grid
+
+5. "Ready to Begin?" dark CTA section — reuse existing component
+
+---
+
+## PART 3 — Project detail page
+File: app/projects/[category]/[id]/page.tsx
+
+### Data fetching
+- GET /api/projects/:id using the id param
+- If response is 404, call notFound()
+- relatedProjects (up to 3 ProjectListItem) come inside the response — no extra fetch needed
+
+### Layout — two column, left ~65% / right sidebar ~35%
+
+**Left column:**
+
+1. Visual Gallery
+   - Large main image, full width, object-cover
+   - Row of thumbnail images below (from images array, up to first 3)
+   - Clicking a thumbnail replaces the main image — local state only
+   - Top-right corner of main image: two overlaid icon buttons
+     • Heart icon: toggles liked state (filled ↔ outline) — local state only
+     • Bookmark/star icon: toggles saved state (filled ↔ outline) — local state only
+
+2. Category label — small gold uppercase (e.g. "LIVING ROOM")
+
+3. Title — large bold heading
+
+4. Subtitle — muted text
+
+5. Design Concept — "Design Concept" heading + designConcept paragraph
+
+6. Project Story — bordered card with left accent bar, three labeled subsections:
+   - INSPIRATION
+   - CHALLENGES
+   - SOLUTIONS
+   (from inspiration, challenges, solutions fields)
+
+7. Key Features — "Key Features" heading + two-column bullet list from keyFeatures array
+
+8. Materials & Finishes — light grey background section
+   - "Materials & Finishes" heading
+   - 4-column grid: each item has a square image + material name below
+   - Data from materials array
+
+9. Testimonial — only render if testimonial is not null
+   - Dark background card
+   - Gold filled stars (rating)
+   - Quote text in large italic
+   - Author name bold + location muted below
+
+10. Related Projects
+    - "Related Projects" heading
+    - 3-column grid using shared ProjectCard component
+    - Data from relatedProjects in response
+    - Each card links to /projects/[category]/[relatedProject.id]
+    - Only render this section if relatedProjects.length > 0
+
+11. "Ready to Begin?" dark CTA section — reuse existing component
+
+**Right sidebar (position: sticky, top: 2rem):**
+
+Card 1 — Supplier box (white card, border, rounded)
+- Small muted "Supplier" label at top
+- Building/store icon + supplier name bold
+- Description text (muted, smaller)
+- "SPECIALTIES" label + specialty pills (gold outlined)
+- Star rating display
+- Full-width dark "View Supplier Profile" button
+
+Card 2 — Project Information box (white card, border, rounded, below Card 1)
+- "Project Information" heading
+- Row: person icon + "Supplier" label + supplier name
+- Row: palette icon + "Style" label + style tags (gold filled pills)
+- Row: clock icon + "Duration" label + duration value
+- Divider
+- "Tags" label + tag pills (grey outlined)
+
+---
+
+## Shared requirements
+
+- TypeScript throughout. Use types from types/spacematch.ts
+- Use fetch helpers from lib/api.ts (fetchProjects, fetchProject, fetchFilters)
+- ProjectCard must be a single shared component used in: category grid, related projects, 
+  and /dashboard/admin/custom-projects
+- All routes follow the pattern /projects/[category]/[id] — update any existing 
+  /projects/[id] links site-wide to include the category segment
+- Skeleton loading on all async sections
+- Mobile responsive: sidebar stacks below main content on mobile
+- Preserve URL query params when navigating back to the category page (use router)

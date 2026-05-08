@@ -1,0 +1,112 @@
+"use client";
+
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { openAiRoomModal } from "./AiRoomModal";
+
+const GOLD = "#C9A96E";
+
+const scrollToProcess = () => {
+  document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
+};
+
+export default function HeroSection() {
+  return (
+    <section className="relative w-full overflow-hidden" style={{ height: "100vh", minHeight: 600 }}>
+      <Image
+        src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1920&q=80"
+        alt="Luxury living room interior"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.6) 100%)",
+        }}
+      />
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
+          className="max-w-3xl w-full"
+        >
+          <p
+            className="text-xs uppercase tracking-[0.3em] mb-5 font-medium"
+            style={{ color: GOLD }}
+          >
+            AI-Powered Design Tool
+          </p>
+          <h1
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight"
+            style={{ fontFamily: "var(--font-playfair), serif" }}
+          >
+            Redesign Any Room,
+            <br />
+            In Under{" "}
+            <em style={{ color: GOLD, fontStyle: "italic" }}>60 Seconds.</em>
+          </h1>
+          <p
+            className="text-base md:text-lg mb-10 leading-relaxed mx-auto"
+            style={{ color: "rgba(255,255,255,0.8)", maxWidth: 540 }}
+          >
+            Upload a photo of any room. Select your preferred style. AI Room
+            Design returns a photorealistic concept with real furniture matched
+            from SpaceMatch&apos;s verified catalogue.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              onClick={openAiRoomModal}
+              className="px-8 py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:opacity-90 hover:scale-105"
+              style={{
+                backgroundColor: GOLD,
+                color: "#fff",
+                borderRadius: 4,
+              }}
+            >
+              Try It Now — Free
+            </button>
+            <button
+              onClick={scrollToProcess}
+              className="px-8 py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:bg-white/10"
+              style={{
+                backgroundColor: "transparent",
+                color: "#fff",
+                border: "1px solid rgba(255,255,255,0.5)",
+                borderRadius: 4,
+              }}
+            >
+              See How It Works
+            </button>
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="absolute bottom-10 left-0 right-0 flex justify-center z-10">
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="rgba(255,255,255,0.5)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 5v14M5 12l7 7 7-7" />
+          </svg>
+        </motion.div>
+      </div>
+    </section>
+  );
+}

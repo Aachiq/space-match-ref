@@ -37,7 +37,7 @@ export default function ProcessSection() {
   return (
     <section
       id="process"
-      className="py-20 md:py-28"
+      className="py-24 md:py-32"
       style={{ backgroundColor: "#1a1a1a" }}
       ref={ref}
     >
@@ -90,12 +90,13 @@ export default function ProcessSection() {
                 )}
                 {i === 0 && <div className="flex-1 hidden md:block" />}
                 <span
-                  className="text-5xl md:text-6xl font-bold flex-shrink-0 px-3"
+                  className="text-6xl flex-shrink-0 px-3"
                   style={{
                     color: "#c9a96e",
-                    opacity: 0.35,
+                    opacity: 0.4,
                     fontFamily: "var(--font-playfair), serif",
                     lineHeight: 1,
+                    fontWeight: 300,
                   }}
                 >
                   {step.number}

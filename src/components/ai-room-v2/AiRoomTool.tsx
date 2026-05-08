@@ -1,0 +1,1154 @@
+"use client";
+
+import { useState, useCallback, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { trackEvent } from "@/lib/analytics";
+import { useCart } from "@/contexts/CartContext";
+import {
+  matchProducts,
+  generateDesign,
+  pollDesign,
+  AiRoomProduct,
+} from "@/services/aiRoom.service";
+import {
+  Upload,
+  CheckCircle,
+  Circle,
+  Loader2,
+  Star,
+  Sparkles,
+  ShoppingCart,
+  Download,
+  Share2,
+  Phone,
+  ArrowLeft,
+  AlertCircle,
+  ChevronsLeftRight,
+} from "lucide-react";
+
+const GOLD = "#C9A96E";
+const TEXT = "#1A1A1A";
+const BG = "#FAFAF8";
+
+const DESIGN_STYLES = [
+  "Contemporary Luxury",
+  "Minimalist",
+  "Classic Arabic",
+  "Modern Coastal",
+  "Maximalist",
+  "Industrial Chic",
+];
+
+const COLOUR_PALETTES = [
+  "Warm Neutrals",
+  "Cool Whites",
+  "Earth Tones",
+  "Dark & Moody",
+  "Gold Accents",
+];
+
+const BUDGET_RANGES = [
+  "Under 15,000",
+  "15,000 – 50,000",
+  "50,000 – 150,000",
+  "150,000+",
+];
+
+const ROOM_TYPES = [
+  "Living Room",
+  "Bedroom",
+  "Dining Room",
+  "Home Office",
+  "Kitchen",
+];
+
+const SAMPLE_ROOMS = [
+  {
+    label: "Living Room",
+    src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=480&q=80",
+    alt: "Sample living room",
+  },
+  {
+    label: "Bedroom",
+    src: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=480&q=80",
+    alt: "Sample bedroom",
+  },
+  {
+    label: "Dining Room",
+    src: "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=480&q=80",
+    alt: "Sample dining room",
+  },
+];
+
+const stepLabels = ["Upload Room", "Set Preferences", "AI Analysis", "Your Result"];
+
+const slideVariants = {
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+  exit: { opacity: 0, y: -16, transition: { duration: 0.28, ease: "easeIn" } },
+};
+
+function StepperHeader({ currentStep }: { currentStep: number }) {
+  return (
+    <div className="w-full bg-white border-b border-gray-100 px-4 py-5">
+      <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 overflow-x-auto">
+        {stepLabels.map((label, i) => {
+          const stepNum = i + 1;
+          const isCompleted = currentStep > stepNum;
+          const isActive = currentStep === stepNum;
+          return (
+            <div key={label} className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2">
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-all duration-300"
+                  style={{
+                    backgroundColor: isCompleted ? GOLD : isActive ? GOLD : "#e5e7eb",
+                    color: isCompleted || isActive ? "#fff" : "#9ca3af",
+                  }}
+                >
+                  {isCompleted ? (
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                      <path d="M2 6l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  ) : (
+                    stepNum
+                  )}
+                </div>
+                <span
+                  className="text-xs font-medium whitespace-nowrap hidden sm:block"
+                  style={{ color: isActive ? TEXT : isCompleted ? GOLD : "#9ca3af" }}
+                >
+                  {label}
+                </span>
+              </div>
+              {i < stepLabels.length - 1 && (
+                <div
+                  className="h-px flex-1 min-w-[20px] max-w-[60px] transition-all duration-500"
+                  style={{ backgroundColor: currentStep > stepNum ? GOLD : "#e5e7eb" }}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function UploadStep({
+  uploadedImage,
+  onFile,
+  onNext,
+}: {
+  uploadedImage: string | null;
+  onFile: (file: File) => void;
+  onNext: () => void;
+}) {
+  const [isDragging, setIsDragging] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = useCallback(
+    (file: File, method: string = "file_picker") => {
+      trackEvent("ai_room_image_upload_started", { method, source: "v2" });
+      trackEvent("ai_room_v2_image_upload_started", { method });
+      if (file.type.startsWith("image/")) {
+        onFile(file);
+        const sizeKb = Math.round(file.size / 1024);
+        trackEvent("ai_room_image_uploaded", { file_size_kb: sizeKb, source: "v2" });
+        trackEvent("ai_room_v2_image_uploaded", { file_size_kb: sizeKb });
+      } else {
+        trackEvent("ai_room_image_upload_failed", { reason: "invalid_type", source: "v2" });
+      }
+    },
+    [onFile]
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file, "drag_drop");
+    },
+    [handleFile]
+  );
+
+  const handleSampleRoom = (src: string, label: string) => {
+    const method = "sample_room";
+    trackEvent("ai_room_image_upload_started", { method, room: label, source: "v2" });
+    trackEvent("ai_room_v2_image_upload_started", { method, room: label });
+    trackEvent("ai_room_v2_sample_room_selected", { room: label });
+    fetch(src)
+      .then((r) => r.blob())
+      .then((blob) => {
+        const file = new File([blob], `${label.toLowerCase().replace(" ", "-")}.jpg`, { type: blob.type });
+        onFile(file);
+        const sizeKb = Math.round(blob.size / 1024);
+        trackEvent("ai_room_image_uploaded", { file_size_kb: sizeKb, method, room: label, source: "v2" });
+        trackEvent("ai_room_v2_image_uploaded", { file_size_kb: sizeKb, method, room: label });
+      })
+      .catch(() => {
+        trackEvent("ai_room_image_upload_failed", { reason: "sample_fetch_failed", room: label, source: "v2" });
+      });
+  };
+
+  return (
+    <motion.div variants={slideVariants} initial="initial" animate="animate" exit="exit">
+      <div className="max-w-2xl mx-auto px-4 py-10">
+        <div
+          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          onClick={() => fileRef.current?.click()}
+          className="border-2 border-dashed rounded-xl transition-all cursor-pointer p-10 text-center mb-6"
+          style={{
+            borderColor: isDragging ? GOLD : uploadedImage ? GOLD : "#d1d5db",
+            backgroundColor: isDragging ? `${GOLD}08` : "#fff",
+          }}
+        >
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+          />
+          {uploadedImage ? (
+            <div className="space-y-3">
+              <div className="relative w-full max-w-xs mx-auto aspect-[4/3] rounded-lg overflow-hidden">
+                <img src={uploadedImage} alt="Uploaded room" className="w-full h-full object-cover" />
+              </div>
+              <p className="text-xs" style={{ color: GOLD }}>Click or drag to replace</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div
+                className="w-16 h-16 rounded-full mx-auto flex items-center justify-center"
+                style={{ backgroundColor: `${GOLD}15` }}
+              >
+                <Upload size={26} style={{ color: GOLD }} />
+              </div>
+              <div>
+                <p className="font-semibold text-base" style={{ color: TEXT }}>
+                  Upload a Photo of Your Room
+                </p>
+                <p className="text-sm text-gray-400 mt-1">Drag &amp; drop your image here, or click to browse</p>
+                <p className="text-xs text-gray-300 mt-2">JPG, PNG, WEBP · Max 20 MB</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <p className="text-center text-xs text-gray-400 mb-5 uppercase tracking-widest">or try with a sample room</p>
+
+        <div className="grid grid-cols-3 gap-3 mb-8">
+          {SAMPLE_ROOMS.map((room) => (
+            <button
+              key={room.label}
+              onClick={(e) => { e.stopPropagation(); handleSampleRoom(room.src, room.label); }}
+              className="group relative rounded-xl overflow-hidden aspect-[4/3] border-2 transition-all duration-200"
+              style={{ borderColor: "transparent" }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = GOLD; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = "transparent"; }}
+            >
+              <Image src={room.src} alt={room.alt} fill sizes="160px" className="object-cover" />
+              <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all" />
+              <span className="absolute bottom-2 left-0 right-0 text-center text-white text-xs font-medium">
+                {room.label}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="text-center">
+          <button
+            onClick={() => { if (uploadedImage) onNext(); }}
+            disabled={!uploadedImage}
+            className="px-8 py-3.5 font-semibold text-sm tracking-wide transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 hover:scale-105 disabled:hover:scale-100"
+            style={{ backgroundColor: GOLD, color: "#fff", borderRadius: 4 }}
+          >
+            NEXT: SET PREFERENCES →
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function PillChip({
+  label,
+  selected,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-150 whitespace-nowrap"
+      style={{
+        backgroundColor: selected ? GOLD : "#fff",
+        color: selected ? "#fff" : "#555",
+        border: `1.5px solid ${selected ? GOLD : "#d1d5db"}`,
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
+function PreferencesStep({
+  selectedStyle,
+  selectedPalette,
+  selectedBudget,
+  selectedRoomType,
+  onSelectStyle,
+  onSelectPalette,
+  onSelectBudget,
+  onSelectRoomType,
+  onNext,
+  onBack,
+}: {
+  selectedStyle: string | null;
+  selectedPalette: string | null;
+  selectedBudget: string | null;
+  selectedRoomType: string | null;
+  onSelectStyle: (v: string) => void;
+  onSelectPalette: (v: string) => void;
+  onSelectBudget: (v: string) => void;
+  onSelectRoomType: (v: string) => void;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  const canProceed = !!selectedStyle;
+
+  return (
+    <motion.div variants={slideVariants} initial="initial" animate="animate" exit="exit">
+      <div className="max-w-3xl mx-auto px-4 py-10 pb-28">
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden" style={{ border: "1px solid #ede9e3" }}>
+          <div className="p-6 sm:p-8 grid sm:grid-cols-2 gap-x-10 gap-y-8">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-400 mb-3">Design Style</p>
+              <div className="flex flex-wrap gap-2">
+                {DESIGN_STYLES.map((s) => (
+                  <PillChip key={s} label={s} selected={selectedStyle === s} onClick={() => onSelectStyle(s)} />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-400 mb-3">Colour Palette</p>
+              <div className="flex flex-wrap gap-2">
+                {COLOUR_PALETTES.map((c) => (
+                  <PillChip key={c} label={c} selected={selectedPalette === c} onClick={() => onSelectPalette(c)} />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-400 mb-3">Budget Range (AED)</p>
+              <div className="flex flex-wrap gap-2">
+                {BUDGET_RANGES.map((b) => (
+                  <PillChip key={b} label={b} selected={selectedBudget === b} onClick={() => onSelectBudget(b)} />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-400 mb-3">Room Type</p>
+              <div className="flex flex-wrap gap-2">
+                {ROOM_TYPES.map((r) => (
+                  <PillChip key={r} label={r} selected={selectedRoomType === r} onClick={() => onSelectRoomType(r)} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="flex items-center justify-between px-6 sm:px-8 py-4"
+            style={{ borderTop: "1px solid #ede9e3", backgroundColor: "#fdfcfa" }}
+          >
+            <button
+              onClick={onBack}
+              className="flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-md border border-gray-200 hover:bg-gray-50 transition-colors"
+              style={{ color: "#555" }}
+            >
+              <ArrowLeft size={14} /> BACK
+            </button>
+            <button
+              onClick={() => { if (canProceed) onNext(); }}
+              disabled={!canProceed}
+              className="flex items-center gap-2 px-6 py-2.5 rounded-md text-sm font-semibold tracking-wide transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+              style={{ backgroundColor: GOLD, color: "#fff" }}
+            >
+              GENERATE MY DESIGN
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M7 1l1.5 3.5L12 6l-3.5 1.5L7 11l-1.5-3.5L2 6l3.5-1.5L7 1z" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+const PROCESSING_CHECKS = [
+  "Uploading your room image",
+  "Matching products to your style",
+  "Sending design brief to AI",
+  "Generating your new room",
+];
+
+function ProcessingStep({
+  uploadedImage,
+  matchStage,
+  onAdvanceToFurniture,
+}: {
+  uploadedImage: string | null;
+  matchStage: number;
+  onAdvanceToFurniture: () => void;
+}) {
+  const advancedRef = useRef(false);
+
+  useEffect(() => {
+    if (matchStage >= 2 && !advancedRef.current) {
+      advancedRef.current = true;
+      const t = setTimeout(() => {
+        onAdvanceToFurniture();
+      }, 600);
+      return () => clearTimeout(t);
+    }
+  }, [matchStage, onAdvanceToFurniture]);
+
+  return (
+    <motion.div
+      variants={slideVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="flex items-center justify-center py-16 px-4"
+      style={{ minHeight: 420 }}
+    >
+      <div className="max-w-sm w-full text-center">
+        {uploadedImage && (
+          <div className="relative mx-auto mb-10 rounded-xl overflow-hidden shadow-lg" style={{ maxWidth: 280 }}>
+            <img src={uploadedImage} alt="Processing" className="w-full aspect-[4/3] object-cover" />
+            <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+              <motion.div
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+                className="w-14 h-14 rounded-full flex items-center justify-center"
+                style={{ backgroundColor: `${GOLD}cc` }}
+              >
+                <Loader2 size={24} className="text-white animate-spin" />
+              </motion.div>
+            </div>
+          </div>
+        )}
+
+        <h3 className="text-lg font-bold mb-6" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
+          Designing Your Room…
+        </h3>
+
+        <div className="space-y-4 text-left max-w-xs mx-auto">
+          {PROCESSING_CHECKS.map((check, i) => (
+            <motion.div
+              key={check}
+              initial={{ opacity: 0.35 }}
+              animate={{ opacity: i <= matchStage ? 1 : 0.35 }}
+              className="flex items-center gap-3"
+            >
+              {i < matchStage ? (
+                <CheckCircle size={18} style={{ color: "#22c55e" }} />
+              ) : i === matchStage ? (
+                <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 1 }}>
+                  <Circle size={18} style={{ color: GOLD }} />
+                </motion.div>
+              ) : (
+                <Circle size={18} className="text-gray-200" />
+              )}
+              <span className="text-sm font-medium" style={{ color: i <= matchStage ? TEXT : "#d1d5db" }}>
+                {check}
+              </span>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function ProductCardSkeleton() {
+  return (
+    <div className="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-sm animate-pulse">
+      <div className="aspect-[16/10] bg-gray-100" />
+      <div className="p-4 space-y-2">
+        <div className="h-3 bg-gray-200 rounded w-3/4" />
+        <div className="h-3 bg-gray-100 rounded w-1/2" />
+        <div className="h-8 bg-gray-100 rounded mt-3" />
+      </div>
+    </div>
+  );
+}
+
+function FurnitureStep({
+  products,
+  isLoading,
+  apiError,
+  selectedFurniture,
+  onToggle,
+  onViewDesign,
+  onRetry,
+  onBack,
+}: {
+  products: AiRoomProduct[];
+  isLoading: boolean;
+  apiError: string | null;
+  selectedFurniture: string[];
+  onToggle: (id: string) => void;
+  onViewDesign: () => void;
+  onRetry: () => void;
+  onBack: () => void;
+}) {
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))];
+  const filtered = activeCategory === "All" ? products : products.filter((p) => p.category === activeCategory);
+  const selectedTotal = products.filter((p) => selectedFurniture.includes(p.id)).reduce((s, p) => s + p.price, 0);
+
+  return (
+    <motion.div variants={slideVariants} initial="initial" animate="animate" exit="exit">
+      <div className="max-w-4xl mx-auto px-4 py-10 pb-32">
+        <button onClick={onBack} className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-700 mb-6 transition-colors">
+          <ArrowLeft size={15} /> Back
+        </button>
+        <h3 className="font-bold text-xl mb-1" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
+          AI-Matched Furniture
+        </h3>
+        <p className="text-sm text-gray-500 mb-6">
+          Select pieces for your room. Our AI recommends the best fits for your style.
+        </p>
+
+        {apiError ? (
+          <div className="rounded-md border border-red-200 bg-red-50 p-5 text-center">
+            <AlertCircle size={32} className="mx-auto mb-3 text-red-400" />
+            <p className="font-semibold text-red-700 mb-1">Could not match products</p>
+            <p className="text-xs text-red-600 mb-4">{apiError}</p>
+            <button
+              onClick={onRetry}
+              className="px-5 py-2 rounded text-white text-sm font-medium"
+              style={{ backgroundColor: GOLD }}
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <>
+            {!isLoading && (
+              <div className="flex gap-2 mb-8 overflow-x-auto pb-1">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => {
+                      setActiveCategory(cat);
+                      trackEvent("ai_room_category_filter_changed", { category: cat, source: "v2" });
+                      trackEvent("ai_room_v2_category_filter_changed", { category: cat });
+                    }}
+                    className="px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all"
+                    style={{
+                      backgroundColor: activeCategory === cat ? GOLD : "#fff",
+                      color: activeCategory === cat ? "#fff" : "#6b7280",
+                      border: `1px solid ${activeCategory === cat ? GOLD : "#e5e7eb"}`,
+                    }}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {isLoading
+                ? Array.from({ length: 6 }).map((_, i) => <ProductCardSkeleton key={i} />)
+                : filtered.map((product) => {
+                    const isSelected = selectedFurniture.includes(product.id);
+                    return (
+                      <motion.div
+                        key={product.id}
+                        layout
+                        className="bg-white rounded-xl overflow-hidden border shadow-sm transition-all"
+                        style={{
+                          borderColor: isSelected ? GOLD : "#e5e7eb",
+                          boxShadow: isSelected ? `0 0 0 2px ${GOLD}33` : undefined,
+                        }}
+                      >
+                        <div className="relative aspect-[16/10] bg-gray-50 overflow-hidden">
+                          <Image
+                            src={product.image_url}
+                            alt={product.name}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            className="object-cover"
+                          />
+                          {product.recommended && (
+                            <span
+                              className="absolute top-3 left-3 px-2 py-1 rounded text-xs font-semibold text-white flex items-center gap-1"
+                              style={{ backgroundColor: GOLD }}
+                            >
+                              <Star size={9} fill="white" /> RECOMMENDED
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-4">
+                          <div className="flex justify-between items-start mb-1">
+                            <div className="flex-1 min-w-0 pr-2">
+                              <p className="font-semibold text-sm truncate" style={{ color: TEXT }}>{product.name}</p>
+                              <p className="text-xs text-gray-400">{product.brand}</p>
+                            </div>
+                            <span className="font-bold text-sm whitespace-nowrap" style={{ color: TEXT }}>
+                              {product.currency} {product.price.toLocaleString()}
+                            </span>
+                          </div>
+                          <button
+                            onClick={() => {
+                              trackEvent("ai_room_recommendation_toggled", { product_id: product.id, selected: !isSelected, source: "v2" });
+                              trackEvent("ai_room_v2_recommendation_toggled", { product_id: product.id, selected: !isSelected });
+                              onToggle(product.id);
+                            }}
+                            className="mt-3 w-full py-2.5 rounded-md text-sm font-medium transition-all flex items-center justify-center gap-2"
+                            style={{
+                              backgroundColor: isSelected ? GOLD : "transparent",
+                              color: isSelected ? "#fff" : GOLD,
+                              border: `2px solid ${GOLD}`,
+                            }}
+                          >
+                            {isSelected ? <><CheckCircle size={15} />Added to Room</> : "Add to Room"}
+                          </button>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+            </div>
+
+            {!isLoading && !apiError && products.length === 0 && (
+              <div className="text-center py-16">
+                <Sparkles size={36} className="mx-auto mb-4" style={{ color: GOLD }} />
+                <p className="font-semibold text-gray-700 mb-1">No products found</p>
+                <p className="text-sm text-gray-400">Try adjusting your style preferences and generate again.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {!apiError && (
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40 px-4 py-4">
+          <div className="max-w-4xl mx-auto flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">
+                {selectedFurniture.length > 0
+                  ? `${selectedFurniture.length} item${selectedFurniture.length > 1 ? "s" : ""} selected`
+                  : "No items selected"}
+              </p>
+              <p className="font-bold" style={{ color: TEXT }}>
+                AED {selectedTotal.toLocaleString()}
+              </p>
+            </div>
+            <button
+              onClick={onViewDesign}
+              disabled={selectedFurniture.length === 0 || isLoading}
+              className="px-8 py-3 rounded-md text-white font-semibold transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+              style={{ backgroundColor: GOLD }}
+            >
+              {isLoading ? "Loading…" : "View Design"}
+            </button>
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
+function BeforeAfterSlider({
+  beforeSrc,
+  afterSrc,
+}: {
+  beforeSrc: string;
+  afterSrc: string;
+}) {
+  const [sliderX, setSliderX] = useState(50);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+
+  const updateSlider = useCallback((clientX: number) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const pct = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+    setSliderX(pct);
+  }, []);
+
+  const onMouseDown = () => { dragging.current = true; };
+  const onMouseMove = (e: React.MouseEvent) => { if (dragging.current) updateSlider(e.clientX); };
+  const onMouseUp = () => { dragging.current = false; };
+  const onTouchMove = (e: React.TouchEvent) => { updateSlider(e.touches[0].clientX); };
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full aspect-[16/10] overflow-hidden rounded-xl select-none cursor-col-resize"
+      onMouseDown={onMouseDown}
+      onMouseMove={onMouseMove}
+      onMouseUp={onMouseUp}
+      onMouseLeave={onMouseUp}
+      onTouchMove={onTouchMove}
+    >
+      <img src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - sliderX}% 0 0)` }}>
+        <img src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
+      </div>
+      <div
+        className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg z-10"
+        style={{ left: `${sliderX}%` }}
+      >
+        <div
+          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white shadow-xl flex items-center justify-center"
+          style={{ border: `2px solid ${GOLD}` }}
+        >
+          <ChevronsLeftRight size={14} style={{ color: GOLD }} />
+        </div>
+      </div>
+      <div className="absolute top-3 left-3 px-2 py-1 rounded text-xs font-semibold bg-black/50 text-white">Before</div>
+      <div className="absolute top-3 right-3 px-2 py-1 rounded text-xs font-semibold text-white" style={{ backgroundColor: `${GOLD}cc` }}>After</div>
+    </div>
+  );
+}
+
+function ResultStep({
+  products,
+  selectedFurniture,
+  generatedImageUrl,
+  jobId,
+  uploadedImage,
+  onStartNew,
+  onBack,
+}: {
+  products: AiRoomProduct[];
+  selectedFurniture: string[];
+  generatedImageUrl: string | null;
+  jobId: string | null;
+  uploadedImage: string | null;
+  onStartNew: () => void;
+  onBack: () => void;
+}) {
+  const { addToCart } = useCart();
+  const [resolvedImage, setResolvedImage] = useState<string | null>(generatedImageUrl);
+  const [pollError, setPollError] = useState<string | null>(null);
+  const [isPolling, setIsPolling] = useState(!!jobId && !generatedImageUrl);
+  const [cartLoading, setCartLoading] = useState(false);
+  const [cartSuccess, setCartSuccess] = useState(false);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!jobId || generatedImageUrl) return;
+    setIsPolling(true);
+    pollRef.current = setInterval(async () => {
+      try {
+        const result = await pollDesign(jobId);
+        if (result.status === "complete" && result.image_url) {
+          clearInterval(pollRef.current!);
+          setResolvedImage(result.image_url);
+          setIsPolling(false);
+        } else if (result.status === "failed") {
+          clearInterval(pollRef.current!);
+          setPollError(result.error ?? "AI generation failed. Please try again.");
+          setIsPolling(false);
+        }
+      } catch {
+        clearInterval(pollRef.current!);
+        setPollError("Lost connection while generating. Please try again.");
+        setIsPolling(false);
+      }
+    }, 3000);
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, [jobId, generatedImageUrl]);
+
+  const selectedProducts = products.filter((p) => selectedFurniture.includes(p.id));
+  const subtotal = selectedProducts.reduce((s, p) => s + p.price, 0);
+
+  const handleAddAllToCart = async () => {
+    if (selectedProducts.length === 0) return;
+    setCartLoading(true);
+    setCartSuccess(false);
+    try {
+      for (const p of selectedProducts) {
+        addToCart({
+          type: "product",
+          productId: p.id,
+          name: p.name,
+          designer: p.brand,
+          price: p.price,
+          image: p.image_url,
+          quantity: 1,
+        });
+      }
+      trackEvent("ai_room_add_all_to_cart_clicked", { item_count: selectedProducts.length, total: subtotal, source: "v2" });
+      trackEvent("ai_room_v2_add_all_to_cart_clicked", { item_count: selectedProducts.length, total: subtotal });
+      setCartSuccess(true);
+      setTimeout(() => setCartSuccess(false), 3000);
+    } finally {
+      setCartLoading(false);
+    }
+  };
+
+  const handleDownload = () => {
+    if (!resolvedImage) return;
+    trackEvent("ai_room_design_downloaded", { source: "v2" });
+    trackEvent("ai_room_v2_design_downloaded", {});
+    const a = document.createElement("a");
+    a.href = resolvedImage;
+    a.download = "ai-room-design.png";
+    a.click();
+  };
+
+  return (
+    <motion.div variants={slideVariants} initial="initial" animate="animate" exit="exit">
+      <div className="max-w-5xl mx-auto px-4 py-10">
+        <button onClick={onBack} className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-700 mb-6 transition-colors">
+          <ArrowLeft size={15} /> Back to Furniture
+        </button>
+        <h3 className="font-bold text-xl mb-1" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
+          Your Dream Room
+        </h3>
+        <p className="text-sm text-gray-500 mb-8">Here&apos;s your AI-designed room with your selected furniture pieces.</p>
+
+        <div className="grid lg:grid-cols-5 gap-8">
+          <div className="lg:col-span-3 space-y-4">
+            <div className="rounded-xl overflow-hidden bg-white border border-gray-100 shadow-sm">
+              {isPolling ? (
+                <div className="aspect-[16/10] flex flex-col items-center justify-center gap-3" style={{ backgroundColor: `${GOLD}11` }}>
+                  <motion.div
+                    animate={{ scale: [1, 1.2, 1] }}
+                    transition={{ repeat: Infinity, duration: 1.5 }}
+                    className="w-14 h-14 rounded-full flex items-center justify-center"
+                    style={{ backgroundColor: `${GOLD}cc` }}
+                  >
+                    <Loader2 size={24} className="text-white animate-spin" />
+                  </motion.div>
+                  <p className="text-sm font-medium" style={{ color: GOLD }}>Generating your room…</p>
+                  <p className="text-xs text-gray-400">This may take up to 30 seconds</p>
+                </div>
+              ) : pollError ? (
+                <div className="aspect-[16/10] flex flex-col items-center justify-center gap-3 px-8 text-center" style={{ backgroundColor: `${GOLD}08` }}>
+                  <AlertCircle size={36} className="text-red-400" />
+                  <p className="text-sm font-semibold text-red-700">Generation failed</p>
+                  <p className="text-xs text-gray-500">{pollError}</p>
+                  <button onClick={onStartNew} className="px-4 py-2 rounded text-white text-sm font-medium" style={{ backgroundColor: GOLD }}>
+                    Start over
+                  </button>
+                </div>
+              ) : resolvedImage && uploadedImage ? (
+                <BeforeAfterSlider beforeSrc={uploadedImage} afterSrc={resolvedImage} />
+              ) : resolvedImage ? (
+                <div className="relative aspect-[16/10]">
+                  <Image src={resolvedImage} alt="Your AI-designed room" fill sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover rounded-xl" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent rounded-xl" />
+                  <div className="absolute bottom-4 left-4 flex items-center gap-2">
+                    <Sparkles size={14} style={{ color: GOLD }} />
+                    <span className="text-white text-sm font-medium">{selectedProducts.length} pieces placed</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="aspect-[16/10] flex flex-col items-center justify-center" style={{ backgroundColor: `${GOLD}11` }}>
+                  <Sparkles size={44} className="mx-auto mb-3" style={{ color: GOLD }} />
+                  <p className="text-sm font-medium" style={{ color: GOLD }}>AI-Designed Room Preview</p>
+                  <p className="text-xs text-gray-400 mt-1">{selectedProducts.length} pieces placed</p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={handleDownload}
+                disabled={!resolvedImage}
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-md text-sm hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Download size={13} /> Download
+              </button>
+              <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-md text-sm hover:bg-gray-50 transition-colors">
+                <Share2 size={13} /> Share
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 sticky top-28">
+              <h4 className="font-bold text-base mb-4" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
+                Your Selection
+              </h4>
+
+              {selectedProducts.length === 0 ? (
+                <p className="text-sm text-gray-400 py-8 text-center">No items selected</p>
+              ) : (
+                <div className="space-y-3 mb-5 max-h-64 overflow-y-auto pr-1">
+                  {selectedProducts.map((p) => (
+                    <div key={p.id} className="flex items-center gap-3 pb-3 border-b border-gray-50">
+                      <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 relative">
+                        <Image src={p.image_url} alt={p.name} fill sizes="44px" className="object-cover" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate" style={{ color: TEXT }}>{p.name}</p>
+                        <p className="text-xs text-gray-400">{p.brand}</p>
+                      </div>
+                      <span className="text-sm font-bold whitespace-nowrap" style={{ color: TEXT }}>
+                        {p.currency} {p.price.toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="border-t border-gray-100 pt-3 mb-4">
+                <div className="flex justify-between font-bold text-base" style={{ color: TEXT }}>
+                  <span>Total</span>
+                  <span>AED {subtotal.toLocaleString()}</span>
+                </div>
+              </div>
+
+              {cartSuccess && (
+                <div className="mb-3 rounded-md bg-green-50 border border-green-200 px-3 py-2 flex items-center gap-2">
+                  <CheckCircle size={14} className="text-green-600 flex-shrink-0" />
+                  <p className="text-xs font-medium text-green-700">Items added to your cart!</p>
+                </div>
+              )}
+
+              <button
+                onClick={handleAddAllToCart}
+                disabled={cartLoading || selectedProducts.length === 0}
+                className="w-full py-3.5 rounded-md text-white font-semibold transition-all hover:scale-[1.02] flex items-center justify-center gap-2 mb-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                style={{ backgroundColor: GOLD }}
+              >
+                {cartLoading ? (
+                  <><Loader2 size={16} className="animate-spin" /> Adding…</>
+                ) : (
+                  <><ShoppingCart size={16} /> Add All to Cart</>
+                )}
+              </button>
+              <button
+                onClick={onStartNew}
+                className="w-full py-3 rounded-md text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors"
+                style={{ color: TEXT }}
+              >
+                Start New Design
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12 rounded-xl p-8 text-center" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #2d1f0e 100%)" }}>
+          <h4 className="text-xl font-bold text-white mb-3" style={{ fontFamily: "var(--font-playfair), serif" }}>
+            Need Professional Assistance?
+          </h4>
+          <p className="text-gray-400 text-sm mb-6 max-w-sm mx-auto">
+            Our interior design experts can refine your concept and manage the full delivery and installation.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button className="px-6 py-3 rounded-md text-white font-semibold flex items-center justify-center gap-2" style={{ backgroundColor: GOLD }}>
+              <Phone size={15} /> Book a Consultation
+            </button>
+            <button onClick={onStartNew} className="px-6 py-3 rounded-md font-semibold border-2 border-white/30 text-white hover:bg-white/10 transition-colors">
+              Start New Design
+            </button>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
+  const [step, setStep] = useState(1);
+  const [subStep, setSubStep] = useState<"furniture" | "result">("furniture");
+
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+
+  const [selectedStyle, setSelectedStyle] = useState<string | null>(null);
+  const [selectedPalette, setSelectedPalette] = useState<string | null>(null);
+  const [selectedBudget, setSelectedBudget] = useState<string | null>(null);
+  const [selectedRoomType, setSelectedRoomType] = useState<string | null>(null);
+
+  const [matchedProducts, setMatchedProducts] = useState<AiRoomProduct[]>([]);
+  const [productsLoading, setProductsLoading] = useState(false);
+  const [productsError, setProductsError] = useState<string | null>(null);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
+  const [generatedJobId, setGeneratedJobId] = useState<string | null>(null);
+  const [matchStage, setMatchStage] = useState(0);
+
+  const [selectedFurniture, setSelectedFurniture] = useState<string[]>([]);
+
+  const uploadedImageRef = useRef<string | null>(null);
+  useEffect(() => { uploadedImageRef.current = uploadedImage; }, [uploadedImage]);
+  useEffect(() => {
+    return () => { if (uploadedImageRef.current) URL.revokeObjectURL(uploadedImageRef.current); };
+  }, []);
+
+  const handleFile = useCallback((file: File) => {
+    setUploadedImage((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(file); });
+    setUploadedFile(file);
+  }, []);
+
+  const goToStep = (s: number) => setStep(s);
+
+  const startApiCalls = useCallback(async (file: File) => {
+    const opts = {
+      style: selectedStyle,
+      colour_palette: selectedPalette,
+      room_type: selectedRoomType,
+      budget_range: selectedBudget,
+    };
+
+    const startedAt = Date.now();
+    setMatchStage(0);
+    setProductsLoading(true);
+    setProductsError(null);
+    setMatchedProducts([]);
+    setGeneratedImageUrl(null);
+    setGeneratedJobId(null);
+
+    setMatchStage(1);
+
+    try {
+      const [matchResult, designResult] = await Promise.all([
+        matchProducts(file, opts),
+        generateDesign(file, {
+          style: opts.style,
+          colour_palette: opts.colour_palette,
+          room_type: opts.room_type,
+        }),
+      ]);
+
+      setMatchStage(2);
+      setMatchedProducts(matchResult.products);
+      setGeneratedImageUrl(designResult.image_url);
+      setGeneratedJobId(designResult.job_id);
+      setMatchStage(3);
+
+      const duration_ms = Date.now() - startedAt;
+      trackEvent("ai_room_analysis_completed", { duration_ms, source: "v2" });
+      trackEvent("ai_room_v2_analysis_completed", { duration_ms });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      setProductsError(message);
+      setMatchStage(2);
+      trackEvent("ai_room_analysis_failed", { error: message, source: "v2" });
+    } finally {
+      setProductsLoading(false);
+    }
+  }, [selectedStyle, selectedPalette, selectedRoomType, selectedBudget]);
+
+  const handleStartProcessing = useCallback(() => {
+    if (!uploadedFile) return;
+    trackEvent("ai_room_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType, source: "v2" });
+    trackEvent("ai_room_v2_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType });
+    setSubStep("furniture");
+    setMatchStage(0);
+    goToStep(3);
+    startApiCalls(uploadedFile);
+  }, [uploadedFile, selectedStyle, selectedPalette, selectedBudget, selectedRoomType, startApiCalls]);
+
+  const handleAdvanceToFurniture = useCallback(() => {
+    setSubStep("furniture");
+    goToStep(4);
+  }, []);
+
+  const handleStartNew = () => {
+    trackEvent("ai_room_restart_clicked", { source: "v2" });
+    trackEvent("ai_room_v2_restart_clicked", {});
+    setUploadedImage((prev) => { if (prev) URL.revokeObjectURL(prev); return null; });
+    setUploadedFile(null);
+    setSelectedStyle(null);
+    setSelectedPalette(null);
+    setSelectedBudget(null);
+    setSelectedRoomType(null);
+    setMatchedProducts([]);
+    setProductsLoading(false);
+    setProductsError(null);
+    setGeneratedImageUrl(null);
+    setGeneratedJobId(null);
+    setMatchStage(0);
+    setSelectedFurniture([]);
+    setSubStep("furniture");
+    goToStep(1);
+  };
+
+  const effectiveStep = step === 4 ? (subStep === "result" ? 4 : 3.5) : step;
+
+  return (
+    <div id="ai-tool" style={{ backgroundColor: BG }}>
+      <StepperHeader currentStep={Math.ceil(effectiveStep)} />
+      <AnimatePresence mode="wait">
+        {step === 1 && (
+          <UploadStep
+            key="step1"
+            uploadedImage={uploadedImage}
+            onFile={handleFile}
+            onNext={() => { trackEvent("ai_room_v2_upload_next_clicked", {}); goToStep(2); }}
+          />
+        )}
+        {step === 2 && (
+          <PreferencesStep
+            key="step2"
+            selectedStyle={selectedStyle}
+            selectedPalette={selectedPalette}
+            selectedBudget={selectedBudget}
+            selectedRoomType={selectedRoomType}
+            onSelectStyle={setSelectedStyle}
+            onSelectPalette={setSelectedPalette}
+            onSelectBudget={setSelectedBudget}
+            onSelectRoomType={setSelectedRoomType}
+            onBack={() => goToStep(1)}
+            onNext={handleStartProcessing}
+          />
+        )}
+        {step === 3 && (
+          <ProcessingStep
+            key="step3"
+            uploadedImage={uploadedImage}
+            matchStage={matchStage}
+            onAdvanceToFurniture={handleAdvanceToFurniture}
+          />
+        )}
+        {step === 4 && subStep === "furniture" && (
+          <FurnitureStep
+            key="step4a"
+            products={matchedProducts}
+            isLoading={productsLoading}
+            apiError={productsError}
+            selectedFurniture={selectedFurniture}
+            onToggle={(id) =>
+              setSelectedFurniture((prev) =>
+                prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+              )
+            }
+            onViewDesign={() => setSubStep("result")}
+            onRetry={handleStartNew}
+            onBack={() => goToStep(3)}
+          />
+        )}
+        {step === 4 && subStep === "result" && (
+          <ResultStep
+            key="step4b"
+            products={matchedProducts}
+            selectedFurniture={selectedFurniture}
+            generatedImageUrl={generatedImageUrl}
+            jobId={generatedJobId}
+            uploadedImage={uploadedImage}
+            onStartNew={handleStartNew}
+            onBack={() => setSubStep("furniture")}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useConsultationModal } from "./ConsultationModalContext";
 
@@ -39,20 +40,34 @@ export default function HeroSection() {
       className="relative w-full flex items-center justify-center overflow-hidden"
       style={{ height: "calc(100vh - 88px)", position: "relative" }}
     >
-      {/* BACKGROUND IMAGE (STATIC) */}
+      {/* BACKGROUND IMAGE */}
       <div className="absolute inset-0 overflow-hidden">
+        <AnimatePresence>
           <motion.div
             key={index}
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute"
             style={{
-              backgroundImage: `url(${images[index]})`,
+              top: "-20%",
+              left: 0,
+              right: 0,
+              bottom: "-20%",
               y: bgY,
             }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1, ease: "linear" }} // slower + smoother
-          />
+            transition={{ duration: 1, ease: "linear" }}
+          >
+            <Image
+              src={images[index]}
+              alt="Luxury interior design"
+              fill
+              priority={index === 0}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </motion.div>
+        </AnimatePresence>
           
           {/* SHADOW OVERLAY */}
           <div

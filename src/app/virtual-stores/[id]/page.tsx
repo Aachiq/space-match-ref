@@ -115,7 +115,7 @@ export default async function page({ params }: IVirtualStoreItemParams) {
                 Navigate through our virtual environment using your mouse or touch.
               </p>
             </div>
-            <div className="h-[500px] bg-gray-900 relative">
+            <div className="aspect-[16/9] bg-gray-900 relative">
               <iframe
                 src={store.iframe_url}
                 width="100%"

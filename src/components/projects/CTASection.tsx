@@ -2,12 +2,51 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import Link from "next/link";
 import { useConsultationModal } from "./ConsultationModalContext";
 
-export default function CTASection() {
+interface CTASectionProps {
+  consultationHref?: string;
+}
+
+const buttonClass =
+  "px-10 py-4 text-sm font-semibold tracking-wide transition-all duration-300 cursor-pointer";
+const buttonStyle: React.CSSProperties = {
+  backgroundColor: "transparent",
+  color: "white",
+  border: "1px solid white",
+  borderRadius: 9999,
+};
+
+function handleMouseEnter(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.style.backgroundColor = "white";
+  e.currentTarget.style.color = "#111";
+  e.currentTarget.style.transform = "translateY(-2px)";
+}
+function handleMouseLeave(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.style.backgroundColor = "transparent";
+  e.currentTarget.style.color = "white";
+  e.currentTarget.style.transform = "translateY(0)";
+}
+
+function ModalButton() {
+  const { open } = useConsultationModal();
+  return (
+    <button
+      onClick={() => open("cta_section")}
+      className={buttonClass}
+      style={buttonStyle}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      Book a Consultation
+    </button>
+  );
+}
+
+export default function CTASection({ consultationHref }: CTASectionProps = {}) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
-  const { open } = useConsultationModal();
 
   return (
     <section
@@ -42,24 +81,19 @@ export default function CTASection() {
             Schedule a private consultation to discuss your vision. Our team
             will curate a bespoke proposal tailored to your requirements.
           </p>
-          <button
-            onClick={() => open("cta_section")}
-            className="px-10 py-4 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 cursor-pointer border-none"
-            style={{ backgroundColor: "white", color: "#111" }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#c9a96e";
-              e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow =
-                "0 10px 30px rgba(201,169,110,0.3)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "white";
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "none";
-            }}
-          >
-            Book a Consultation
-          </button>
+          {consultationHref ? (
+            <Link
+              href={consultationHref}
+              className={buttonClass}
+              style={{ ...buttonStyle, display: "inline-block" }}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+            >
+              Book a Consultation
+            </Link>
+          ) : (
+            <ModalButton />
+          )}
         </motion.div>
       </div>
     </section>

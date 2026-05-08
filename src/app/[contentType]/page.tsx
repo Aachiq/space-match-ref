@@ -52,12 +52,12 @@ export default async function ContentTypeListingPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { contentType } = await params;
+
   
   // handle not found content type 
   if (!isValidContentType(contentType)){
     return NotFound()
   };
-
   const resolvedParams = await searchParams;
   const categorySlug = resolvedParams.category || "all";
   const page = Math.max(1, Number(resolvedParams.page) || 1);

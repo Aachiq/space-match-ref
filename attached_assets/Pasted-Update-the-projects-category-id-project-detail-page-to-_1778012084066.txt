@@ -1,0 +1,132 @@
+Update the /projects/[category]/[id] project detail page to match the attached design exactly.
+Visual and structural fixes only — no logic or data changes.
+
+---
+
+## 1. Overall layout
+- Two-column layout: left column 63%, right sidebar 37%
+- Sidebar is sticky (position: sticky, top: 2rem)
+- Max content width ~1200px, centered, horizontal padding 24px
+- On mobile: sidebar stacks below main content
+
+---
+
+## 2. Visual Gallery (left column)
+- "Visual Gallery" label in small muted text above the main image (currently missing or 
+  mispositioned — add it as a small grey uppercase label)
+- Main image: full width of left column, aspect ratio 16:9, object-fit: cover, 
+  border-radius: 8px
+- Thumbnail strip: row of 3 thumbnails below main image, each ~90px wide, 4:3 ratio,
+  object-fit: cover, border-radius: 6px, gap: 8px between them
+- Active thumbnail: solid border in gold color (2px)
+- Like and Save buttons overlaid in top-right corner of the main image:
+  • Heart icon (like): white icon, no background, absolute position top-right
+  • Star/bookmark icon (save): gold filled star icon, no background, next to heart
+  • Both icons ~28px, with 8px gap between them, 12px from top and right edges
+  • Like toggles heart fill on click (local state)
+  • Save toggles star fill on click (local state)
+
+---
+
+## 3. Category + Title + Subtitle
+- Category: small uppercase muted text (e.g. "LIVING ROOM"), letter-spacing: 0.1em,
+  margin-top: 24px
+- Title: large bold heading ~2rem, margin-top: 4px
+- Subtitle: muted text ~0.95rem, margin-top: 4px
+
+---
+
+## 4. Design Concept
+- "Design Concept" bold heading (~1.1rem), border-bottom: 1px solid border color, 
+  padding-bottom: 8px, margin-bottom: 12px
+- Paragraph text in muted color, line-height: 1.7
+
+---
+
+## 5. Project Story card
+- Bordered card: border: 1px solid border color, border-radius: 8px, padding: 20px 24px
+- "Project Story" bold heading inside the card at the top
+- Three subsections, each with:
+  • Small all-caps muted label (INSPIRATION / CHALLENGES / SOLUTIONS), 
+    font-size: 11px, letter-spacing: 0.1em, margin-bottom: 4px
+  • Body text below, muted, line-height: 1.6
+  • 16px gap between subsections
+
+---
+
+## 6. Key Features
+- "Key Features" bold heading with a full-width bottom border separator above it
+- Two-column grid of bullet points
+- Each bullet: small filled square (■) before the text, not a round dot
+- Font size ~0.9rem, line-height: 1.6
+
+---
+
+## 7. Materials & Finishes
+- Light grey background section (#F8F7F4), full width of left column, 
+  border-radius: 12px, padding: 28px
+- "Materials & Finishes" bold heading inside, margin-bottom: 20px
+- 4-column grid of material items:
+  • Square image placeholder (~80x80px), light grey background (#E8E6E0), 
+    border-radius: 6px — if image exists use it, otherwise show grey square
+  • Material name centered below in small muted text (~0.8rem)
+- Equal column widths, gap: 16px
+
+---
+
+## 8. Testimonial block
+- Dark background (#111 or existing dark token), border-radius: 12px, padding: 32px
+- Five gold filled stars (★★★★★) at the top, font-size: 18px
+- Quote text: large (~1.1rem), white, italic, line-height: 1.6, 
+  wrapped in curly quotes — e.g. "Quote text here."
+- Author line: "— FirstName L., Location" in muted white, font-size: 0.9rem, 
+  margin-top: 16px
+- Only render if testimonial is not null
+
+---
+
+## 9. Related Projects
+- "Related Projects" bold heading, margin-bottom: 20px
+- 3-column grid using the shared ProjectCard component
+- Same card style as the category listing page
+- Only render if relatedProjects.length > 0
+
+---
+
+## 10. "Ready to Begin?" CTA
+- Full-width dark section, centered content
+- White heading + gold "Begin?" 
+- Muted white subtitle
+- Outlined white pill button (transparent bg, white border, white text, border-radius: 9999px)
+- Reuse existing component
+
+---
+
+## 11. Right sidebar — Supplier card
+- White background, border: 1px solid border color, border-radius: 12px, padding: 20px
+- Top row: small muted "Supplier" label
+- Second row: building/store icon (18px) + supplier name in bold (~1rem), same line
+- Description text: muted, font-size: 0.875rem, line-height: 1.5, margin-top: 8px
+- "SPECIALTIES" label: small all-caps muted, margin-top: 16px, margin-bottom: 6px
+- Specialty pills: outlined, border: 1px solid border color, border-radius: 9999px,
+  padding: 3px 10px, font-size: 0.75rem, gap: 6px, flex-wrap: wrap
+- Star rating: gold stars + numeric rating, margin-top: 12px, font-size: 0.85rem
+- "View Supplier Profile" button: full width, dark background (#111), white text,
+  border-radius: 8px, padding: 12px, font-size: 0.9rem, margin-top: 16px
+
+---
+
+## 12. Right sidebar — Project Information card
+- White background, border: 1px solid border color, border-radius: 12px, padding: 20px,
+  margin-top: 16px (below supplier card)
+- "Project Information" bold heading (~0.95rem), margin-bottom: 16px
+- Three info rows, each with icon + label + value on the same line:
+  • Person icon + "Supplier" muted label + supplier name value
+  • Palette/style icon + "Style" muted label + gold filled pill tag for each style
+  • Clock icon + "Duration" muted label + duration value
+- Divider line after the three rows
+- "Tags" muted label below divider
+- Tag pills: light grey background, border-radius: 9999px, padding: 3px 10px,
+  font-size: 0.75rem, gap: 6px, flex-wrap: wrap
+- Icon size: 16px, color: muted grey, margin-right: 8px
+- Row gap: 14px between each info row

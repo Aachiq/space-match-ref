@@ -2,36 +2,44 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 
 const categories = [
   {
     title: "Living Spaces",
+    slug: "living-spaces",
     description: "Open-plan living areas designed for elegance and comfort",
     image: "/images/projects/whatCreate_section/living_space.webp",
   },
   {
     title: "Private Cinemas",
+    slug: "private-cinemas",
     description: "Immersive entertainment rooms with bespoke acoustics",
     image: "/images/projects/whatCreate_section/private_cinema.webp",
   },
   {
     title: "Master Suites",
+    slug: "master-suites",
     description: "Serene bedrooms crafted for ultimate relaxation",
     image: "/images/projects/whatCreate_section/bedroom.jfif",
   },
   {
     title: "Dining & Entertaining",
+    slug: "dining-and-entertaining",
     description: "Sophisticated spaces for hosting and fine dining",
     image: "/images/projects/whatCreate_section/dining.webp",
   },
   {
     title: "Executive Offices",
+    slug: "executive-offices",
     description: "Prestigious workspaces that command respect",
     image: "/images/projects/whatCreate_section/office.webp",
   },
   {
     title: "Complete Residences",
+    slug: "complete-residences",
     description: "Full turnkey homes designed from foundation to finish",
     image: "/images/projects/whatCreate_section/complete_residence.webp",
   },
@@ -52,52 +60,69 @@ function CategoryCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="relative rounded-xl overflow-hidden cursor-pointer"
-      style={{
-        height: "320px",
-        transform: hovered ? "translateY(-6px)" : "translateY(0)",
-        boxShadow: hovered
-          ? "0 20px 40px rgba(0,0,0,0.15)"
-          : "0 4px 12px rgba(0,0,0,0.08)",
-        transition: "transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s cubic-bezier(0.4,0,0.2,1)",
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={() => trackEvent("projects_category_selected", { category: category.title })}
     >
-      <div
-        className="absolute inset-0 bg-cover bg-center transition-transform duration-700"
+      <Link
+        href={`/projects/${category.slug}`}
+        className="block relative rounded-xl overflow-hidden cursor-pointer"
         style={{
-          backgroundImage: `url('${category.image}')`,
-          transform: hovered ? "scale(1.08)" : "scale(1)",
+          height: "320px",
+          transform: hovered ? "scale(1.02) translateY(-4px)" : "scale(1) translateY(0)",
+          boxShadow: hovered
+            ? "0 20px 40px rgba(0,0,0,0.18)"
+            : "0 4px 12px rgba(0,0,0,0.08)",
+          transition:
+            "transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s cubic-bezier(0.4,0,0.2,1)",
+          display: "block",
         }}
-      />
-      <div
-        className="absolute inset-0 transition-all duration-500"
-        style={{
-          background: hovered
-            ? "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 100%)"
-            : "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 100%)",
-        }}
-      />
-      <div className="relative z-10 h-full flex flex-col justify-end p-6">
-        <h3
-          className="text-xl font-bold text-white mb-2"
-          style={{ fontFamily: "var(--font-playfair), serif" }}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onClick={() =>
+          trackEvent("projects_category_selected", {
+            category: category.title,
+            slug: category.slug,
+          })
+        }
+      >
+        <div
+          className="absolute inset-0 transition-transform duration-700"
+          style={{ transform: hovered ? "scale(1.08)" : "scale(1)" }}
         >
-          {category.title}
-        </h3>
-        <p className="text-gray-300 text-sm mb-3">{category.description}</p>
-        <span
-          className="text-sm font-medium transition-all duration-300 inline-block"
+          <Image
+            src={category.image}
+            alt={category.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover object-center"
+            loading="lazy"
+          />
+        </div>
+        <div
+          className="absolute inset-0 transition-all duration-500"
           style={{
-            color: "#c9a96e",
-            transform: hovered ? "translateX(4px)" : "translateX(0)",
+            background: hovered
+              ? "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 100%)"
+              : "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 100%)",
           }}
-        >
-          Explore &rarr;
-        </span>
-      </div>
+        />
+        <div className="relative z-10 h-full flex flex-col justify-end p-6">
+          <h3
+            className="text-xl font-bold text-white mb-2"
+            style={{ fontFamily: "var(--font-playfair), serif" }}
+          >
+            {category.title}
+          </h3>
+          <p className="text-gray-300 text-sm mb-3">{category.description}</p>
+          <span
+            className="text-sm font-medium transition-all duration-300 inline-block"
+            style={{
+              color: "#c9a96e",
+              transform: hovered ? "translateX(4px)" : "translateX(0)",
+            }}
+          >
+            Explore &rarr;
+          </span>
+        </div>
+      </Link>
     </motion.div>
   );
 }

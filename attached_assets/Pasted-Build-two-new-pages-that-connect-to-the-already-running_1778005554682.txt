@@ -1,0 +1,120 @@
+Build two new pages that connect to the already-running backend API. Match the exact design of the existing site (gold accents, dark CTA sections, luxury aesthetic). The API base URL is already in NEXT_PUBLIC_API_URL.
+
+---
+
+## Page 1: /projects — Project Collection Page
+File: app/projects/page.tsx
+
+### Data fetching
+- On mount: call GET /api/projects/filters → populate Style and Vendor/Supplier dropdowns
+- On mount + filter change: call GET /api/projects with active query params → render grid
+- Params to send: style, vendor, budgetMin, budgetMax, page, limit=12
+- For budget filter, use the budgetRanges from /filters. When user picks "Over 500K AED" (max: 0), send only budgetMin=500000 with no budgetMax
+- Sync all active filters to URL query string so the page is bookmarkable
+
+### Layout (top to bottom)
+
+1. Full-width hero banner — dark overlay on a luxury interior image, white bold text "Luxury Living Room Transformation", small gold "New Project" badge top-left
+
+2. "Explore by Style" section — small gold uppercase "DISCOVER" label, large serif heading, muted subtitle
+
+3. Filter toolbar
+   - Left: "X Projects" count in muted text
+   - Three labeled dropdowns: STYLE (All Styles), VENDOR / SUPPLIER (All Vendors), BUDGET (All Budgets)
+   - Populated from /api/projects/filters
+   - On any change: re-fetch /api/projects with updated params, update URL query string
+
+4. Project grid — 4 columns desktop, 2 tablet, 1 mobile. Each card:
+   - Cover image (4:3 ratio, object-cover)
+   - Bold title
+   - Muted subtitle
+   - Supplier name with small icon
+   - Star rating + review count (e.g. "4.9 ★ · 12 reviews")
+   - Budget range ("250,000 – 400,000 AED")
+   - Style tags as gold pill badges
+   - "View Project →" link to /projects/[id]
+   - Show skeleton cards while loading
+
+5. Pagination — use total, page, limit from response. Show prev/next + page numbers. Math.ceil(total / limit) for page count.
+
+6. Our Partners — horizontal scrolling logo strip (reuse existing component)
+
+7. "Why Choose Our Suppliers" — two-column: left has three gold-numbered benefit items (Design Excellence, Innovation at Scale, Client-Centric Service), right has a city image
+
+8. "How We Make It Seamless" — dark background, 4 numbered steps (reuse existing component)
+
+9. "Ready to Begin?" — dark CTA section with button (reuse existing component)
+
+---
+
+## Page 2: /projects/[id] — Project Detail Page
+File: app/projects/[id]/page.tsx
+
+### Data fetching
+- Fetch GET /api/projects/:id using the id param
+- Return 404 page if response status is 404
+- relatedProjects array comes inside the response — render directly, no extra fetch needed
+
+### Layout
+
+Two-column layout: left ~65%, right sidebar ~35% sticky on scroll
+
+**Left column (top to bottom):**
+
+1. Visual Gallery
+   - Large main image (16:9 or fill, object-cover)
+   - Row of 3 thumbnail images below — clicking swaps the main image
+   - Top-right corner of main image: two icon buttons overlaid
+     • Heart icon (like) — toggles filled/outline state locally
+     • Star/bookmark icon (save) — toggles filled/outline state locally
+     • Both are local state only, no API call needed
+
+2. Category label — small gold uppercase text (e.g. "LIVING ROOM")
+
+3. Title — large bold heading
+
+4. Subtitle — muted text below title
+
+5. "Design Concept" section — heading + paragraph from designConcept field
+
+6. "Project Story" card — bordered card, three labeled subsections:
+   - INSPIRATION (from inspiration field)
+   - CHALLENGES (from challenges field)
+   - SOLUTIONS (from solutions field)
+
+7. "Key Features" — two-column bullet grid from keyFeatures array
+
+8. "Materials & Finishes" — light grey background section, 4-column grid. Each item: square image placeholder + material name below. Data from materials array.
+
+9. Testimonial block — dark background card, gold stars, quote text, author name and location. Render only if testimonial is not null.
+
+10. "Related Projects" heading + 3-column grid of project cards (same card component as collection page). Data from relatedProjects in the response.
+
+11. "Ready to Begin?" CTA — reuse existing component
+
+**Right sidebar (sticky):**
+
+Card 1 — Supplier
+- Small "Supplier" label
+- Supplier name (bold)
+- Description text
+- Specialties as pill tags
+- Star rating
+- Dark "View Supplier Profile" button (full width)
+
+Card 2 — Project Information
+- Supplier row: person icon + name
+- Style row: calendar icon + style tags (gold colored)
+- Duration row: clock icon + duration value
+- Tags row: tag icon + tag pills
+
+---
+
+## Shared requirements
+- Use TypeScript. Import types from types/spacematch.ts (ProjectSummary, ProjectDetail, FiltersResponse)
+- Use the fetch helpers from lib/api.ts (fetchProjects, fetchProject, fetchFilters)
+- Match existing site: gold/amber accent (#BA7517 or CSS var), dark sections (#111 or existing token), same font sizes and card border radius
+- Skeleton loading states on all async sections
+- Error state: show a simple "Something went wrong" message with a retry button
+- Empty state on grid: "No projects found. Try adjusting your filters."
+- The project card component should be shared between the collection grid, related projects section, and the admin page at /dashboard/admin/custom-projects

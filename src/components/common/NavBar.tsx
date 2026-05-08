@@ -127,7 +127,6 @@ const roomTabs = {
       "Curtains & Blinds",
       "Room Fragrance & Diffusers",
       "Sheets",
-      "Matress",
       "Duvets & Covers",
       "Pillows",
       "Mattress Protection",
@@ -797,8 +796,8 @@ export default function NavBar() {
                               key={key}
                               onClick={() => setActiveFurnitureTab(key)}
                               className={`pb-4 text-sm font-medium transition-colors ${activeFurnitureTab === key
-                                ? "text-gray-900 border-b-2 border-[#d6ac60]"
-                                : "text-gray-600 hover:text-gray-900"
+                                  ? "text-gray-900 border-b-2 border-[#d6ac60]"
+                                  : "text-gray-600 hover:text-gray-900"
                                 }`}
                             >
                               {roomTabs[key as keyof typeof roomTabs].title}
@@ -849,8 +848,8 @@ export default function NavBar() {
                           <div className="flex justify-between gap-3">
                             <Link
                               href={`/category/${roomTabs[
-                                activeFurnitureTab as keyof typeof roomTabs
-                              ].suggestedSubCategories[0].link
+                                  activeFurnitureTab as keyof typeof roomTabs
+                                ].suggestedSubCategories[0].link
                                 }`}
                               onClick={closeDropdown}
                               className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
@@ -876,8 +875,8 @@ export default function NavBar() {
                             </Link>
                             <Link
                               href={`/category/${roomTabs[
-                                activeFurnitureTab as keyof typeof roomTabs
-                              ].suggestedSubCategories[1].link
+                                  activeFurnitureTab as keyof typeof roomTabs
+                                ].suggestedSubCategories[1].link
                                 }`}
                               className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
                             >
@@ -1162,20 +1161,6 @@ export default function NavBar() {
             <div className="py-6 px-4 space-y-6 overflow-y-auto max-h-[calc(100vh-80px)]">
               {/* Mobile Shop - Expandable with all categories */}
               <div className="space-y-1">
-
-
-                {/* Search - opens full SearchDrawer with live results */}
-                <button
-                  onClick={() => {
-                    toggleMenu();
-                    setIsSearchOpen(true);
-                  }}
-                  className="w-full flex items-center mb-4 gap-3 pl-3 pr-4 py-3 border border-gray-200 text-sm text-gray-400 hover:border-black transition-colors text-left"
-                >
-                  <Search size={16} className="shrink-0 text-gray-400" />
-                  <span>Search products...</span>
-                </button>
-
                 <button
                   onClick={() => setIsMobileShopOpen(!isMobileShopOpen)}
                   className="mobile-nav-item flex items-center justify-between w-full"
@@ -1323,6 +1308,18 @@ export default function NavBar() {
                   </div>
                 )}
               </div>
+
+              {/* Search - opens full SearchDrawer with live results */}
+              <button
+                onClick={() => {
+                  toggleMenu();
+                  setIsSearchOpen(true);
+                }}
+                className="w-full flex items-center gap-3 pl-3 pr-4 py-3 border border-gray-200 text-sm text-gray-400 hover:border-black transition-colors text-left"
+              >
+                <Search size={16} className="shrink-0 text-gray-400" />
+                <span>Search products...</span>
+              </button>
 
               {/* Mobile Auth Links with Loading State */}
               <MobileUserSection />
