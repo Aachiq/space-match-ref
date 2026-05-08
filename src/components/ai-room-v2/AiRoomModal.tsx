@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import AiRoomTool from "./AiRoomTool";
-import AiRoomErrorBoundary from "./AiRoomErrorBoundary";
+import AiRoomErrorBoundary, { AiRoomRetryRef } from "./AiRoomErrorBoundary";
 
 const GOLD = "#C9A96E";
 
@@ -18,6 +18,7 @@ export function openAiRoomModal() {
 
 export default function AiRoomModal() {
   const [open, setOpen] = useState(false);
+  const retryRef: AiRoomRetryRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const handler = () => setOpen(true);
@@ -93,8 +94,8 @@ export default function AiRoomModal() {
             </div>
 
             <div className="overflow-y-auto flex-1">
-              <AiRoomErrorBoundary onClose={() => setOpen(false)}>
-                <AiRoomTool onClose={() => setOpen(false)} />
+              <AiRoomErrorBoundary onClose={() => setOpen(false)} retryRef={retryRef}>
+                <AiRoomTool onClose={() => setOpen(false)} retryRef={retryRef} />
               </AiRoomErrorBoundary>
             </div>
           </motion.div>

@@ -1113,7 +1113,7 @@ function ResultStep({
   );
 }
 
-export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
+export default function AiRoomTool({ onClose, retryRef }: { onClose?: () => void; retryRef?: React.MutableRefObject<(() => void) | null> }) {
   const [step, setStep] = useState(1);
   const [subStep, setSubStep] = useState<"furniture" | "result">("furniture");
 
@@ -1189,6 +1189,9 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
 
   const generatingRef = useRef(false);
   const generateAbortRef = useRef<AbortController | null>(null);
+  // Tracks whether the tool is still mounted so async completion paths
+  // can avoid setState after the user closed the modal mid-flight.
+  const isMountedRef = useRef(true);
 
   const cancelInFlightGenerate = useCallback((reason: "user_cancel" | "timeout") => {
     if (generateAbortRef.current) {
@@ -1197,9 +1200,12 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     }
   }, []);
 
-  // Abort any in-flight generate when the tool unmounts (modal closes, etc.).
+  // Abort any in-flight generate when the tool unmounts (modal closes, etc.)
+  // and flip the mounted flag so async finally blocks don't update state.
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (generateAbortRef.current) {
         generateAbortRef.current.abort("user_cancel");
         generateAbortRef.current = null;
@@ -1249,14 +1255,16 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       });
 
       if (!result.image_url && !result.job_id) {
-        setGenerationError("AI generation returned no image. Please try again.");
+        if (isMountedRef.current) setGenerationError("AI generation returned no image. Please try again.");
         trackEvent("ai_room_v2_generate_failed", { via: "sync", error: "EMPTY_RESPONSE" });
         return;
       }
 
-      setGeneratedImageUrl(result.image_url);
-      setGeneratedJobId(result.job_id);
-      setGeneratedPositions(result.positions);
+      if (isMountedRef.current) {
+        setGeneratedImageUrl(result.image_url);
+        setGeneratedJobId(result.job_id);
+        setGeneratedPositions(result.positions);
+      }
 
       const duration_ms = Date.now() - startedAt;
       if (result.image_url) {
@@ -1272,15 +1280,26 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       }
       const message = friendlyAiRoomMessage(err, "Could not generate your room. Please try again.");
       const errCode = err instanceof AiRoomError ? err.code : message;
-      setGenerationError(message);
+      if (isMountedRef.current) setGenerationError(message);
       trackEvent("ai_room_v2_generate_failed", { via: "sync", error: errCode });
     } finally {
       clearTimeout(timeoutId);
       if (generateAbortRef.current === controller) generateAbortRef.current = null;
-      setIsGenerating(false);
+      if (isMountedRef.current) setIsGenerating(false);
       generatingRef.current = false;
     }
   }, [uploadedFile, matchedProducts, selectedFurniture, selectedStyle, selectedPalette, selectedRoomType]);
+
+  // Expose the latest runGenerateDesign to the parent error boundary so its
+  // "Try again" button retries the same generate call instead of forcing a
+  // full tool reset.
+  useEffect(() => {
+    if (!retryRef) return;
+    retryRef.current = runGenerateDesign;
+    return () => {
+      if (retryRef.current === runGenerateDesign) retryRef.current = null;
+    };
+  }, [retryRef, runGenerateDesign]);
 
   const handleStartProcessing = useCallback(() => {
     if (!uploadedFile) return;

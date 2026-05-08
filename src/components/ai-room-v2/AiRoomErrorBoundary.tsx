@@ -1,23 +1,32 @@
 "use client";
 
-import { Component, ReactNode } from "react";
+import { Component, ReactNode, MutableRefObject } from "react";
 import { AlertCircle } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
 const GOLD = "#C9A96E";
 
+export type AiRoomRetryRef = MutableRefObject<(() => void) | null>;
+
 interface Props {
   children: ReactNode;
   onClose?: () => void;
+  /**
+   * Ref populated by AiRoomTool with its current `runGenerateDesign`
+   * function. The fallback's "Try again" button invokes it after clearing
+   * the error so the user retries the same generate call (the modal,
+   * uploaded image, selections, and scroll position all stay intact when
+   * the error is non-render — e.g. a render glitch in the result step).
+   */
+  retryRef?: AiRoomRetryRef;
 }
 
 interface State {
   error: Error | null;
-  resetKey: number;
 }
 
 export default class AiRoomErrorBoundary extends Component<Props, State> {
-  state: State = { error: null, resetKey: 0 };
+  state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     return { error };
@@ -32,7 +41,18 @@ export default class AiRoomErrorBoundary extends Component<Props, State> {
   }
 
   handleReset = () => {
-    this.setState((prev) => ({ error: null, resetKey: prev.resetKey + 1 }));
+    const retry = this.props.retryRef?.current;
+    this.setState({ error: null }, () => {
+      // Run the previously-registered generate retry on the next tick,
+      // after the children have re-rendered and re-registered their ref.
+      if (typeof retry === "function") {
+        try {
+          retry();
+        } catch {
+          // boundary will re-catch the next render error if any
+        }
+      }
+    });
   };
 
   render() {
@@ -67,8 +87,6 @@ export default class AiRoomErrorBoundary extends Component<Props, State> {
       );
     }
 
-    // Bumping the key on reset forces the children subtree to fully remount,
-    // so the AI Room tool starts from a clean state after a render error.
-    return <div key={this.state.resetKey}>{this.props.children}</div>;
+    return <>{this.props.children}</>;
   }
 }
