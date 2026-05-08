@@ -41,17 +41,22 @@ export default class AiRoomErrorBoundary extends Component<Props, State> {
   }
 
   handleReset = () => {
-    const retry = this.props.retryRef?.current;
+    const { retryRef } = this.props;
     this.setState({ error: null }, () => {
-      // Run the previously-registered generate retry on the next tick,
-      // after the children have re-rendered and re-registered their ref.
-      if (typeof retry === "function") {
-        try {
-          retry();
-        } catch {
-          // boundary will re-catch the next render error if any
+      // Defer reading retryRef.current until AFTER the children have
+      // re-mounted and their useEffect has re-registered the latest
+      // runGenerateDesign. (The pre-error retry function was nulled
+      // by the unmount cleanup, so we cannot capture it before reset.)
+      setTimeout(() => {
+        const retry = retryRef?.current;
+        if (typeof retry === "function") {
+          try {
+            retry();
+          } catch {
+            // boundary will re-catch the next render error if any
+          }
         }
-      }
+      }, 0);
     });
   };
 
