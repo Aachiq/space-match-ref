@@ -1116,8 +1116,6 @@ function ResultStep({
 
 export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [step, setStep] = useState(1);
-  const [subStep, setSubStep] = useState<"furniture" | "result">("furniture");
-
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 
@@ -1135,8 +1133,6 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [matchStage, setMatchStage] = useState(0);
-
-  const [selectedFurniture, setSelectedFurniture] = useState<string[]>([]);
 
   const uploadedImageRef = useRef<string | null>(null);
   useEffect(() => { uploadedImageRef.current = uploadedImage; }, [uploadedImage]);
@@ -1217,7 +1213,8 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const runGenerateDesign = useCallback(async () => {
     if (!uploadedFile) return;
     if (generatingRef.current) return;
-    const chosen = matchedProducts.filter((p) => selectedFurniture.includes(p.id));
+    // Use every matched product — the user no longer hand-picks pieces.
+    const chosen = matchedProducts;
     if (chosen.length === 0) return;
     generatingRef.current = true;
 
@@ -1227,9 +1224,6 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     setGeneratedImageUrl(null);
     setGeneratedJobId(null);
     setGeneratedPositions(null);
-    // Show the full-area loader on the Result step immediately, instead of
-    // leaving the user staring at the Furniture step's tiny button spinner.
-    setSubStep("result");
 
     trackEvent("ai_room_v2_generate_started", {
       product_count: chosen.length,
@@ -1289,22 +1283,32 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       if (isMountedRef.current) setIsGenerating(false);
       generatingRef.current = false;
     }
-  }, [uploadedFile, matchedProducts, selectedFurniture, selectedStyle, selectedPalette, selectedRoomType]);
+  }, [uploadedFile, matchedProducts, selectedStyle, selectedPalette, selectedRoomType]);
 
   const handleStartProcessing = useCallback(() => {
     if (!uploadedFile) return;
     trackEvent("ai_room_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType, source: "v2" });
     trackEvent("ai_room_v2_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType });
-    setSubStep("furniture");
     setMatchStage(0);
     goToStep(3);
     runMatchProducts(uploadedFile);
   }, [uploadedFile, selectedStyle, selectedPalette, selectedBudget, selectedRoomType, runMatchProducts]);
 
-  const handleAdvanceToFurniture = useCallback(() => {
-    setSubStep("furniture");
+  // After the AI Analysis step finishes matching products, advance straight
+  // to the Result step. If matching failed or returned nothing, surface the
+  // existing empty/error state on the result screen instead of generating.
+  const handleAdvanceToResult = useCallback(() => {
     goToStep(4);
-  }, []);
+    if (productsError) {
+      setGenerationError(productsError);
+      return;
+    }
+    if (matchedProducts.length === 0) {
+      setGenerationError("We couldn't find any matching products for your room. Please adjust your preferences and try again.");
+      return;
+    }
+    runGenerateDesign();
+  }, [matchedProducts, productsError, runGenerateDesign]);
 
   const handleStartNew = () => {
     trackEvent("ai_room_restart_clicked", { source: "v2" });
@@ -1324,16 +1328,12 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     setGenerationError(null);
     setIsGenerating(false);
     setMatchStage(0);
-    setSelectedFurniture([]);
-    setSubStep("furniture");
     goToStep(1);
   };
 
-  const effectiveStep = step === 4 ? (subStep === "result" ? 4 : 3.5) : step;
-
   return (
     <div id="ai-tool" style={{ backgroundColor: BG }}>
-      <StepperHeader currentStep={Math.ceil(effectiveStep)} />
+      <StepperHeader currentStep={step} />
       <AiRoomErrorBoundary onClose={onClose} onRetry={runGenerateDesign}>
       <AnimatePresence mode="wait">
         {step === 1 && (
@@ -1364,32 +1364,14 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             key="step3"
             uploadedImage={uploadedImage}
             matchStage={matchStage}
-            onAdvanceToFurniture={handleAdvanceToFurniture}
+            onAdvanceToFurniture={handleAdvanceToResult}
           />
         )}
-        {step === 4 && subStep === "furniture" && (
-          <FurnitureStep
-            key="step4a"
-            products={matchedProducts}
-            isLoading={productsLoading}
-            apiError={productsError}
-            selectedFurniture={selectedFurniture}
-            onToggle={(id) =>
-              setSelectedFurniture((prev) =>
-                prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-              )
-            }
-            onViewDesign={runGenerateDesign}
-            isGenerating={isGenerating}
-            onRetry={handleStartNew}
-            onBack={() => goToStep(3)}
-          />
-        )}
-        {step === 4 && subStep === "result" && (
+        {step === 4 && (
           <ResultStep
             key="step4b"
             products={matchedProducts}
-            selectedFurniture={selectedFurniture}
+            selectedFurniture={matchedProducts.map((p) => p.id)}
             generatedImageUrl={generatedImageUrl}
             jobId={generatedJobId}
             positions={generatedPositions}
@@ -1398,7 +1380,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             isGenerating={isGenerating}
             onRetryGenerate={runGenerateDesign}
             onStartNew={handleStartNew}
-            onBack={() => { cancelInFlightGenerate("user_cancel"); setSubStep("furniture"); }}
+            onBack={() => { cancelInFlightGenerate("user_cancel"); goToStep(2); }}
           />
         )}
       </AnimatePresence>
