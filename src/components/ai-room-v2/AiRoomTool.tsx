@@ -939,9 +939,6 @@ function ResultStep({
   return (
     <motion.div variants={slideVariants} initial="initial" animate="animate" exit="exit">
       <div className="max-w-5xl mx-auto px-4 py-10">
-        <button onClick={onBack} className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-700 mb-6 transition-colors">
-          <ArrowLeft size={15} /> Back to Preferences
-        </button>
         <h3 className="font-bold text-xl mb-1" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
           Your Dream Room
         </h3>
