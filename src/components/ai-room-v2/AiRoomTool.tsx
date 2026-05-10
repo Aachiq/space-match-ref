@@ -773,9 +773,9 @@ function BeforeAfterSlider({
       onMouseLeave={onMouseUp}
       onTouchMove={onTouchMove}
     >
-      <FallbackImg src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
+      <FallbackImg src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - sliderX}% 0 0)` }}>
-        <FallbackImg src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
+        <FallbackImg src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
         {hotspots?.map((hs) => {
           const inner = (
             <span
@@ -828,6 +828,7 @@ function BeforeAfterSlider({
       </div>
       <div className="absolute top-3 left-3 px-2 py-1 rounded text-xs font-semibold bg-black/50 text-white">Before</div>
       <div className="absolute top-3 right-3 px-2 py-1 rounded text-xs font-semibold text-white" style={{ backgroundColor: `${GOLD}cc` }}>After</div>
+      {/* Note: After is the base layer; Before is revealed from the left as the user drags. */}
     </div>
   );
 }
@@ -1035,6 +1036,7 @@ function ResultStep({
           </div>
 
           <div className="lg:col-span-2">
+            {resolvedImage && !isGenerating && !isPolling && !pollError && !generationError ? (
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 sticky top-28">
               <h4 className="font-bold text-base mb-4" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
                 Your Selection
@@ -1044,20 +1046,37 @@ function ResultStep({
                 <p className="text-sm text-gray-400 py-8 text-center">No items selected</p>
               ) : (
                 <div className="space-y-3 mb-5 max-h-64 overflow-y-auto pr-1">
-                  {selectedProducts.map((p) => (
-                    <div key={p.id} className="flex items-center gap-3 pb-3 border-b border-gray-50">
-                      <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 relative">
-                        <ProductImage src={p.image_url} alt={p.name} sizes="44px" />
+                  {selectedProducts.map((p) => {
+                    const row = (
+                      <>
+                        <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 relative">
+                          <ProductImage src={p.image_url} alt={p.name} sizes="44px" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate" style={{ color: TEXT }}>{p.name}</p>
+                          <p className="text-xs text-gray-400">{p.brand}</p>
+                        </div>
+                        <span className="text-sm font-bold whitespace-nowrap" style={{ color: TEXT }}>
+                          {p.currency} {p.price.toLocaleString()}
+                        </span>
+                      </>
+                    );
+                    return p.slug ? (
+                      <a
+                        key={p.id}
+                        href={`/product/${p.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 pb-3 border-b border-gray-50 hover:bg-gray-50 -mx-2 px-2 py-2 rounded-md transition-colors"
+                      >
+                        {row}
+                      </a>
+                    ) : (
+                      <div key={p.id} className="flex items-center gap-3 pb-3 border-b border-gray-50">
+                        {row}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate" style={{ color: TEXT }}>{p.name}</p>
-                        <p className="text-xs text-gray-400">{p.brand}</p>
-                      </div>
-                      <span className="text-sm font-bold whitespace-nowrap" style={{ color: TEXT }}>
-                        {p.currency} {p.price.toLocaleString()}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
@@ -1095,6 +1114,18 @@ function ResultStep({
                 Start New Design
               </button>
             </div>
+            ) : (
+              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 sticky top-28">
+                <h4 className="font-bold text-base mb-4" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
+                  Your Selection
+                </h4>
+                <div className="py-10 flex flex-col items-center justify-center text-center gap-2">
+                  <Loader2 size={22} className="animate-spin" style={{ color: GOLD }} />
+                  <p className="text-sm font-medium" style={{ color: TEXT }}>Preparing your selection…</p>
+                  <p className="text-xs text-gray-400">Products will appear once your AI design is ready.</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
