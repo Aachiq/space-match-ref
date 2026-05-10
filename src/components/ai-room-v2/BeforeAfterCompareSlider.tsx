@@ -158,9 +158,8 @@ export default function BeforeAfterCompareSlider({
         style={{
           left: `${position}%`,
           transform: "translate(-50%, -50%)",
-          // @ts-expect-error custom focus ring color via CSS var
-          "--tw-ring-color": GOLD,
-        }}
+          ["--tw-ring-color" as string]: GOLD,
+        } as React.CSSProperties}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4" stroke="#1A1A1A" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
