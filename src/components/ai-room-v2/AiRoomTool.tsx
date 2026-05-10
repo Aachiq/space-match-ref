@@ -457,11 +457,11 @@ const PROCESSING_CHECKS = [
 function ProcessingStep({
   uploadedImage,
   matchStage,
-  onAdvanceToFurniture,
+  onAdvanceToResult,
 }: {
   uploadedImage: string | null;
   matchStage: number;
-  onAdvanceToFurniture: () => void;
+  onAdvanceToResult: () => void;
 }) {
   const advancedRef = useRef(false);
 
@@ -469,11 +469,11 @@ function ProcessingStep({
     if (matchStage >= PROCESSING_CHECKS.length && !advancedRef.current) {
       advancedRef.current = true;
       const t = setTimeout(() => {
-        onAdvanceToFurniture();
+        onAdvanceToResult();
       }, 600);
       return () => clearTimeout(t);
     }
-  }, [matchStage, onAdvanceToFurniture]);
+  }, [matchStage, onAdvanceToResult]);
 
   return (
     <motion.div
@@ -940,12 +940,12 @@ function ResultStep({
     <motion.div variants={slideVariants} initial="initial" animate="animate" exit="exit">
       <div className="max-w-5xl mx-auto px-4 py-10">
         <button onClick={onBack} className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-700 mb-6 transition-colors">
-          <ArrowLeft size={15} /> Back to Furniture
+          <ArrowLeft size={15} /> Back to Preferences
         </button>
         <h3 className="font-bold text-xl mb-1" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
           Your Dream Room
         </h3>
-        <p className="text-sm text-gray-500 mb-8">Here&apos;s your AI-designed room with your selected furniture pieces.</p>
+        <p className="text-sm text-gray-500 mb-8">Here&apos;s your AI-designed room with the matched furniture pieces.</p>
 
         <div className="grid lg:grid-cols-5 gap-8">
           <div className="lg:col-span-3 space-y-4">
@@ -1364,7 +1364,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             key="step3"
             uploadedImage={uploadedImage}
             matchStage={matchStage}
-            onAdvanceToFurniture={handleAdvanceToResult}
+            onAdvanceToResult={handleAdvanceToResult}
           />
         )}
         {step === 4 && (
