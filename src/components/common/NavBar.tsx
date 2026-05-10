@@ -933,11 +933,11 @@ export default function NavBar() {
                 </Link>
 
                 <Link
-                  href="/designer-room-styles"
+                  href="/smart-ai-design"
                   onClick={() =>
                     trackEvent("nav_link_clicked", {
                       link_text: "Smart AI Design",
-                      link_url: "/designer-room-styles",
+                      link_url: "/smart-ai-design",
                     })
                   }
                   className="nav-link-minimal flex items-center whitespace-nowrap"
@@ -1246,7 +1246,7 @@ export default function NavBar() {
               </Link>
 
               <Link
-                href="/designer-room-styles"
+                href="/smart-ai-design"
                 className="mobile-nav-item"
                 onClick={toggleMenu}
               >
