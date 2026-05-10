@@ -148,16 +148,21 @@ const slideVariants = {
 function StepperHeader({ currentStep }: { currentStep: number }) {
   return (
     <div className="w-full bg-white border-b border-gray-100 px-4 py-5">
-      <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 overflow-x-auto">
+      <div className="max-w-3xl mx-auto flex items-start justify-between gap-2 overflow-x-auto">
         {stepLabels.map((label, i) => {
           const stepNum = i + 1;
           const isCompleted = currentStep > stepNum;
           const isActive = currentStep === stepNum;
+          const isLast = i === stepLabels.length - 1;
           return (
-            <div key={label} className="flex items-center gap-2 flex-shrink-0">
-              <div className="flex items-center gap-2">
+            <div
+              key={label}
+              className={`flex items-start ${isLast ? "" : "flex-1"} min-w-0`}
+            >
+              {/* Step (circle + label below) */}
+              <div className="flex flex-col items-center gap-1.5 flex-shrink-0">
                 <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-all duration-300"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300"
                   style={{
                     backgroundColor: isCompleted ? GOLD : isActive ? GOLD : "#e5e7eb",
                     color: isCompleted || isActive ? "#fff" : "#9ca3af",
@@ -172,17 +177,20 @@ function StepperHeader({ currentStep }: { currentStep: number }) {
                   )}
                 </div>
                 <span
-                  className="text-xs font-medium whitespace-nowrap hidden sm:block"
+                  className="text-[11px] font-medium whitespace-nowrap hidden sm:block"
                   style={{ color: isActive ? TEXT : isCompleted ? GOLD : "#9ca3af" }}
                 >
                   {label}
                 </span>
               </div>
-              {i < stepLabels.length - 1 && (
-                <div
-                  className="h-px flex-1 min-w-[20px] max-w-[60px] transition-all duration-500"
-                  style={{ backgroundColor: currentStep > stepNum ? GOLD : "#e5e7eb" }}
-                />
+              {/* Connector dash, vertically aligned to the circle's center */}
+              {!isLast && (
+                <div className="flex-1 flex items-center min-w-[20px] mx-2" style={{ height: 28 }}>
+                  <div
+                    className="h-px w-full transition-all duration-500"
+                    style={{ backgroundColor: currentStep > stepNum ? GOLD : "#e5e7eb" }}
+                  />
+                </div>
               )}
             </div>
           );
