@@ -7,6 +7,8 @@ import { trackEvent } from "@/lib/analytics";
 import { useCart } from "@/contexts/CartContext";
 import Link from "next/link";
 import AiRoomErrorBoundary from "./AiRoomErrorBoundary";
+import AiRoomGate from "./AiRoomGate";
+import { useAiRoomIdentity } from "@/hooks/useAiRoomIdentity";
 import {
   matchProducts,
   generateDesign,
@@ -375,6 +377,8 @@ function PreferencesStep({
   onSelectRoomType,
   onNext,
   onBack,
+  creditsRemaining,
+  showCredits,
 }: {
   selectedStyle: string | null;
   selectedPalette: string | null;
@@ -386,6 +390,8 @@ function PreferencesStep({
   onSelectRoomType: (v: string) => void;
   onNext: () => void;
   onBack: () => void;
+  creditsRemaining: number | null;
+  showCredits: boolean;
 }) {
   const canProceed = !!selectedStyle;
 
@@ -439,17 +445,28 @@ function PreferencesStep({
             >
               <ArrowLeft size={14} /> BACK
             </button>
-            <button
-              onClick={() => { if (canProceed) onNext(); }}
-              disabled={!canProceed}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-md text-sm font-semibold tracking-wide transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
-              style={{ backgroundColor: GOLD, color: "#fff" }}
-            >
-              GENERATE MY DESIGN
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <path d="M7 1l1.5 3.5L12 6l-3.5 1.5L7 11l-1.5-3.5L2 6l3.5-1.5L7 1z" fill="currentColor"/>
-              </svg>
-            </button>
+            <div className="flex items-center gap-3">
+              {showCredits && creditsRemaining !== null && (
+                <span
+                  className="text-xs font-semibold px-3 py-1.5 rounded-full whitespace-nowrap"
+                  style={{ backgroundColor: `${GOLD}1a`, color: GOLD, border: `1px solid ${GOLD}55` }}
+                  title="Free designs remaining for this email"
+                >
+                  {creditsRemaining} / 3 designs left
+                </span>
+              )}
+              <button
+                onClick={() => { if (canProceed) onNext(); }}
+                disabled={!canProceed}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-md text-sm font-semibold tracking-wide transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+                style={{ backgroundColor: GOLD, color: "#fff" }}
+              >
+                GENERATE MY DESIGN
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M7 1l1.5 3.5L12 6l-3.5 1.5L7 11l-1.5-3.5L2 6l3.5-1.5L7 1z" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -845,6 +862,7 @@ function ResultStep({
   onRetryGenerate,
   onStartNew,
   onBack,
+  onPollTerminal,
 }: {
   products: AiRoomProduct[];
   selectedFurniture: string[];
@@ -857,6 +875,9 @@ function ResultStep({
   onRetryGenerate: () => void;
   onStartNew: () => void;
   onBack: () => void;
+  /** Fired when polling reaches a terminal state (complete or failed)
+   * so the parent can refresh credits — backend may have refunded. */
+  onPollTerminal?: (status: "complete" | "failed") => void;
 }) {
   const { addToCart } = useCart();
   const [resolvedImage, setResolvedImage] = useState<string | null>(generatedImageUrl);
@@ -889,17 +910,21 @@ function ResultStep({
           if (result.positions) setResolvedPositions(result.positions);
           setIsPolling(false);
           trackEvent("ai_room_v2_generate_completed", { via: "poll" });
+          onPollTerminal?.("complete");
         } else if (result.status === "failed") {
           clearInterval(pollRef.current!);
           const raw = result.error ?? "AI generation failed. Please try again.";
           setPollError(friendlyMessageForCode(raw, raw));
           setIsPolling(false);
           trackEvent("ai_room_v2_generate_failed", { via: "poll", error: raw });
+          // Backend refunds the debit on failure — refresh badge.
+          onPollTerminal?.("failed");
         }
       } catch (err) {
         clearInterval(pollRef.current!);
         const msg = friendlyAiRoomMessage(err, "Lost connection while generating. Please try again.");
         setPollError(msg);
+        onPollTerminal?.("failed");
         setIsPolling(false);
         trackEvent("ai_room_v2_generate_failed", { via: "poll", error: msg });
       }
@@ -1150,7 +1175,56 @@ function ResultStep({
   );
 }
 
+function LimitReachedPanel({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <motion.div
+      variants={slideVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="max-w-md mx-auto px-4 py-12"
+    >
+      <div
+        className="bg-white rounded-2xl shadow-sm overflow-hidden text-center p-8"
+        style={{ border: "1px solid #ede9e3" }}
+      >
+        <div
+          className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-5"
+          style={{ backgroundColor: `${GOLD}1a` }}
+        >
+          <Sparkles size={22} style={{ color: GOLD }} />
+        </div>
+        <h3
+          className="text-xl font-bold mb-2"
+          style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}
+        >
+          You&apos;ve used all 3 free designs
+        </h3>
+        <p className="text-sm text-gray-500 mb-6">
+          Create a free account to keep designing and save your favourite rooms.
+        </p>
+        <Link
+          href="/signup"
+          className="inline-flex items-center justify-center w-full py-3 rounded-md font-semibold text-sm tracking-wide text-white transition-opacity hover:opacity-90"
+          style={{ backgroundColor: GOLD }}
+        >
+          Create an account
+        </Link>
+        <button
+          onClick={onDismiss}
+          className="block w-full mt-3 text-xs text-gray-400 hover:text-gray-700 transition-colors"
+        >
+          Back to preferences
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
+  const identity = useAiRoomIdentity();
+  const [showGate, setShowGate] = useState(false);
+  const [showLimitReached, setShowLimitReached] = useState(false);
   const [step, setStep] = useState(1);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -1211,6 +1285,26 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       const duration_ms = Date.now() - startedAt;
       trackEvent("ai_room_v2_match_completed", { duration_ms, count: matchResult.products.length });
     } catch (err: unknown) {
+      // Handle expired/missing OTP token — drop it and bounce the user back
+      // to the gate so they can re-verify instead of getting stuck on an
+      // error message they can't act on.
+      if (err instanceof AiRoomError && err.code === "OTP_REQUIRED") {
+        identity.invalidateOtp();
+        setShowGate(true);
+        goToStep(2);
+        setMatchStage(0);
+        setProductsLoading(false);
+        return;
+      }
+      if (err instanceof AiRoomError && err.code === "NO_CREDITS_REMAINING") {
+        setShowLimitReached(true);
+        goToStep(2);
+        setMatchStage(0);
+        setProductsLoading(false);
+        identity.refreshCredits();
+        trackEvent("ai_room_credits_exhausted", { identity: identity.identity, via: "match" });
+        return;
+      }
       const message = friendlyAiRoomMessage(err, "Something went wrong. Please try again.");
       setProductsError(message);
       setMatchStage(2);
@@ -1218,7 +1312,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     } finally {
       setProductsLoading(false);
     }
-  }, [selectedStyle, selectedPalette, selectedRoomType, selectedBudget]);
+  }, [selectedStyle, selectedPalette, selectedRoomType, selectedBudget, identity]);
 
   const generatingRef = useRef(false);
   const generateAbortRef = useRef<AbortController | null>(null);
@@ -1303,10 +1397,30 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       } else if (result.job_id) {
         trackEvent("ai_room_v2_generate_queued", { job_id: result.job_id, duration_ms });
       }
+      // Pull the new balance from the server so the credits badge updates.
+      identity.refreshCredits();
     } catch (err: unknown) {
       // Silently swallow user-cancelled requests (e.g. modal closed,
       // back-to-furniture clicked, or a fresh generate-attempt aborted us).
       if (err instanceof AiRoomError && err.code === "CANCELLED") {
+        return;
+      }
+      // Hard-stop the flow on credit/auth failures with the dedicated panel.
+      if (err instanceof AiRoomError && err.code === "NO_CREDITS_REMAINING") {
+        if (isMountedRef.current) {
+          setShowLimitReached(true);
+          goToStep(2);
+        }
+        identity.refreshCredits();
+        trackEvent("ai_room_credits_exhausted", { identity: identity.identity, via: "generate" });
+        return;
+      }
+      if (err instanceof AiRoomError && err.code === "OTP_REQUIRED") {
+        identity.invalidateOtp();
+        if (isMountedRef.current) {
+          setShowGate(true);
+          goToStep(2);
+        }
         return;
       }
       const message = friendlyAiRoomMessage(err, "Could not generate your room. Please try again.");
@@ -1319,9 +1433,9 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       if (isMountedRef.current) setIsGenerating(false);
       generatingRef.current = false;
     }
-  }, [uploadedFile, matchedProducts, selectedStyle, selectedPalette, selectedRoomType]);
+  }, [uploadedFile, matchedProducts, selectedStyle, selectedPalette, selectedRoomType, identity]);
 
-  const handleStartProcessing = useCallback(() => {
+  const startProcessingNow = useCallback(() => {
     if (!uploadedFile) return;
     trackEvent("ai_room_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType, source: "v2" });
     trackEvent("ai_room_v2_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType });
@@ -1329,6 +1443,40 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     goToStep(3);
     runMatchProducts(uploadedFile);
   }, [uploadedFile, selectedStyle, selectedPalette, selectedBudget, selectedRoomType, runMatchProducts]);
+
+  const handleStartProcessing = useCallback(() => {
+    if (!uploadedFile) return;
+    // Logged-in users skip the gate. Anonymous users must verify their email
+    // first; once they have a verified token we still enforce the credit cap.
+    if (!identity.isAuthed) {
+      setShowGate(true);
+      return;
+    }
+    // Only enforce the per-email cap on email-verified users; logged-in
+    // users have their own (out-of-scope) account-level quota.
+    if (
+      identity.identity === "email" &&
+      identity.creditsRemaining !== null &&
+      identity.creditsRemaining <= 0
+    ) {
+      setShowLimitReached(true);
+      trackEvent("ai_room_credits_exhausted", { identity: identity.identity });
+      return;
+    }
+    startProcessingNow();
+  }, [uploadedFile, identity.isAuthed, identity.creditsRemaining, identity.identity, startProcessingNow]);
+
+  const handleGateVerified = useCallback(() => {
+    setShowGate(false);
+    // After verifying, the hook's creditsRemaining is freshly populated.
+    // Email identity is the only one subject to the 3-design cap.
+    if (identity.creditsRemaining !== null && identity.creditsRemaining <= 0) {
+      setShowLimitReached(true);
+      trackEvent("ai_room_credits_exhausted", { identity: "email" });
+      return;
+    }
+    startProcessingNow();
+  }, [identity.creditsRemaining, startProcessingNow]);
 
   // After the AI Analysis step finishes matching products, advance straight
   // to the Result step. If matching failed or returned nothing, surface the
@@ -1380,7 +1528,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             onNext={() => { trackEvent("ai_room_v2_upload_next_clicked", {}); goToStep(2); }}
           />
         )}
-        {step === 2 && (
+        {step === 2 && !showGate && !showLimitReached && (
           <PreferencesStep
             key="step2"
             selectedStyle={selectedStyle}
@@ -1393,6 +1541,23 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             onSelectRoomType={setSelectedRoomType}
             onBack={() => goToStep(1)}
             onNext={handleStartProcessing}
+            creditsRemaining={identity.creditsRemaining}
+            showCredits={identity.isAuthed && identity.identity === "email"}
+          />
+        )}
+        {step === 2 && showGate && !showLimitReached && (
+          <AiRoomGate
+            key="gate"
+            requestOtp={identity.requestOtp}
+            verifyOtp={identity.verifyOtp}
+            onVerified={handleGateVerified}
+            onCancel={() => setShowGate(false)}
+          />
+        )}
+        {step === 2 && showLimitReached && (
+          <LimitReachedPanel
+            key="limit"
+            onDismiss={() => setShowLimitReached(false)}
           />
         )}
         {step === 3 && (
@@ -1417,6 +1582,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             onRetryGenerate={runGenerateDesign}
             onStartNew={handleStartNew}
             onBack={() => { cancelInFlightGenerate("user_cancel"); goToStep(2); }}
+            onPollTerminal={() => { identity.refreshCredits(); }}
           />
         )}
       </AnimatePresence>

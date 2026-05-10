@@ -67,7 +67,70 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
     "Generation timed out — please try again.",
   CANCELLED:
     "Request cancelled.",
+  // Email/OTP gate + per-email credits
+  INVALID_EMAIL:
+    "That email address doesn't look right. Please double-check and try again.",
+  RATE_LIMITED:
+    "Too many requests. Please wait a minute and try again.",
+  OTP_INVALID:
+    "That code isn't right. Please check your email and try again.",
+  OTP_EXPIRED:
+    "That code has expired. Please request a new one.",
+  TOO_MANY_ATTEMPTS:
+    "Too many attempts. Please request a fresh code.",
+  OTP_REQUIRED:
+    "Please verify your email to keep designing.",
+  NO_CREDITS_REMAINING:
+    "You've used all 3 free designs. Create an account to keep going.",
 };
+
+// ---- OTP token storage (sessionStorage: survives refresh, dies with tab) ----
+const OTP_TOKEN_KEY = "ai_room_otp_token";
+const OTP_EMAIL_KEY = "ai_room_otp_email";
+const ACCESS_TOKEN_KEY = "access_token"; // mirrors AuthContext
+
+function safeSession(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try { return window.sessionStorage; } catch { return null; }
+}
+function safeLocal(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try { return window.localStorage; } catch { return null; }
+}
+
+export function getAiRoomOtpToken(): string | null {
+  return safeSession()?.getItem(OTP_TOKEN_KEY) ?? null;
+}
+export function getAiRoomOtpEmail(): string | null {
+  return safeSession()?.getItem(OTP_EMAIL_KEY) ?? null;
+}
+export function setAiRoomOtpSession(token: string, email: string): void {
+  const s = safeSession();
+  if (!s) return;
+  s.setItem(OTP_TOKEN_KEY, token);
+  s.setItem(OTP_EMAIL_KEY, email.toLowerCase());
+}
+export function clearAiRoomOtpSession(): void {
+  const s = safeSession();
+  if (!s) return;
+  s.removeItem(OTP_TOKEN_KEY);
+  s.removeItem(OTP_EMAIL_KEY);
+}
+
+/** Returns the bearer to attach to AI Room calls.
+ * Prefers a logged-in account token; falls back to OTP token. */
+function getAiRoomBearer(): string | null {
+  const access = safeLocal()?.getItem(ACCESS_TOKEN_KEY);
+  if (access) return access;
+  return getAiRoomOtpToken();
+}
+
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  const bearer = getAiRoomBearer();
+  const headers: Record<string, string> = { ...(extra ?? {}) };
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
+  return headers;
+}
 
 export function friendlyAiRoomMessage(err: unknown, fallback: string): string {
   if (err instanceof AiRoomError) {
@@ -194,6 +257,7 @@ export async function matchProducts(
   const response = await fetch(`${API_BACKEND}/api/ai-room/match-products`, {
     method: "POST",
     body: form,
+    headers: authHeaders(),
   });
 
   if (!response.ok) await throwApiError(response);
@@ -236,6 +300,7 @@ export async function generateDesign(
       method: "POST",
       body: form,
       signal: opts.signal,
+      headers: authHeaders(),
     });
   } catch (err: unknown) {
     // Convert AbortError into a typed AiRoomError so the caller can surface a
@@ -275,7 +340,8 @@ export async function generateDesign(
 
 export async function pollDesign(jobId: string): Promise<PollDesignResponse> {
   const response = await fetch(
-    `${API_BACKEND}/api/ai-room/generate-design/${jobId}`
+    `${API_BACKEND}/api/ai-room/generate-design/${jobId}`,
+    { headers: authHeaders() }
   );
 
   if (!response.ok) await throwApiError(response);
@@ -287,5 +353,81 @@ export async function pollDesign(jobId: string): Promise<PollDesignResponse> {
     image_url: data.image_url ?? data.imageUrl ?? null,
     positions: normalisePositions(data.positions),
     error: data.error,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Email/OTP gate + per-email credits (task #109)
+// ---------------------------------------------------------------------------
+
+export interface VerifyOtpResponse {
+  token: string;
+  credits_remaining: number;
+  expires_at?: string | null;
+}
+
+export interface CreditsResponse {
+  credits_remaining: number;
+  identity: "session" | "email";
+}
+
+export async function requestOtp(email: string): Promise<{ ok: true }> {
+  const response = await fetch(`${API_BACKEND}/api/ai-room/request-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim().toLowerCase() }),
+  });
+  if (!response.ok) await throwApiError(response);
+  return { ok: true };
+}
+
+export async function verifyOtp(
+  email: string,
+  code: string
+): Promise<VerifyOtpResponse> {
+  const normalisedEmail = email.trim().toLowerCase();
+  const response = await fetch(`${API_BACKEND}/api/ai-room/verify-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: normalisedEmail, code: code.trim() }),
+  });
+  if (!response.ok) await throwApiError(response);
+
+  type RawVerify = Partial<VerifyOtpResponse> & {
+    creditsRemaining?: number;
+    expiresAt?: string;
+  };
+  const data = (await response.json()) as RawVerify;
+  const token = data.token ?? "";
+  const credits =
+    typeof data.credits_remaining === "number"
+      ? data.credits_remaining
+      : typeof data.creditsRemaining === "number"
+        ? data.creditsRemaining
+        : 0;
+  if (token) setAiRoomOtpSession(token, normalisedEmail);
+  return {
+    token,
+    credits_remaining: credits,
+    expires_at: data.expires_at ?? data.expiresAt ?? null,
+  };
+}
+
+export async function getCredits(): Promise<CreditsResponse> {
+  const response = await fetch(`${API_BACKEND}/api/ai-room/credits`, {
+    headers: authHeaders(),
+  });
+  if (!response.ok) await throwApiError(response);
+  type RawCredits = Partial<CreditsResponse> & { creditsRemaining?: number };
+  const data = (await response.json()) as RawCredits;
+  const credits =
+    typeof data.credits_remaining === "number"
+      ? data.credits_remaining
+      : typeof data.creditsRemaining === "number"
+        ? data.creditsRemaining
+        : 0;
+  return {
+    credits_remaining: credits,
+    identity: data.identity === "session" ? "session" : "email",
   };
 }
