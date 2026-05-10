@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import BeforeAfterCompareSlider from "./BeforeAfterCompareSlider";
 
 const GOLD = "#C9A96E";
 const TEXT = "#1A1A1A";
@@ -65,45 +65,13 @@ export default function BeforeAfterSection() {
               className="bg-white rounded-2xl overflow-hidden shadow-sm"
               style={{ border: "1px solid #f0ede8" }}
             >
-              <div className="grid grid-cols-2">
-                <div className="relative aspect-[4/3]">
-                  <Image
-                    src={pair.before}
-                    alt={pair.beforeAlt}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/20" />
-                  <span
-                    className="absolute top-3 left-3 text-xs font-semibold px-2 py-1 rounded"
-                    style={{ backgroundColor: "rgba(0,0,0,0.6)", color: "#fff" }}
-                  >
-                    Before
-                  </span>
-                </div>
-                <div className="relative aspect-[4/3]">
-                  <Image
-                    src={pair.after}
-                    alt={pair.afterAlt}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                    className="object-cover"
-                  />
-                  <span
-                    className="absolute top-3 left-3 text-xs font-semibold px-2 py-1 rounded"
-                    style={{ backgroundColor: GOLD, color: "#fff" }}
-                  >
-                    After
-                  </span>
-                  <div
-                    className="absolute bottom-3 right-3 text-xs px-2 py-1 rounded font-medium"
-                    style={{ backgroundColor: "rgba(0,0,0,0.6)", color: GOLD }}
-                  >
-                    AI Design
-                  </div>
-                </div>
-              </div>
+              <BeforeAfterCompareSlider
+                beforeSrc={pair.before}
+                beforeAlt={pair.beforeAlt}
+                afterSrc={pair.after}
+                afterAlt={pair.afterAlt}
+                sizes="(max-width: 768px) 100vw, 50vw"
+              />
               <div className="px-5 py-4 flex items-center justify-between">
                 <div>
                   <p className="font-semibold text-sm" style={{ color: TEXT }}>
