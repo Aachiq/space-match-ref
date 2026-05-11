@@ -320,86 +320,84 @@ function CategoryContent({ category }: { category: string }) {
       </section>
 
       {/* ── 3. Filter toolbar — inline, underline selects ── */}
-      <section className="bg-white pb-10">
+      <section className="bg-white pb-4">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-row items-end gap-4 flex-wrap">
-            {/* Count */}
-            <div
-              className="flex items-center gap-1.5 whitespace-nowrap pb-1.5"
-              style={{ color: "#aaa", fontSize: "0.8rem" }}
-            >
-              <Filter size={13} />
-              <span>{loading ? "—" : `${total} Project${total !== 1 ? "s" : ""}`}</span>
+          {/* Three filter columns */}
+          <div className="flex flex-wrap gap-8">
+            {/* STYLE */}
+            <div className="flex flex-col flex-1 min-w-[100px]">
+              <label
+                className="font-bold tracking-[2px] uppercase mb-1"
+                style={{ fontSize: "0.65rem", color: "#888" }}
+              >
+                STYLE
+              </label>
+              <select
+                value={style}
+                onChange={(e) => updateUrl({ style: e.target.value })}
+                style={underlineSelect}
+              >
+                <option key="all-styles" value="">All Styles</option>
+                {filters?.styles.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {/* Three filter columns */}
-            <div className="flex flex-wrap gap-8 flex-1">
-              {/* STYLE */}
-              <div className="flex flex-col flex-1 min-w-[100px]">
-                <label
-                  className="font-bold tracking-[2px] uppercase mb-1"
-                  style={{ fontSize: "0.65rem", color: "#888" }}
-                >
-                  STYLE
-                </label>
-                <select
-                  value={style}
-                  onChange={(e) => updateUrl({ style: e.target.value })}
-                  style={underlineSelect}
-                >
-                  <option key="all-styles" value="">All Styles</option>
-                  {filters?.styles.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* VENDOR / SUPPLIER */}
-              <div className="flex flex-col flex-1 min-w-[120px]">
-                <label
-                  className="font-bold tracking-[2px] uppercase mb-1"
-                  style={{ fontSize: "0.65rem", color: "#888" }}
-                >
-                  VENDOR / SUPPLIER
-                </label>
-                <select
-                  value={vendor}
-                  onChange={(e) => updateUrl({ vendor: e.target.value })}
-                  style={underlineSelect}
-                >
-                  <option key="all-vendors" value="">All Vendors</option>
-                  {filters?.vendors.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* BUDGET */}
-              <div className="flex flex-col flex-1 min-w-[120px]">
-                <label
-                  className="font-bold tracking-[2px] uppercase mb-1"
-                  style={{ fontSize: "0.65rem", color: "#888" }}
-                >
-                  BUDGET
-                </label>
-                <select
-                  value={budget}
-                  onChange={(e) => updateUrl({ budget: e.target.value })}
-                  style={underlineSelect}
-                >
-                  <option key="all-budgets" value="">All Budgets</option>
-                  {filters?.budgetRanges.map((b) => (
-                    <option key={b.label} value={encodeBudget(b)}>
-                      {b.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* VENDOR / SUPPLIER */}
+            <div className="flex flex-col flex-1 min-w-[120px]">
+              <label
+                className="font-bold tracking-[2px] uppercase mb-1"
+                style={{ fontSize: "0.65rem", color: "#888" }}
+              >
+                VENDOR / SUPPLIER
+              </label>
+              <select
+                value={vendor}
+                onChange={(e) => updateUrl({ vendor: e.target.value })}
+                style={underlineSelect}
+              >
+                <option key="all-vendors" value="">All Vendors</option>
+                {filters?.vendors.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
             </div>
+
+            {/* BUDGET */}
+            <div className="flex flex-col flex-1 min-w-[120px]">
+              <label
+                className="font-bold tracking-[2px] uppercase mb-1"
+                style={{ fontSize: "0.65rem", color: "#888" }}
+              >
+                BUDGET
+              </label>
+              <select
+                value={budget}
+                onChange={(e) => updateUrl({ budget: e.target.value })}
+                style={underlineSelect}
+              >
+                <option key="all-budgets" value="">All Budgets</option>
+                {filters?.budgetRanges.map((b) => (
+                  <option key={b.label} value={encodeBudget(b)}>
+                    {b.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Results summary — below the filters */}
+          <div
+            className="flex items-center gap-1.5 mt-4 pt-3"
+            style={{ borderTop: "1px solid #f0f0f0", color: "#aaa", fontSize: "0.8rem" }}
+          >
+            <Filter size={13} />
+            <span>{loading ? "—" : `${total} Project${total !== 1 ? "s" : ""}`}</span>
           </div>
         </div>
       </section>
