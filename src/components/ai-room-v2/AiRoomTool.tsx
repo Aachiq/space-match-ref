@@ -1452,31 +1452,13 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       setShowGate(true);
       return;
     }
-    // Only enforce the per-email cap on email-verified users; logged-in
-    // users have their own (out-of-scope) account-level quota.
-    if (
-      identity.identity === "email" &&
-      identity.creditsRemaining !== null &&
-      identity.creditsRemaining <= 0
-    ) {
-      setShowLimitReached(true);
-      trackEvent("ai_room_credits_exhausted", { identity: identity.identity });
-      return;
-    }
     startProcessingNow();
-  }, [uploadedFile, identity.isAuthed, identity.creditsRemaining, identity.identity, startProcessingNow]);
+  }, [uploadedFile, identity.isAuthed, identity.identity, startProcessingNow]);
 
   const handleGateVerified = useCallback(() => {
     setShowGate(false);
-    // After verifying, the hook's creditsRemaining is freshly populated.
-    // Email identity is the only one subject to the 3-design cap.
-    if (identity.creditsRemaining !== null && identity.creditsRemaining <= 0) {
-      setShowLimitReached(true);
-      trackEvent("ai_room_credits_exhausted", { identity: "email" });
-      return;
-    }
     startProcessingNow();
-  }, [identity.creditsRemaining, startProcessingNow]);
+  }, [startProcessingNow]);
 
   // After the AI Analysis step finishes matching products, advance straight
   // to the Result step. If matching failed or returned nothing, surface the
