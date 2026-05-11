@@ -1243,6 +1243,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [matchStage, setMatchStage] = useState(0);
+  const [runKey, setRunKey] = useState(0);
 
   const uploadedImageRef = useRef<string | null>(null);
   useEffect(() => { uploadedImageRef.current = uploadedImage; }, [uploadedImage]);
@@ -1439,6 +1440,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     if (!uploadedFile) return;
     trackEvent("ai_room_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType, source: "v2" });
     trackEvent("ai_room_v2_analysis_started", { style: selectedStyle, palette: selectedPalette, budget: selectedBudget, room_type: selectedRoomType });
+    setRunKey((k) => k + 1);
     setMatchStage(0);
     goToStep(3);
     runMatchProducts(uploadedFile);
@@ -1552,7 +1554,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
         )}
         {step === 4 && (
           <ResultStep
-            key="step4b"
+            key={`step4-run-${runKey}`}
             products={matchedProducts}
             selectedFurniture={matchedProducts.map((p) => p.id)}
             generatedImageUrl={generatedImageUrl}
