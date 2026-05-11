@@ -795,34 +795,36 @@ function BeforeAfterSlider({
       onTouchMove={onTouchMove}
     >
       <FallbackImg src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
-      {/* Hotspots on the After (AI-generated) layer */}
-      {hotspots?.map((hs) => (
-        <button
-          key={hs.productId}
-          aria-label={hs.product?.name ? `Scroll to ${hs.product.name}` : "View product"}
-          className="absolute z-20 group focus:outline-none"
-          style={{
-            left: `${hs.x}%`,
-            top: `${hs.y}%`,
-            transform: "translate(-50%, -50%)",
-          }}
-          onMouseDown={(e) => e.stopPropagation()}
-          onMouseEnter={() => onHotspotEnter?.(hs.productId)}
-          onMouseLeave={() => onHotspotLeave?.()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onHotspotEnter?.(hs.productId);
-            document.getElementById(`product-card-${hs.productId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }}
-        >
-          {/* Pulsing ring */}
-          <span className="absolute inset-0 rounded-full animate-ping opacity-60" style={{ backgroundColor: `${GOLD}55` }} />
-          <span
-            className="relative block w-5 h-5 rounded-full bg-white/95 shadow-lg transition-transform duration-150 group-hover:scale-125"
-            style={{ boxShadow: `0 0 0 2px ${GOLD}, 0 4px 10px rgba(0,0,0,0.35)` }}
-          />
-        </button>
-      ))}
+      {/* Hotspots clipped to the After (right) side only — disappear when Before reveals them */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ clipPath: `inset(0 0 0 ${sliderX}%)` }}
+      >
+        {hotspots?.map((hs) => (
+          <button
+            key={hs.productId}
+            aria-label={hs.product?.name ? `Go to ${hs.product.name}` : "View product"}
+            className="absolute group focus:outline-none pointer-events-auto"
+            style={{
+              left: `${hs.x}%`,
+              top: `${hs.y}%`,
+              transform: "translate(-50%, -50%)",
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onHotspotEnter?.(hs.productId);
+              document.getElementById(`product-card-${hs.productId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          >
+            <span className="absolute inset-0 rounded-full animate-ping opacity-60" style={{ backgroundColor: `${GOLD}55` }} />
+            <span
+              className="relative block w-5 h-5 rounded-full bg-white/95 shadow-lg transition-transform duration-150 group-hover:scale-125"
+              style={{ boxShadow: `0 0 0 2px ${GOLD}, 0 4px 10px rgba(0,0,0,0.35)` }}
+            />
+          </button>
+        ))}
+      </div>
       <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - sliderX}% 0 0)` }}>
         <FallbackImg src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
       </div>
@@ -1105,19 +1107,11 @@ function ResultStep({
                     </div>
                   );
                   return p.slug ? (
-                    <a key={p.id} href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer"
-                      onMouseEnter={() => { if (highlightTimer.current) clearTimeout(highlightTimer.current); setHighlightedProductId(p.id); }}
-                      onMouseLeave={() => handleHotspotLeave()}
-                    >
+                    <a key={p.id} href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer">
                       {card}
                     </a>
                   ) : (
-                    <div key={p.id}
-                      onMouseEnter={() => { if (highlightTimer.current) clearTimeout(highlightTimer.current); setHighlightedProductId(p.id); }}
-                      onMouseLeave={() => handleHotspotLeave()}
-                    >
-                      {card}
-                    </div>
+                    <div key={p.id}>{card}</div>
                   );
                 })}
               </div>
