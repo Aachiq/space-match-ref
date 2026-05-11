@@ -330,3 +330,13 @@
   0% { transform: translateX(0); }
   100% { transform: translateX(-25%); }
 }
+
+@keyframes filterDropIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes filterDropOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
+}

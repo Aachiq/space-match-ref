@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams, notFound } from "next/navigation";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Filter, Plus } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Plus, X } from "lucide-react";
 import { ConsultationModalProvider } from "@/components/projects/ConsultationModalContext";
 import ConsultationModal from "@/components/projects/ConsultationModal";
 import CTASection from "@/components/projects/CTASection";
@@ -60,19 +60,140 @@ function decodeBudget(val: string): { budgetMin?: number; budgetMax?: number } {
   return { budgetMin: min, budgetMax: max };
 }
 
-const underlineSelect: React.CSSProperties = {
-  border: "none",
-  borderBottom: "1px solid #d0d0d0",
-  borderRadius: 0,
-  background: "transparent",
-  padding: "6px 0",
-  outline: "none",
-  cursor: "pointer",
-  width: "100%",
-  fontSize: "0.875rem",
-  color: "#333",
-  appearance: "auto" as const,
-};
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+function FilterDropdown({
+  label,
+  value,
+  options,
+  placeholder,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: FilterOption[];
+  placeholder: string;
+  onChange: (val: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const isActive = value !== "";
+
+  const selectedLabel =
+    options.find((o) => o.value === value)?.label ?? placeholder;
+
+  const closeDropdown = () => {
+    setClosing(true);
+    closeTimer.current = setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 140);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        closeDropdown();
+      }
+    }
+    if (open) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open]);
+
+  const toggleOpen = () => {
+    if (open) {
+      closeDropdown();
+    } else {
+      setOpen(true);
+      setClosing(false);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    }
+  };
+
+  const selectOption = (val: string) => {
+    onChange(val);
+    closeDropdown();
+  };
+
+  return (
+    <div ref={ref} className="relative flex-1 min-w-[130px]">
+      <p
+        className="font-bold tracking-[2px] uppercase mb-1.5"
+        style={{ fontSize: "0.6rem", color: "#999" }}
+      >
+        {label}
+      </p>
+      <button
+        onClick={toggleOpen}
+        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm transition-all duration-200"
+        style={{
+          background: "white",
+          border: isActive ? "1.5px solid #c9a96e" : "1.5px solid #e8e3dc",
+          color: isActive ? "#c9a96e" : "#444",
+          fontWeight: isActive ? 600 : 400,
+          boxShadow: open ? "0 0 0 3px rgba(201,169,110,0.12)" : "none",
+        }}
+      >
+        <span className="truncate">{selectedLabel}</span>
+        <ChevronDown
+          size={14}
+          strokeWidth={2}
+          style={{
+            flexShrink: 0,
+            color: isActive ? "#c9a96e" : "#aaa",
+            transform: open && !closing ? "rotate(180deg)" : "rotate(0deg)",
+            transition: "transform 0.2s ease",
+          }}
+        />
+      </button>
+
+      {open && (
+        <div
+          className="absolute z-50 mt-1.5 w-full min-w-[160px] rounded-xl py-1 overflow-hidden"
+          style={{
+            background: "white",
+            border: "1px solid #e8e3dc",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.10)",
+            animation: closing ? "filterDropOut 0.14s ease forwards" : "filterDropIn 0.15s ease",
+          }}
+        >
+          <button
+            onClick={() => selectOption("")}
+            className="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-[#FAF8F5]"
+            style={{ color: value === "" ? "#c9a96e" : "#555", fontWeight: value === "" ? 600 : 400 }}
+          >
+            {placeholder}
+          </button>
+          {options.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => selectOption(opt.value)}
+              className="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-[#FAF8F5]"
+              style={{
+                color: value === opt.value ? "#c9a96e" : "#333",
+                fontWeight: value === opt.value ? 600 : 400,
+                borderLeft: value === opt.value ? "2px solid #c9a96e" : "2px solid transparent",
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Pagination({
   page,
@@ -319,86 +440,90 @@ function CategoryContent({ category }: { category: string }) {
         </div>
       </section>
 
-      {/* ── 3. Filter toolbar — inline, underline selects ── */}
+      {/* ── 3. Filter bar ── */}
       <section className="bg-white pb-10">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-row items-end gap-4 flex-wrap">
-            {/* Count */}
-            <div
-              className="flex items-center gap-1.5 whitespace-nowrap pb-1.5"
-              style={{ color: "#aaa", fontSize: "0.8rem" }}
-            >
-              <Filter size={13} />
-              <span>{loading ? "—" : `${total} Project${total !== 1 ? "s" : ""}`}</span>
-            </div>
-
-            {/* Three filter columns */}
-            <div className="flex flex-wrap gap-8 flex-1">
-              {/* STYLE */}
-              <div className="flex flex-col flex-1 min-w-[100px]">
-                <label
-                  className="font-bold tracking-[2px] uppercase mb-1"
-                  style={{ fontSize: "0.65rem", color: "#888" }}
+          <div
+            className="rounded-2xl px-5 py-4"
+            style={{
+              background: "#FAF9F7",
+              border: "1px solid #EDE8E1",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+            }}
+          >
+            <div className="flex flex-wrap items-end gap-4">
+              {/* Project count */}
+              <div
+                className="flex items-center gap-2 pr-4 mr-1 shrink-0 sm:border-r"
+                style={{
+                  borderColor: "#E3DDD5",
+                }}
+              >
+                <span
+                  className="flex items-center justify-center w-7 h-7 rounded-full"
+                  style={{ background: "#c9a96e1a" }}
                 >
-                  STYLE
-                </label>
-                <select
+                  <LayoutGrid size={13} style={{ color: "#c9a96e" }} />
+                </span>
+                <div>
+                  <p
+                    className="font-bold tracking-[2px] uppercase"
+                    style={{ fontSize: "0.58rem", color: "#999" }}
+                  >
+                    TOTAL
+                  </p>
+                  <p
+                    className="font-semibold leading-none mt-0.5"
+                    style={{
+                      fontSize: "0.85rem",
+                      color: "#222",
+                      fontFamily: "var(--font-playfair), serif",
+                    }}
+                  >
+                    {loading ? "—" : `${total} Project${total !== 1 ? "s" : ""}`}
+                  </p>
+                </div>
+              </div>
+
+              {/* Filter dropdowns */}
+              <div className="flex flex-wrap gap-3 flex-1 min-w-0">
+                <FilterDropdown
+                  label="Style"
                   value={style}
-                  onChange={(e) => updateUrl({ style: e.target.value })}
-                  style={underlineSelect}
-                >
-                  <option key="all-styles" value="">All Styles</option>
-                  {filters?.styles.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* VENDOR / SUPPLIER */}
-              <div className="flex flex-col flex-1 min-w-[120px]">
-                <label
-                  className="font-bold tracking-[2px] uppercase mb-1"
-                  style={{ fontSize: "0.65rem", color: "#888" }}
-                >
-                  VENDOR / SUPPLIER
-                </label>
-                <select
+                  placeholder="All Styles"
+                  options={(filters?.styles ?? []).map((s) => ({ value: s.id, label: s.name }))}
+                  onChange={(val) => updateUrl({ style: val })}
+                />
+                <FilterDropdown
+                  label="Vendor / Supplier"
                   value={vendor}
-                  onChange={(e) => updateUrl({ vendor: e.target.value })}
-                  style={underlineSelect}
-                >
-                  <option key="all-vendors" value="">All Vendors</option>
-                  {filters?.vendors.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="All Vendors"
+                  options={(filters?.vendors ?? []).map((v) => ({ value: v.id, label: v.name }))}
+                  onChange={(val) => updateUrl({ vendor: val })}
+                />
+                <FilterDropdown
+                  label="Budget"
+                  value={budget}
+                  placeholder="All Budgets"
+                  options={(filters?.budgetRanges ?? []).map((b) => ({
+                    value: encodeBudget(b),
+                    label: b.label,
+                  }))}
+                  onChange={(val) => updateUrl({ budget: val })}
+                />
               </div>
 
-              {/* BUDGET */}
-              <div className="flex flex-col flex-1 min-w-[120px]">
-                <label
-                  className="font-bold tracking-[2px] uppercase mb-1"
-                  style={{ fontSize: "0.65rem", color: "#888" }}
+              {/* Clear all */}
+              {(style || vendor || budget) && (
+                <button
+                  onClick={() => updateUrl({ style: "", vendor: "", budget: "" })}
+                  className="flex items-center gap-1 text-xs font-medium shrink-0 px-3 py-1.5 rounded-full transition-colors hover:bg-[#c9a96e15]"
+                  style={{ color: "#c9a96e", border: "1px solid #c9a96e33" }}
                 >
-                  BUDGET
-                </label>
-                <select
-                  value={budget}
-                  onChange={(e) => updateUrl({ budget: e.target.value })}
-                  style={underlineSelect}
-                >
-                  <option key="all-budgets" value="">All Budgets</option>
-                  {filters?.budgetRanges.map((b) => (
-                    <option key={b.label} value={encodeBudget(b)}>
-                      {b.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <X size={11} strokeWidth={2.5} />
+                  Clear all
+                </button>
+              )}
             </div>
           </div>
         </div>
