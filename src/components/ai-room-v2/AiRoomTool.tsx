@@ -759,10 +759,14 @@ function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
   hotspots,
+  onHotspotEnter,
+  onHotspotLeave,
 }: {
   beforeSrc: string;
   afterSrc: string;
   hotspots?: Array<{ productId: string; x: number; y: number; product: AiRoomProduct | undefined }>;
+  onHotspotEnter?: (productId: string) => void;
+  onHotspotLeave?: () => void;
 }) {
   const [sliderX, setSliderX] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -792,41 +796,33 @@ function BeforeAfterSlider({
     >
       <FallbackImg src={afterSrc} alt="After (AI-generated)" className="absolute inset-0 w-full h-full object-cover" />
       {/* Hotspots on the After (AI-generated) layer */}
-      {hotspots?.map((hs) => {
-        const inner = (
+      {hotspots?.map((hs) => (
+        <button
+          key={hs.productId}
+          aria-label={hs.product?.name ? `Scroll to ${hs.product.name}` : "View product"}
+          className="absolute z-20 group focus:outline-none"
+          style={{
+            left: `${hs.x}%`,
+            top: `${hs.y}%`,
+            transform: "translate(-50%, -50%)",
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          onMouseEnter={() => onHotspotEnter?.(hs.productId)}
+          onMouseLeave={() => onHotspotLeave?.()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onHotspotEnter?.(hs.productId);
+            document.getElementById(`product-card-${hs.productId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
+        >
+          {/* Pulsing ring */}
+          <span className="absolute inset-0 rounded-full animate-ping opacity-60" style={{ backgroundColor: `${GOLD}55` }} />
           <span
-            className="block w-5 h-5 rounded-full bg-white/95 shadow-lg ring-2 transition-transform hover:scale-125 cursor-pointer"
-            style={{ borderColor: GOLD, boxShadow: `0 0 0 2px ${GOLD}, 0 4px 10px rgba(0,0,0,0.35)` }}
+            className="relative block w-5 h-5 rounded-full bg-white/95 shadow-lg transition-transform duration-150 group-hover:scale-125"
+            style={{ boxShadow: `0 0 0 2px ${GOLD}, 0 4px 10px rgba(0,0,0,0.35)` }}
           />
-        );
-        const wrapStyle: React.CSSProperties = {
-          left: `${hs.x}%`,
-          top: `${hs.y}%`,
-          transform: "translate(-50%, -50%)",
-        };
-        if (hs.product?.slug) {
-          return (
-            <Link
-              key={hs.productId}
-              href={`/product/${hs.product.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="absolute z-20"
-              style={wrapStyle}
-              title={hs.product.name}
-              aria-label={`View ${hs.product.name}`}
-              onMouseDown={(e) => e.stopPropagation()}
-            >
-              {inner}
-            </Link>
-          );
-        }
-        return (
-          <span key={hs.productId} className="absolute z-20" style={wrapStyle} aria-hidden>
-            {inner}
-          </span>
-        );
-      })}
+        </button>
+      ))}
       <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - sliderX}% 0 0)` }}>
         <FallbackImg src={beforeSrc} alt="Before" className="absolute inset-0 w-full h-full object-cover" />
       </div>
@@ -884,7 +880,19 @@ function ResultStep({
   const [isPolling, setIsPolling] = useState(!!jobId && !generatedImageUrl);
   const [cartLoading, setCartLoading] = useState(false);
   const [cartSuccess, setCartSuccess] = useState(false);
+  const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const handleHotspotEnter = useCallback((productId: string) => {
+    if (highlightTimer.current) clearTimeout(highlightTimer.current);
+    setHighlightedProductId(productId);
+    document.getElementById(`product-card-${productId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
+
+  const handleHotspotLeave = useCallback(() => {
+    highlightTimer.current = setTimeout(() => setHighlightedProductId(null), 600);
+  }, []);
 
   useEffect(() => {
     setResolvedImage(generatedImageUrl);
@@ -1037,6 +1045,8 @@ function ResultStep({
                 y: pos.y,
                 product: products.find((p) => p.id === pos.productId),
               }))}
+              onHotspotEnter={handleHotspotEnter}
+              onHotspotLeave={handleHotspotLeave}
             />
           ) : resolvedImage ? (
             <div className="relative aspect-[16/9]">
@@ -1072,8 +1082,18 @@ function ResultStep({
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
                 {selectedProducts.map((p) => {
+                  const isHighlighted = highlightedProductId === p.id;
                   const card = (
-                    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow group">
+                    <div
+                      id={`product-card-${p.id}`}
+                      className="bg-white rounded-xl border overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group"
+                      style={{
+                        borderColor: isHighlighted ? GOLD : "transparent",
+                        borderWidth: "2px",
+                        boxShadow: isHighlighted ? `0 0 0 3px ${GOLD}33, 0 8px 24px rgba(0,0,0,0.10)` : undefined,
+                        transform: isHighlighted ? "translateY(-3px)" : undefined,
+                      }}
+                    >
                       <div className="relative aspect-square bg-gray-50">
                         <ProductImage src={p.image_url} alt={p.name} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
                       </div>
@@ -1085,11 +1105,19 @@ function ResultStep({
                     </div>
                   );
                   return p.slug ? (
-                    <a key={p.id} href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer">
+                    <a key={p.id} href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer"
+                      onMouseEnter={() => { if (highlightTimer.current) clearTimeout(highlightTimer.current); setHighlightedProductId(p.id); }}
+                      onMouseLeave={() => handleHotspotLeave()}
+                    >
                       {card}
                     </a>
                   ) : (
-                    <div key={p.id}>{card}</div>
+                    <div key={p.id}
+                      onMouseEnter={() => { if (highlightTimer.current) clearTimeout(highlightTimer.current); setHighlightedProductId(p.id); }}
+                      onMouseLeave={() => handleHotspotLeave()}
+                    >
+                      {card}
+                    </div>
                   );
                 })}
               </div>
