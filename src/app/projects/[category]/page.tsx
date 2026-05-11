@@ -320,7 +320,7 @@ function CategoryContent({ category }: { category: string }) {
       </section>
 
       {/* ── 3. Filter toolbar — inline, underline selects ── */}
-      <section className="bg-white pb-4">
+      <section className="bg-white pb-2">
         <div className="max-w-7xl mx-auto px-6">
           {/* Three filter columns */}
           <div className="flex flex-wrap gap-8">
@@ -393,7 +393,7 @@ function CategoryContent({ category }: { category: string }) {
 
           {/* Results summary — below the filters */}
           <div
-            className="flex items-center gap-1.5 mt-4 pt-3"
+            className="flex items-center gap-1.5 mt-3 pt-2"
             style={{ borderTop: "1px solid #f0f0f0", color: "#aaa", fontSize: "0.8rem" }}
           >
             <Filter size={13} />
@@ -403,7 +403,7 @@ function CategoryContent({ category }: { category: string }) {
       </section>
 
       {/* ── 4. Project Grid ── */}
-      <section className="bg-white pb-6" ref={gridRef}>
+      <section className="bg-white pt-4 pb-6" ref={gridRef}>
         <div className="max-w-7xl mx-auto px-6">
           {error ? (
             <div className="text-center py-24">
