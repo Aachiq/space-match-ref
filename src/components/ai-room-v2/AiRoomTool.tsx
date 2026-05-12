@@ -1074,23 +1074,6 @@ function ResultStep({
               )}
             </div>
 
-            {/* CTA banner — below slider on all sizes */}
-            <div className="mt-5 rounded-2xl p-6 sm:p-8 text-center" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #2d1f0e 100%)" }}>
-              <h4 className="text-lg sm:text-xl font-bold text-white mb-2" style={{ fontFamily: "var(--font-playfair), serif" }}>
-                Need Professional Assistance?
-              </h4>
-              <p className="text-gray-400 text-xs sm:text-sm mb-5 max-w-sm mx-auto">
-                Our interior design experts can refine your concept and manage the full delivery and installation.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <button className="px-5 py-2.5 rounded-md text-white text-sm font-semibold flex items-center justify-center gap-2" style={{ backgroundColor: GOLD }}>
-                  <Phone size={14} /> Book a Consultation
-                </button>
-                <button onClick={onStartNew} className="px-5 py-2.5 rounded-md text-sm font-semibold border-2 border-white/30 text-white hover:bg-white/10 transition-colors">
-                  Start New Design
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* RIGHT — Products panel (full width mobile, ~40% desktop, sticky + scrollable) */}
@@ -1197,6 +1180,24 @@ function ResultStep({
             ) : null}
           </div>
 
+        </div>
+
+        {/* CTA banner — full width below both columns */}
+        <div className="mt-6 rounded-2xl p-6 sm:p-10 text-center" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #2d1f0e 100%)" }}>
+          <h4 className="text-lg sm:text-2xl font-bold text-white mb-2" style={{ fontFamily: "var(--font-playfair), serif" }}>
+            Need Professional Assistance?
+          </h4>
+          <p className="text-gray-400 text-xs sm:text-sm mb-5 max-w-lg mx-auto">
+            Our interior design experts can refine your concept and manage the full delivery and installation.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button className="px-6 py-3 rounded-md text-white text-sm font-semibold flex items-center justify-center gap-2" style={{ backgroundColor: GOLD }}>
+              <Phone size={14} /> Book a Consultation
+            </button>
+            <button onClick={onStartNew} className="px-6 py-3 rounded-md text-sm font-semibold border-2 border-white/30 text-white hover:bg-white/10 transition-colors">
+              Start New Design
+            </button>
+          </div>
         </div>
       </div>
     </motion.div>
