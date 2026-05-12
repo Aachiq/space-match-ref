@@ -4,6 +4,15 @@
 SpaceMatch is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-05-12: Project Reviews feature added to project detail pages (`/projects/[category]/[id]`)
+  - Completely separate from product reviews — no shared code
+  - New files: `src/services/projectReview.service.ts`, `src/components/projects/ProjectReviewsModal.tsx`, `src/components/projects/ProjectReviewsSection.tsx`
+  - `ProjectReviewsSection` added to the right sidebar of project detail page (below Project Information card)
+  - Shows avg rating + review count; "See all reviews & write a review" button opens side modal
+  - Modal: rating breakdown, review list, paginated load-more, create/edit/delete, auth gating via WishlistAuthModal
+  - One review per user per project enforced (409 → auto-switch to edit mode)
+  - Only published reviews shown (`status=published` query param)
+  - Backend endpoints needed: `GET/POST /api/project-reviews`, `GET /api/project-reviews/check`, `PATCH/DELETE /api/project-reviews/:id`
 - 2026-04-14: New `/projects` B2B showcase page for interior design portfolio
   - Route: `src/app/projects/page.tsx` + `src/app/projects/layout.tsx` (SEO metadata)
   - Components: `src/components/projects/` ProjectsNavbar, HeroSection, AboutSection, CategoriesSection, CompletedProjectsSection, ProcessSection, PartnersSection, TestimonialsSection, CTASection, ProjectsFooter

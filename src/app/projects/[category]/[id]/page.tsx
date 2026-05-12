@@ -14,6 +14,7 @@ import {
 import CTASection from "@/components/projects/CTASection";
 import ProjectCard from "@/components/projects/ProjectCard";
 import ProjectWishlistButton from "@/components/projects/ProjectWishlistButton";
+import ProjectReviewsSection from "@/components/projects/ProjectReviewsSection";
 import { fetchProject } from "@/lib/api";
 import { WEBSITE_URL } from "@/utils/constants";
 import type { ProjectDetail } from "@/types/spacematch";
@@ -682,6 +683,14 @@ function ProjectDetailContent({ id, category }: { id: string; category: string }
                 </>
               )}
             </div>
+
+            {/* Reviews */}
+            <ProjectReviewsSection
+              projectId={project.id}
+              projectName={project.title}
+              rating={project.rating}
+              reviewCount={project.reviewCount}
+            />
           </div>
         </div>
       </div>

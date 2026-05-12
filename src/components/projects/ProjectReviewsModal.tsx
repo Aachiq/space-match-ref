@@ -1,0 +1,597 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Star, Edit2, Trash2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";
+import {
+  fetchProjectReviews,
+  checkProjectReview,
+  createProjectReview,
+  updateProjectReview,
+  deleteProjectReview,
+} from "@/services/projectReview.service";
+import type {
+  ProjectReview,
+  ProjectReviewSummary,
+  ProjectReviewPagination,
+} from "@/services/projectReview.service";
+
+interface ProjectReviewsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  projectId: string;
+  projectName: string;
+}
+
+function StarRating({
+  rating,
+  max = 5,
+  interactive = false,
+  onRate,
+  size = 16,
+}: {
+  rating: number;
+  max?: number;
+  interactive?: boolean;
+  onRate?: (r: number) => void;
+  size?: number;
+}) {
+  const [hovered, setHovered] = useState(0);
+  const active = hovered || rating;
+
+  return (
+    <div className="flex items-center gap-0.5">
+      {Array.from({ length: max }).map((_, i) => {
+        const filled = i < active;
+        return (
+          <button
+            key={i}
+            type={interactive ? "button" : undefined}
+            disabled={!interactive}
+            onClick={() => interactive && onRate?.(i + 1)}
+            onMouseEnter={() => interactive && setHovered(i + 1)}
+            onMouseLeave={() => interactive && setHovered(0)}
+            className={
+              interactive
+                ? "cursor-pointer"
+                : "cursor-default pointer-events-none"
+            }
+            aria-label={
+              interactive
+                ? `Rate ${i + 1} star${i !== 0 ? "s" : ""}`
+                : undefined
+            }
+          >
+            <Star
+              size={size}
+              className={
+                filled
+                  ? "text-[#c9a96e] fill-[#c9a96e]"
+                  : "text-gray-200 fill-gray-200"
+              }
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function RatingBar({
+  star,
+  count,
+  total,
+}: {
+  star: number;
+  count: number;
+  total: number;
+}) {
+  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+  return (
+    <div className="flex items-center gap-2 text-[11px] text-gray-500">
+      <span className="w-3 text-right">{star}</span>
+      <Star
+        size={10}
+        className="text-[#c9a96e] fill-[#c9a96e] flex-shrink-0"
+      />
+      <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-[#c9a96e] rounded-full transition-all duration-500"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <span className="w-6 text-right">{count}</span>
+    </div>
+  );
+}
+
+export default function ProjectReviewsModal({
+  isOpen,
+  onClose,
+  projectId,
+  projectName,
+}: ProjectReviewsModalProps) {
+  const { isAuthenticated } = useAuth();
+
+  const [reviews, setReviews] = useState<ProjectReview[]>([]);
+  const [summary, setSummary] = useState<ProjectReviewSummary | null>(null);
+  const [pagination, setPagination] = useState<ProjectReviewPagination | null>(
+    null
+  );
+  const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState({ rating: 0, title: "", body: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  const getToken = () => {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem("access_token");
+  };
+
+  const loadReviews = useCallback(
+    async (pageNum: number, append = false) => {
+      if (append) setLoadingMore(true);
+      else setLoading(true);
+      setFetchError(false);
+      try {
+        const data = await fetchProjectReviews(projectId, pageNum);
+        setReviews((prev) =>
+          append ? [...prev, ...(data.reviews ?? [])] : (data.reviews ?? [])
+        );
+        setSummary(data.summary ?? null);
+        setPagination(data.pagination ?? null);
+      } catch {
+        setFetchError(true);
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [projectId]
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setPage(1);
+    setReviews([]);
+    setSubmitted(false);
+    setShowForm(false);
+    setEditingId(null);
+    loadReviews(1, false);
+  }, [isOpen, projectId]);
+
+  const handleLoadMore = () => {
+    const next = page + 1;
+    setPage(next);
+    loadReviews(next, true);
+  };
+
+  const handleClose = () => {
+    setSubmitted(false);
+    setSubmitError("");
+    setForm({ rating: 0, title: "", body: "" });
+    setShowForm(false);
+    setEditingId(null);
+    onClose();
+  };
+
+  const openReviewForm = async (token: string | null) => {
+    if (token) {
+      try {
+        const data = await checkProjectReview(projectId, token);
+        if (data.existing_review) {
+          const r = data.existing_review;
+          setEditingId(r.id);
+          setForm({ rating: r.rating, title: r.title ?? "", body: r.body ?? "" });
+        } else {
+          setEditingId(null);
+          setForm({ rating: 0, title: "", body: "" });
+        }
+      } catch {
+        setEditingId(null);
+        setForm({ rating: 0, title: "", body: "" });
+      }
+    }
+    setSubmitted(false);
+    setSubmitError("");
+    setShowForm(true);
+  };
+
+  const handleWriteReviewClick = async () => {
+    if (!isAuthenticated) {
+      setShowAuthModal(true);
+      return;
+    }
+    await openReviewForm(getToken());
+  };
+
+  const handleAuthSuccess = () => {
+    setShowAuthModal(false);
+    openReviewForm(getToken());
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (form.rating === 0) {
+      setSubmitError("Please select a star rating.");
+      return;
+    }
+    if (!form.body.trim()) {
+      setSubmitError("Please write your review.");
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError("");
+    const token = getToken();
+    if (!token) {
+      setSubmitError("You must be logged in to submit a review.");
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      const payload = {
+        rating: form.rating,
+        title: form.title.trim() || undefined,
+        body: form.body.trim(),
+      };
+
+      if (editingId) {
+        await updateProjectReview(editingId, payload, token);
+      } else {
+        const result = await createProjectReview(projectId, payload, token);
+        if (result.existing_review_id) {
+          setEditingId(result.existing_review_id);
+          setSubmitError(
+            "You've already reviewed this project. Your existing review will be updated."
+          );
+          setSubmitting(false);
+          return;
+        }
+      }
+
+      setSubmitted(true);
+      setShowForm(false);
+      setEditingId(null);
+      setForm({ rating: 0, title: "", body: "" });
+      setPage(1);
+      loadReviews(1, false);
+    } catch {
+      setSubmitError("Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    const token = getToken();
+    if (!token) return;
+    try {
+      await deleteProjectReview(reviewId, token);
+      setPage(1);
+      loadReviews(1, false);
+    } catch {
+      // silently fail
+    }
+  };
+
+  const formatDate = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleDateString("en-AE", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return "";
+    }
+  };
+
+  const avgRating = summary?.avg_rating ?? 0;
+  const totalReviews = summary?.total_reviews ?? 0;
+
+  return (
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              key="project-reviews-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm"
+              onClick={handleClose}
+            />
+
+            <motion.div
+              key="project-reviews-panel"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "tween", duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
+              className="fixed right-0 top-0 h-full w-full max-w-lg bg-white z-50 flex flex-col shadow-2xl"
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between px-6 py-5 border-b border-gray-100 flex-shrink-0">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#c9a96e] mb-1">
+                    Project Reviews
+                  </p>
+                  <h2
+                    className="text-xl text-gray-900 leading-tight font-bold"
+                    style={{ fontFamily: "var(--font-playfair), serif" }}
+                  >
+                    {projectName}
+                  </h2>
+                  {totalReviews > 0 && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <StarRating rating={Math.round(avgRating)} size={14} />
+                      <span className="text-xs text-gray-500">
+                        {avgRating.toFixed(1)} ·{" "}
+                        {totalReviews} review{totalReviews !== 1 ? "s" : ""}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <button
+                  onClick={handleClose}
+                  className="ml-4 mt-1 text-gray-400 hover:text-gray-900 transition-colors"
+                  aria-label="Close reviews"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Scrollable body */}
+              <div className="flex-1 overflow-y-auto">
+
+                {/* Rating breakdown */}
+                {summary && totalReviews > 0 && (
+                  <div className="px-6 py-5 border-b border-gray-100 bg-[#fafaf9]">
+                    <div className="flex items-start gap-6">
+                      <div className="text-center flex-shrink-0">
+                        <p className="text-4xl font-semibold text-gray-900 leading-none">
+                          {avgRating.toFixed(1)}
+                        </p>
+                        <StarRating rating={Math.round(avgRating)} size={13} />
+                        <p className="text-[10px] text-gray-400 mt-1">
+                          {totalReviews} reviews
+                        </p>
+                      </div>
+                      <div className="flex-1 space-y-1.5">
+                        {([5, 4, 3, 2, 1] as const).map((s) => (
+                          <RatingBar
+                            key={s}
+                            star={s}
+                            count={summary.breakdown[s] ?? 0}
+                            total={totalReviews}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Write a review CTA */}
+                {!showForm && (
+                  <div className="px-6 py-4 border-b border-gray-100">
+                    {submitted ? (
+                      <div className="bg-green-50 border border-green-100 px-4 py-3 text-sm text-green-700">
+                        Thank you! Your review has been submitted.
+                      </div>
+                    ) : (
+                      <button
+                        onClick={handleWriteReviewClick}
+                        className="w-full bg-black text-white text-xs tracking-widest uppercase py-3.5 hover:bg-gray-900 transition-colors"
+                      >
+                        Write a Review
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Review form */}
+                {showForm && (
+                  <div className="px-6 py-6 border-b border-gray-100">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-gray-500">
+                        {editingId ? "Edit Your Review" : "Write a Review"}
+                      </h3>
+                      <button
+                        onClick={() => {
+                          setShowForm(false);
+                          setEditingId(null);
+                          setSubmitError("");
+                        }}
+                        className="text-gray-400 hover:text-gray-700 transition-colors"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                      <div>
+                        <label className="block text-[11px] text-gray-500 uppercase tracking-widest mb-2">
+                          Your Rating *
+                        </label>
+                        <StarRating
+                          rating={form.rating}
+                          interactive
+                          onRate={(r) => setForm((f) => ({ ...f, rating: r }))}
+                          size={22}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-gray-500 uppercase tracking-widest mb-1.5">
+                          Review Title
+                        </label>
+                        <input
+                          type="text"
+                          value={form.title}
+                          onChange={(e) =>
+                            setForm((f) => ({ ...f, title: e.target.value }))
+                          }
+                          placeholder="Summarise your experience"
+                          className="w-full border border-gray-200 px-3 py-2.5 text-sm text-gray-800 rounded-none focus:outline-none focus:border-gray-900 transition-colors"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-gray-500 uppercase tracking-widest mb-1.5">
+                          Your Review *
+                        </label>
+                        <textarea
+                          value={form.body}
+                          onChange={(e) =>
+                            setForm((f) => ({ ...f, body: e.target.value }))
+                          }
+                          placeholder="What did you love about this project?"
+                          rows={4}
+                          className="w-full border border-gray-200 px-3 py-2.5 text-sm text-gray-800 rounded-none focus:outline-none focus:border-gray-900 transition-colors resize-none"
+                        />
+                      </div>
+
+                      {submitError && (
+                        <p className="text-xs text-red-500">{submitError}</p>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="w-full bg-black text-white text-xs tracking-widest uppercase py-3.5 hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {submitting
+                          ? "Submitting…"
+                          : editingId
+                          ? "Update Review"
+                          : "Submit Review"}
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {/* Review list */}
+                <div className="px-6 py-6">
+                  <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-gray-500 mb-4">
+                    All Reviews
+                  </h3>
+
+                  {loading && (
+                    <div className="flex justify-center py-10">
+                      <div className="w-5 h-5 border-2 border-gray-200 border-t-[#c9a96e] rounded-full animate-spin" />
+                    </div>
+                  )}
+
+                  {!loading && (fetchError || reviews.length === 0) && (
+                    <p className="text-sm text-gray-400 py-6 text-center">
+                      {fetchError
+                        ? "Could not load reviews. Please try again later."
+                        : "No reviews yet — be the first to share your experience."}
+                    </p>
+                  )}
+
+                  {!loading && !fetchError && reviews.length > 0 && (
+                    <div className="divide-y divide-gray-100">
+                      {reviews.map((r) => (
+                        <div key={r.id} className="py-4 first:pt-0">
+                          <div className="flex items-start justify-between gap-3 mb-1.5">
+                            <div>
+                              {r.user_name && (
+                                <p className="text-sm font-semibold text-gray-800">
+                                  {r.user_name}
+                                </p>
+                              )}
+                              {r.created_at && (
+                                <p className="text-[11px] text-gray-400 mt-0.5">
+                                  {formatDate(r.created_at)}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <StarRating rating={r.rating} size={13} />
+                              {isAuthenticated && (
+                                <div className="flex gap-1">
+                                  <button
+                                    onClick={() => {
+                                      setEditingId(r.id);
+                                      setForm({
+                                        rating: r.rating,
+                                        title: r.title ?? "",
+                                        body: r.body ?? "",
+                                      });
+                                      setSubmitted(false);
+                                      setSubmitError("");
+                                      setShowForm(true);
+                                    }}
+                                    className="p-1 text-gray-300 hover:text-gray-600 transition-colors"
+                                    aria-label="Edit review"
+                                  >
+                                    <Edit2 size={13} />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteReview(r.id)}
+                                    className="p-1 text-gray-300 hover:text-red-500 transition-colors"
+                                    aria-label="Delete review"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          {r.title && (
+                            <p className="text-sm font-medium text-gray-800 mb-1">
+                              {r.title}
+                            </p>
+                          )}
+                          {r.body && (
+                            <p className="text-[13px] text-gray-600 leading-relaxed">
+                              {r.body}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {pagination?.has_more && (
+                    <div className="mt-6 text-center">
+                      <button
+                        onClick={handleLoadMore}
+                        disabled={loadingMore}
+                        className="text-xs text-gray-500 hover:text-gray-900 underline underline-offset-2 transition-colors disabled:opacity-50"
+                      >
+                        {loadingMore ? "Loading…" : "Load more reviews"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      <WishlistAuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={handleAuthSuccess}
+        variant="review"
+      />
+    </>
+  );
+}
