@@ -315,11 +315,12 @@ export default function ProjectReviewsModal({
             <motion.div
               key="project-reviews-backdrop"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              animate={{ opacity: showAuthModal ? 0 : 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               className="fixed inset-0 bg-black/50 z-[9999] backdrop-blur-sm"
-              onClick={handleClose}
+              onClick={showAuthModal ? undefined : handleClose}
+              style={{ pointerEvents: showAuthModal ? "none" : "auto" }}
             />
 
             <motion.div
