@@ -312,7 +312,7 @@ export default function ProjectReviewsModal({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/50 z-[9999] backdrop-blur-sm"
               onClick={handleClose}
             />
 
@@ -322,7 +322,7 @@ export default function ProjectReviewsModal({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "tween", duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
-              className="fixed right-0 top-0 h-full w-full max-w-lg bg-white z-50 flex flex-col shadow-2xl"
+              className="fixed right-0 top-0 h-full w-full max-w-lg bg-white z-[9999] flex flex-col shadow-2xl"
             >
               {/* Header */}
               <div className="flex items-start justify-between px-6 py-5 border-b border-gray-100 flex-shrink-0">
