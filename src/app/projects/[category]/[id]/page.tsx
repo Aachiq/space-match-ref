@@ -11,6 +11,7 @@ import {
   Palette,
   Clock,
 } from "lucide-react";
+
 import CTASection from "@/components/projects/CTASection";
 import ProjectCard from "@/components/projects/ProjectCard";
 import ProjectWishlistButton from "@/components/projects/ProjectWishlistButton";
@@ -70,7 +71,6 @@ function ProjectDetailContent({ id, category }: { id: string; category: string }
   const [error, setError] = useState(false);
   const [notFoundState, setNotFoundState] = useState(false);
   const [currentImageIdx, setCurrentImageIdx] = useState(0);
-  const [isSaved, setIsSaved] = useState(false);
 
   const loadProject = () => {
     setLoading(true);
@@ -153,19 +153,6 @@ function ProjectDetailContent({ id, category }: { id: string; category: string }
                   style={{ top: 12, right: 12 }}
                 >
                   <ProjectWishlistButton project={project} />
-                  <button
-                    onClick={() => setIsSaved((v) => !v)}
-                    aria-label="Save"
-                    style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}
-                  >
-                    <Star
-                      size={28}
-                      fill={isSaved ? "#c9a96e" : "none"}
-                      stroke={isSaved ? "#c9a96e" : "white"}
-                      strokeWidth={1.8}
-                      style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.5))" }}
-                    />
-                  </button>
                 </div>
               </div>
 
