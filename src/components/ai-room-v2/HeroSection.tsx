@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { openAiRoomModal } from "./AiRoomModal";
-
 const GOLD = "#C9A96E";
+
+const scrollToTool = () => {
+  document.getElementById("ai-room-tool-section")?.scrollIntoView({ behavior: "smooth" });
+};
 
 const scrollToProcess = () => {
   document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
@@ -62,7 +64,7 @@ export default function HeroSection() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
-              onClick={openAiRoomModal}
+              onClick={scrollToTool}
               className="px-8 py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:opacity-90 hover:scale-105"
               style={{
                 backgroundColor: GOLD,

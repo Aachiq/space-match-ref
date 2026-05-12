@@ -7,6 +7,7 @@ import BeforeAfterSection from "@/components/ai-room-v2/BeforeAfterSection";
 import TestimonialsSection from "@/components/ai-room-v2/TestimonialsSection";
 import PartnersMarquee from "@/components/home/PartnersMarquee";
 import AiRoomModal from "@/components/ai-room-v2/AiRoomModal";
+import AiRoomInlineSection from "@/components/ai-room-v2/AiRoomInlineSection";
 
 export const metadata: Metadata = {
   title: "Smart AI Design | SpaceMatch",
@@ -18,6 +19,7 @@ export default function SmartAiDesignPage() {
   return (
     <main>
       <HeroSection />
+      <AiRoomInlineSection />
       <IntroSection />
       <KeyAdvantagesSection />
       <HowItWorksSection />

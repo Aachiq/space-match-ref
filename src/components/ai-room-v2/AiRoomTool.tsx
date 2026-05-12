@@ -978,197 +978,225 @@ function ResultStep({
     a.click();
   };
 
+  const showProducts = !!(resolvedImage && !isGenerating && !isPolling && !pollError && !generationError);
+
   return (
     <motion.div variants={slideVariants} initial="initial" animate="animate" exit="exit">
-      <div className="max-w-5xl mx-auto px-4 py-10">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        {/* Header row */}
+        <div className="flex items-start justify-between mb-5 gap-3">
           <div>
-            <h3 className="font-bold text-xl mb-1" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
+            <h3 className="font-bold text-lg sm:text-xl mb-0.5" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
               Your Dream Room
             </h3>
-            <p className="text-sm text-gray-500">Drag the handle to compare before &amp; after.</p>
+            <p className="text-xs sm:text-sm text-gray-500">Drag the handle to compare before &amp; after.</p>
           </div>
           <div className="flex gap-2 flex-shrink-0">
             <button
               onClick={handleDownload}
               disabled={!resolvedImage}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-md text-sm hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <Download size={13} /> Download
+              <Download size={13} /> <span className="hidden sm:inline">Download</span>
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-md text-sm hover:bg-gray-50 transition-colors">
-              <Share2 size={13} /> Share
+            <button className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors">
+              <Share2 size={13} /> <span className="hidden sm:inline">Share</span>
             </button>
           </div>
         </div>
 
-        {/* Full-width slider */}
-        <div className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm mb-8">
-          {(isPolling || isGenerating) ? (
-            <div className="aspect-[16/9] flex flex-col items-center justify-center gap-3" style={{ backgroundColor: `${GOLD}11` }}>
-              <motion.div
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
-                className="w-14 h-14 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: `${GOLD}cc` }}
-              >
-                <Loader2 size={24} className="text-white animate-spin" />
-              </motion.div>
-              <p className="text-sm font-medium" style={{ color: GOLD }}>Generating your room…</p>
-              <p className="text-xs text-gray-400">This may take up to 30 seconds</p>
-            </div>
-          ) : (pollError || generationError) ? (
-            <div className="aspect-[16/9] flex flex-col items-center justify-center gap-3 px-8 text-center" style={{ backgroundColor: `${GOLD}08` }}>
-              <AlertCircle size={36} className="text-red-400" />
-              <p className="text-sm font-semibold text-red-700">Generation failed</p>
-              <p className="text-xs text-gray-500">{pollError ?? generationError}</p>
-              <div className="flex gap-2 mt-2">
-                <button
-                  onClick={onRetryGenerate}
-                  disabled={isGenerating}
-                  className="px-4 py-2 rounded text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                  style={{ backgroundColor: GOLD }}
-                >
-                  {isGenerating ? <><Loader2 size={14} className="animate-spin" /> Retrying…</> : "Try again"}
-                </button>
-                <button onClick={onStartNew} className="px-4 py-2 rounded text-sm font-medium border border-gray-200 hover:bg-gray-50">
-                  Start over
-                </button>
-              </div>
-            </div>
-          ) : resolvedImage && uploadedImage ? (
-            <BeforeAfterSlider
-              beforeSrc={uploadedImage}
-              afterSrc={resolvedImage}
-              hotspots={resolvedPositions?.map((pos) => ({
-                productId: pos.productId,
-                x: pos.x,
-                y: pos.y,
-                product: products.find((p) => p.id === pos.productId),
-              }))}
-              onHotspotEnter={handleHotspotEnter}
-              onHotspotLeave={handleHotspotLeave}
-            />
-          ) : resolvedImage ? (
-            <div className="relative aspect-[16/9]">
-              <ProductImage src={resolvedImage} alt="Your AI-designed room" sizes="100vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-              <div className="absolute bottom-4 left-4 flex items-center gap-2">
-                <Sparkles size={14} style={{ color: GOLD }} />
-                <span className="text-white text-sm font-medium">{selectedProducts.length} pieces placed</span>
-              </div>
-            </div>
-          ) : (
-            <div className="aspect-[16/9] flex flex-col items-center justify-center" style={{ backgroundColor: `${GOLD}11` }}>
-              <Sparkles size={44} className="mx-auto mb-3" style={{ color: GOLD }} />
-              <p className="text-sm font-medium" style={{ color: GOLD }}>AI-Designed Room Preview</p>
-            </div>
-          )}
-        </div>
+        {/* Two-column layout: slider left, products right */}
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 lg:items-start">
 
-        {/* Products section — shown once image is ready */}
-        {resolvedImage && !isGenerating && !isPolling && !pollError && !generationError ? (
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="font-bold text-lg" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
-                Furniture in This Design
-              </h4>
-              {selectedProducts.length > 0 && (
-                <span className="text-sm text-gray-400">{selectedProducts.length} pieces · AED {subtotal.toLocaleString()} total</span>
+          {/* LEFT — Slider (full width mobile, ~60% desktop) */}
+          <div className="w-full lg:w-[60%] flex-shrink-0">
+            <div className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm">
+              {(isPolling || isGenerating) ? (
+                <div className="aspect-[16/9] flex flex-col items-center justify-center gap-3" style={{ backgroundColor: `${GOLD}11` }}>
+                  <motion.div
+                    animate={{ scale: [1, 1.2, 1] }}
+                    transition={{ repeat: Infinity, duration: 1.5 }}
+                    className="w-14 h-14 rounded-full flex items-center justify-center"
+                    style={{ backgroundColor: `${GOLD}cc` }}
+                  >
+                    <Loader2 size={24} className="text-white animate-spin" />
+                  </motion.div>
+                  <p className="text-sm font-medium" style={{ color: GOLD }}>Generating your room…</p>
+                  <p className="text-xs text-gray-400">This may take up to 30 seconds</p>
+                </div>
+              ) : (pollError || generationError) ? (
+                <div className="aspect-[16/9] flex flex-col items-center justify-center gap-3 px-8 text-center" style={{ backgroundColor: `${GOLD}08` }}>
+                  <AlertCircle size={36} className="text-red-400" />
+                  <p className="text-sm font-semibold text-red-700">Generation failed</p>
+                  <p className="text-xs text-gray-500">{pollError ?? generationError}</p>
+                  <div className="flex gap-2 mt-2">
+                    <button
+                      onClick={onRetryGenerate}
+                      disabled={isGenerating}
+                      className="px-4 py-2 rounded text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      style={{ backgroundColor: GOLD }}
+                    >
+                      {isGenerating ? <><Loader2 size={14} className="animate-spin" /> Retrying…</> : "Try again"}
+                    </button>
+                    <button onClick={onStartNew} className="px-4 py-2 rounded text-sm font-medium border border-gray-200 hover:bg-gray-50">
+                      Start over
+                    </button>
+                  </div>
+                </div>
+              ) : resolvedImage && uploadedImage ? (
+                <BeforeAfterSlider
+                  beforeSrc={uploadedImage}
+                  afterSrc={resolvedImage}
+                  hotspots={resolvedPositions?.map((pos) => ({
+                    productId: pos.productId,
+                    x: pos.x,
+                    y: pos.y,
+                    product: products.find((p) => p.id === pos.productId),
+                  }))}
+                  onHotspotEnter={handleHotspotEnter}
+                  onHotspotLeave={handleHotspotLeave}
+                />
+              ) : resolvedImage ? (
+                <div className="relative aspect-[16/9]">
+                  <ProductImage src={resolvedImage} alt="Your AI-designed room" sizes="100vw" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                  <div className="absolute bottom-4 left-4 flex items-center gap-2">
+                    <Sparkles size={14} style={{ color: GOLD }} />
+                    <span className="text-white text-sm font-medium">{selectedProducts.length} pieces placed</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="aspect-[16/9] flex flex-col items-center justify-center" style={{ backgroundColor: `${GOLD}11` }}>
+                  <Sparkles size={44} className="mx-auto mb-3" style={{ color: GOLD }} />
+                  <p className="text-sm font-medium" style={{ color: GOLD }}>AI-Designed Room Preview</p>
+                </div>
               )}
             </div>
 
-            {selectedProducts.length === 0 ? (
-              <p className="text-sm text-gray-400 py-8 text-center">No items matched</p>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
-                {selectedProducts.map((p) => {
-                  const isHighlighted = highlightedProductId === p.id;
-                  const card = (
-                    <div
-                      id={`product-card-${p.id}`}
-                      className="bg-white rounded-xl border overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group"
-                      style={{
-                        borderColor: isHighlighted ? GOLD : "transparent",
-                        borderWidth: "2px",
-                        boxShadow: isHighlighted ? `0 0 0 3px ${GOLD}33, 0 8px 24px rgba(0,0,0,0.10)` : undefined,
-                        transform: isHighlighted ? "translateY(-3px)" : undefined,
-                      }}
-                    >
-                      <div className="relative aspect-square bg-gray-50">
-                        <ProductImage src={p.image_url} alt={p.name} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
-                      </div>
-                      <div className="p-3">
-                        <p className="text-sm font-semibold leading-tight line-clamp-2 mb-0.5" style={{ color: TEXT }}>{p.name}</p>
-                        <p className="text-xs text-gray-400 mb-2">{p.brand}</p>
-                        <p className="text-sm font-bold" style={{ color: GOLD }}>{p.currency} {p.price.toLocaleString()}</p>
-                      </div>
-                    </div>
-                  );
-                  return p.slug ? (
-                    <a key={p.id} href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer">
-                      {card}
-                    </a>
-                  ) : (
-                    <div key={p.id}>{card}</div>
-                  );
-                })}
+            {/* CTA banner — below slider on all sizes */}
+            <div className="mt-5 rounded-2xl p-6 sm:p-8 text-center" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #2d1f0e 100%)" }}>
+              <h4 className="text-lg sm:text-xl font-bold text-white mb-2" style={{ fontFamily: "var(--font-playfair), serif" }}>
+                Need Professional Assistance?
+              </h4>
+              <p className="text-gray-400 text-xs sm:text-sm mb-5 max-w-sm mx-auto">
+                Our interior design experts can refine your concept and manage the full delivery and installation.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <button className="px-5 py-2.5 rounded-md text-white text-sm font-semibold flex items-center justify-center gap-2" style={{ backgroundColor: GOLD }}>
+                  <Phone size={14} /> Book a Consultation
+                </button>
+                <button onClick={onStartNew} className="px-5 py-2.5 rounded-md text-sm font-semibold border-2 border-white/30 text-white hover:bg-white/10 transition-colors">
+                  Start New Design
+                </button>
               </div>
-            )}
-
-            {cartSuccess && (
-              <div className="mb-4 rounded-md bg-green-50 border border-green-200 px-4 py-3 flex items-center gap-2">
-                <CheckCircle size={14} className="text-green-600 flex-shrink-0" />
-                <p className="text-sm font-medium text-green-700">Items added to your cart!</p>
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={handleAddAllToCart}
-                disabled={cartLoading || selectedProducts.length === 0}
-                className="flex-1 py-3.5 rounded-xl text-white font-semibold transition-all hover:opacity-90 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ backgroundColor: GOLD }}
-              >
-                {cartLoading ? (
-                  <><Loader2 size={16} className="animate-spin" /> Adding…</>
-                ) : (
-                  <><ShoppingCart size={16} /> Add All to Cart</>
-                )}
-              </button>
-              <button
-                onClick={onStartNew}
-                className="px-6 py-3.5 rounded-xl text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors whitespace-nowrap"
-                style={{ color: TEXT }}
-              >
-                Start New Design
-              </button>
             </div>
           </div>
-        ) : (isPolling || isGenerating) ? null : (
-          <div className="py-10 flex flex-col items-center justify-center text-center gap-2">
-            <Loader2 size={22} className="animate-spin" style={{ color: GOLD }} />
-            <p className="text-sm font-medium" style={{ color: TEXT }}>Preparing your selection…</p>
-          </div>
-        )}
 
-        {/* CTA banner */}
-        <div className="mt-12 rounded-2xl p-8 text-center" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #2d1f0e 100%)" }}>
-          <h4 className="text-xl font-bold text-white mb-3" style={{ fontFamily: "var(--font-playfair), serif" }}>
-            Need Professional Assistance?
-          </h4>
-          <p className="text-gray-400 text-sm mb-6 max-w-sm mx-auto">
-            Our interior design experts can refine your concept and manage the full delivery and installation.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button className="px-6 py-3 rounded-md text-white font-semibold flex items-center justify-center gap-2" style={{ backgroundColor: GOLD }}>
-              <Phone size={15} /> Book a Consultation
-            </button>
-            <button onClick={onStartNew} className="px-6 py-3 rounded-md font-semibold border-2 border-white/30 text-white hover:bg-white/10 transition-colors">
-              Start New Design
-            </button>
+          {/* RIGHT — Products panel (full width mobile, ~40% desktop, sticky + scrollable) */}
+          <div className="w-full lg:w-[40%] lg:sticky lg:top-20 flex flex-col">
+            {showProducts ? (
+              <div
+                className="rounded-2xl border border-gray-100 shadow-sm flex flex-col overflow-hidden"
+                style={{ backgroundColor: "#fff" }}
+              >
+                {/* Panel header */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 flex-shrink-0">
+                  <h4 className="font-bold text-base" style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}>
+                    Furniture in This Design
+                  </h4>
+                  {selectedProducts.length > 0 && (
+                    <span className="text-xs text-gray-400 text-right">
+                      {selectedProducts.length} pieces<br />
+                      <span className="font-semibold" style={{ color: GOLD }}>AED {subtotal.toLocaleString()}</span>
+                    </span>
+                  )}
+                </div>
+
+                {/* Scrollable product grid */}
+                <div className="overflow-y-auto lg:max-h-[420px] p-3 flex-1">
+                  {selectedProducts.length === 0 ? (
+                    <p className="text-sm text-gray-400 py-8 text-center">No items matched</p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      {selectedProducts.map((p) => {
+                        const isHighlighted = highlightedProductId === p.id;
+                        const card = (
+                          <div
+                            id={`product-card-${p.id}`}
+                            className="bg-white rounded-xl border overflow-hidden shadow-sm hover:shadow-md transition-all duration-300"
+                            style={{
+                              borderColor: isHighlighted ? GOLD : "#f3f4f6",
+                              borderWidth: "2px",
+                              boxShadow: isHighlighted ? `0 0 0 3px ${GOLD}33, 0 6px 16px rgba(0,0,0,0.08)` : undefined,
+                              transform: isHighlighted ? "translateY(-2px)" : undefined,
+                            }}
+                          >
+                            <div className="relative aspect-square bg-gray-50">
+                              <ProductImage src={p.image_url} alt={p.name} sizes="(max-width: 1024px) 50vw, 20vw" />
+                            </div>
+                            <div className="p-2.5">
+                              <p className="text-xs font-semibold leading-tight line-clamp-2 mb-0.5" style={{ color: TEXT }}>{p.name}</p>
+                              <p className="text-[10px] text-gray-400 mb-1">{p.brand}</p>
+                              <p className="text-xs font-bold" style={{ color: GOLD }}>{p.currency} {p.price.toLocaleString()}</p>
+                            </div>
+                          </div>
+                        );
+                        return p.slug ? (
+                          <a key={p.id} href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer">
+                            {card}
+                          </a>
+                        ) : (
+                          <div key={p.id}>{card}</div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Cart success */}
+                {cartSuccess && (
+                  <div className="mx-3 mb-2 rounded-md bg-green-50 border border-green-200 px-3 py-2 flex items-center gap-2 flex-shrink-0">
+                    <CheckCircle size={13} className="text-green-600 flex-shrink-0" />
+                    <p className="text-xs font-medium text-green-700">Items added to your cart!</p>
+                  </div>
+                )}
+
+                {/* Action buttons */}
+                <div className="p-3 border-t border-gray-100 flex flex-col gap-2 flex-shrink-0">
+                  <button
+                    onClick={handleAddAllToCart}
+                    disabled={cartLoading || selectedProducts.length === 0}
+                    className="w-full py-3 rounded-xl text-white font-semibold text-sm transition-all hover:opacity-90 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{ backgroundColor: GOLD }}
+                  >
+                    {cartLoading ? (
+                      <><Loader2 size={15} className="animate-spin" /> Adding…</>
+                    ) : (
+                      <><ShoppingCart size={15} /> Add All to Cart</>
+                    )}
+                  </button>
+                  <button
+                    onClick={onStartNew}
+                    className="w-full py-2.5 rounded-xl text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors"
+                    style={{ color: TEXT }}
+                  >
+                    Start New Design
+                  </button>
+                </div>
+              </div>
+            ) : (isPolling || isGenerating) ? (
+              <div
+                className="rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col items-center justify-center text-center gap-3"
+                style={{ backgroundColor: "#fff", minHeight: 200 }}
+              >
+                <Loader2 size={22} className="animate-spin" style={{ color: GOLD }} />
+                <p className="text-sm font-medium" style={{ color: TEXT }}>Matching furniture…</p>
+                <p className="text-xs text-gray-400">Your personalised picks will appear here</p>
+              </div>
+            ) : null}
           </div>
+
         </div>
       </div>
     </motion.div>
