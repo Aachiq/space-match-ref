@@ -7,7 +7,9 @@ export const PRODUCT_CATEGORIES: ProductCatgeoriesType[] = [
   { id: 3, name: "Lighting" },
   { id: 4, name: "Decor & Accessories" },
   { id: 5, name: "Outdoor" },
-  { id: 6, name: "Bedding" }
+  { id: 6, name: "Bedding" },
+  { id: 7, name: "Kitchen & Dining" },
+  { id: 8, name: "Bathroom" }
 ];
 
 // Room types data from HomePage
@@ -113,7 +115,8 @@ export const roomTabs: Record<string, RoomTabItem> = {
     items: [
       "Bar Stools", "Kitchen Appliances", "Small Appliances", "Pendant Lights",
       "Flush & Semi-Flush Mounts", "Track & Rail Lighting", "Recessed Lighting",
-      "Decorative Trays"
+      "Decorative Trays",
+      "Kitchenware", "Tableware", "Drinkware", "Dining Accessories", "Kitchen Linen"
     ],
   },
   entryway: {
@@ -141,7 +144,9 @@ export const roomTabs: Record<string, RoomTabItem> = {
       "Bathroom Shelving", "Lighting Fixtures", "Wall Sconces", "Shower Accessories",
       "Soap Dispensers & Holders", "Toilet Paper Holders", "Bathroom Rugs",
       "Candles & Holders", "Decorative Trays", "Vases & Bowls",
-      "Artificial Plants & Planters", "Wall Art & Paintings", "Room Fragrance & Diffusers"
+      "Artificial Plants & Planters", "Wall Art & Paintings", "Room Fragrance & Diffusers",
+      "Towels & Bath Linen", "Bathroom Accessories", "Toilet Accessories",
+      "Bathroom Storage", "Bathroom Mirrors", "Bathroom Decor"
     ],
   },
 };
@@ -240,10 +245,25 @@ export const subcategoryToCategory: SubcategoryToCategory = {
   "Towel Racks & Holders": "Decor & Accessories",
   "Bathroom Shelving": "Furniture",
   "Lighting Fixtures": "Lighting",
-  "Shower Accessories": "Decor & Accessories",
   "Soap Dispensers & Holders": "Decor & Accessories",
   "Toilet Paper Holders": "Decor & Accessories",
-  "Bathroom Rugs": "Decor & Accessories"
+  "Bathroom Rugs": "Decor & Accessories",
+
+  // Kitchen & Dining (category_id: 7)
+  "Kitchenware": "Kitchen & Dining",
+  "Tableware": "Kitchen & Dining",
+  "Drinkware": "Kitchen & Dining",
+  "Dining Accessories": "Kitchen & Dining",
+  "Kitchen Linen": "Kitchen & Dining",
+
+  // Bathroom (category_id: 8)
+  "Towels & Bath Linen": "Bathroom",
+  "Bathroom Accessories": "Bathroom",
+  "Toilet Accessories": "Bathroom",
+  "Shower Accessories": "Bathroom",
+  "Bathroom Storage": "Bathroom",
+  "Bathroom Mirrors": "Bathroom",
+  "Bathroom Decor": "Bathroom"
 };
 
 export const subSubcategoriesMap: SubSubcategoriesMapType = {
@@ -312,6 +332,22 @@ export const subSubcategoriesMap: SubSubcategoriesMapType = {
   "Outdoor Accessories & Covers": ["Furniture Covers", "Tool Sets", "Hooks"],
   "Sitting Ball": ["Sitting Ball"],
 
+  // Kitchen & Dining sub-subcategories
+  "Kitchenware": ["Cookware Sets", "Frying Pans", "Sauce Pans", "Sauté Pans", "Grill Pans", "Woks", "Stock Pots", "Casserole Pots", "Dutch Ovens", "Roasting Pans", "Baking Trays", "Bakeware Sets", "Mixing Bowls", "Measuring Cups & Spoons", "Kitchen Utensils", "Spatulas", "Ladles", "Tongs", "Whisks", "Peelers", "Graters", "Chopping Boards", "Kitchen Knives", "Knife Blocks", "Can Openers", "Bottle Openers", "Colanders & Strainers", "Food Storage Containers", "Storage Jars", "Spice Jars", "Bread Bins", "Kitchen Organizers", "Serving Trays", "Serving Bowls", "Serving Platters", "Salad Bowls"],
+  "Tableware": ["Dinner Plates", "Side Plates", "Bowls", "Dinner Sets", "Charger Plates", "Serving Plates", "Cutlery Sets", "Forks", "Spoons", "Table Knives"],
+  "Drinkware": ["Water Glasses", "Wine Glasses", "Champagne Glasses", "Cocktail Glasses", "Tumblers", "Mugs", "Cups & Saucers", "Coffee Cups", "Tea Cups", "Pitchers & Jugs", "Carafes"],
+  "Dining Accessories": ["Placemats", "Coasters", "Napkin Rings", "Serving Stands", "Cake Stands", "Salt & Pepper Shakers", "Oil & Vinegar Sets"],
+  "Kitchen Linen": ["Kitchen Towels", "Tea Towels", "Dish Towels", "Aprons", "Oven Gloves", "Pot Holders", "Napkins", "Tablecloths", "Table Runners", "Fabric Placemats"],
+
+  // Bathroom sub-subcategories
+  "Towels & Bath Linen": ["Bath Towels", "Hand Towels", "Face Towels", "Bath Sheets", "Towel Sets", "Bathrobes", "Bath Mats"],
+  "Bathroom Accessories": ["Soap Dispensers", "Soap Dishes", "Toothbrush Holders", "Tumblers", "Tissue Box Covers", "Cotton Pad Holders", "Cotton Bud Holders", "Vanity Trays", "Bathroom Sets"],
+  "Toilet Accessories": ["Toilet Brushes", "Toilet Brush Holders", "Toilet Roll Holders", "Spare Toilet Roll Holders", "Toilet Bins", "Toilet Seat Covers", "Toilet Plungers"],
+  "Shower Accessories": ["Shower Curtains", "Shower Curtain Rings", "Shower Caddies", "Shower Shelves", "Shower Mats", "Bath Pillows", "Loofahs & Sponges", "Shower Squeegees"],
+  "Bathroom Storage": ["Laundry Baskets", "Wall Shelves", "Storage Baskets", "Under Sink Storage", "Vanity Organizers", "Towel Racks", "Storage Trolleys"],
+  "Bathroom Mirrors": ["Bathroom Mirrors", "LED Mirrors", "Magnifying Mirrors", "Wall Mirrors"],
+  "Bathroom Decor": ["Decorative Trays", "Candles", "Diffusers", "Decorative Jars", "Small Plants", "Decorative Baskets"],
+
   // Bedding sub-subcategories
   "Sheets": ["Sheet Set", "Fitted Sheet", "Flat Sheet"],
   "Matress": ["Memory Foam Mattress", "Spring Mattress", "Hybrid Mattress", "Latex Mattress", "Orthopedic Mattress"],
@@ -328,10 +364,10 @@ export const roomTypeToCategories: SubSubcategoriesMapType = {
   "bedroom": ["Furniture", "Lighting", "Decor & Accessories", "Bedding"],
   "dining-room": ["Furniture", "Lighting", "Decor & Accessories"],
   "office": ["Furniture", "Lighting", "Decor & Accessories"],
-  "kitchen": ["Furniture", "Appliances", "Lighting", "Decor & Accessories"],
+  "kitchen": ["Furniture", "Appliances", "Lighting", "Decor & Accessories", "Kitchen & Dining"],
   "entryway": ["Furniture", "Lighting", "Decor & Accessories"],
   "outdoor": ["Outdoor", "Lighting", "Decor & Accessories"],
-  "toilet": ["Furniture", "Lighting", "Decor & Accessories"]
+  "toilet": ["Furniture", "Lighting", "Decor & Accessories", "Bathroom"]
 };
 
 export const ROOM_TYPE_MAPPING: { [key: string]: string } = {
