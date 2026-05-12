@@ -14,7 +14,7 @@ export default function AiRoomInlineSection() {
         className="w-full border-b border-gray-100"
         style={{ backgroundColor: "#fff" }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-center gap-3">
           <div
             className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
             style={{ backgroundColor: "#C9A96E1a" }}
