@@ -19,21 +19,6 @@ import { fetchProject } from "@/lib/api";
 import { WEBSITE_URL } from "@/utils/constants";
 import type { ProjectDetail } from "@/types/spacematch";
 
-function StarRating({ rating, size = 14 }: { rating: number; size?: number }) {
-  return (
-    <div className="flex gap-0.5">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star
-          key={i}
-          size={size}
-          fill={i < Math.round(rating) ? "#c9a96e" : "none"}
-          stroke={i < Math.round(rating) ? "#c9a96e" : "#ccc"}
-          strokeWidth={1.5}
-        />
-      ))}
-    </div>
-  );
-}
 
 function SkeletonDetail() {
   return (
@@ -534,14 +519,6 @@ function ProjectDetailContent({ id, category }: { id: string; category: string }
                 </div>
               )}
 
-              {project.supplier?.rating !== undefined && (
-                <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 12 }}>
-                  <StarRating rating={project.supplier.rating} size={13} />
-                  <span style={{ fontSize: "0.85rem", color: "#666" }}>
-                    {project.supplier.rating.toFixed(1)}
-                  </span>
-                </div>
-              )}
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 16 }}>
                 <a
@@ -688,8 +665,6 @@ function ProjectDetailContent({ id, category }: { id: string; category: string }
             <ProjectReviewsSection
               projectId={project.id}
               projectName={project.title}
-              rating={project.rating}
-              reviewCount={project.reviewCount}
             />
           </div>
         </div>
