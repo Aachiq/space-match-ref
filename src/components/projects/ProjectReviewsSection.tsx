@@ -1,46 +1,23 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import ProjectReviewsModal from "./ProjectReviewsModal";
-import { fetchProjectReviews } from "@/services/projectReview.service";
 
 interface ProjectReviewsSectionProps {
   projectId: string;
   projectName: string;
+  rating?: number;
+  reviewCount?: number;
 }
 
 export default function ProjectReviewsSection({
   projectId,
   projectName,
+  rating = 0,
+  reviewCount = 0,
 }: ProjectReviewsSectionProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [avgRating, setAvgRating] = useState(0);
-  const [totalReviews, setTotalReviews] = useState(0);
-  const [loading, setLoading] = useState(true);
-
-  const loadSummary = useCallback(() => {
-    setLoading(true);
-    fetchProjectReviews(projectId, 1, 1)
-      .then((data) => {
-        setAvgRating(data.summary.avg_rating);
-        setTotalReviews(data.summary.total_reviews);
-      })
-      .catch(() => {
-        setAvgRating(0);
-        setTotalReviews(0);
-      })
-      .finally(() => setLoading(false));
-  }, [projectId]);
-
-  useEffect(() => {
-    loadSummary();
-  }, [loadSummary]);
-
-  const handleClose = () => {
-    setIsOpen(false);
-    loadSummary();
-  };
 
   return (
     <>
@@ -66,39 +43,26 @@ export default function ProjectReviewsSection({
           Reviews
         </p>
 
-        {loading ? (
-          <div style={{ marginBottom: 14 }}>
-            <div style={{ display: "flex", gap: 4, marginBottom: 4 }}>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  style={{ width: 14, height: 14, borderRadius: 2, backgroundColor: "#f0f0f0" }}
-                />
-              ))}
-              <div style={{ width: 28, height: 14, borderRadius: 2, backgroundColor: "#f0f0f0", marginLeft: 4 }} />
-            </div>
-            <div style={{ width: 60, height: 12, borderRadius: 2, backgroundColor: "#f0f0f0" }} />
-          </div>
-        ) : totalReviews > 0 ? (
+        {reviewCount > 0 ? (
           <div style={{ marginBottom: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}
                   size={14}
-                  fill={i < Math.round(avgRating) ? "#c9a96e" : "none"}
-                  stroke={i < Math.round(avgRating) ? "#c9a96e" : "#ddd"}
+                  fill={i < Math.round(rating) ? "#c9a96e" : "none"}
+                  stroke={i < Math.round(rating) ? "#c9a96e" : "#ddd"}
                   strokeWidth={1.5}
                 />
               ))}
               <span
                 style={{ fontSize: "0.85rem", fontWeight: 600, color: "#333", marginLeft: 2 }}
               >
-                {avgRating.toFixed(1)}
+                {rating.toFixed(1)}
               </span>
             </div>
             <p style={{ fontSize: "0.8rem", color: "#888" }}>
-              {totalReviews} review{totalReviews !== 1 ? "s" : ""}
+              {reviewCount} review{reviewCount !== 1 ? "s" : ""}
             </p>
           </div>
         ) : (
@@ -140,7 +104,7 @@ export default function ProjectReviewsSection({
 
       <ProjectReviewsModal
         isOpen={isOpen}
-        onClose={handleClose}
+        onClose={() => setIsOpen(false)}
         projectId={projectId}
         projectName={projectName}
       />
