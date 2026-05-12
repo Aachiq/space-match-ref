@@ -139,15 +139,13 @@ export default function ProjectCard({
           <span className="truncate font-medium">{project.supplier?.name || "—"}</span>
         </div>
 
-        {/* Stars + review count */}
-        {(project.rating !== undefined || project.reviewCount !== undefined) && (
+        {/* Stars + review count — only shown when there are real reviews */}
+        {project.reviewCount !== undefined && project.reviewCount > 0 && (
           <div className="flex items-center gap-1.5 mb-1.5">
             <StarRow rating={project.rating ?? 0} />
-            {project.reviewCount !== undefined && (
-              <span className="text-gray-400" style={{ fontSize: "0.75rem" }}>
-                · {project.reviewCount} review{project.reviewCount !== 1 ? "s" : ""}
-              </span>
-            )}
+            <span className="text-gray-400" style={{ fontSize: "0.75rem" }}>
+              · {project.reviewCount} review{project.reviewCount !== 1 ? "s" : ""}
+            </span>
           </div>
         )}
 
