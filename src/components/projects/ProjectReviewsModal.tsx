@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Star, Edit2, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -114,6 +115,9 @@ export default function ProjectReviewsModal({
   projectName,
 }: ProjectReviewsModalProps) {
   const { isAuthenticated } = useAuth();
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const [reviews, setReviews] = useState<ProjectReview[]>([]);
   const [summary, setSummary] = useState<ProjectReviewSummary | null>(null);
@@ -301,7 +305,9 @@ export default function ProjectReviewsModal({
   const avgRating = summary?.avg_rating ?? 0;
   const totalReviews = summary?.total_reviews ?? 0;
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <>
       <AnimatePresence>
         {isOpen && (
@@ -592,6 +598,7 @@ export default function ProjectReviewsModal({
         onSuccess={handleAuthSuccess}
         variant="review"
       />
-    </>
+    </>,
+    document.body
   );
 }
