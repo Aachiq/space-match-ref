@@ -327,7 +327,14 @@ export interface FurnitureProductTransformingApi {
     vendor_retail_price: number,
     customer_facing_price: number | null,
     vendor_payout: number | null,
-    available_colors?: string
+    available_colors?: string,
+    rating?: number,
+    review_count?: number,
+    reviews?: number,
+    featured?: boolean,
+    bestseller_rank?: number,
+    total_orders?: number,
+    total_quantity_sold?: number,
 }
 
 export interface FurnitureTransformedOutputProduct {

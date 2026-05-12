@@ -18,6 +18,7 @@ import {
   getProductByCatgeoryColorHex,
   kebab,
 } from "@/utils/helpers";
+import { sortByQuality } from "@/utils/productQualityScore";
 import {
   ROOM_TYPE_MAPPING,
   roomTabs,
@@ -214,13 +215,13 @@ export default function CategoryContent({
       })),
       category: apiProduct.category?.toLowerCase() || "furniture",
       subcategory: apiProduct.subcategory || "",
-      rating: 0,
-      reviews: 0,
+      rating: apiProduct.rating ?? 0,
+      reviews: apiProduct.review_count ?? apiProduct.reviews ?? 0,
       stock: apiProduct.stock_quantity || apiProduct.total_inventory || 0,
       description: apiProduct.description || "",
       inStock:
         (apiProduct.stock_quantity || apiProduct.total_inventory || 0) > 0,
-      featured: false,
+      featured: apiProduct.featured ?? false,
       isNew: apiProduct.new_in || apiProduct.is_on_sale || false,
       stockQuantity:
         apiProduct.stock_quantity || apiProduct.total_inventory || 0,
@@ -244,13 +245,19 @@ export default function CategoryContent({
       tags: apiProduct.tag ? [apiProduct.tag] : [],
       side_png: apiProduct.side_png || "",
       is_fabric: apiProduct.is_fabric || false,
+      bestsellerRank: apiProduct.bestseller_rank,
+      totalOrders: apiProduct.total_orders,
+      totalQuantitySold: apiProduct.total_quantity_sold,
     };
   };
 
   // Keep state in sync with SSR props (on URL navigation)
   useEffect(() => {
     const rawProducts = productsByCategory || [];
-    const nextProducts = rawProducts.map((p: any) => transformProduct(p));
+    const mapped = rawProducts.map((p: any) => transformProduct(p));
+    const currentSort = searchParams.get("sort") || "featured";
+    const nextProducts =
+      currentSort === "featured" ? sortByQuality(mapped) : mapped;
   
     setAllProducts(nextProducts);
     setFilteredProducts(nextProducts);
