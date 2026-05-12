@@ -19,10 +19,10 @@ export default function SmartAiDesignPage() {
   return (
     <main>
       <HeroSection />
-      <AiRoomInlineSection />
       <IntroSection />
       <KeyAdvantagesSection />
       <HowItWorksSection />
+      <AiRoomInlineSection />
       <BeforeAfterSection />
       <TestimonialsSection />
       <PartnersMarquee />
