@@ -46,11 +46,20 @@ export default async function page({ params, searchParams }: ISubCategoryParams)
   const queryParams = searchParams ? await searchParams : undefined;
 
   // fetch initial data by subCategory as ssr
-  const productsBySubCategory = await getProductsBySubCategoryService(
-    roomType,
-    subcategory,
-    queryParams
-  );
+  let productsBySubCategory;
+  try {
+    productsBySubCategory = await getProductsBySubCategoryService(
+      roomType,
+      subcategory,
+      queryParams
+    );
+  } catch {
+    productsBySubCategory = {
+      result: "error" as const,
+      data: [],
+      meta: { total: 0, page: 1, limit: 24, totalPages: 0 },
+    };
+  }
 
   return (
     <>
