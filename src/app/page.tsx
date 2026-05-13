@@ -20,6 +20,10 @@ export async function generateMetadata() {
 }
 
 export default function RootPage() {
+
+  const isMobile =
+  typeof window !== "undefined" && window.innerWidth < 768;
+
   return (
     <>
     <SchemaMarkup
@@ -30,13 +34,13 @@ export default function RootPage() {
       <h1 className="sr-only">Luxury Furniture for Elegant Modern Living</h1>
 
       {/* SECTION 1 Hero */}
-      <section className="relative w-full lg:h-[80vh] overflow-hidden leading-[0]">
+      <section className="relative w-full h-[45vh] md:h-[60vh] lg:h-[80vh] overflow-hidden">  
         <video
           src="/videos/hero_demo.mp4"
           autoPlay
           loop
           playsInline
-          poster="/videos/poster_1.webp"
+          poster={isMobile ? "/videos/poster_mobile.webp" : "/videos/poster_1.webp"}
           className="w-full block outline-none border-none"
           muted={true}
           webkit-playsinline="true"
