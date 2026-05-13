@@ -148,6 +148,10 @@
   animation: kzoom 14s ease-out forwards;
 }
 
+.heroBgImage {
+  object-fit: cover;
+}
+
 @keyframes kzoom {
   from { transform: scale(1.07); }
   to   { transform: scale(1); }
