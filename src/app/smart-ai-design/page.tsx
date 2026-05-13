@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import type { Metadata } from "next";
 import HeroSection from "@/components/ai-room-v2/HeroSection";
 import IntroSection from "@/components/ai-room-v2/IntroSection";

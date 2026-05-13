@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import WishlistContent from "@/components/wishlist/WishlistContent";
 import { generatePageMetadata } from "@/utils/seo";
 

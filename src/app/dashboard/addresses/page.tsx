@@ -1,4 +1,5 @@
 "use client"
+export const dynamic = 'force-dynamic';
 
 import { Address, addressService, CreateAddressData } from "@/services/addressService";
 import { AlertCircle, Building, CreditCard, Edit, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Phone, Plus, Save, Trash2, User, X } from "lucide-react";

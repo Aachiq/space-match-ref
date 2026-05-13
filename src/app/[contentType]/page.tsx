@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import SchemaMarkup from "@/components/common/SchemaMarkup";

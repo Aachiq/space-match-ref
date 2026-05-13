@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, JSX } from "react";
+import { useState, useEffect, useRef, JSX, Suspense } from "react";
 import Logo from "./Logo";
 import {
   Heart,
@@ -1369,10 +1369,12 @@ export default function NavBar() {
       </div>
 
       <div>
-        <SearchDrawer
-          isOpen={isSearchOpen}
-          onClose={() => setIsSearchOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <SearchDrawer
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+          />
+        </Suspense>
       </div>
     </>
   );

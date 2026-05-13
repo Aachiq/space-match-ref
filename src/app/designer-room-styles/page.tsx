@@ -1,4 +1,5 @@
 "use client"
+export const dynamic = 'force-dynamic';
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import ComingSoonOverlay from "@/components/ui/ComingSoonOverlay";
 import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";

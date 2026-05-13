@@ -1,4 +1,5 @@
 "use client";
+export const dynamic = 'force-dynamic';
 
 import { Inter } from "next/font/google";
 import { ConsultationModalProvider } from "@/components/projects/ConsultationModalContext";

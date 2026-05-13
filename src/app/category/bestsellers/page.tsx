@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { Award, TrendingUp, Star } from "lucide-react";
 import Link from "next/link";
 import BestsellersPageContent from "@/components/bestSellers/BestsellersPageContent";

@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import Link from "next/link";
 import { generatePageMetadata } from "@/utils/seo";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";

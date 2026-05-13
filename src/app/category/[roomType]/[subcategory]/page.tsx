@@ -2,13 +2,14 @@ import {
   getProductsBySubCategoryService,
   RoomType,
 } from "@/services/product.service";
-import { kebab, roomTypeWithSubcategories } from "@/utils/helpers";
 import { Suspense } from "react";
 import CategoryContent from "@/components/category/CategoryContent";
 import { generatePageMetadata } from "@/utils/seo";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { toPascalCase } from "../page";
+
+export const dynamic = 'force-dynamic';
 
 interface ISubCategoryParams {
   params: Promise<{
@@ -32,20 +33,10 @@ export async function generateMetadata({ params }: ISubCategoryParams) {
   );
 }
 
-export async function generateStaticParams() {
-  return roomTypeWithSubcategories.flatMap((item) =>
-    item.subcategories.map((subCat) => ({
-      roomType: item.roomType,
-      subcategory: kebab(subCat),
-    })),
-  );
-}
-
 export default async function page({ params, searchParams }: ISubCategoryParams) {
   const { roomType, subcategory } = await params;
   const queryParams = searchParams ? await searchParams : undefined;
 
-  // fetch initial data by subCategory as ssr
   let productsBySubCategory;
   try {
     productsBySubCategory = await getProductsBySubCategoryService(

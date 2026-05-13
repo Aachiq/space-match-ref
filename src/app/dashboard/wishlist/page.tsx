@@ -1,4 +1,5 @@
 "use client"
+export const dynamic = 'force-dynamic';
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { ArrowRight, Building, ChevronRight, CreditCard, ExternalLink, Filter, Grid, Heart, HelpCircle, Home, List, MapPin, MessageCircle, Package, ShoppingCart, Star, Trash2, User } from "lucide-react";

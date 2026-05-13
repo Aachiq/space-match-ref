@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import FramerMotion from "@/components/common/FramerMotion";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import VirtualStoresList from "@/components/virtual-stores/VirtualStoresList";

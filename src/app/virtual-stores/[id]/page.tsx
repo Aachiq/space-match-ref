@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { getVirtualStoresByIdService, getVirtualStoresService } from "@/services/virtualStore.service";

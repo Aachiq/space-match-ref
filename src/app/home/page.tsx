@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import HomeWrapper from "../../components/home/HomeWrapper";
 import { generatePageMetadata } from "@/utils/seo";
 import FramerMotion from "@/components/common/FramerMotion";

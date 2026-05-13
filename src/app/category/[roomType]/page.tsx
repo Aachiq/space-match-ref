@@ -1,6 +1,5 @@
 import CategoryContent from "@/components/category/CategoryContent";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
-import { roomTypes } from "@/data/home";
 import {
   getAllProductsByRoomTypeService,
   RoomType,
@@ -9,6 +8,8 @@ import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schem
 import { generatePageMetadata } from "@/utils/seo";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+
+export const dynamic = 'force-dynamic';
 
 export const toPascalCase = (slug: string) => {
   return slug
@@ -64,20 +65,6 @@ export async function generateMetadata({ params }: ICategoryParams) {
   );
 }
 
-export async function generateStaticParams() {
-  return [
-    {
-      roomType: "all",
-    },
-    {
-      roomType: "bestsellers",
-    },
-    ...roomTypes.map((item) => ({
-      roomType: item.id,
-    })),
-  ];
-}
-
 export default async function page({ params, searchParams }: ICategoryParams) {
   const { roomType } = await params;
   const queryParams = searchParams ? await searchParams : undefined;
@@ -87,8 +74,16 @@ export default async function page({ params, searchParams }: ICategoryParams) {
     redirect("/category/all");
   }
 
-  // SSR fetch by (roomType + URL search params)
-  const productsByRoomType = await getAllProductsByRoomTypeService(roomType, queryParams);
+  let productsByRoomType;
+  try {
+    productsByRoomType = await getAllProductsByRoomTypeService(roomType, queryParams);
+  } catch {
+    productsByRoomType = {
+      result: "error" as const,
+      data: [],
+      meta: { total: 0, page: 1, limit: 24, totalPages: 0 },
+    };
+  }
 
   return (
     <>
@@ -98,7 +93,6 @@ export default async function page({ params, searchParams }: ICategoryParams) {
       <Suspense fallback={<div>Loading...</div>}>
         <CategoryContent
           productsByCategory={productsByRoomType.data}
-          // send pagination meta for (totalPages, limit ++)
           meta={productsByRoomType.meta}
         />
       </Suspense>
