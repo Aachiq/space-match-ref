@@ -1010,12 +1010,134 @@ function Step4BResult({
   );
 }
 
+const RATE_LIMIT_KEY = "ai_room_usage";
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
+function getRateLimitState(): { timestamps: number[] } {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_KEY);
+    if (!raw) return { timestamps: [] };
+    return JSON.parse(raw);
+  } catch {
+    return { timestamps: [] };
+  }
+}
+
+function recordUsage(): void {
+  const now = Date.now();
+  const state = getRateLimitState();
+  const fresh = state.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  fresh.push(now);
+  localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify({ timestamps: fresh }));
+}
+
+function checkRateLimit(): { allowed: boolean; resetInMs: number; usedCount: number } {
+  const now = Date.now();
+  const state = getRateLimitState();
+  const fresh = state.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (fresh.length < RATE_LIMIT_MAX) {
+    return { allowed: true, resetInMs: 0, usedCount: fresh.length };
+  }
+  const oldest = Math.min(...fresh);
+  const resetInMs = RATE_LIMIT_WINDOW_MS - (now - oldest);
+  return { allowed: false, resetInMs, usedCount: fresh.length };
+}
+
+function formatTimeLeft(ms: number): string {
+  const totalSeconds = Math.ceil(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes > 0) return `${minutes}m ${seconds}s`;
+  return `${seconds}s`;
+}
+
+function RateLimitModal({ resetInMs, onClose }: { resetInMs: number; onClose: () => void }) {
+  const [timeLeft, setTimeLeft] = useState(resetInMs);
+
+  useEffect(() => {
+    if (timeLeft <= 0) return;
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        const next = prev - 1000;
+        if (next <= 0) { clearInterval(interval); return 0; }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center px-4" style={{ backgroundColor: "rgba(0,0,0,0.6)" }}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.92, y: 20 }}
+        transition={{ duration: 0.25 }}
+        className="relative w-full max-w-md rounded-2xl overflow-hidden shadow-2xl"
+        style={{ backgroundColor: "#1a1a1a", border: `1px solid ${GOLD}30` }}
+      >
+        <div className="px-8 py-10 text-center">
+          <div
+            className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
+            style={{ backgroundColor: `${AMBER}18` }}
+          >
+            <Loader2 size={32} style={{ color: AMBER }} className={timeLeft > 0 ? "animate-spin" : ""} />
+          </div>
+          <h2
+            className="text-2xl font-bold mb-3"
+            style={{ fontFamily: "var(--font-playfair)", color: "#fff" }}
+          >
+            Hourly Limit Reached
+          </h2>
+          <p className="text-sm mb-6 leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>
+            You've used all <span style={{ color: GOLD }}>{RATE_LIMIT_MAX} free designs</span> for
+            this hour. Please wait for your limit to reset before starting a new session.
+          </p>
+
+          {timeLeft > 0 ? (
+            <div
+              className="rounded-xl px-6 py-4 mb-6"
+              style={{ backgroundColor: `${GOLD}12`, border: `1px solid ${GOLD}30` }}
+            >
+              <p className="text-xs uppercase tracking-widest mb-1" style={{ color: GOLD }}>
+                Resets in
+              </p>
+              <p className="text-3xl font-bold tabular-nums" style={{ color: "#fff" }}>
+                {formatTimeLeft(timeLeft)}
+              </p>
+            </div>
+          ) : (
+            <div
+              className="rounded-xl px-6 py-4 mb-6"
+              style={{ backgroundColor: `${GOLD}12`, border: `1px solid ${GOLD}30` }}
+            >
+              <p className="text-sm font-semibold" style={{ color: GOLD }}>
+                Your limit has reset — you're ready to design again!
+              </p>
+            </div>
+          )}
+
+          <button
+            onClick={onClose}
+            className="w-full py-3 rounded-md font-semibold text-white transition-all hover:opacity-90"
+            style={{ backgroundColor: timeLeft <= 0 ? AMBER : "#2a2a2a" }}
+          >
+            {timeLeft <= 0 ? "Start Designing" : "Got it"}
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 export default function AIRoomPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [selectedFurniture, setSelectedFurniture] = useState<number[]>([]);
   const [subStep, setSubStep] = useState<"A" | "B">("A");
   const uploadedImageRef = useRef<string | null>(null);
+  const [rateLimitModal, setRateLimitModal] = useState<{ show: boolean; resetInMs: number }>({ show: false, resetInMs: 0 });
 
   useEffect(() => {
     uploadedImageRef.current = uploadedImage;
@@ -1074,19 +1196,39 @@ export default function AIRoomPage() {
     window.scrollTo(0, 0);
   }, [currentStep, subStep]);
 
+  const handleTryStart = useCallback((entryPoint: string) => {
+    const { allowed, resetInMs } = checkRateLimit();
+    if (!allowed) {
+      trackEvent("ai_room_rate_limited", { entry_point: entryPoint });
+      setRateLimitModal({ show: true, resetInMs });
+      return;
+    }
+    recordUsage();
+    trackEvent("ai_room_started", { entry_point: entryPoint });
+    setCurrentStep(2);
+  }, []);
+
   const effectiveStep = currentStep === 4 ? (subStep === "A" ? 3.5 : 4) : currentStep;
 
   return (
     <div className="relative" style={{ backgroundColor: BG }}>
       <ProgressBar step={effectiveStep} />
       {currentStep > 1 && <BackButton onClick={handleBack} />}
+      <AnimatePresence>
+        {rateLimitModal.show && (
+          <RateLimitModal
+            key="rate-limit-modal"
+            resetInMs={rateLimitModal.resetInMs}
+            onClose={() => setRateLimitModal({ show: false, resetInMs: 0 })}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence mode="wait">
         {currentStep === 1 && (
           <Step1Landing
             key="step1"
             onStart={(entryPoint) => {
-              trackEvent("ai_room_started", { entry_point: entryPoint });
-              setCurrentStep(2);
+              handleTryStart(entryPoint);
             }}
           />
         )}
