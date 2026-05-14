@@ -35,9 +35,19 @@ import {
   ArrowLeft,
   AlertCircle,
   ChevronsLeftRight,
+  Clock,
+  CloudOff,
+  Timer,
+  ImageOff,
+  SearchX,
 } from "lucide-react";
 
 const PLACEHOLDER_IMG = "/placeholder.png";
+
+interface AiRoomErrorState {
+  code: string;
+  message: string;
+}
 
 function ProductImage({
   src,
@@ -848,6 +858,127 @@ function BeforeAfterSlider({
   );
 }
 
+function ErrorPanel({
+  error,
+  isGenerating,
+  onRetry,
+  onStartNew,
+  onBack,
+}: {
+  error: AiRoomErrorState;
+  isGenerating: boolean;
+  onRetry: () => void;
+  onStartNew: () => void;
+  onBack: () => void;
+}) {
+  const code = error.code;
+
+  const retryBtn = (
+    <button
+      onClick={onRetry}
+      disabled={isGenerating}
+      className="px-4 py-2 rounded-lg text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-opacity"
+      style={{ backgroundColor: GOLD }}
+    >
+      {isGenerating ? <><Loader2 size={14} className="animate-spin" /> Retrying…</> : "Try again"}
+    </button>
+  );
+  const startOverBtn = (
+    <button
+      onClick={onStartNew}
+      className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors"
+    >
+      Start over
+    </button>
+  );
+
+  let icon: React.ReactNode;
+  let headline: string;
+  let subMessage: string;
+  let actions: React.ReactNode;
+
+  if (code === "RATE_LIMIT_EXCEEDED" || code === "RATE_LIMITED") {
+    icon = <Clock size={36} className="text-amber-400" />;
+    headline = "Hourly limit reached";
+    subMessage = "You've sent too many requests. Please wait a few minutes before trying again.";
+    actions = startOverBtn;
+  } else if (code === "NO_CREDITS_REMAINING") {
+    icon = <Sparkles size={36} style={{ color: GOLD }} />;
+    headline = "No designs remaining";
+    subMessage = "You've used all your free designs. Create an account to keep designing.";
+    actions = (
+      <>
+        <Link
+          href="/signup"
+          className="px-4 py-2 rounded-lg text-white text-sm font-medium"
+          style={{ backgroundColor: GOLD }}
+        >
+          Create account
+        </Link>
+        {startOverBtn}
+      </>
+    );
+  } else if (code === "AI_SERVICE_UNAVAILABLE") {
+    icon = <CloudOff size={36} className="text-gray-400" />;
+    headline = "Service temporarily unavailable";
+    subMessage = "Our AI design service is having a moment. Please try again in a few minutes.";
+    actions = <>{retryBtn}{startOverBtn}</>;
+  } else if (code === "TIMEOUT") {
+    icon = <Timer size={36} className="text-amber-400" />;
+    headline = "That took too long";
+    subMessage = "The design generation timed out. Try again — it usually works on the second attempt.";
+    actions = <>{retryBtn}{startOverBtn}</>;
+  } else if (code === "INVALID_IMAGE_FORMAT" || code === "IMAGE_TOO_LARGE") {
+    icon = <ImageOff size={36} className="text-gray-400" />;
+    headline = code === "IMAGE_TOO_LARGE" ? "Image too large" : "Unsupported image format";
+    subMessage = error.message;
+    actions = (
+      <button
+        onClick={onStartNew}
+        className="px-4 py-2 rounded-lg text-white text-sm font-medium"
+        style={{ backgroundColor: GOLD }}
+      >
+        Try a different image
+      </button>
+    );
+  } else if (code === "NO_PRODUCTS_FOUND") {
+    icon = <SearchX size={36} className="text-gray-400" />;
+    headline = "No matching products found";
+    subMessage = "We couldn't find furniture that matches your style. Try adjusting your preferences.";
+    actions = (
+      <>
+        <button
+          onClick={onBack}
+          className="px-4 py-2 rounded-lg text-white text-sm font-medium"
+          style={{ backgroundColor: GOLD }}
+        >
+          Change preferences
+        </button>
+        {startOverBtn}
+      </>
+    );
+  } else {
+    icon = <AlertCircle size={36} className="text-red-400" />;
+    headline = "Something went wrong";
+    subMessage = error.message;
+    actions = <>{retryBtn}{startOverBtn}</>;
+  }
+
+  return (
+    <div
+      className="aspect-[16/9] flex flex-col items-center justify-center gap-3 px-8 text-center"
+      style={{ backgroundColor: `${GOLD}08` }}
+    >
+      {icon}
+      <p className="text-sm font-semibold text-gray-800">{headline}</p>
+      <p className="text-xs text-gray-500 max-w-xs leading-relaxed">{subMessage}</p>
+      <div className="flex gap-2 mt-2 flex-wrap justify-center">
+        {actions}
+      </div>
+    </div>
+  );
+}
+
 function ResultStep({
   products,
   selectedFurniture,
@@ -868,7 +999,7 @@ function ResultStep({
   jobId: string | null;
   positions: AiRoomPosition[] | null;
   uploadedImage: string | null;
-  generationError: string | null;
+  generationError: AiRoomErrorState | null;
   isGenerating: boolean;
   onRetryGenerate: () => void;
   onStartNew: () => void;
@@ -880,8 +1011,19 @@ function ResultStep({
   const { addToCart } = useCart();
   const [resolvedImage, setResolvedImage] = useState<string | null>(generatedImageUrl);
   const [resolvedPositions, setResolvedPositions] = useState<AiRoomPosition[] | null>(positions);
-  const [pollError, setPollError] = useState<string | null>(null);
+  const [pollError, setPollError] = useState<AiRoomErrorState | null>(null);
+  const [showSuccessBadge, setShowSuccessBadge] = useState(false);
+  const prevResolvedImageRef = useRef<string | null>(null);
   const [isPolling, setIsPolling] = useState(!!jobId && !generatedImageUrl);
+
+  useEffect(() => {
+    if (resolvedImage && !prevResolvedImageRef.current) {
+      setShowSuccessBadge(true);
+      const t = setTimeout(() => setShowSuccessBadge(false), 2500);
+      return () => clearTimeout(t);
+    }
+    prevResolvedImageRef.current = resolvedImage;
+  }, [resolvedImage]);
   const [cartLoading, setCartLoading] = useState(false);
   const [cartSuccess, setCartSuccess] = useState(false);
   const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
@@ -924,7 +1066,7 @@ function ResultStep({
         } else if (result.status === "failed") {
           clearInterval(pollRef.current!);
           const raw = result.error ?? "AI generation failed. Please try again.";
-          setPollError(friendlyMessageForCode(raw, raw));
+          setPollError({ code: raw, message: friendlyMessageForCode(raw, raw) });
           setIsPolling(false);
           trackEvent("ai_room_v2_generate_failed", { via: "poll", error: raw });
           // Backend refunds the debit on failure — refresh badge.
@@ -933,7 +1075,8 @@ function ResultStep({
       } catch (err) {
         clearInterval(pollRef.current!);
         const msg = friendlyAiRoomMessage(err, "Lost connection while generating. Please try again.");
-        setPollError(msg);
+        const errCode = err instanceof AiRoomError ? err.code : "UNKNOWN";
+        setPollError({ code: errCode, message: msg });
         onPollTerminal?.("failed");
         setIsPolling(false);
         trackEvent("ai_room_v2_generate_failed", { via: "poll", error: msg });
@@ -1014,39 +1157,46 @@ function ResultStep({
 
           {/* LEFT — Slider (full width mobile, ~60% desktop) */}
           <div className="w-full lg:w-[60%] flex-shrink-0">
-            <div className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm">
-              {(isPolling || isGenerating) ? (
-                <div className="aspect-[16/9] flex flex-col items-center justify-center gap-3" style={{ backgroundColor: `${GOLD}11` }}>
+            <div className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm relative">
+              {isGenerating && !isPolling ? (
+                <div className="aspect-[16/9] flex items-center justify-center gap-2" style={{ backgroundColor: `${GOLD}11` }}>
+                  <Loader2 size={16} className="animate-spin" style={{ color: GOLD }} />
+                  <p className="text-sm font-medium" style={{ color: GOLD }}>Sending to AI…</p>
+                </div>
+              ) : isPolling ? (
+                <div className="aspect-[16/9] flex flex-col items-center justify-center gap-4 px-8" style={{ backgroundColor: `${GOLD}11` }}>
                   <motion.div
-                    animate={{ scale: [1, 1.2, 1] }}
+                    animate={{ scale: [1, 1.15, 1] }}
                     transition={{ repeat: Infinity, duration: 1.5 }}
                     className="w-14 h-14 rounded-full flex items-center justify-center"
                     style={{ backgroundColor: `${GOLD}cc` }}
                   >
                     <Loader2 size={24} className="text-white animate-spin" />
                   </motion.div>
-                  <p className="text-sm font-medium" style={{ color: GOLD }}>Generating your room…</p>
-                  <p className="text-xs text-gray-400">This may take up to 30 seconds</p>
-                </div>
-              ) : (pollError || generationError) ? (
-                <div className="aspect-[16/9] flex flex-col items-center justify-center gap-3 px-8 text-center" style={{ backgroundColor: `${GOLD}08` }}>
-                  <AlertCircle size={36} className="text-red-400" />
-                  <p className="text-sm font-semibold text-red-700">Generation failed</p>
-                  <p className="text-xs text-gray-500">{pollError ?? generationError}</p>
-                  <div className="flex gap-2 mt-2">
-                    <button
-                      onClick={onRetryGenerate}
-                      disabled={isGenerating}
-                      className="px-4 py-2 rounded text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                      style={{ backgroundColor: GOLD }}
-                    >
-                      {isGenerating ? <><Loader2 size={14} className="animate-spin" /> Retrying…</> : "Try again"}
-                    </button>
-                    <button onClick={onStartNew} className="px-4 py-2 rounded text-sm font-medium border border-gray-200 hover:bg-gray-50">
-                      Start over
-                    </button>
+                  <div className="w-full max-w-xs">
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="font-medium" style={{ color: GOLD }}>Generating your room…</span>
+                      <span className="text-gray-400">~30 s</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full"
+                        style={{ backgroundColor: GOLD }}
+                        initial={{ width: "0%" }}
+                        animate={{ width: "95%" }}
+                        transition={{ duration: 40, ease: "linear" }}
+                      />
+                    </div>
                   </div>
                 </div>
+              ) : (pollError || generationError) ? (
+                <ErrorPanel
+                  error={(pollError ?? generationError)!}
+                  isGenerating={isGenerating}
+                  onRetry={onRetryGenerate}
+                  onStartNew={onStartNew}
+                  onBack={onBack}
+                />
               ) : resolvedImage && uploadedImage ? (
                 <BeforeAfterSlider
                   beforeSrc={uploadedImage}
@@ -1074,6 +1224,22 @@ function ResultStep({
                   <Sparkles size={44} className="mx-auto mb-3" style={{ color: GOLD }} />
                   <p className="text-sm font-medium" style={{ color: GOLD }}>AI-Designed Room Preview</p>
                 </div>
+              )}
+              {showSuccessBadge && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                >
+                  <div
+                    className="flex items-center gap-2 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold"
+                    style={{ backgroundColor: GOLD }}
+                  >
+                    <CheckCircle size={18} />
+                    Design ready!
+                  </div>
+                </motion.div>
               )}
             </div>
 
@@ -1283,7 +1449,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [generatedJobId, setGeneratedJobId] = useState<string | null>(null);
   const [generatedPositions, setGeneratedPositions] = useState<AiRoomPosition[] | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generationError, setGenerationError] = useState<string | null>(null);
+  const [generationError, setGenerationError] = useState<AiRoomErrorState | null>(null);
   const [matchStage, setMatchStage] = useState(0);
   const [runKey, setRunKey] = useState(0);
 
@@ -1423,7 +1589,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
       });
 
       if (!result.image_url && !result.job_id) {
-        if (isMountedRef.current) setGenerationError("AI generation returned no image. Please try again.");
+        if (isMountedRef.current) setGenerationError({ code: "EMPTY_RESPONSE", message: "AI generation returned no image. Please try again." });
         trackEvent("ai_room_v2_generate_failed", { via: "sync", error: "EMPTY_RESPONSE" });
         return;
       }
@@ -1467,8 +1633,8 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
         return;
       }
       const message = friendlyAiRoomMessage(err, "Could not generate your room. Please try again.");
-      const errCode = err instanceof AiRoomError ? err.code : message;
-      if (isMountedRef.current) setGenerationError(message);
+      const errCode = err instanceof AiRoomError ? err.code : "UNKNOWN";
+      if (isMountedRef.current) setGenerationError({ code: errCode, message });
       trackEvent("ai_room_v2_generate_failed", { via: "sync", error: errCode });
     } finally {
       clearTimeout(timeoutId);
@@ -1510,11 +1676,11 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const handleAdvanceToResult = useCallback(() => {
     goToStep(4);
     if (productsError) {
-      setGenerationError(productsError);
+      setGenerationError({ code: "PRODUCTS_ERROR", message: productsError });
       return;
     }
     if (matchedProducts.length === 0) {
-      setGenerationError("We couldn't find any matching products for your room. Please adjust your preferences and try again.");
+      setGenerationError({ code: "NO_PRODUCTS_FOUND", message: "We couldn't find any matching products for your room. Please adjust your preferences and try again." });
       return;
     }
     runGenerateDesign();

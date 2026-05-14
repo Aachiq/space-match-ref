@@ -320,11 +320,19 @@ export async function generateDesign(
   type RawGenerate = Partial<GenerateDesignResponse> & {
     imageUrl?: string;
     jobId?: string;
+    id?: string;
   };
   const data = (await response.json()) as RawGenerate;
+  const resolvedJobId = data.job_id ?? data.jobId ?? data.id ?? null;
+  if (!data.job_id && !data.jobId && resolvedJobId) {
+    console.warn(
+      "[aiRoom.service] generate-design: job_id resolved via fallback `id` field. Raw keys:",
+      Object.keys(data ?? {})
+    );
+  }
   const normalised: GenerateDesignResponse = {
     image_url: data.image_url ?? data.imageUrl ?? null,
-    job_id: data.job_id ?? data.jobId ?? null,
+    job_id: resolvedJobId,
     positions: normalisePositions(data.positions),
   };
   if (!normalised.image_url && !normalised.job_id) {
