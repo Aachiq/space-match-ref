@@ -4,7 +4,6 @@ import { Clock } from "lucide-react";
 
 interface HistoryButtonProps {
   onClick: () => void;
-  variant?: "dark" | "light";
 }
 
 export default function HistoryButton({ onClick }: HistoryButtonProps) {

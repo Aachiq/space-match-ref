@@ -106,7 +106,7 @@ export default function DesignHistory({ token }: DesignHistoryProps) {
 
   return (
     <>
-      <HistoryButton onClick={handleOpen} variant="light" />
+      <HistoryButton onClick={handleOpen} />
       <HistoryPanel
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
