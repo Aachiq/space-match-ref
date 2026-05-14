@@ -40,6 +40,7 @@ import {
   Timer,
   ImageOff,
   SearchX,
+  Coins,
 } from "lucide-react";
 
 const PLACEHOLDER_IMG = "/placeholder.png";
@@ -903,7 +904,7 @@ function ErrorPanel({
     subMessage = "You've sent too many requests. Please wait a few minutes before trying again.";
     actions = startOverBtn;
   } else if (code === "NO_CREDITS_REMAINING") {
-    icon = <Sparkles size={36} style={{ color: GOLD }} />;
+    icon = <Coins size={36} style={{ color: GOLD }} />;
     headline = "No designs remaining";
     subMessage = "You've used all your free designs. Create an account to keep designing.";
     actions = (
@@ -1175,8 +1176,8 @@ function ResultStep({
                   </motion.div>
                   <div className="w-full max-w-xs">
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="font-medium" style={{ color: GOLD }}>Generating your room…</span>
-                      <span className="text-gray-400">~30 s</span>
+                      <span className="font-medium" style={{ color: GOLD }}>AI is designing your room…</span>
+                      <span className="text-gray-400">20–40 s</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
                       <motion.div
@@ -1225,22 +1226,26 @@ function ResultStep({
                   <p className="text-sm font-medium" style={{ color: GOLD }}>AI-Designed Room Preview</p>
                 </div>
               )}
-              {showSuccessBadge && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  className="absolute inset-0 flex items-center justify-center pointer-events-none"
-                >
-                  <div
-                    className="flex items-center gap-2 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold"
-                    style={{ backgroundColor: GOLD }}
+              <AnimatePresence>
+                {showSuccessBadge && (
+                  <motion.div
+                    key="success-badge"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.25 }}
+                    className="absolute inset-0 flex items-center justify-center pointer-events-none"
                   >
-                    <CheckCircle size={18} />
-                    Design ready!
-                  </div>
-                </motion.div>
-              )}
+                    <div
+                      className="flex items-center gap-2 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold"
+                      style={{ backgroundColor: GOLD }}
+                    >
+                      <CheckCircle size={18} />
+                      Design ready!
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
           </div>
