@@ -119,7 +119,7 @@ export function clearAiRoomOtpSession(): void {
 
 /** Returns the bearer to attach to AI Room calls.
  * Prefers a logged-in account token; falls back to OTP token. */
-function getAiRoomBearer(): string | null {
+export function getAiRoomBearer(): string | null {
   const access = safeLocal()?.getItem(ACCESS_TOKEN_KEY);
   if (access) return access;
   return getAiRoomOtpToken();
@@ -410,6 +410,106 @@ export async function verifyOtp(
     token,
     credits_remaining: credits,
     expires_at: data.expires_at ?? data.expiresAt ?? null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Design history (task #135)
+// ---------------------------------------------------------------------------
+
+export interface AiRoomHistoryJob {
+  id: string;
+  job_id: string;
+  /** Normalised status: "complete" | "pending" | "failed" */
+  status: "complete" | "pending" | "failed";
+  prompt: string | null;
+  style: string | null;
+  mode: string | null;
+  input_image_url: string | null;
+  output_image_url: string | null;
+  created_at: string;
+}
+
+export interface AiRoomHistoryResponse {
+  jobs: AiRoomHistoryJob[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+type RawHistoryJob = {
+  id?: string;
+  job_id?: string;
+  status?: string;
+  prompt?: string | null;
+  style?: string | null;
+  mode?: string | null;
+  // backend may send either naming convention
+  input_image_url?: string | null;
+  input_url?: string | null;
+  output_image_url?: string | null;
+  output_url?: string | null;
+  created_at?: string;
+};
+
+function normaliseHistoryJob(raw: RawHistoryJob): AiRoomHistoryJob {
+  const rawStatus = raw.status ?? "";
+  let status: AiRoomHistoryJob["status"];
+  if (rawStatus === "complete" || rawStatus === "completed") {
+    status = "complete";
+  } else if (rawStatus === "pending" || rawStatus === "processing") {
+    status = "pending";
+  } else {
+    status = "failed";
+  }
+  return {
+    id: String(raw.id ?? raw.job_id ?? ""),
+    job_id: String(raw.job_id ?? raw.id ?? ""),
+    status,
+    prompt: raw.prompt ?? null,
+    style: raw.style ?? null,
+    mode: raw.mode ?? null,
+    input_image_url: raw.input_image_url ?? raw.input_url ?? null,
+    output_image_url: raw.output_image_url ?? raw.output_url ?? null,
+    created_at: raw.created_at ?? new Date().toISOString(),
+  };
+}
+
+export async function getHistory(
+  token: string,
+  page: number = 1,
+  limit: number = 10
+): Promise<AiRoomHistoryResponse> {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+  };
+  const response = await fetch(
+    `${API_BACKEND}/api/ai-room/history?page=${page}&limit=${limit}`,
+    { headers }
+  );
+  if (!response.ok) await throwApiError(response);
+  type RawHistoryResponse = {
+    jobs?: RawHistoryJob[];
+    data?: RawHistoryJob[];
+    results?: RawHistoryJob[];
+    total?: number;
+    page?: number;
+    limit?: number;
+  };
+  const data = (await response.json()) as RawHistoryResponse;
+  const rawJobs = Array.isArray(data.jobs)
+    ? data.jobs
+    : Array.isArray(data.data)
+      ? data.data
+      : Array.isArray(data.results)
+        ? data.results
+        : [];
+  const jobs = rawJobs.map(normaliseHistoryJob);
+  return {
+    jobs,
+    total: typeof data.total === "number" ? data.total : jobs.length,
+    page: typeof data.page === "number" ? data.page : page,
+    limit: typeof data.limit === "number" ? data.limit : limit,
   };
 }
 

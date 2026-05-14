@@ -11,6 +11,8 @@ export default {
         serif: ['Playfair Display', 'serif'],
         playfair: ['var(--font-playfair)', 'Playfair Display', 'serif'],
         montserrat: ['var(--font-montserrat)', 'Montserrat', 'sans-serif'],
+        syne: ['var(--font-syne)', 'Syne', 'sans-serif'],
+        'dm-sans': ['var(--font-dm-sans)', 'DM Sans', 'sans-serif'],
         hatton: ['Hatton', 'serif'],
         didot: ['Didot', 'Times New Roman', 'Times', 'serif'],
       },

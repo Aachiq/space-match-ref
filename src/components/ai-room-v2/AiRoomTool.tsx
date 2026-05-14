@@ -9,12 +9,14 @@ import Link from "next/link";
 import AiRoomErrorBoundary from "./AiRoomErrorBoundary";
 import AiRoomGate from "./AiRoomGate";
 import { useAiRoomIdentity } from "@/hooks/useAiRoomIdentity";
+import DesignHistory from "./DesignHistory";
 import {
   matchProducts,
   generateDesign,
   pollDesign,
   friendlyAiRoomMessage,
   friendlyMessageForCode,
+  getAiRoomBearer,
   AiRoomError,
   AiRoomProduct,
   AiRoomPosition,
@@ -1252,8 +1254,18 @@ function LimitReachedPanel({ onDismiss }: { onDismiss: () => void }) {
 
 export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const identity = useAiRoomIdentity();
+  const [aiRoomToken, setAiRoomToken] = useState<string | null>(null);
   const [showGate, setShowGate] = useState(false);
   const [showLimitReached, setShowLimitReached] = useState(false);
+
+  // Resolve the bearer token whenever the identity changes.
+  // Keying on identity.identity (string) + identity.email catches switches
+  // between session/OTP users that don't change the isAuthed boolean.
+  useEffect(() => {
+    setAiRoomToken(getAiRoomBearer());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [identity.isAuthed, identity.identity, identity.email]);
+
   const [step, setStep] = useState(1);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -1530,6 +1542,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
 
   return (
     <div id="ai-tool" style={{ backgroundColor: BG }}>
+      <DesignHistory token={aiRoomToken} />
       <StepperHeader currentStep={step} />
       <AiRoomErrorBoundary onClose={onClose} onRetry={runGenerateDesign}>
       <AnimatePresence mode="wait">
