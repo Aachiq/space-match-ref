@@ -992,6 +992,7 @@ function ResultStep({
   onRetryGenerate,
   onStartNew,
   onBack,
+  token,
   onPollTerminal,
 }: {
   products: AiRoomProduct[];
@@ -1005,6 +1006,7 @@ function ResultStep({
   onRetryGenerate: () => void;
   onStartNew: () => void;
   onBack: () => void;
+  token: string | null;
   /** Fired when polling reaches a terminal state (complete or failed)
    * so the parent can refresh credits — backend may have refunded. */
   onPollTerminal?: (status: "complete" | "failed") => void;
@@ -1149,7 +1151,7 @@ function ResultStep({
             <button className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors">
               <Share2 size={13} /> <span className="hidden sm:inline">Share</span>
             </button>
-            <DesignHistory token={aiRoomToken} />
+            <DesignHistory token={token} />
           </div>
         </div>
 
@@ -1779,6 +1781,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             onRetryGenerate={runGenerateDesign}
             onStartNew={handleStartNew}
             onBack={() => { cancelInFlightGenerate("user_cancel"); goToStep(2); }}
+            token={aiRoomToken}
             onPollTerminal={() => { identity.refreshCredits(); }}
           />
         )}
