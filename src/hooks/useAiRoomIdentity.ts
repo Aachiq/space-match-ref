@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   requestOtp as requestOtpApi,
@@ -40,6 +40,11 @@ export function useAiRoomIdentity(): AiRoomIdentity {
   const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null);
   const [loadingCredits, setLoadingCredits] = useState(false);
 
+  // When verifyOtp already sets credits from the response, the isAuthed state
+  // change immediately triggers refreshCredits() via useEffect. This ref prevents
+  // that redundant API call from overwriting the freshly-set correct value.
+  const skipNextCreditRefresh = useRef(false);
+
   // Hydrate from sessionStorage on mount (client-only).
   useEffect(() => {
     setOtpToken(getAiRoomOtpToken());
@@ -54,6 +59,12 @@ export function useAiRoomIdentity(): AiRoomIdentity {
       : null;
 
   const refreshCredits = useCallback(async () => {
+    // Skip this call if verifyOtp just set the value — avoids overwriting the
+    // correct credits count with a stale or incorrectly-parsed API response.
+    if (skipNextCreditRefresh.current) {
+      skipNextCreditRefresh.current = false;
+      return;
+    }
     if (!isAuthed) {
       setCreditsRemaining(null);
       return;
@@ -61,7 +72,11 @@ export function useAiRoomIdentity(): AiRoomIdentity {
     setLoadingCredits(true);
     try {
       const res = await getCreditsApi();
-      setCreditsRemaining(res.credits_remaining);
+      // Only update if the API returned a parseable value — leave the existing
+      // count intact rather than silently overwriting it with null.
+      if (res.credits_remaining !== null) {
+        setCreditsRemaining(res.credits_remaining);
+      }
     } catch (err) {
       // If the stored OTP token is rejected, drop it so the gate can
       // reappear instead of leaving the user in a stuck "authed" state.
@@ -102,6 +117,10 @@ export function useAiRoomIdentity(): AiRoomIdentity {
 
   const verifyOtp = useCallback(async (email: string, code: string) => {
     const res = await verifyOtpApi(email, code);
+    // Set the skip flag BEFORE updating the token so that the isAuthed-triggered
+    // refreshCredits() call (fired by the useEffect) is skipped — the verify
+    // response already gives us the correct up-to-date credit count.
+    skipNextCreditRefresh.current = true;
     setOtpToken(res.token);
     setOtpEmail(email.trim().toLowerCase());
     setCreditsRemaining(res.credits_remaining);

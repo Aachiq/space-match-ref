@@ -367,7 +367,7 @@ export interface VerifyOtpResponse {
 }
 
 export interface CreditsResponse {
-  credits_remaining: number;
+  credits_remaining: number | null;
   identity: "session" | "email";
 }
 
@@ -418,14 +418,25 @@ export async function getCredits(): Promise<CreditsResponse> {
     headers: authHeaders(),
   });
   if (!response.ok) await throwApiError(response);
-  type RawCredits = Partial<CreditsResponse> & { creditsRemaining?: number };
+  type RawCredits = Partial<CreditsResponse> & {
+    creditsRemaining?: number;
+    remaining?: number;
+    balance?: number;
+  };
   const data = (await response.json()) as RawCredits;
+  // Try every known field name variant; use null rather than 0 so callers
+  // can distinguish "API responded but user has no credits" from
+  // "field name not recognised — don't overwrite the existing value".
   const credits =
     typeof data.credits_remaining === "number"
       ? data.credits_remaining
       : typeof data.creditsRemaining === "number"
         ? data.creditsRemaining
-        : 0;
+        : typeof data.remaining === "number"
+          ? data.remaining
+          : typeof data.balance === "number"
+            ? data.balance
+            : null;
   return {
     credits_remaining: credits,
     identity: data.identity === "session" ? "session" : "email",
