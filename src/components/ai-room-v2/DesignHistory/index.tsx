@@ -7,13 +7,37 @@ import HistoryPanel from "./HistoryPanel";
 import "./DesignHistory.css";
 
 const PAGE_LIMIT = 10;
+const LS_OPEN_KEY = "dh-panel-open";
 
 interface DesignHistoryProps {
   token: string | null;
+  onLoadDesign?: (job: AiRoomHistoryJob) => void;
+  onPanelOpenChange?: (open: boolean) => void;
+  /** When the parent sets this to `false`, the panel closes immediately. */
+  panelOpen?: boolean;
 }
 
-export default function DesignHistory({ token }: DesignHistoryProps) {
-  const [hasHistory, setHasHistory] = useState(false);
+function readStoredOpen(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(LS_OPEN_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredOpen(value: boolean): void {
+  try {
+    localStorage.setItem(LS_OPEN_KEY, value ? "true" : "false");
+  } catch {}
+}
+
+export default function DesignHistory({
+  token,
+  onLoadDesign,
+  onPanelOpenChange,
+  panelOpen,
+}: DesignHistoryProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [jobs, setJobs] = useState<AiRoomHistoryJob[]>([]);
   const [total, setTotal] = useState(0);
@@ -21,20 +45,42 @@ export default function DesignHistory({ token }: DesignHistoryProps) {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
-  // Tracks whether we've already kicked off the initial check for the current token.
-  // Stored as the token string itself so a new token automatically invalidates it.
   const checkedTokenRef = useRef<string | null>(null);
 
   const hasMore = jobs.length < total;
 
-  // Reset all cached state whenever the token changes identity.
-  // This prevents cross-account data exposure when users sign in/out.
+  // Notify parent when this component unmounts so the push margin resets
   useEffect(() => {
-    if (checkedTokenRef.current === token) return; // same token, no-op
+    return () => {
+      onPanelOpenChange?.(false);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    // Clear stale data immediately
-    setHasHistory(false);
+  // Sync internal open state when the parent explicitly closes the panel
+  useEffect(() => {
+    if (panelOpen === false && isOpen) {
+      setOpen(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panelOpen]);
+
+  const setOpen = useCallback(
+    (value: boolean) => {
+      setIsOpen(value);
+      writeStoredOpen(value);
+      onPanelOpenChange?.(value);
+    },
+    [onPanelOpenChange]
+  );
+
+  useEffect(() => {
+    if (checkedTokenRef.current === token) return;
+
+    // Reset visual state without touching localStorage so persisted open/closed
+    // preference is preserved for restoration once history is fetched.
     setIsOpen(false);
+    onPanelOpenChange?.(false);
     setJobs([]);
     setTotal(0);
     setPage(1);
@@ -46,31 +92,38 @@ export default function DesignHistory({ token }: DesignHistoryProps) {
       return;
     }
 
-    // Mark this token as in-progress so re-renders don't double-fire
     checkedTokenRef.current = token;
 
     let cancelled = false;
     (async () => {
       try {
         const res = await getHistory(token, 1, PAGE_LIMIT);
-        if (!cancelled && res.total > 0) {
-          setHasHistory(true);
-          setJobs(res.jobs);
-          setTotal(res.total);
-          setPage(1);
+        if (!cancelled) {
+          if (res.total > 0) {
+            setJobs(res.jobs);
+            setTotal(res.total);
+            setPage(1);
+          }
+          // Restore open/closed preference regardless of design count
+          const storedOpen = readStoredOpen();
+          if (storedOpen) {
+            setIsOpen(true);
+            onPanelOpenChange?.(true);
+          }
         }
       } catch {
-        // Silently swallow — button stays hidden on any failure
+        // Silently swallow — button stays accessible on any failure
       }
     })();
 
     return () => {
       cancelled = true;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const handleOpen = useCallback(async () => {
-    setIsOpen(true);
+    setOpen(true);
     if (jobs.length === 0 && total === 0 && token) {
       setLoading(true);
       try {
@@ -84,7 +137,7 @@ export default function DesignHistory({ token }: DesignHistoryProps) {
         setLoading(false);
       }
     }
-  }, [jobs.length, total, token]);
+  }, [jobs.length, total, token, setOpen]);
 
   const handleLoadMore = useCallback(async () => {
     if (loadingMore || !token) return;
@@ -102,20 +155,28 @@ export default function DesignHistory({ token }: DesignHistoryProps) {
     }
   }, [page, loadingMore, token]);
 
-  if (!hasHistory || !token) return null;
+  const handleJobDeleted = useCallback((id: string) => {
+    setJobs((prev) => prev.filter((j) => (j.id || j.job_id) !== id));
+    setTotal((prev) => Math.max(0, prev - 1));
+  }, []);
+
+  if (!token) return null;
 
   return (
     <>
-      <HistoryButton onClick={handleOpen} />
+      <HistoryButton onClick={handleOpen} isOpen={isOpen} />
       <HistoryPanel
         isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+        onClose={() => setOpen(false)}
         jobs={jobs}
         total={total}
         loading={loading}
         loadingMore={loadingMore}
         hasMore={hasMore}
         onLoadMore={handleLoadMore}
+        token={token}
+        onLoadDesign={onLoadDesign}
+        onJobDeleted={handleJobDeleted}
       />
     </>
   );

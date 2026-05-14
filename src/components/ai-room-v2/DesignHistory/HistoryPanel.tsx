@@ -15,6 +15,9 @@ interface HistoryPanelProps {
   loadingMore: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
+  token: string | null;
+  onLoadDesign?: (job: AiRoomHistoryJob) => void;
+  onJobDeleted?: (id: string) => void;
 }
 
 function SkeletonCard() {
@@ -36,6 +39,31 @@ function SkeletonCard() {
   );
 }
 
+function EmptyState() {
+  return (
+    <div className="dh-empty">
+      <div className="dh-empty__icon">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="22" width="48" height="34" rx="4" stroke="#C9A96E" strokeWidth="2" fill="none"/>
+          <path d="M20 22V16a12 12 0 0 1 24 0v6" stroke="#C9A96E" strokeWidth="2" strokeLinecap="round" fill="none"/>
+          <circle cx="32" cy="39" r="5" stroke="#C9A96E" strokeWidth="2" fill="none"/>
+          <path d="M32 44v4" stroke="#C9A96E" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M28 10 L32 6 L36 10" stroke="#C9A96E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+          <circle cx="49" cy="14" r="2" fill="#C9A96E" opacity="0.5"/>
+          <circle cx="15" cy="18" r="1.5" fill="#C9A96E" opacity="0.4"/>
+        </svg>
+      </div>
+      <h3 className="dh-empty__heading">No designs yet</h3>
+      <p className="dh-empty__sub">Upload a photo of your room above to get started</p>
+      <div className="dh-empty__arrow">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 16V4M10 4L5 9M10 4l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 export default function HistoryPanel({
   isOpen,
   onClose,
@@ -45,10 +73,11 @@ export default function HistoryPanel({
   loadingMore,
   hasMore,
   onLoadMore,
+  token,
+  onLoadDesign,
+  onJobDeleted,
 }: HistoryPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  // Track whether the panel has ever been opened so we don't render
-  // the DOM until first use (avoids invisible fixed elements on page).
   const [everOpened, setEverOpened] = useState(false);
 
   useEffect(() => {
@@ -64,79 +93,67 @@ export default function HistoryPanel({
     return () => document.removeEventListener("keydown", handleKey);
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
-
-  // Don't add any DOM nodes until the panel has been opened at least once.
   if (!everOpened) return null;
 
   return (
-    <>
-      {/* Overlay fades with the panel via CSS opacity transition */}
-      <div
-        className={`dh-overlay${isOpen ? " dh-overlay--visible" : ""}`}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        ref={panelRef}
-        className={`dh-panel${isOpen ? " dh-panel--open" : ""}`}
-        role="dialog"
-        aria-label="Design History"
-        aria-modal="true"
-      >
-        <div className="dh-panel__header">
-          <div>
-            <h2 className="dh-panel__title">Your Designs</h2>
-            {total > 0 && (
-              <p className="dh-panel__subtitle">
-                {total} design{total !== 1 ? "s" : ""} found
-              </p>
-            )}
-          </div>
-          <button className="dh-close-btn" onClick={onClose} aria-label="Close history panel">
-            <X size={16} />
-          </button>
+    <div
+      ref={panelRef}
+      className={`dh-panel${isOpen ? " dh-panel--open" : ""}`}
+      role="dialog"
+      aria-label="Design History"
+      aria-modal="false"
+    >
+      <div className="dh-panel__header">
+        <div>
+          <h2 className="dh-panel__title">Your Designs</h2>
+          <p className="dh-panel__subtitle">
+            {total > 0 ? `${total} design${total !== 1 ? "s" : ""} found` : "No designs yet"}
+          </p>
         </div>
-
-        <div className="dh-panel__body">
-          {loading ? (
-            <>
-              <SkeletonCard />
-              <SkeletonCard />
-              <SkeletonCard />
-            </>
-          ) : jobs.length === 0 ? (
-            <p className="dh-empty">No designs to display.</p>
-          ) : (
-            <>
-              {jobs.map((job) => (
-                <HistoryCard key={job.id || job.job_id} job={job} />
-              ))}
-
-              {hasMore && (
-                <button
-                  className="dh-load-more"
-                  onClick={onLoadMore}
-                  disabled={loadingMore}
-                >
-                  {loadingMore ? (
-                    <>
-                      <Loader2 size={14} className="animate-spin" /> Loading…
-                    </>
-                  ) : (
-                    "Load more"
-                  )}
-                </button>
-              )}
-            </>
-          )}
-        </div>
+        <button className="dh-close-btn" onClick={onClose} aria-label="Close history panel">
+          <X size={16} />
+        </button>
       </div>
-    </>
+
+      <div className="dh-panel__body">
+        {loading ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : jobs.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <>
+            {jobs.map((job) => (
+              <HistoryCard
+                key={job.id || job.job_id}
+                job={job}
+                token={token}
+                onLoadDesign={onLoadDesign}
+                onDeleted={onJobDeleted}
+              />
+            ))}
+
+            {hasMore && (
+              <button
+                className="dh-load-more"
+                onClick={onLoadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" /> Loading…
+                  </>
+                ) : (
+                  "Load more"
+                )}
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

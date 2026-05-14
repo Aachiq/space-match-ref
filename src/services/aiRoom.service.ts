@@ -429,6 +429,14 @@ export async function verifyOtp(
 // Design history (task #135)
 // ---------------------------------------------------------------------------
 
+export interface AiRoomFurnitureItem {
+  id: string;
+  name: string;
+  brand?: string;
+  price?: number;
+  image_url?: string;
+}
+
 export interface AiRoomHistoryJob {
   id: string;
   job_id: string;
@@ -440,6 +448,7 @@ export interface AiRoomHistoryJob {
   input_image_url: string | null;
   output_image_url: string | null;
   created_at: string;
+  furniture?: AiRoomFurnitureItem[] | null;
 }
 
 export interface AiRoomHistoryResponse {
@@ -462,6 +471,7 @@ type RawHistoryJob = {
   output_image_url?: string | null;
   output_url?: string | null;
   created_at?: string;
+  furniture?: AiRoomFurnitureItem[] | null;
 };
 
 function normaliseHistoryJob(raw: RawHistoryJob): AiRoomHistoryJob {
@@ -484,6 +494,7 @@ function normaliseHistoryJob(raw: RawHistoryJob): AiRoomHistoryJob {
     input_image_url: raw.input_image_url ?? raw.input_url ?? null,
     output_image_url: raw.output_image_url ?? raw.output_url ?? null,
     created_at: raw.created_at ?? new Date().toISOString(),
+    furniture: raw.furniture ?? null,
   };
 }
 
@@ -523,6 +534,22 @@ export async function getHistory(
     page: typeof data.page === "number" ? data.page : page,
     limit: typeof data.limit === "number" ? data.limit : limit,
   };
+}
+
+export async function deleteHistoryJob(
+  jobId: string,
+  token: string
+): Promise<void> {
+  const response = await fetch(
+    `${API_BACKEND}/api/ai-room/history/${encodeURIComponent(jobId)}`,
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+  if (!response.ok && response.status !== 404) {
+    await throwApiError(response);
+  }
 }
 
 export async function getCredits(): Promise<CreditsResponse> {

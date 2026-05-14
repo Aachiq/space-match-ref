@@ -20,6 +20,7 @@ import {
   AiRoomError,
   AiRoomProduct,
   AiRoomPosition,
+  AiRoomHistoryJob,
 } from "@/services/aiRoom.service";
 import {
   Upload,
@@ -996,6 +997,9 @@ function ResultStep({
   onBack,
   token,
   onPollTerminal,
+  onLoadDesign,
+  onHistoryOpenChange,
+  historyPanelOpen,
 }: {
   products: AiRoomProduct[];
   selectedFurniture: string[];
@@ -1012,6 +1016,9 @@ function ResultStep({
   /** Fired when polling reaches a terminal state (complete or failed)
    * so the parent can refresh credits — backend may have refunded. */
   onPollTerminal?: (status: "complete" | "failed") => void;
+  onLoadDesign?: (job: AiRoomHistoryJob) => void;
+  onHistoryOpenChange?: (open: boolean) => void;
+  historyPanelOpen?: boolean;
 }) {
   const { addToCart } = useCart();
   const [resolvedImage, setResolvedImage] = useState<string | null>(generatedImageUrl);
@@ -1153,7 +1160,12 @@ function ResultStep({
             <button className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors">
               <Share2 size={13} /> <span className="hidden sm:inline">Share</span>
             </button>
-            <DesignHistory token={token} />
+            <DesignHistory
+              token={token}
+              onLoadDesign={onLoadDesign}
+              onPanelOpenChange={onHistoryOpenChange}
+              panelOpen={historyPanelOpen}
+            />
           </div>
         </div>
 
@@ -1461,6 +1473,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [generationError, setGenerationError] = useState<AiRoomErrorState | null>(null);
   const [matchStage, setMatchStage] = useState(0);
   const [runKey, setRunKey] = useState(0);
+  const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
 
   const uploadedImageRef = useRef<string | null>(null);
   useEffect(() => { uploadedImageRef.current = uploadedImage; }, [uploadedImage]);
@@ -1695,6 +1708,21 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
     runGenerateDesign();
   }, [matchedProducts, productsError, runGenerateDesign]);
 
+  const handleLoadDesign = useCallback((job: AiRoomHistoryJob) => {
+    setGeneratedImageUrl(job.output_image_url);
+    setGeneratedJobId(job.job_id || job.id);
+    setUploadedImage(job.input_image_url);
+    setSelectedStyle(job.style);
+    setSelectedRoomType(job.mode);
+    setGenerationError(null);
+    setIsGenerating(false);
+    setMatchedProducts([]);
+    setGeneratedPositions(null);
+    setRunKey((k) => k + 1);
+    goToStep(4);
+    setHistoryPanelOpen(false);
+  }, [goToStep]);
+
   const handleStartNew = () => {
     trackEvent("ai_room_restart_clicked", { source: "v2" });
     trackEvent("ai_room_v2_restart_clicked", {});
@@ -1717,7 +1745,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   };
 
   return (
-    <div id="ai-tool" style={{ backgroundColor: BG }}>
+    <div id="ai-tool" className={step === 4 && historyPanelOpen ? "dh-content-pushed" : ""} style={{ backgroundColor: BG }}>
       <StepperHeader currentStep={step} />
       <AiRoomErrorBoundary onClose={onClose} onRetry={runGenerateDesign}>
       <AnimatePresence mode="wait">
@@ -1786,6 +1814,9 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             onBack={() => { cancelInFlightGenerate("user_cancel"); goToStep(2); }}
             token={aiRoomToken}
             onPollTerminal={() => { identity.refreshCredits(); }}
+            onLoadDesign={handleLoadDesign}
+            onHistoryOpenChange={setHistoryPanelOpen}
+            historyPanelOpen={historyPanelOpen}
           />
         )}
       </AnimatePresence>

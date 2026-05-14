@@ -4,13 +4,19 @@ import { Clock } from "lucide-react";
 
 interface HistoryButtonProps {
   onClick: () => void;
+  isOpen?: boolean;
 }
 
-export default function HistoryButton({ onClick }: HistoryButtonProps) {
+export default function HistoryButton({ onClick, isOpen }: HistoryButtonProps) {
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors"
+      className="flex items-center gap-1.5 px-3 py-2 border rounded-lg text-xs sm:text-sm transition-colors"
+      style={{
+        background: isOpen ? "#C9A96E" : "#fff",
+        color: isOpen ? "#fff" : "#374151",
+        borderColor: isOpen ? "#C9A96E" : "#e5e7eb",
+      }}
       aria-label="Open design history"
     >
       <Clock size={13} />
