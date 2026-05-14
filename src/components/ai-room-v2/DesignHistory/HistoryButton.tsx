@@ -1,22 +1,21 @@
 "use client";
 
 import { Clock } from "lucide-react";
-import "./DesignHistory.css";
 
 interface HistoryButtonProps {
   onClick: () => void;
   variant?: "dark" | "light";
 }
 
-export default function HistoryButton({ onClick, variant = "light" }: HistoryButtonProps) {
+export default function HistoryButton({ onClick }: HistoryButtonProps) {
   return (
     <button
       onClick={onClick}
-      className={`dh-history-btn${variant === "light" ? " dh-history-btn--light" : ""}`}
+      className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors"
       aria-label="Open design history"
     >
-      <Clock size={14} />
-      <span>History</span>
+      <Clock size={13} />
+      <span className="hidden sm:inline">History</span>
     </button>
   );
 }

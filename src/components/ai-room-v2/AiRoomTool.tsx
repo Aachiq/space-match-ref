@@ -1005,6 +1005,7 @@ function ResultStep({
             <button className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors">
               <Share2 size={13} /> <span className="hidden sm:inline">Share</span>
             </button>
+            <DesignHistory token={aiRoomToken} />
           </div>
         </div>
 
@@ -1542,7 +1543,6 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
 
   return (
     <div id="ai-tool" style={{ backgroundColor: BG }}>
-      <DesignHistory token={aiRoomToken} />
       <StepperHeader currentStep={step} />
       <AiRoomErrorBoundary onClose={onClose} onRetry={runGenerateDesign}>
       <AnimatePresence mode="wait">

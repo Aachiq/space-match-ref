@@ -132,7 +132,7 @@ export default function HistoryCard({ job }: HistoryCardProps) {
                         style={{
                           fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
                           fontSize: 12,
-                          color: "rgba(255,255,255,0.65)",
+                          color: "#444",
                           marginBottom: 8,
                         }}
                       >
@@ -147,7 +147,7 @@ export default function HistoryCard({ job }: HistoryCardProps) {
                         style={{
                           fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
                           fontSize: 12,
-                          color: "rgba(255,255,255,0.65)",
+                          color: "#444",
                         }}
                       >
                         {job.mode}

@@ -106,18 +106,7 @@ export default function DesignHistory({ token }: DesignHistoryProps) {
 
   return (
     <>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          alignItems: "center",
-          padding: "8px 20px",
-          backgroundColor: "#FAFAF8",
-          borderBottom: "1px solid #f0ede8",
-        }}
-      >
-        <HistoryButton onClick={handleOpen} variant="light" />
-      </div>
+      <HistoryButton onClick={handleOpen} variant="light" />
       <HistoryPanel
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
