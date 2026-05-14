@@ -391,6 +391,7 @@ function PreferencesStep({
   onNext,
   onBack,
   creditsRemaining,
+  creditsLimit,
   showCredits,
 }: {
   selectedStyle: string | null;
@@ -404,6 +405,7 @@ function PreferencesStep({
   onNext: () => void;
   onBack: () => void;
   creditsRemaining: number | null;
+  creditsLimit: number | null;
   showCredits: boolean;
 }) {
   const canProceed = !!selectedStyle;
@@ -465,7 +467,7 @@ function PreferencesStep({
                   style={{ backgroundColor: `${GOLD}1a`, color: GOLD, border: `1px solid ${GOLD}55` }}
                   title="Free designs remaining for this email"
                 >
-                  {creditsRemaining} / 3 designs left
+                  {creditsRemaining} / {creditsLimit ?? 3} designs left
                 </span>
               )}
               <button
@@ -1741,6 +1743,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             onBack={() => goToStep(1)}
             onNext={handleStartProcessing}
             creditsRemaining={identity.creditsRemaining}
+            creditsLimit={identity.creditsLimit}
             showCredits={identity.isAuthed && identity.identity === "email"}
           />
         )}

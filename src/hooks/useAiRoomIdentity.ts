@@ -21,6 +21,8 @@ export interface AiRoomIdentity {
   email: string | null;
   /** Credits remaining; null until first refresh resolves. */
   creditsRemaining: number | null;
+  /** Credit limit (default 3); null until first refresh resolves. */
+  creditsLimit: number | null;
   /** True while we're loading initial credits. */
   loadingCredits: boolean;
   requestOtp: (email: string) => Promise<void>;
@@ -38,6 +40,7 @@ export function useAiRoomIdentity(): AiRoomIdentity {
   const [otpToken, setOtpToken] = useState<string | null>(null);
   const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null);
+  const [creditsLimit, setCreditsLimit] = useState<number | null>(null);
   const [loadingCredits, setLoadingCredits] = useState(false);
 
   // Hydrate from sessionStorage on mount (client-only).
@@ -62,6 +65,7 @@ export function useAiRoomIdentity(): AiRoomIdentity {
     try {
       const res = await getCreditsApi();
       setCreditsRemaining(res.credits_remaining);
+      setCreditsLimit(res.limit);
     } catch (err) {
       // If the stored OTP token is rejected, drop it so the gate can
       // reappear instead of leaving the user in a stuck "authed" state.
@@ -120,6 +124,7 @@ export function useAiRoomIdentity(): AiRoomIdentity {
     identity,
     email: identity === "email" ? otpEmail : null,
     creditsRemaining,
+    creditsLimit,
     loadingCredits,
     requestOtp,
     verifyOtp,

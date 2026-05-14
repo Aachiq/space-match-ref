@@ -376,6 +376,7 @@ export interface VerifyOtpResponse {
 
 export interface CreditsResponse {
   credits_remaining: number;
+  limit: number;
   identity: "session" | "email";
 }
 
@@ -403,6 +404,7 @@ export async function verifyOtp(
 
   type RawVerify = Partial<VerifyOtpResponse> & {
     creditsRemaining?: number;
+    credits?: number;
     expiresAt?: string;
   };
   const data = (await response.json()) as RawVerify;
@@ -412,7 +414,9 @@ export async function verifyOtp(
       ? data.credits_remaining
       : typeof data.creditsRemaining === "number"
         ? data.creditsRemaining
-        : 0;
+        : typeof data.credits === "number"
+          ? data.credits
+          : 0;
   if (token) setAiRoomOtpSession(token, normalisedEmail);
   return {
     token,
@@ -526,16 +530,19 @@ export async function getCredits(): Promise<CreditsResponse> {
     headers: authHeaders(),
   });
   if (!response.ok) await throwApiError(response);
-  type RawCredits = Partial<CreditsResponse> & { creditsRemaining?: number };
+  type RawCredits = Partial<CreditsResponse> & { creditsRemaining?: number; credits?: number; limit?: number };
   const data = (await response.json()) as RawCredits;
   const credits =
     typeof data.credits_remaining === "number"
       ? data.credits_remaining
       : typeof data.creditsRemaining === "number"
         ? data.creditsRemaining
-        : 0;
+        : typeof data.credits === "number"
+          ? data.credits
+          : 0;
   return {
     credits_remaining: credits,
+    limit: typeof data.limit === "number" ? data.limit : 3,
     identity: data.identity === "session" ? "session" : "email",
   };
 }
