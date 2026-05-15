@@ -8,6 +8,7 @@ import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schem
 import { generatePageMetadata } from "@/utils/seo";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import CategoryPageSkeleton from "@/components/category/CategoryPageSkeleton";
 
 export const dynamic = 'force-dynamic';
 
@@ -90,7 +91,7 @@ export default async function page({ params, searchParams }: ICategoryParams) {
       <SchemaMarkup
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<CategoryPageSkeleton />}>
         <CategoryContent
           productsByCategory={productsByRoomType.data}
           meta={productsByRoomType.meta}

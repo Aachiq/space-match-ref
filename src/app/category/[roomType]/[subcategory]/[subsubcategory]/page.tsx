@@ -3,6 +3,7 @@ import {
   RoomType,
 } from "@/services/product.service";
 import { Suspense } from "react";
+import CategoryPageSkeleton from "@/components/category/CategoryPageSkeleton";
 import {
   getRoomTypeBySubCategory,
 } from "@/utils/helpers";
@@ -62,7 +63,7 @@ export default async function page({ params, searchParams }: ISubSubCategoryPara
       <SchemaMarkup
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<CategoryPageSkeleton />}>
         <CategoryContent productsByCategory={productsBySubSubCategory.data} meta={productsBySubSubCategory.meta} />
       </Suspense>
     </>
