@@ -1,6 +1,4 @@
-"use client";
-
-import { trackEvent } from "@/lib/analytics";
+import SocialShareLink from "./SocialShareLink";
 
 const socials = [
   {
@@ -47,7 +45,6 @@ interface BlogShareSectionProps {
 }
 
 export default function BlogShareSection({ blogId, blogTitle }: BlogShareSectionProps = {}) {
-
   return (
     <section className="py-12 bg-[#F8F5F2] border-t border-[rgba(214,172,96,0.15)]">
       <div className="max-w-6xl mx-auto px-6 md:px-10 text-center">
@@ -59,23 +56,15 @@ export default function BlogShareSection({ blogId, blogTitle }: BlogShareSection
         </p>
         <div className="flex items-center justify-center gap-5">
           {socials.map((s) => (
-            <a
+            <SocialShareLink
               key={s.label}
               href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              onClick={() =>
-                trackEvent('blog_shared', {
-                  blog_id: blogId || null,
-                  blog_title: blogTitle || null,
-                  platform: s.label.toLowerCase(),
-                })
-              }
-              className="w-10 h-10 flex items-center justify-center border border-[rgba(214,172,96,0.3)] text-[#d6ac60] hover:bg-[#d6ac60] hover:text-[#1a1a4d] hover:border-[#d6ac60] transition-all duration-200"
+              label={s.label}
+              blogId={blogId}
+              blogTitle={blogTitle}
             >
               {s.icon}
-            </a>
+            </SocialShareLink>
           ))}
         </div>
       </div>

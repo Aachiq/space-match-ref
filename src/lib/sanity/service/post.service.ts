@@ -2,6 +2,10 @@ import { client } from "../config";
 import type { PostSanity, PostsListSanity, CategorySanity } from "../types";
 import {
   POSTS_QUERY,
+  POSTS_PAGINATED_QUERY,
+  POSTS_BY_CATEGORY_PAGINATED_QUERY,
+  POSTS_COUNT_QUERY,
+  POSTS_BY_CATEGORY_COUNT_QUERY,
   POST_BY_SLUG_QUERY,
   POSTS_BY_CATEGORY_QUERY,
   RELATED_POSTS_QUERY,
@@ -18,6 +22,69 @@ export const SANITY_FETCH_OPTIONS = {
 
 export async function getAllPostsService(contentType: string): Promise<PostsListSanity[]> {
   return client.fetch<PostsListSanity[]>(POSTS_QUERY, { contentType }, SANITY_FETCH_OPTIONS);
+}
+
+export interface PaginatedPostsResult {
+  posts: PostsListSanity[];
+  total: number;
+  totalPages: number;
+  currentPage: number;
+}
+
+export async function getPostsPaginatedService({
+  contentType,
+  categorySlug,
+  page,
+  limit,
+}: {
+  contentType: string;
+  categorySlug: string;
+  page: number;
+  limit: number;
+}): Promise<PaginatedPostsResult> {
+  const isAll = !categorySlug || categorySlug === "all";
+
+  const [posts, total] = await Promise.all([
+    isAll
+      ? client.fetch<PostsListSanity[]>(
+          POSTS_PAGINATED_QUERY,
+          { contentType, offset: (page - 1) * limit, end: page * limit },
+          SANITY_FETCH_OPTIONS,
+        )
+      : client.fetch<PostsListSanity[]>(
+          POSTS_BY_CATEGORY_PAGINATED_QUERY,
+          { contentType, categorySlug, offset: (page - 1) * limit, end: page * limit },
+          SANITY_FETCH_OPTIONS,
+        ),
+    isAll
+      ? client.fetch<number>(POSTS_COUNT_QUERY, { contentType }, SANITY_FETCH_OPTIONS)
+      : client.fetch<number>(
+          POSTS_BY_CATEGORY_COUNT_QUERY,
+          { contentType, categorySlug },
+          SANITY_FETCH_OPTIONS,
+        ),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const currentPage = Math.min(page, totalPages);
+
+  if (currentPage !== page) {
+    const safeOffset = (currentPage - 1) * limit;
+    const safePosts = isAll
+      ? await client.fetch<PostsListSanity[]>(
+          POSTS_PAGINATED_QUERY,
+          { contentType, offset: safeOffset, end: safeOffset + limit },
+          SANITY_FETCH_OPTIONS,
+        )
+      : await client.fetch<PostsListSanity[]>(
+          POSTS_BY_CATEGORY_PAGINATED_QUERY,
+          { contentType, categorySlug, offset: safeOffset, end: safeOffset + limit },
+          SANITY_FETCH_OPTIONS,
+        );
+    return { posts: safePosts, total, totalPages, currentPage };
+  }
+
+  return { posts, total, totalPages, currentPage };
 }
 
 export async function getPostBySlugService(slug: string, contentType: string): Promise<PostSanity | null> {

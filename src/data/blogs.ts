@@ -77,4 +77,6 @@ export interface Blog {
   eyebrow: string;
   content: ContentBlock[];
   relatedSlugs: string[];
+  formattedDate: string;
+  formattedUpdatedAt: string;
 }
