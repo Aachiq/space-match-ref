@@ -81,6 +81,7 @@ export default function CategoryContent({
   );
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchParams.get("search") || "");
+  const debouncedSearchQueryRef = useRef(searchParams.get("search") || "");
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstSearchRender = useRef(true);
   const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
@@ -372,8 +373,15 @@ export default function CategoryContent({
       setCurrentPage(pageFromUrl);
     }
     const urlSearch = searchParams.get("search") || "";
-    setSearchQuery(urlSearch);
-    setDebouncedSearchQuery(urlSearch);
+    // Only reset the live input when the URL's search value genuinely changed
+    // (back/forward navigation). If another filter updated the URL while the
+    // user is mid-typing, urlSearch still equals the last committed value so
+    // we leave searchQuery untouched.
+    if (urlSearch !== debouncedSearchQueryRef.current) {
+      setSearchQuery(urlSearch);
+      setDebouncedSearchQuery(urlSearch);
+      debouncedSearchQueryRef.current = urlSearch;
+    }
   }, [searchParams]);
 
   // Debounce search: only commit to debouncedSearchQuery (and reset page) 500ms after the user stops typing
@@ -385,6 +393,7 @@ export default function CategoryContent({
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery);
+      debouncedSearchQueryRef.current = searchQuery;
       setCurrentPage(1);
     }, 500);
     return () => {
@@ -879,6 +888,7 @@ export default function CategoryContent({
                   setFilterFabric(false);
                   setSearchQuery("");
                   setDebouncedSearchQuery("");
+                  debouncedSearchQueryRef.current = "";
                   setSelectedRoomType("all");
                   setSelectedCategory("all");
                   setSelectedSubcategory("all");
@@ -1003,7 +1013,7 @@ export default function CategoryContent({
           if (debouncedSearchQuery.trim()) {
             pills.push({
               label: `"${debouncedSearchQuery.trim()}"`,
-              onRemove: () => { setSearchQuery(""); setDebouncedSearchQuery(""); setCurrentPage(1); },
+              onRemove: () => { setSearchQuery(""); setDebouncedSearchQuery(""); debouncedSearchQueryRef.current = ""; setCurrentPage(1); },
             });
           }
           if (selectedRoomType !== "all") {
