@@ -699,7 +699,15 @@ export default function CategoryContent({
                 </button>
 
                 {showPriceDropdown && (
-                  <div className="absolute left-0 top-full mt-1 w-full bg-white border border-gray-100 rounded-lg shadow-xl z-50 p-4 animate-[fade-in-up_0.15s_ease-out]">
+                  <div className="absolute left-0 top-full mt-1 min-w-[260px] w-full bg-white border border-gray-100 rounded-lg shadow-xl z-50 p-4 animate-[fade-in-up_0.15s_ease-out]"
+                    style={{ marginTop: 4 }}
+                  >
+                    {/* Caret */}
+                    <div className="absolute -top-[7px] left-4 w-3 h-3 bg-white border-l border-t border-gray-100 rotate-45" />
+
+                    {/* Label */}
+                    <p className="text-[13px] font-medium text-gray-700 mb-3">Price range</p>
+
                     <div className="relative h-5 flex items-center mb-4">
                       <div className="absolute inset-x-0 h-1.5 bg-gray-200 rounded-full" />
                       <div
@@ -736,33 +744,51 @@ export default function CategoryContent({
                         className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-20"
                       />
                     </div>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="number"
-                        min={PRICE_SLIDER_MIN}
-                        max={priceMax - 100}
-                        value={priceMin}
-                        onChange={(e) => {
-                          const val = Math.max(PRICE_SLIDER_MIN, Math.min(Number(e.target.value) || 0, priceMax - 100));
-                          setPriceMin(val);
-                          setCurrentPage(1);
-                        }}
-                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      />
-                      <span className="text-sm text-gray-400">to</span>
-                      <input
-                        type="number"
-                        min={priceMin + 100}
-                        max={PRICE_SLIDER_MAX}
-                        value={priceMax}
-                        onChange={(e) => {
-                          const val = Math.min(PRICE_SLIDER_MAX, Math.max(Number(e.target.value) || 0, priceMin + 100));
-                          setPriceMax(val);
-                          setCurrentPage(1);
-                        }}
-                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      />
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="relative flex-1">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none select-none">AED</span>
+                        <input
+                          type="number"
+                          min={PRICE_SLIDER_MIN}
+                          max={priceMax - 100}
+                          value={priceMin}
+                          onChange={(e) => {
+                            const val = Math.max(PRICE_SLIDER_MIN, Math.min(Number(e.target.value) || 0, priceMax - 100));
+                            setPriceMin(val);
+                            setCurrentPage(1);
+                          }}
+                          className="w-full pl-10 pr-2 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        />
+                      </div>
+                      <span className="text-sm text-gray-400 shrink-0">to</span>
+                      <div className="relative flex-1">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none select-none">AED</span>
+                        <input
+                          type="number"
+                          min={priceMin + 100}
+                          max={PRICE_SLIDER_MAX}
+                          value={priceMax}
+                          onChange={(e) => {
+                            const val = Math.min(PRICE_SLIDER_MAX, Math.max(Number(e.target.value) || 0, priceMin + 100));
+                            setPriceMax(val);
+                            setCurrentPage(1);
+                          }}
+                          className="w-full pl-10 pr-2 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        />
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDebouncedPriceMin(priceMin);
+                        setDebouncedPriceMax(priceMax);
+                        setShowPriceDropdown(false);
+                      }}
+                      className="w-full py-2 rounded-[7px] text-sm font-medium text-white transition-opacity hover:opacity-90"
+                      style={{ background: "#BA7517" }}
+                    >
+                      Apply
+                    </button>
                   </div>
                 )}
               </div>
