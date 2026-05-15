@@ -1,10 +1,10 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import s from "../../app/interior-designers/InteriorDesigners.module.css";
+import { useEffect } from "react";
 import { NAV_HEIGHT } from "@/data/interiorDesign";
 import { trackEvent } from "@/lib/analytics";
 import Image from "next/image";
+import { motion } from "framer-motion";
 
 interface IHeroInteriorDesignProps {
     scrollValue1: string;
@@ -22,50 +22,6 @@ export const scrollTo = (id: string) => {
 
 export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHeroInteriorDesignProps) {
 
-    const heroRef = useRef<HTMLElement>(null);
-    const [isDesktop, setIsDesktop] = useState(false);
-
-    const cursorDotRef = useRef<HTMLDivElement>(null);
-    const cursorRingRef = useRef<HTMLDivElement>(null);
-    const mousePos = useRef({ x: 0, y: 0 });
-    const ringPos = useRef({ x: 0, y: 0 });
-
-    //   useEffect(() => {
-    //     const onScroll = () => {
-    //       if (heroRef.current) {
-    //         const heroBottom = heroRef.current.getBoundingClientRect().bottom;
-    //         setStickyVisible(heroBottom < 0);
-    //       }
-    //     };
-    //     window.addEventListener("scroll", onScroll, { passive: true });
-    //     return () => window.removeEventListener("scroll", onScroll);
-    //   }, []);
-
-
-    useEffect(() => {
-        const touch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-        setIsDesktop(!touch);
-    }, []);
-
-    useEffect(() => {
-        const els = document.querySelectorAll("[data-reveal]");
-        const obs = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((e) => {
-                    if (e.isIntersecting) {
-                        const el = e.target as HTMLElement;
-                        const delay = el.getAttribute("data-delay") || "0";
-                        el.style.transitionDelay = `${delay}s`;
-                        el.classList.add(s.revealVisible);
-                        obs.unobserve(el);
-                    }
-                });
-            },
-            { threshold: 0.1, rootMargin: "0px 0px -36px 0px" }
-        );
-        els.forEach((el) => obs.observe(el));
-        return () => obs.disconnect();
-    }, []);
     useEffect(() => {
         const onClick = (e: MouseEvent) => {
             const target = e.target as HTMLElement;
@@ -85,98 +41,94 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
         return () => document.removeEventListener("click", onClick);
     }, []);
 
-    useEffect(() => {
-        if (!isDesktop) return;
-
-        const dot = cursorDotRef.current;
-        const ring = cursorRingRef.current;
-        if (!dot || !ring) return;
-
-        const onMove = (e: MouseEvent) => {
-            mousePos.current = { x: e.clientX, y: e.clientY };
-            dot.style.left = `${e.clientX - 3.5}px`;
-            dot.style.top = `${e.clientY - 3.5}px`;
-        };
-        const onDown = () => dot.classList.add(s.cursorDotClick);
-        const onUp = () => dot.classList.remove(s.cursorDotClick);
-        const hoverSel = "a, button, [role='button'], input, select, textarea, label, [data-card]";
-        const onOver = (e: MouseEvent) => {
-            if ((e.target as HTMLElement).closest(hoverSel)) ring.classList.add(s.cursorRingHover);
-        };
-        const onOut = (e: MouseEvent) => {
-            if ((e.target as HTMLElement).closest(hoverSel)) ring.classList.remove(s.cursorRingHover);
-        };
-
-        window.addEventListener("mousemove", onMove);
-        window.addEventListener("mousedown", onDown);
-        window.addEventListener("mouseup", onUp);
-        document.addEventListener("mouseover", onOver);
-        document.addEventListener("mouseout", onOut);
-
-        let raf: number;
-        const lerp = () => {
-            ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.12;
-            ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.12;
-            ring.style.left = `${ringPos.current.x - 16}px`;
-            ring.style.top = `${ringPos.current.y - 16}px`;
-            raf = requestAnimationFrame(lerp);
-        };
-        raf = requestAnimationFrame(lerp);
-
-        return () => {
-            window.removeEventListener("mousemove", onMove);
-            window.removeEventListener("mousedown", onDown);
-            window.removeEventListener("mouseup", onUp);
-            document.removeEventListener("mouseover", onOver);
-            document.removeEventListener("mouseout", onOut);
-            cancelAnimationFrame(raf);
-        };
-    }, [isDesktop]);
-
-
-
     return (
-        <section className={s.hero} ref={heroRef} id="hero">
-            {/* <div
-                className={s.heroBg}
-                style={{
-                    backgroundImage:
-                        "url('/images/interiorDesign/hero_img.webp')",
-                }}
-            /> */}
-            <Image
-                src="/images/interiorDesign/hero_img.webp"
-                alt="Luxury interior design"
-                fill
-                priority
-                loading="eager"
-                fetchPriority="high"
-                sizes="100vw"
-                // className={s.heoBgImage}
-            />
+        <>
+            <style>{`
+                @keyframes kzoom {
+                    from { transform: scale(1.07); }
+                    to   { transform: scale(1); }
+                }
+                @keyframes heroPulse {
+                    0%, 100% { opacity: 1; }
+                    50%       { opacity: 0.35; }
+                }
+                @keyframes scrollLine {
+                    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+                    50%       { opacity: 1; transform: scaleY(1.2); }
+                }
+                .hero-bg-zoom { animation: kzoom 14s ease-out forwards; }
+                .hero-dot-pulse { animation: heroPulse 2s ease-in-out infinite; }
+                .scroll-line-anim { animation: scrollLine 2s ease-in-out infinite; }
+            `}</style>
+            <section className="relative h-[100svh] min-h-[600px] flex items-center justify-center pb-[10vh] bg-[#0d0d0d] overflow-hidden" id="hero">
+                <div className="absolute inset-0 hero-bg-zoom">
+                    <Image
+                        src="/images/interiorDesign/hero_img.webp"
+                        alt="Luxury interior design"
+                        fill
+                        priority
+                        loading="eager"
+                        fetchPriority="high"
+                        sizes="100vw"
+                        className="object-cover"
+                    />
+                </div>
+                {/* overlay */}
+                <div className="absolute inset-0 z-[1] bg-[linear-gradient(105deg,rgba(0,0,0,.92)_0%,rgba(0,0,0,.72)_52%,rgba(0,0,0,.38)_100%)]" />
 
-            <div className={s.heroOverlay} />
-            <div className={s.heroContent}>
-                <div className={s.heroEyebrow} data-reveal>
-                    <span className={s.heroDot} />
-                    FOR INTERIOR DESIGNERS · UAE
+                <div className="relative z-10 text-center max-w-[1100px] px-6">
+                    <motion.div
+                        className="inline-flex items-center gap-2.5 text-[0.65rem] tracking-[0.22em] uppercase text-[#f1c975] mb-7"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f1c975] hero-dot-pulse" />
+                        FOR INTERIOR DESIGNERS · UAE
+                    </motion.div>
+                    <motion.h1
+                        className="font-playfair text-[clamp(2.4rem,5.8vw,5.4rem)] font-light text-white leading-[1.15] mb-6 [&>em]:italic [&>em]:text-[#f1c975]"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        Your talent deserves<br />the <em>right audience.</em>
+                    </motion.h1>
+                    <motion.p
+                        className="text-[clamp(0.95rem,1.5vw,1.08rem)] text-[#ffffff9e] max-w-[560px] mx-auto mb-9 leading-[1.7]"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        SpaceMatch connects elite designers with high-intent UAE clients, giving your practice
+                        the visibility and infrastructure it deserves.
+                    </motion.p>
+                    <motion.div
+                        className="flex gap-4 justify-center flex-wrap"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        <button
+                            className="bg-[#f1c975] text-[#0d0d0d] border-0 rounded text-[0.9rem] px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-[#f7dda0] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(241,201,117,0.38)]"
+                            onClick={() => scrollTo(scrollValue1)}
+                        >
+                            Join as a Designer →
+                        </button>
+                        <button
+                            className="bg-transparent text-white border border-white/32 rounded text-[0.9rem] font-medium px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-white/7 hover:border-white/60 hover:-translate-y-0.5"
+                            onClick={() => scrollTo(scrollValue2)}
+                        >
+                            Explore Platform
+                        </button>
+                    </motion.div>
                 </div>
-                <h1 className={s.heroTitle} data-reveal data-delay="0.15">
-                    Your talent deserves<br />the <em>right audience.</em>
-                </h1>
-                <p className={s.heroSub} data-reveal data-delay="0.3">
-                    SpaceMatch connects elite designers with high-intent UAE clients, giving your practice
-                    the visibility and infrastructure it deserves.
-                </p>
-                <div className={s.heroBtns} data-reveal data-delay="0.45">
-                    <button className={s.btnPrimary} onClick={() => scrollTo(scrollValue1)}>
-                        Join as a Designer →
-                    </button>
-                    <button className={s.btnOutline} onClick={() => scrollTo(scrollValue2)}>
-                        Explore Platform
-                    </button>
+
+                <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10">
+                    <div className="w-px h-10 bg-gradient-to-b from-[#f1c975] to-transparent scroll-line-anim" />
+                    <span className="text-[0.55rem] tracking-[0.22em] text-white/40 uppercase">Scroll</span>
                 </div>
-            </div>
-        </section>
-    )
+            </section>
+        </>
+    );
 }

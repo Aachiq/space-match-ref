@@ -1,11 +1,13 @@
 "use client";
-import s from "../../app/interior-designers/InteriorDesigners.module.css";
 import { scrollTo } from "./HeroInteriorDesign";
 
 export default function AboutAction({ scrollAction }: { scrollAction: string }) {
     return (
-        <button className={s.btnDark} onClick={() => scrollTo(scrollAction)} data-reveal data-delay="0.35">
+        <button
+            className="bg-[#0d0d0d] text-white border-0 rounded text-[0.9rem] font-medium px-7 py-3.5 cursor-pointer mt-7 transition-all duration-[260ms] hover:bg-[#1a1a1a] hover:-translate-y-0.5"
+            onClick={() => scrollTo(scrollAction)}
+        >
             Start Your Application →
         </button>
-    )
+    );
 }
