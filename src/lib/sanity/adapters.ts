@@ -1,7 +1,16 @@
-import type { PostSanity, CategorySanity } from "./types";
+import type { PostSanity, PostCardSanity, CategorySanity } from "./types";
 import type { Blog } from "@/data/blogs";
 
-export function mapPostToBlog(post: PostSanity): Blog {
+function formatDate(dateStr: string, options: Intl.DateTimeFormatOptions): string {
+  if (!dateStr) return "";
+  try {
+    return new Date(dateStr).toLocaleDateString("en-US", options);
+  } catch {
+    return "";
+  }
+}
+
+export function mapPostToBlog(post: PostSanity | PostCardSanity): Blog {
   return {
     slug: post.slug,
     contentType: post.contentType ?? "blogs",
@@ -9,9 +18,9 @@ export function mapPostToBlog(post: PostSanity): Blog {
     coloredTitle: post.coloredTitle,
     heroTitle: post.title,
     excerpt: post.excerpt,
-    seoTitle: post.seo?.title ?? post.title,
-    seoDescription: post.seo?.description ?? post.excerpt,
-    seoOpImage: post.seo?.openGraphImage?.url ?? post.image?.url ,
+    seoTitle: ("seo" in post ? post.seo?.title : undefined) ?? post.title,
+    seoDescription: ("seo" in post ? post.seo?.description : undefined) ?? post.excerpt,
+    seoOpImage: ("seo" in post ? post.seo?.openGraphImage?.url : undefined) ?? post.image?.url,
     category: post.category?.name ?? "",
     coverImage: post.image?.url ?? "",
     heroImage: post.image?.url,
@@ -25,10 +34,12 @@ export function mapPostToBlog(post: PostSanity): Blog {
     eyebrow: post.eyebrow,
     content: [],
     relatedSlugs: [],
+    formattedDate: formatDate(post.publishedAt, { month: "short", day: "numeric", year: "numeric" }),
+    formattedUpdatedAt: formatDate(post.updatedAt ?? post.publishedAt, { month: "short", year: "numeric" }),
   };
 }
 
-export function mapPostsToBlog(posts: PostSanity[]): Blog[] {
+export function mapPostsToBlog(posts: (PostSanity | PostCardSanity)[]): Blog[] {
   return (posts ?? []).map(mapPostToBlog);
 }
 

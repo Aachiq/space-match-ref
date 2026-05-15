@@ -1,22 +1,13 @@
-"use client";
-
 import { ContentTypeSanity } from "@/lib/sanity/types";
 import Image from "next/image";
 import { renderHeroTitle } from "./ArticleHero";
+import ScrollToArticlesButton from "./ScrollToArticlesButton";
 
 interface IContentTypesProps {
   contentTypes: ContentTypeSanity;
 }
 
-export default function BlogHero({contentTypes}: IContentTypesProps) {
-  const handleScroll = () => {
-    const target = document.getElementById("all-articles");
-    if (!target) return;
-    const offset = 120;
-    const top = target.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top, behavior: "smooth" });
-  };
-
+export default function BlogHero({ contentTypes }: IContentTypesProps) {
   return (
     <section className="relative h-[70vh] min-h-[480px] max-h-[700px] flex items-center overflow-hidden">
       <Image
@@ -34,19 +25,15 @@ export default function BlogHero({contentTypes}: IContentTypesProps) {
           {contentTypes?.hero?.editorial}
         </p>
         <h1 className="font-playfair text-white text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.15] tracking-tight max-w-xl mb-5">
-            {renderHeroTitle(contentTypes?.hero?.title, contentTypes?.hero?.coloredTitle)}
-          {/* <br /> */}
-          {/* <em className="italic text-[#d6ac60]">{coloredTitle}</em> */}
+          {renderHeroTitle(contentTypes?.hero?.title, contentTypes?.hero?.coloredTitle)}
         </h1>
         <p className="text-white/80 text-base md:text-lg font-light max-w-md mb-8 leading-relaxed">
           {contentTypes?.hero?.description}
         </p>
-        <button
-          onClick={handleScroll}
+        <ScrollToArticlesButton
+          label={contentTypes?.hero?.actionText}
           className="inline-block text-[0.72rem] font-semibold tracking-[0.18em] uppercase bg-[#d6ac60] text-[#1a1a4d] px-7 py-3 hover:bg-white transition-all duration-300 cursor-pointer"
-        >
-          {contentTypes?.hero?.actionText}
-        </button>
+        />
       </div>
     </section>
   );

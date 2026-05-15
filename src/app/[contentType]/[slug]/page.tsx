@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import dynamic from "next/dynamic";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import {
   generateBlogPostingSchema,
@@ -18,20 +19,26 @@ import ArticleBreadcrumb from "@/components/blog/ArticleBreadcrumb";
 import ArticleBody from "@/components/blog/ArticleBody";
 import MdxArticleBody from "@/components/blog/MdxArticleBody";
 import RelatedBlogs from "@/components/blog/RelatedBlogs";
-import BlogShareSection from "@/components/blog/BlogShareSection";
-import BlogNewsletter from "@/components/blog/BlogNewsletter";
 import { CONTENT_TYPES, isValidContentType } from "@/lib/sanity/content-types";
 
-export const revalidate = 60;
+const BlogNewsletter = dynamic(() => import("@/components/blog/BlogNewsletter"), {
+  loading: () => null,
+});
 
-// include content type in statuc params
+const BlogShareSection = dynamic(() => import("@/components/blog/BlogShareSection"), {
+  loading: () => null,
+});
+
+export const revalidate = 60;
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const results = await Promise.all(
     CONTENT_TYPES.map(async (contentType) => {
       const slugs = await getPostSlugsByContentTypeService(contentType);
-      return slugs.map((s) => ({ 
-        contentType, 
-        slug: s.slug 
+      return slugs.map((s) => ({
+        contentType,
+        slug: s.slug,
       }));
     }),
   );
