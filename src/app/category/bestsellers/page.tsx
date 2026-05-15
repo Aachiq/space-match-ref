@@ -101,7 +101,7 @@ export default async function page({ searchParams }: IBestsellersPageParams) {
         </section> */}
 
         {/* Products + Filters */}
-        <Suspense fallback={<CategoryPageSkeleton />}>
+        <Suspense fallback={<CategoryPageSkeleton showTitle={false} />}>
           <BestsellersPageContent
             productsByCategory={bestsellersData?.data}
             meta={bestsellersData?.meta}

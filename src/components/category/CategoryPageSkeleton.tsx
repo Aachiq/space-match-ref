@@ -1,14 +1,20 @@
 import { ProductSkeleton } from "./ProductSkeleton";
 
-export default function CategoryPageSkeleton() {
+interface CategoryPageSkeletonProps {
+  showTitle?: boolean;
+}
+
+export default function CategoryPageSkeleton({ showTitle = true }: CategoryPageSkeletonProps) {
   return (
     <div className="py-12 bg-primary-50">
       <div className="container-custom">
-        {/* Title area */}
-        <div className="text-center mb-12">
-          <div className="h-10 md:h-12 bg-gray-200 rounded-lg w-56 mx-auto mb-4 animate-pulse" />
-          <div className="h-4 bg-gray-200 rounded w-96 max-w-full mx-auto animate-pulse" />
-        </div>
+        {/* Title area — hidden for pages whose header lives outside the Suspense boundary */}
+        {showTitle && (
+          <div className="text-center mb-12">
+            <div className="h-10 md:h-12 bg-gray-200 rounded-lg w-56 mx-auto mb-4 animate-pulse" />
+            <div className="h-4 bg-gray-200 rounded w-96 max-w-full mx-auto animate-pulse" />
+          </div>
+        )}
 
         {/* Filter bar */}
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm mb-2">
@@ -42,7 +48,7 @@ export default function CategoryPageSkeleton() {
 
         {/* Product grid */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: 12 }, (_, i) => (
             <ProductSkeleton key={i} />
           ))}
         </div>
