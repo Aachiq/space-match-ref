@@ -74,13 +74,13 @@ export default async function sitemap() {
     }))
   })
 
-  // blog post details pages
+  // // blog post details pages
   const blogPostsRoutesList = posts.map((item) => ({
     url: `${WEBSITE_URL}/${item.contentType ?? "blogs"}/${item.slug}`,
     lastModified: item.updatedAt
   }))
 
-  // content type pages
+  // // content type pages
   const contentTypeListingRoutes = contentTypes.map((item) => ({
     url: `${WEBSITE_URL}/${item.slug}`,
     lastModified: new Date(),
@@ -88,12 +88,12 @@ export default async function sitemap() {
 
   return [
     ...staticRoutesList,
-    ...contentTypeListingRoutes,
+    ...categoriesPages,
     ...virtualStoresRoutesList,
     ...productsRoutesList,
-    ...categoriesPages,
     ...subCategoriesRoutesList,
     ...subSubCategoriesRoutesList,
-    ...blogPostsRoutesList
+    ...blogPostsRoutesList,
+    ...contentTypeListingRoutes,
   ];
 }
