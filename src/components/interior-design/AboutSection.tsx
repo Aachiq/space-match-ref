@@ -60,13 +60,11 @@ export default function AboutSection() {
             THE PLATFORM
           </motion.div>
           <motion.h2
-            className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-[#0d0d0d] leading-[1.15] mb-7 [&>em]:italic [&>em]:text-[#c9973e]"
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
-            transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-[#0d0d0d] leading-[1.15] mb-7 [&>em]:font-playfair [&>em]:font-[400] [&>em]:italic [&>em]:text-[#c9973e]"
           >
-            More than a marketplace.<br /><em>A growth engine.</em>
+            More than a marketplace.
+            <br />
+            <em>A growth engine.</em>
           </motion.h2>
           <motion.p
             className="font-playfair text-[1.1rem] font-light leading-[1.72] text-[#1a1a2e] mb-4"
@@ -79,7 +77,7 @@ export default function AboutSection() {
             talent into a scalable, lead-generating business.
           </motion.p>
           <motion.p
-            className="text-[0.92rem] leading-[1.88] text-[#3d3d55] mb-7"
+            className="text-[0.95rem] leading-[1.88] text-[#3d3d55] mb-7"
             initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "0px 0px -36px 0px" }}

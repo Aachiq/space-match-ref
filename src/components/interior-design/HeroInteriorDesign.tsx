@@ -78,12 +78,12 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
 
                 <div className="relative z-10 text-center max-w-[1100px] px-6">
                     <motion.div
-                        className="inline-flex items-center gap-2.5 text-[0.65rem] tracking-[0.22em] uppercase text-[#f1c975] mb-7"
+                        className="inline-flex items-center gap-2.5 text-[0.65rem] font-bold tracking-[0.22em] uppercase text-[#f1c975] mb-7"
                         initial={{ opacity: 0, y: 26 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     >
-                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f1c975] hero-dot-pulse" />
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f1c975] hero-dot-pulse " />
                         FOR INTERIOR DESIGNERS · UAE
                     </motion.div>
                     <motion.h1
@@ -95,7 +95,7 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                         Your talent deserves<br />the <em>right audience.</em>
                     </motion.h1>
                     <motion.p
-                        className="text-[clamp(0.95rem,1.5vw,1.08rem)] text-[#ffffff9e] max-w-[560px] mx-auto mb-9 leading-[1.7]"
+                        className="text-[clamp(1.08rem,1.9vw,1.09rem)] text-[#ffffff9e] max-w-[560px] mx-auto mb-9 leading-[1.7]"
                         initial={{ opacity: 0, y: 26 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
@@ -110,13 +110,13 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                         transition={{ duration: 0.55, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <button
-                            className="bg-[#f1c975] text-[#0d0d0d] border-0 rounded text-[0.9rem] px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-[#f7dda0] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(241,201,117,0.38)]"
+                            className="bg-[#f1c975] text-[#0d0d0d] border-0 rounded text-[0.9rem] font-semibold px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-[#f7dda0] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(241,201,117,0.38)]"
                             onClick={() => scrollTo(scrollValue1)}
                         >
                             Join as a Designer →
                         </button>
                         <button
-                            className="bg-transparent text-white border border-white/32 rounded text-[0.9rem] font-medium px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-white/7 hover:border-white/60 hover:-translate-y-0.5"
+                            className="bg-transparent text-white border border-[#ffffff52] rounded text-[0.9rem] font-medium px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-white/7 hover:border-white/60 hover:-translate-y-0.5"
                             onClick={() => scrollTo(scrollValue2)}
                         >
                             Explore Platform

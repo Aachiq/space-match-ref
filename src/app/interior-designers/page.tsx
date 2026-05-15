@@ -26,7 +26,7 @@ export default function InteriorDesignersPage() {
           generateWebsiteSchema(),
         ]}
       />
-      <main className="overflow-x-hidden font-sans text-[#1a1a2e] bg-white antialiased">
+      <main className="overflow-x-hidden font-playfair text-[#1a1a2e] bg-white antialiased">
         <HeroInteriorDesign scrollValue1="apply" scrollValue2="about" />
         <MarqueSection />
         <AboutSection />
