@@ -634,8 +634,8 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Room Type - Custom Dropdown - 3 columns */}
-            <div className="md:col-span-3" ref={roomTypeDropdownRef}>
+            {/* Room Type - Custom Dropdown - 2 columns */}
+            <div className="md:col-span-2" ref={roomTypeDropdownRef}>
               <div className="relative">
                 <button
                   type="button"
@@ -678,8 +678,8 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Price Range Dropdown - 2 columns */}
-            <div className="md:col-span-2" ref={priceDropdownRef}>
+            {/* Price Range Dropdown - 3 columns */}
+            <div className="md:col-span-3" ref={priceDropdownRef}>
               <div className="relative">
                 <button
                   type="button"
