@@ -80,6 +80,9 @@ export default function CategoryContent({
     productsByCategory || [],
   );
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchParams.get("search") || "");
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFirstSearchRender = useRef(true);
   const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
   const _initPriceMin = parseInt(searchParams.get("priceMin") || "0", 10);
   const _initPriceMax = parseInt(searchParams.get("priceMax") || "30000", 10);
@@ -349,7 +352,7 @@ export default function CategoryContent({
       return;
     }
     const params = new URLSearchParams();
-    if (searchQuery) params.set("search", searchQuery);
+    if (debouncedSearchQuery) params.set("search", debouncedSearchQuery);
     if (sortBy !== "featured") params.set("sort", sortBy);
     if (debouncedPriceMin > PRICE_SLIDER_MIN) params.set("priceMin", debouncedPriceMin.toString());
     if (debouncedPriceMax < PRICE_SLIDER_MAX) params.set("priceMax", debouncedPriceMax.toString());
@@ -360,7 +363,7 @@ export default function CategoryContent({
     const qs = params.toString();
     setLoading(true);
     navigate.replace(`${pathname}${qs ? `?${qs}` : ""}`);
-  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, filterFabric, selectedCategory, currentPage, searchQuery, pathname]);
+  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, filterFabric, selectedCategory, currentPage, debouncedSearchQuery, pathname]);
 
   // Sync currentPage and searchQuery from URL (handles browser back/forward)
   useEffect(() => {
@@ -368,8 +371,26 @@ export default function CategoryContent({
     if (pageFromUrl !== currentPage) {
       setCurrentPage(pageFromUrl);
     }
-    setSearchQuery(searchParams.get("search") || "");
+    const urlSearch = searchParams.get("search") || "";
+    setSearchQuery(urlSearch);
+    setDebouncedSearchQuery(urlSearch);
   }, [searchParams]);
+
+  // Debounce search: only commit to debouncedSearchQuery (and reset page) 500ms after the user stops typing
+  useEffect(() => {
+    if (isFirstSearchRender.current) {
+      isFirstSearchRender.current = false;
+      return;
+    }
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+      setCurrentPage(1);
+    }, 500);
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
+  }, [searchQuery]);
 
   // Extract available colors from products (exclude fabric products they don't have meaningful color names)
   useEffect(() => {
@@ -512,7 +533,7 @@ export default function CategoryContent({
     if (tempSortBy !== "featured") filterParams.set("sort", tempSortBy);
     if (debouncedPriceMin > PRICE_SLIDER_MIN) filterParams.set("priceMin", debouncedPriceMin.toString());
     if (debouncedPriceMax < PRICE_SLIDER_MAX) filterParams.set("priceMax", debouncedPriceMax.toString());
-    if (searchQuery) filterParams.set("search", searchQuery);
+    if (debouncedSearchQuery) filterParams.set("search", debouncedSearchQuery);
     const filterQs = filterParams.toString();
 
     // Navigate to the correct path, including filter params in the URL
@@ -626,7 +647,6 @@ export default function CategoryContent({
                         query: e.target.value.trim(),
                       });
                     }
-                    setCurrentPage(1);
                   }}
                   className={`w-full px-4 py-2.5 pl-10 border rounded-lg outline-none transition-colors ${
                     searchQuery.trim()
@@ -858,6 +878,7 @@ export default function CategoryContent({
                   setSelectedColors([]);
                   setFilterFabric(false);
                   setSearchQuery("");
+                  setDebouncedSearchQuery("");
                   setSelectedRoomType("all");
                   setSelectedCategory("all");
                   setSelectedSubcategory("all");
@@ -966,7 +987,7 @@ export default function CategoryContent({
         {/* Active Filter Summary */}
         {(() => {
           const hasActiveFilters =
-            searchQuery.trim() ||
+            debouncedSearchQuery.trim() ||
             selectedRoomType !== "all" ||
             isPriceFilterActive ||
             selectedCategory !== "all" ||
@@ -979,10 +1000,10 @@ export default function CategoryContent({
 
           const pills: { label: string; onRemove: () => void }[] = [];
 
-          if (searchQuery.trim()) {
+          if (debouncedSearchQuery.trim()) {
             pills.push({
-              label: `"${searchQuery.trim()}"`,
-              onRemove: () => { setSearchQuery(""); setCurrentPage(1); },
+              label: `"${debouncedSearchQuery.trim()}"`,
+              onRemove: () => { setSearchQuery(""); setDebouncedSearchQuery(""); setCurrentPage(1); },
             });
           }
           if (selectedRoomType !== "all") {
