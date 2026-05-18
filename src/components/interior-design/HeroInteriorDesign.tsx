@@ -95,7 +95,7 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                         Your talent deserves<br />the <em>right audience.</em>
                     </motion.h1>
                     <motion.p
-                        className="text-[clamp(1.08rem,1.9vw,1.09rem)] text-[#ffffff9e] max-w-[560px] mx-auto mb-9 leading-[1.7]"
+                        className="text-[1.08rem] text-[#ffffff9e] max-w-[554px] mx-auto mb-9 leading-[1.7]"
                         initial={{ opacity: 0, y: 26 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
