@@ -443,10 +443,10 @@ export default function OrderConfirmClientWrapper() {
                 href="/dashboard"
                 className="bg-black text-white px-6 py-3 font-medium hover:bg-gray-900 transition-colors uppercase tracking-wide text-center"
               >
-                TRACK YOUR ORDER
+                MY DASHBOARD
               </Link>
               <Link
-                href="/"
+                href="/category/all"
                 className="border border-black text-black px-6 py-3 font-medium hover:bg-black hover:text-white transition-colors uppercase tracking-wide text-center"
               >
                 CONTINUE SHOPPING
