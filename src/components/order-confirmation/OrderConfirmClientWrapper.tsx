@@ -2,7 +2,7 @@
 import { Calendar, CheckCircle, Download, Mail, MapPin, Package, Phone, Truck } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 interface OrderDetails {
@@ -32,19 +32,20 @@ export default function OrderConfirmClientWrapper() {
 
   const orderReference = searchParams.get("order");
 
-  
-  // Fallback data if no order details available
-  const fallbackOrderNumber = `ORD-${Math.floor(Math.random() * 10000)
-    .toString()
-    .padStart(4, "0")}`;
-  const deliveryDate = new Date();
-  deliveryDate.setDate(deliveryDate.getDate() + 7);
-  const formattedDeliveryDate = deliveryDate.toLocaleDateString("en-US", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  // Stable fallback data — computed once with useRef so it never changes on re-render
+  const fallbackOrderNumber = useRef(
+    `ORD-${Math.floor(Math.random() * 10000).toString().padStart(4, "0")}`
+  ).current;
+  const formattedDeliveryDate = useRef(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    return d.toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }).current();
 
   useEffect(() => {
     const fetchOrderDetails = async () => {
@@ -75,7 +76,9 @@ export default function OrderConfirmClientWrapper() {
         setOrder(data.order);
       } catch (err) {
         console.error("Failed to fetch order:", err);
-        setLoading(false);
+        setError(
+          err instanceof Error ? err.message : "Unable to load your order details. Please try again."
+        );
       } finally {
         setLoading(false);
       }
@@ -189,6 +192,16 @@ export default function OrderConfirmClientWrapper() {
           className="max-w-3xl mx-auto"
         >
           <div className="bg-gray-50 rounded-lg p-8 mb-8 border border-gray-200">
+            {error && orderReference && (
+              <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
+                <p className="font-medium mb-1">Could not load your order details</p>
+                <p>{error}</p>
+                <p className="mt-2 text-amber-700">
+                  Your order <span className="font-mono font-medium">{orderReference}</span> was placed successfully. You can check its status on your{" "}
+                  <Link href="/dashboard" className="underline hover:text-amber-900">dashboard</Link> once you're logged in.
+                </p>
+              </div>
+            )}
             <div className="text-center mb-8">
               <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
                 <CheckCircle className="w-10 h-10 text-white" />
@@ -206,7 +219,7 @@ export default function OrderConfirmClientWrapper() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Order Number</p>
                   <p className="font-medium text-gray-900">
-                    {order?.reference_number || fallbackOrderNumber}
+                    {order?.reference_number || orderReference || fallbackOrderNumber}
                   </p>
                 </div>
                 <div>
