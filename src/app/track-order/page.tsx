@@ -4,11 +4,13 @@ import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = generatePageMetadata(
-  "Track Your Order | SpaceMatch",
-  "Look up the live status of your SpaceMatch order using your reference number and email address. No login required.",
-  "/track-order"
-);
+export function generateMetadata() {
+  return generatePageMetadata(
+    "Track Your Order | SpaceMatch",
+    "Look up the live status of your SpaceMatch order using your reference number and email address. No login required.",
+    "/track-order"
+  );
+}
 
 function TrackOrderSpinner() {
   return (
