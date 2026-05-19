@@ -103,13 +103,15 @@ function FormInput({
       <label htmlFor={fieldId} className="text-xs font-medium text-gray-500 tracking-wide">
         {label}
         {required && (
-          <span className="ml-0.5" style={{ color: "#c9a96e" }}>
-            *
-          </span>
+          <span className="ml-0.5 text-[#c9a96e]">*</span>
         )}
       </label>
       {children}
-      {error && <span id={errorId} className="text-xs text-red-500 mt-0.5" role="alert">{error}</span>}
+      {error && (
+        <span id={errorId} className="text-xs text-red-500 mt-0.5" role="alert">
+          {error}
+        </span>
+      )}
     </div>
   );
 }
@@ -148,11 +150,7 @@ function TextInput({
         placeholder={placeholder}
         aria-invalid={!!error}
         aria-describedby={errorId}
-        className="w-full py-2.5 text-sm outline-none bg-transparent transition-colors duration-300"
-        style={{
-          borderBottom: `1px solid ${focused ? "#c9a96e" : "#d0d0d0"}`,
-          color: "#111",
-        }}
+        className={`w-full py-2.5 text-sm text-[#111] outline-none bg-transparent transition-colors duration-300 border-b ${focused ? "border-[#c9a96e]" : "border-[#d0d0d0]"}`}
       />
     </FormInput>
   );
@@ -190,18 +188,7 @@ function SelectInput({
         onBlur={() => setFocused(false)}
         aria-invalid={!!error}
         aria-describedby={errorId}
-        className="w-full py-2.5 text-sm outline-none bg-transparent transition-colors duration-300 cursor-pointer appearance-none"
-        style={{
-          borderBottom: `1px solid ${focused ? "#c9a96e" : "#d0d0d0"}`,
-          borderTop: "none",
-          borderLeft: "none",
-          borderRight: "none",
-          borderRadius: 0,
-          color: value ? "#111" : "#999",
-          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 0 center",
-        }}
+        className={`w-full py-2.5 text-sm outline-none bg-transparent transition-colors duration-300 cursor-pointer appearance-none border-0 rounded-none projects-select-arrow border-b ${focused ? "border-[#c9a96e]" : "border-[#d0d0d0]"} ${value ? "text-[#111]" : "text-[#999]"}`}
       >
         <option value="" disabled>
           {placeholder || "Select..."}
@@ -219,13 +206,10 @@ function SelectInput({
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3 mb-5 mt-2">
-      <h4
-        className="text-sm font-semibold tracking-wide uppercase whitespace-nowrap"
-        style={{ color: "#c9a96e" }}
-      >
+      <h4 className="text-sm font-semibold tracking-wide uppercase whitespace-nowrap text-[#c9a96e]">
         {children}
       </h4>
-      <div className="flex-1 h-px" style={{ backgroundColor: "rgba(201,169,110,0.25)" }} />
+      <div className="flex-1 h-px projects-section-divider" />
     </div>
   );
 }
@@ -238,6 +222,7 @@ export default function ConsultationModal() {
   const [termsError, setTermsError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [visionFocused, setVisionFocused] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
   const uid = useId();
@@ -394,13 +379,9 @@ export default function ConsultationModal() {
     try {
       setSubmitting(true);
 
-      // Save Project to DB
       await createProjectConsultationService(formData);
-
-      // Send email
       await sendProjectFormEmail(formData);
 
-      // Success
       setSubmitted(true);
       trackEvent("consultation_submitted", {
         consultation_type: formData.projectType,
@@ -408,7 +389,6 @@ export default function ConsultationModal() {
         timeline: formData.timeline,
         has_vision_text: !!formData.vision.trim(),
       });
-
     } catch (err) {
       console.error(err);
       trackEvent("consultation_submission_failed", {
@@ -423,7 +403,6 @@ export default function ConsultationModal() {
       setSubmitting(false);
     }
   };
-
 
   const isFormValid =
     formData.fullName.trim() &&
@@ -446,8 +425,7 @@ export default function ConsultationModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center"
-          style={{ backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(8px)" }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) handleClose();
           }}
@@ -483,10 +461,7 @@ export default function ConsultationModal() {
                     transition={{ duration: 0.4 }}
                     className="flex flex-col items-center justify-center py-12 text-center"
                   >
-                    <div
-                      className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-                      style={{ backgroundColor: "rgba(201,169,110,0.12)" }}
-                    >
+                    <div className="w-20 h-20 rounded-full flex items-center justify-center mb-6 projects-step-badge">
                       <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
@@ -496,38 +471,23 @@ export default function ConsultationModal() {
                           delay: 0.2,
                         }}
                       >
-                        <Check
-                          size={36}
-                          strokeWidth={2.5}
-                          style={{ color: "#c9a96e" }}
-                        />
+                        <Check size={36} strokeWidth={2.5} className="text-[#c9a96e]" />
                       </motion.div>
                     </div>
                     <h3
                       id={`${uid}-title`}
-                      className="text-2xl font-bold mb-3"
-                      style={{
-                        fontFamily: "var(--font-playfair), serif",
-                        color: "#111",
-                      }}
+                      className="font-playfair text-2xl font-bold mb-3 text-[#111]"
                     >
                       Request Submitted Successfully
                     </h3>
                     <p className="text-gray-500 text-sm leading-relaxed max-w-md mb-8">
-                      Thank you for choosing SpaceMatch. Our concierge team will
-                      review your project details and reach out within 24 hours
-                      to begin your bespoke interior journey.
+                      Thank you for choosing SpaceMatch. Our concierge team will review your
+                      project details and reach out within 24 hours to begin your bespoke
+                      interior journey.
                     </p>
                     <button
                       onClick={handleClose}
-                      className="px-8 py-3 rounded-full text-sm font-semibold cursor-pointer border-none transition-all duration-300"
-                      style={{ backgroundColor: "#c9a96e", color: "#111" }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = "#d4b97e";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = "#c9a96e";
-                      }}
+                      className="px-8 py-3 rounded-full text-sm font-semibold cursor-pointer border-none transition-all duration-300 bg-[#c9a96e] text-[#111] hover:bg-[#d4b97e]"
                     >
                       Close
                     </button>
@@ -542,11 +502,7 @@ export default function ConsultationModal() {
                     <div className="text-center mb-6">
                       <h3
                         id={`${uid}-title`}
-                        className="text-2xl font-bold mb-2"
-                        style={{
-                          fontFamily: "var(--font-playfair), serif",
-                          color: "#111",
-                        }}
+                        className="font-playfair text-2xl font-bold mb-2 text-[#111]"
                       >
                         Book a Consultation
                       </h3>
@@ -655,39 +611,18 @@ export default function ConsultationModal() {
                           id={`${uid}-vision`}
                           value={formData.vision}
                           onChange={(e) => updateField("vision", e.target.value)}
+                          onFocus={() => setVisionFocused(true)}
+                          onBlur={() => setVisionFocused(false)}
                           placeholder="Describe your vision, aesthetic preferences, and what you hope to achieve with this project..."
                           aria-invalid={!!errors.vision}
                           aria-describedby={errors.vision ? `${uid}-vision-error` : undefined}
-                          className="w-full py-2.5 text-sm outline-none bg-transparent transition-colors duration-300 resize-none"
-                          style={{
-                            borderBottom: "1px solid #d0d0d0",
-                            borderTop: "none",
-                            borderLeft: "none",
-                            borderRight: "none",
-                            minHeight: "100px",
-                            color: "#111",
-                          }}
-                          onFocus={(e) => {
-                            e.currentTarget.style.borderBottomColor = "#c9a96e";
-                          }}
-                          onBlur={(e) => {
-                            e.currentTarget.style.borderBottomColor = "#d0d0d0";
-                          }}
+                          className={`w-full py-2.5 text-sm text-[#111] outline-none bg-transparent transition-colors duration-300 resize-none min-h-[100px] border-b border-t-0 border-l-0 border-r-0 ${visionFocused ? "border-[#c9a96e]" : "border-[#d0d0d0]"}`}
                         />
                       </FormInput>
                     </div>
 
-                    <div
-                      className="rounded-xl p-5 mb-8"
-                      style={{ backgroundColor: "#fdf8f0" }}
-                    >
-                      <h4
-                        className="text-sm font-bold mb-3"
-                        style={{
-                          fontFamily: "var(--font-playfair), serif",
-                          color: "#111",
-                        }}
-                      >
+                    <div className="rounded-xl p-5 mb-8 bg-[#fdf8f0]">
+                      <h4 className="font-playfair text-sm font-bold mb-3 text-[#111]">
                         What Happens Next
                       </h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -698,18 +633,10 @@ export default function ConsultationModal() {
                           "We coordinate seamless execution with white-glove service",
                         ].map((text, i) => (
                           <div key={i} className="flex gap-2.5 items-start">
-                            <span
-                              className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5"
-                              style={{
-                                backgroundColor: "rgba(201,169,110,0.15)",
-                                color: "#c9a96e",
-                              }}
-                            >
+                            <span className="projects-step-badge flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5 text-[#c9a96e]">
                               {i + 1}
                             </span>
-                            <p className="text-xs text-gray-600 leading-relaxed">
-                              {text}
-                            </p>
+                            <p className="text-xs text-gray-600 leading-relaxed">{text}</p>
                           </div>
                         ))}
                       </div>
@@ -737,7 +664,11 @@ export default function ConsultationModal() {
                         </span>
                       </label>
                       {termsError && (
-                        <span id={`${uid}-terms-error`} className="mt-1 block text-xs text-red-500" role="alert">
+                        <span
+                          id={`${uid}-terms-error`}
+                          className="mt-1 block text-xs text-red-500"
+                          role="alert"
+                        >
                           {termsError}
                         </span>
                       )}
@@ -747,13 +678,7 @@ export default function ConsultationModal() {
                       <button
                         onClick={handleSubmit}
                         disabled={submitting || !isFormValid}
-                        className="px-8 py-3 rounded-full text-sm font-semibold cursor-pointer border-none transition-all duration-300 flex items-center gap-2"
-                        style={{
-                          backgroundColor: isFormValid ? "#c9a96e" : "#e5e5e5",
-                          color: isFormValid ? "#111" : "#999",
-                          opacity: submitting ? 0.7 : 1,
-                          cursor: submitting ? "wait" : isFormValid ? "pointer" : "not-allowed",
-                        }}
+                        className={`px-8 py-3 rounded-full text-sm font-semibold border-none transition-all duration-300 flex items-center gap-2 ${isFormValid ? "bg-[#c9a96e] text-[#111] cursor-pointer" : "bg-[#e5e5e5] text-[#999] cursor-not-allowed"} ${submitting ? "opacity-70 cursor-wait" : ""}`}
                       >
                         {submitting ? (
                           <>

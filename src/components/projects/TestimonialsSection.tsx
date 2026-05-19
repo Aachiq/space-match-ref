@@ -52,11 +52,7 @@ function TestimonialCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.12 }}
-      className="bg-white rounded-lg overflow-hidden flex flex-col snap-center shrink-0 w-[85%] sm:w-auto"
-      style={{
-        border: "1px solid #e8e8e8",
-        padding: "24px",
-      }}
+      className="bg-white rounded-lg overflow-hidden flex flex-col snap-center shrink-0 w-[85%] sm:w-auto border border-[#e8e8e8] p-6"
     >
       <div className="flex gap-1 mb-4">
         {Array.from({ length: 5 }).map((_, i) => (
@@ -64,14 +60,11 @@ function TestimonialCard({
         ))}
       </div>
 
-      <p
-        className="text-sm leading-relaxed mb-5 italic"
-        style={{ color: "#444" }}
-      >
+      <p className="text-sm text-[#444] leading-relaxed mb-5 italic">
         &ldquo;{testimonial.quote}&rdquo;
       </p>
 
-      <div className="relative w-full mb-5" style={{ aspectRatio: "16/10" }}>
+      <div className="relative w-full aspect-[16/10] mb-5">
         <Image
           src={testimonial.image}
           alt={`Project by ${testimonial.name}`}
@@ -82,28 +75,12 @@ function TestimonialCard({
         />
       </div>
 
-      <div
-        className="mb-4"
-        style={{ height: "1px", backgroundColor: "#e8e8e8" }}
-      />
+      <div className="mb-4 h-px bg-[#e8e8e8]" />
 
       <div>
-        <p className="font-bold text-sm" style={{ color: "#222" }}>
-          {testimonial.name}
-        </p>
-        <p className="text-xs mt-0.5" style={{ color: "#999" }}>
-          {testimonial.location}
-        </p>
-        <p
-          className="mt-2"
-          style={{
-            color: "#f5a623",
-            fontSize: "11px",
-            fontWeight: 600,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-          }}
-        >
+        <p className="font-bold text-sm text-[#222]">{testimonial.name}</p>
+        <p className="text-xs mt-0.5 text-[#999]">{testimonial.location}</p>
+        <p className="mt-2 text-[#f5a623] text-[11px] font-semibold tracking-[0.08em] uppercase">
           {testimonial.project}
         </p>
       </div>
@@ -148,10 +125,7 @@ export default function TestimonialsSection() {
   };
 
   return (
-    <section
-      id="testimonials"
-      style={{ backgroundColor: "#f5f5f5", padding: "60px 40px" }}
-    >
+    <section id="testimonials" className="bg-[#f5f5f5] py-[60px] px-[40px]">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -160,23 +134,14 @@ export default function TestimonialsSection() {
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <p
-            className="text-xs font-semibold tracking-[3px] uppercase mb-4"
-            style={{ color: "#c9a96e" }}
-          >
+          <p className="text-xs font-semibold tracking-[3px] uppercase mb-4 text-[#c9a96e]">
             CLIENT STORIES
           </p>
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold"
-            style={{
-              fontFamily: "var(--font-playfair), serif",
-              color: "#222",
-            }}
-          >
-            Trusted by <span style={{ color: "#c9a96e" }}>Discerning</span>{" "}
+          <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-[#222]">
+            Trusted by <span className="text-[#c9a96e]">Discerning</span>{" "}
             Clients
           </h2>
-          <p className="text-base mt-4 max-w-2xl mx-auto" style={{ color: "#777" }}>
+          <p className="text-base mt-4 max-w-2xl mx-auto text-[#777]">
             Hear from clients who have transformed their spaces with our curated vendor network
           </p>
         </motion.div>
@@ -201,7 +166,7 @@ export default function TestimonialsSection() {
             onClick={() => navigate("prev")}
             className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center transition-colors hover:border-gray-400"
           >
-            <ChevronLeft size={18} style={{ color: "#444" }} />
+            <ChevronLeft size={18} className="text-[#444]" />
           </button>
           <div className="flex gap-2">
             {testimonials.map((_, i) => (
@@ -210,11 +175,7 @@ export default function TestimonialsSection() {
                 type="button"
                 aria-label={`Go to testimonial ${i + 1}`}
                 onClick={() => jumpTo(i)}
-                className="h-2 rounded-full transition-all"
-                style={{
-                  width: i === activeIndex ? 24 : 8,
-                  backgroundColor: i === activeIndex ? "#c9a96e" : "#d1d1d1",
-                }}
+                className={`h-2 rounded-full transition-all ${i === activeIndex ? "w-6 bg-[#c9a96e]" : "w-2 bg-[#d1d1d1]"}`}
               />
             ))}
           </div>
@@ -224,7 +185,7 @@ export default function TestimonialsSection() {
             onClick={() => navigate("next")}
             className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center transition-colors hover:border-gray-400"
           >
-            <ChevronRight size={18} style={{ color: "#444" }} />
+            <ChevronRight size={18} className="text-[#444]" />
           </button>
         </div>
       </div>

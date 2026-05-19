@@ -16,6 +16,7 @@ const staticRoutes = [
   "returns-refunds",
   "shipping-delivery",
   "interior-designers",
+  "projects",
 
   // ssr pages
   "",
