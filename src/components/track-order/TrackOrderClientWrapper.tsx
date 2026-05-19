@@ -455,7 +455,7 @@ export default function TrackOrderClientWrapper() {
                   </button>
                 )}
                 <Link
-                  href="/"
+                  href="/category/all"
                   className="border border-black text-black px-6 py-3 font-medium hover:bg-black hover:text-white transition-colors uppercase tracking-wide text-center rounded"
                 >
                   Continue Shopping
