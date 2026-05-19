@@ -7,6 +7,8 @@ const SAFE_ORDER_FIELDS = [
   "shipping_method",
   "total_amount",
   "customer_name",
+  "customer_email",
+  "customer_phone",
   "shipping_address",
   "processing_at",
   "shipped_at",

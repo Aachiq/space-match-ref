@@ -3,8 +3,10 @@ import {
   Calendar,
   CheckCircle,
   Download,
+  Mail,
   MapPin,
   Package,
+  Phone,
   Search,
   Truck,
   XCircle,
@@ -21,6 +23,8 @@ interface TrackedOrder {
   shipping_method: string;
   total_amount: number;
   customer_name: string;
+  customer_email?: string;
+  customer_phone?: string;
   shipping_address: {
     address: string;
     apartment?: string;
@@ -408,6 +412,20 @@ export default function TrackOrderClientWrapper() {
                         <p className="text-gray-700">
                           {getShippingMethodName(order.shipping_method)}
                         </p>
+                        <div className="mt-2 space-y-1">
+                          {order.customer_phone && (
+                            <div className="flex items-center text-sm text-gray-600">
+                              <Phone className="w-4 h-4 mr-2" />
+                              {order.customer_phone}
+                            </div>
+                          )}
+                          {order.customer_email && (
+                            <div className="flex items-center text-sm text-gray-600">
+                              <Mail className="w-4 h-4 mr-2" />
+                              {order.customer_email}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
