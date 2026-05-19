@@ -1,11 +1,10 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
 import Image from "next/image";
 import { Users, Clock, ArrowRight } from "lucide-react";
 import { useConsultationModal } from "./ConsultationModalContext";
 import { trackEvent } from "@/lib/analytics";
+import RevealWrapper from "./RevealWrapper";
 
 const projects = [
   {
@@ -39,7 +38,7 @@ const projects = [
     weeks: 5,
     price: "AED 120,000 – 180,000",
     tags: ["Custom Wardrobe", "Premium Materials", "Lighting Design"],
-    image: "/images/projects/inspiration_section/bedroom.jfif",
+    image: "/images/projects/inspiration_section/bedroom.webp",
   },
   {
     badge: "Kitchen",
@@ -85,16 +84,9 @@ function ProjectCard({
   index: number;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="rounded-lg overflow-hidden flex flex-col cursor-pointer"
-      style={{
-        backgroundColor: "white",
-        border: "1px solid #e8e8e8",
-      }}
+    <RevealWrapper
+      delay={index * 100}
+      className="rounded-lg overflow-hidden flex flex-col cursor-pointer bg-white border border-[#e8e8e8]"
       onClick={() =>
         trackEvent("projects_project_card_clicked", {
           project_id: project.title.toLowerCase().replace(/\s+/g, "_"),
@@ -103,7 +95,7 @@ function ProjectCard({
         })
       }
     >
-      <div className="relative w-full" style={{ aspectRatio: "16/10" }}>
+      <div className="relative w-full aspect-[16/10]">
         <Image
           src={project.image}
           alt={project.title}
@@ -112,26 +104,13 @@ function ProjectCard({
           className="object-cover"
           loading="lazy"
         />
-        <span
-          className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium z-10"
-          style={{
-            backgroundColor: "white",
-            color: "#333",
-            boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
-          }}
-        >
+        <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium z-10 bg-white text-[#333] shadow-sm">
           {project.badge}
         </span>
       </div>
 
       <div className="p-5 flex flex-col flex-1">
-        <h3
-          className="text-lg font-bold mb-2"
-          style={{
-            fontFamily: "var(--font-playfair), serif",
-            color: "#111",
-          }}
-        >
+        <h3 className="font-playfair text-lg font-bold mb-2 text-[#111]">
           {project.title}
         </h3>
         <p className="text-gray-500 text-sm mb-4 leading-relaxed">
@@ -139,72 +118,46 @@ function ProjectCard({
         </p>
 
         <div className="flex flex-col gap-1.5 mb-4 text-sm">
-          <span className="flex items-center gap-2" style={{ color: "#666" }}>
-            <Users size={14} style={{ color: "#c9a96e" }} />
+          <span className="flex items-center gap-2 text-[#666]">
+            <Users size={14} className="text-[#c9a96e]" />
             {project.vendors} Vendors
           </span>
-          <span className="flex items-center gap-2" style={{ color: "#666" }}>
-            <Clock size={14} style={{ color: "#c9a96e" }} />
+          <span className="flex items-center gap-2 text-[#666]">
+            <Clock size={14} className="text-[#c9a96e]" />
             {project.weeks} weeks
           </span>
         </div>
 
-        <div
-          className="mb-4"
-          style={{ height: "1px", backgroundColor: "#eee" }}
-        />
+        <div className="mb-4 h-px bg-[#eee]" />
 
         <div className="flex flex-wrap gap-2 mt-auto">
           {project.tags.map((tag) => (
             <span
               key={tag}
-              className="px-2.5 py-1 rounded-full text-xs"
-              style={{
-                border: "1px solid #ddd",
-                color: "#777",
-              }}
+              className="px-2.5 py-1 rounded-full text-xs border border-[#ddd] text-[#777]"
             >
               {tag}
             </span>
           ))}
         </div>
       </div>
-    </motion.div>
+    </RevealWrapper>
   );
 }
 
 export default function CompletedProjectsSection() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
   const { open } = useConsultationModal();
 
   return (
-    <section id="projects" className="py-20 md:py-28 bg-white" ref={ref}>
+    <section id="projects" className="py-20 md:py-28 bg-white">
       <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-14"
-        >
-          <p
-            className="text-xs font-semibold tracking-[3px] uppercase mb-4"
-            style={{ color: "#c9a96e" }}
-          >
+        <RevealWrapper className="text-center mb-14">
+          <p className="text-xs font-semibold tracking-[3px] uppercase mb-4 text-[#c9a96e]">
             FEATURED WORK
           </p>
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4"
-            style={{
-              fontFamily: "var(--font-playfair), serif",
-              color: "#111",
-            }}
-          >
+          <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-[#111]">
             Inspiration from{" "}
-            <em
-              className="projects-heading-italic"
-              style={{ color: "#c9a96e" }}
-            >
+            <em className="projects-heading-italic text-[#c9a96e]">
               Completed Projects
             </em>
           </h2>
@@ -213,7 +166,7 @@ export default function CompletedProjectsSection() {
             showcasing the seamless collaboration between multiple premium
             vendors.
           </p>
-        </motion.div>
+        </RevealWrapper>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {projects.map((project, i) => (
@@ -221,33 +174,18 @@ export default function CompletedProjectsSection() {
           ))}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="text-center mt-14"
-        >
+        <RevealWrapper className="text-center mt-14" delay={300}>
           <p className="text-gray-500 text-sm mb-4">
             Ready to start your own custom project?
           </p>
           <button
             onClick={() => open("completed_projects_section")}
-            className="inline-flex items-center gap-2 text-sm font-semibold px-7 py-3 rounded-full transition-all duration-300 cursor-pointer border-none"
-            style={{ backgroundColor: "#111", color: "white" }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#c9a96e";
-              e.currentTarget.style.color = "#111";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "#111";
-              e.currentTarget.style.color = "white";
-            }}
+            className="inline-flex items-center gap-2 text-sm font-semibold px-7 py-3 rounded-full transition-colors duration-300 cursor-pointer border-none bg-[#111] text-white hover:bg-[#c9a96e] hover:text-[#111]"
           >
             Submit Your Project Request
             <ArrowRight size={16} />
           </button>
-        </motion.div>
+        </RevealWrapper>
       </div>
     </section>
   );

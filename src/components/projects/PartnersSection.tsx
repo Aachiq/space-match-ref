@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 
 const logos = [
@@ -24,13 +22,7 @@ export default function PartnersSection() {
       </div>
 
       <div className="relative overflow-hidden">
-        <div
-          className="flex items-center"
-          style={{
-            animation: "partners-logo-scroll 18s linear infinite",
-            width: "max-content",
-          }}
-        >
+        <div className="flex items-center projects-partners-track">
           {repeated.map((src, i) => (
             <div key={i} className="flex-shrink-0 h-22 flex items-center px-8">
               <Image

@@ -330,3 +330,101 @@
   0% { transform: translateX(0); }
   100% { transform: translateX(-25%); }
 }
+
+/* ── Projects page ── */
+.projects-page .projects-heading-italic {
+  position: relative;
+  display: inline-block;
+}
+
+.projects-page .projects-heading-italic::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #c9a96e;
+  animation: projects-gold-underline 1.2s ease-out 0.8s forwards;
+}
+
+@keyframes projects-gold-underline {
+  to { width: 100%; }
+}
+
+.projects-page .projects-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.projects-page .projects-reveal.projects-revealed {
+  animation: projects-fadeInUp 0.7s ease forwards;
+}
+
+@keyframes projects-fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.projects-page .projects-category-card {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+
+.projects-page .projects-category-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.projects-page .projects-spinner {
+  border-color: #c9a96e;
+  border-top-color: transparent;
+}
+
+.projects-page .projects-cta-bg {
+  background: linear-gradient(135deg, #1a1510 0%, #111 40%, #1a1510 100%);
+}
+
+.projects-page .projects-cta-radial {
+  background: radial-gradient(ellipse at center, rgba(201,169,110,0.15) 0%, transparent 70%);
+}
+
+.projects-page .projects-footer-divider {
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.projects-page .projects-process-connector {
+  background-color: rgba(201,169,110,0.3);
+}
+
+.projects-page .projects-hero-height {
+  height: calc(100vh - 88px);
+}
+
+.projects-page .projects-hero-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.4) 0%,
+    rgba(0,0,0,0.2) 30%,
+    rgba(0,0,0,0.1) 50%,
+    rgba(0,0,0,0.3) 80%,
+    rgba(0,0,0,0.5) 100%
+  );
+}
+.projects-page .projects-select-arrow {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+}
+.projects-page .projects-section-divider {
+  background-color: rgba(201,169,110,0.25);
+}
+.projects-page .projects-step-badge {
+  background-color: rgba(201,169,110,0.15);
+}
+.projects-page .projects-partners-track {
+  width: max-content;
+  animation: partners-logo-scroll 18s linear infinite;
+}

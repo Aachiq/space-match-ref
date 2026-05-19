@@ -35,10 +35,6 @@ export default function HeroSection() {
       if (transitioning) return;
       setTransitioning(true);
       setCurrent(index);
-      trackEvent("about_hero_slide_changed", {
-        slide_index: index,
-        interaction: "manual",
-      });
       if (transitionTimer.current) clearTimeout(transitionTimer.current);
       transitionTimer.current = setTimeout(() => setTransitioning(false), 700);
     },

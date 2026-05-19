@@ -1,9 +1,6 @@
-"use client";
-
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
 import Image from "next/image";
 import { Shield, Users, Award, Clock } from "lucide-react";
+import RevealWrapper from "./RevealWrapper";
 
 const stats = [
   {
@@ -33,25 +30,11 @@ const stats = [
 ];
 
 export default function AboutSection() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
-    <section id="about" className="bg-white" ref={ref}>
+    <section id="about" className="bg-white">
       <div className="flex flex-col lg:flex-row">
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          animate={inView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="lg:w-[55%] py-20 md:py-24 px-6 md:px-12 lg:px-16 xl:px-20 flex flex-col justify-center"
-        >
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 leading-tight"
-            style={{
-              fontFamily: "var(--font-playfair), serif",
-              color: "#111",
-            }}
-          >
+        <RevealWrapper className="lg:w-[55%] py-20 md:py-24 px-6 md:px-12 lg:px-16 xl:px-20 flex flex-col justify-center">
+          <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold mb-8 leading-tight text-[#111]">
             A Private Concierge for Your Interior Vision
           </h2>
 
@@ -74,52 +57,31 @@ export default function AboutSection() {
             </p>
           </div>
 
-          <div
-            className="mt-10 p-3"
-            style={{ backgroundColor: "#f5f5f5", borderRadius: "16px" }}
-          >
+          <div className="mt-10 p-3 bg-[#f5f5f5] rounded-2xl">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {stats.map((stat, i) => {
                 const Icon = stat.icon;
                 return (
-                  <motion.div
+                  <RevealWrapper
                     key={stat.title}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={inView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.5, delay: 0.4 + i * 0.1 }}
-                    className="p-6"
-                    style={{ backgroundColor: "#1e1e1e", borderRadius: "12px" }}
+                    delay={400 + i * 100}
+                    className="p-6 bg-[#1e1e1e] rounded-xl"
                   >
-                    <Icon
-                      size={28}
-                      strokeWidth={1.5}
-                      style={{ color: "#f5a623" }}
-                    />
-                    <h3
-                      className="text-base font-bold mt-4"
-                      style={{ color: "white" }}
-                    >
+                    <Icon size={28} strokeWidth={1.5} className="text-[#f5a623]" />
+                    <h3 className="text-base font-bold mt-4 text-white">
                       {stat.title}
                     </h3>
-                    <p
-                      className="text-sm mt-2"
-                      style={{ color: "#a0a0a0", lineHeight: 1.5 }}
-                    >
+                    <p className="text-sm mt-2 text-[#a0a0a0] leading-[1.5]">
                       {stat.description}
                     </p>
-                  </motion.div>
+                  </RevealWrapper>
                 );
               })}
             </div>
           </div>
-        </motion.div>
+        </RevealWrapper>
 
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={inView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="lg:w-[45%] relative min-h-[400px] lg:min-h-0"
-        >
+        <RevealWrapper className="lg:w-[45%] relative min-h-[400px] lg:min-h-0" delay={200}>
           <Image
             src="/images/projects-about.webp"
             alt="Luxury living room with curved sofa, city skyline view at night, warm ambient lighting"
@@ -128,7 +90,7 @@ export default function AboutSection() {
             className="object-cover"
             loading="lazy"
           />
-        </motion.div>
+        </RevealWrapper>
       </div>
     </section>
   );

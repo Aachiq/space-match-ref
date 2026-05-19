@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import Image from "next/image";
 import { trackEvent } from "@/lib/analytics";
+import RevealWrapper from "./RevealWrapper";
 
 const categories = [
   {
@@ -18,7 +18,7 @@ const categories = [
   {
     title: "Master Suites",
     description: "Serene bedrooms crafted for ultimate relaxation",
-    image: "/images/projects/whatCreate_section/bedroom.jfif",
+    image: "/images/projects/whatCreate_section/bedroom.webp",
   },
   {
     title: "Dining & Entertaining",
@@ -44,94 +44,55 @@ function CategoryCard({
   category: (typeof categories)[0];
   index: number;
 }) {
-  const [hovered, setHovered] = useState(false);
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="relative rounded-xl overflow-hidden cursor-pointer"
-      style={{
-        height: "320px",
-        transform: hovered ? "translateY(-6px)" : "translateY(0)",
-        boxShadow: hovered
-          ? "0 20px 40px rgba(0,0,0,0.15)"
-          : "0 4px 12px rgba(0,0,0,0.08)",
-        transition: "transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s cubic-bezier(0.4,0,0.2,1)",
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+    <RevealWrapper
+      delay={index * 100}
+      className="group relative rounded-xl overflow-hidden cursor-pointer projects-category-card h-[320px]"
       onClick={() => trackEvent("projects_category_selected", { category: category.title })}
     >
-      <div
-        className="absolute inset-0 bg-cover bg-center transition-transform duration-700"
-        style={{
-          backgroundImage: `url('${category.image}')`,
-          transform: hovered ? "scale(1.08)" : "scale(1)",
-        }}
-      />
-      <div
-        className="absolute inset-0 transition-all duration-500"
-        style={{
-          background: hovered
-            ? "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 100%)"
-            : "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 100%)",
-        }}
-      />
+      <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.08]">
+        <Image
+          src={category.image}
+          alt={category.title}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover"
+          loading="lazy"
+        />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/0 group-hover:from-black/85 group-hover:to-black/40 transition-all duration-500" />
       <div className="relative z-10 h-full flex flex-col justify-end p-6">
         <h3
-          className="text-xl font-bold text-white mb-2"
-          style={{ fontFamily: "var(--font-playfair), serif" }}
+          className="font-playfair text-xl font-bold text-white mb-2"
         >
           {category.title}
         </h3>
         <p className="text-gray-300 text-sm mb-3">{category.description}</p>
         <span
-          className="text-sm font-medium transition-all duration-300 inline-block"
-          style={{
-            color: "#c9a96e",
-            transform: hovered ? "translateX(4px)" : "translateX(0)",
-          }}
+          className="text-sm font-medium inline-block transition-transform duration-300 group-hover:translate-x-1 text-[#c9a96e]"
         >
           Explore &rarr;
         </span>
       </div>
-    </motion.div>
+    </RevealWrapper>
   );
 }
 
 export default function CategoriesSection() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
     <section
       id="categories"
-      className="py-20 md:py-28"
-      style={{ backgroundColor: "#f7f7f7" }}
-      ref={ref}
+      className="py-20 md:py-28 bg-[#f7f7f7]"
     >
       <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-14"
-        >
+        <RevealWrapper className="text-center mb-14">
           <p
-            className="text-xs font-semibold tracking-[3px] uppercase mb-4"
-            style={{ color: "#c9a96e" }}
+            className="text-xs font-semibold tracking-[3px] uppercase mb-4 text-[#c9a96e]"
           >
             OUR EXPERTISE
           </p>
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4"
-            style={{
-              fontFamily: "var(--font-playfair), serif",
-              color: "#111",
-            }}
+            className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-[#111]"
           >
             What We Create Together
           </h2>
@@ -139,7 +100,7 @@ export default function CategoriesSection() {
             From intimate private spaces to grand residences, we bring vision
             and craftsmanship to every category of interior design.
           </p>
-        </motion.div>
+        </RevealWrapper>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {categories.map((cat, i) => (
