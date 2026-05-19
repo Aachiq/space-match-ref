@@ -3,10 +3,8 @@ import {
   Calendar,
   CheckCircle,
   Download,
-  Mail,
   MapPin,
   Package,
-  Phone,
   Search,
   Truck,
   XCircle,
@@ -74,9 +72,12 @@ function StatusTimeline({ order }: { order: TrackedOrder }) {
   const isCancelled = s === "cancelled";
   const reached = {
     placed: true,
-    processing: ["processing", "shipped", "delivered"].includes(s),
-    shipped: ["shipped", "delivered"].includes(s),
-    delivered: s === "delivered",
+    processing:
+      !!order.processing_at || ["processing", "shipped", "delivered"].includes(s),
+    shipped:
+      !!order.shipped_at || ["shipped", "delivered"].includes(s),
+    delivered:
+      !!order.delivered_at || s === "delivered",
   };
 
   const stepClass = (active: boolean) =>
