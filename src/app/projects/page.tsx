@@ -13,7 +13,7 @@ import { generatePageMetadata } from "@/utils/seo";
 export async function generateMetadata() {
 
   return generatePageMetadata(
-    "Projects | SpaceMatch.ae Bespoke Interior Design in the Gulf",
+    "SpaceMatch | Projects",
     "Explore our portfolio of bespoke interior design projects across the Gulf region. SpaceMatch.ae connects you with vetted designers and premium vendors for turnkey luxury interiors.",
     "/projects",
   );
