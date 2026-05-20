@@ -52,6 +52,13 @@ export interface Testimonial {
   rating?: number;
 }
 
+export interface ProjectTestimonial {
+  text: string;
+  author: string;
+  rating?: number;
+  location?: string;
+}
+
 export interface Material {
   name: string;
   image?: string;
@@ -66,6 +73,7 @@ export interface ProjectDetail extends ProjectSummary {
   keyFeatures?: string[];
   materials?: Material[];
   testimonial?: Testimonial | null;
+  testimonials?: ProjectTestimonial[];
   relatedProjects?: ProjectSummary[];
   style?: string;
   duration?: string;

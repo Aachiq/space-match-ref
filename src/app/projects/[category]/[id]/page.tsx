@@ -17,6 +17,7 @@ import CTASection from "@/components/projects/CTASection";
 import ProjectCard from "@/components/projects/ProjectCard";
 import ProjectWishlistButton from "@/components/projects/ProjectWishlistButton";
 import ProjectReviewsSection from "@/components/projects/ProjectReviewsSection";
+import TestimonialsSlider from "@/components/projects/TestimonialsSlider";
 import { fetchProject } from "@/lib/api";
 import { WEBSITE_URL } from "@/utils/constants";
 import type { ProjectDetail } from "@/types/spacematch";
@@ -390,8 +391,10 @@ function ProjectDetailContent({ id, category }: { id: string; category: string }
               </div>
             )}
 
-            {/* Testimonial */}
-            {project.testimonial && (
+            {/* Testimonials */}
+            {project.testimonials && project.testimonials.length > 0 ? (
+              <TestimonialsSlider testimonials={project.testimonials} />
+            ) : project.testimonial ? (
               <div
                 style={{
                   marginTop: 28,
@@ -422,7 +425,7 @@ function ProjectDetailContent({ id, category }: { id: string; category: string }
                   {project.testimonial.authorLocation ? `, ${project.testimonial.authorLocation}` : ""}
                 </p>
               </div>
-            )}
+            ) : null}
 
             {/* Related Projects */}
             {project.relatedProjects && project.relatedProjects.length > 0 && (
