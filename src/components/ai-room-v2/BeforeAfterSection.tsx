@@ -40,7 +40,7 @@ export default function BeforeAfterSection() {
           className="text-center mb-14"
         >
           <p className="text-xs uppercase tracking-[0.25em] font-medium mb-3" style={{ color: GOLD }}>
-            Turning spaces into possibilities, instantly.
+            Real Results
           </p>
           <h2
             className="text-3xl md:text-4xl font-bold"
