@@ -46,8 +46,8 @@ export default function BeforeAfterSection() {
             className="text-3xl md:text-4xl font-bold"
             style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}
           >
-            Before &amp; After{" "}
-            <span style={{ color: GOLD }}>AI Design</span>
+            Turning spaces into possibilities,{" "}
+            <span style={{ color: GOLD }}>instantly.</span>
           </h2>
           <p className="text-gray-500 mt-4 max-w-md mx-auto text-sm leading-relaxed">
             See the transformation that AI-powered redesign delivers — same room,
