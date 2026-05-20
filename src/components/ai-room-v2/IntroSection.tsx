@@ -23,11 +23,18 @@ export default function IntroSection() {
             About the Tool
           </p>
           <h2
-            className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight"
+            className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-snug"
             style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}
           >
             Your Space, Redesigned by{" "}
-            <span style={{ color: GOLD }}>Artificial Intelligence</span>
+            <span className="inline-flex items-center">
+              <img
+                src="/spacematch-logo.png"
+                alt="SpaceMatch"
+                className="h-9 md:h-11 lg:h-13 w-auto inline-block"
+                style={{ verticalAlign: "middle" }}
+              />
+            </span>
           </h2>
           <p className="text-gray-500 text-base leading-relaxed mb-5">
             SpaceMatch&apos;s AI Room Design tool analyses the dimensions, lighting,
