@@ -24,11 +24,11 @@ export default function IntroSection() {
             About the Tool
           </p>
           <h2
-            className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-snug"
-            style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}
+            className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6"
+            style={{ fontFamily: "var(--font-playfair), serif", color: TEXT, lineHeight: 1.45 }}
           >
             Your Space, Redesigned by
-            <span className="block mt-1">
+            <span className="block mt-1" style={{ marginLeft: "-32px" }}>
               <Logo className="h-8 md:h-10 lg:h-12 w-auto" />
             </span>
           </h2>
