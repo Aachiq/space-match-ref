@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Logo from "@/components/common/Logo";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 
@@ -28,8 +27,8 @@ export default function IntroSection() {
             style={{ fontFamily: "var(--font-playfair), serif", color: TEXT, lineHeight: 1.45 }}
           >
             Your Space, Redesigned by
-            <span className="block mt-1" style={{ marginLeft: "-32px" }}>
-              <Logo className="h-8 md:h-10 lg:h-12 w-auto" />
+            <span className="block mt-1">
+              <span style={{ color: TEXT }}>Space</span><span style={{ color: GOLD }}>Match</span><span style={{ color: TEXT }}> AI</span>
             </span>
           </h2>
           <p className="text-gray-500 text-base leading-relaxed mb-5">
