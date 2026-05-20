@@ -1,52 +1,36 @@
 "use client";
 
-import Image from "next/image";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { useInView } from "framer-motion";
 
 const GOLD = "#C9A96E";
 const TEXT = "#1A1A1A";
 
 const testimonials = [
   {
-    quote:
-      "I uploaded a photo of my bare living room on a Tuesday evening. By Wednesday morning I had a full furniture layout with pieces I could actually buy. Incredible.",
-    name: "Layla Al Mansouri",
-    role: "Interior Enthusiast, Dubai",
+    text: "I uploaded a photo of my bare living room on a Tuesday evening. By Wednesday morning I had a full furniture layout with pieces I could actually buy. Incredible.",
+    author: "Layla Al Mansouri",
     rating: 5,
-    image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&q=80",
-    imageAlt: "Luxury living room design",
+    location: "Interior Enthusiast, Dubai",
   },
   {
-    quote:
-      "The AI correctly identified that my bedroom had north-facing light and recommended warmer tones. The final render looked better than anything I'd imagined myself.",
-    name: "Ahmed Khalil",
-    role: "Homeowner, Abu Dhabi",
+    text: "The AI correctly identified that my bedroom had north-facing light and recommended warmer tones. The final render looked better than anything I'd imagined myself.",
+    author: "Ahmed Khalil",
     rating: 5,
-    image: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=500&q=80",
-    imageAlt: "Luxury bedroom design",
+    location: "Homeowner, Abu Dhabi",
   },
   {
-    quote:
-      "Three rooms redesigned in one afternoon. Every piece showed in-stock availability. We ordered the dining set the same day and it arrived within the week.",
-    name: "Sara Hamdan",
-    role: "Interior Designer, Sharjah",
+    text: "Three rooms redesigned in one afternoon. Every piece showed in-stock availability. We ordered the dining set the same day and it arrived within the week.",
+    author: "Sara Hamdan",
     rating: 5,
-    image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=500&q=80",
-    imageAlt: "Luxury dining room design",
+    location: "Interior Designer, Sharjah",
   },
 ];
 
 function StarIcon({ filled }: { filled: boolean }) {
   return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill={filled ? GOLD : "none"}
-      stroke={GOLD}
-      strokeWidth="2"
-    >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? GOLD : "none"} stroke={GOLD} strokeWidth="2">
       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
     </svg>
   );
@@ -55,6 +39,23 @@ function StarIcon({ filled }: { filled: boolean }) {
 export default function TestimonialsSection() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(1);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setDirection(1);
+      setCurrent((prev) => (prev + 1) % testimonials.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const goTo = (index: number) => {
+    setDirection(index > current ? 1 : -1);
+    setCurrent(index);
+  };
+
+  const t = testimonials[current];
 
   return (
     <section ref={ref} className="py-20 md:py-28" style={{ backgroundColor: "#fff" }}>
@@ -77,52 +78,63 @@ export default function TestimonialsSection() {
           </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-6">
-          {testimonials.map((t, i) => (
-            <motion.div
-              key={t.name}
-              initial={{ opacity: 0, y: 24 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.12 * i }}
-              className="rounded-2xl overflow-hidden"
-              style={{ border: "1px solid #f0ede8", backgroundColor: "#FAFAF8" }}
-            >
-              <div className="relative h-44 w-full overflow-hidden">
-                <Image
-                  src={t.image}
-                  alt={t.imageAlt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-black/30" />
-              </div>
-              <div className="p-6">
-                <div className="flex gap-0.5 mb-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="relative overflow-hidden" style={{ minHeight: "220px" }}>
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={current}
+                custom={direction}
+                initial={{ opacity: 0, x: direction * 60 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -60 }}
+                transition={{ duration: 0.45, ease: "easeInOut" }}
+                className="rounded-2xl p-8 md:p-10 text-center"
+                style={{ border: "1px solid #f0ede8", backgroundColor: "#FAFAF8" }}
+              >
+                <div className="flex justify-center gap-1 mb-6">
                   {Array.from({ length: 5 }).map((_, idx) => (
                     <StarIcon key={idx} filled={idx < t.rating} />
                   ))}
                 </div>
-                <p className="text-sm text-gray-600 leading-relaxed mb-5 italic">
-                  &ldquo;{t.quote}&rdquo;
+
+                <p className="text-base md:text-lg text-gray-600 leading-relaxed italic mb-8">
+                  &ldquo;{t.text}&rdquo;
                 </p>
-                <div className="flex items-center gap-3 pt-4" style={{ borderTop: "1px solid #f0ede8" }}>
+
+                <div className="flex items-center justify-center gap-3">
                   <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
                     style={{ backgroundColor: GOLD }}
                   >
-                    {t.name[0]}
+                    {t.author[0]}
                   </div>
-                  <div>
+                  <div className="text-left">
                     <p className="text-sm font-semibold" style={{ color: TEXT }}>
-                      {t.name}
+                      {t.author}
                     </p>
-                    <p className="text-xs text-gray-400">{t.role}</p>
+                    <p className="text-xs text-gray-400">{t.location}</p>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Dot indicators */}
+          <div className="flex justify-center gap-2 mt-6">
+            {testimonials.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => goTo(idx)}
+                aria-label={`Go to testimonial ${idx + 1}`}
+                className="transition-all duration-300 rounded-full"
+                style={{
+                  width: idx === current ? "24px" : "8px",
+                  height: "8px",
+                  backgroundColor: idx === current ? GOLD : "#e5e0d8",
+                }}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
