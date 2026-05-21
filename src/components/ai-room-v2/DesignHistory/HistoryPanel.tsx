@@ -96,64 +96,73 @@ export default function HistoryPanel({
   if (!everOpened) return null;
 
   return (
-    <div
-      ref={panelRef}
-      className={`dh-panel${isOpen ? " dh-panel--open" : ""}`}
-      role="dialog"
-      aria-label="Design History"
-      aria-modal="false"
-    >
-      <div className="dh-panel__header">
-        <div>
-          <h2 className="dh-panel__title">Your Designs</h2>
-          <p className="dh-panel__subtitle">
-            {total > 0 ? `${total} design${total !== 1 ? "s" : ""} found` : "No designs yet"}
-          </p>
+    <>
+      {isOpen && (
+        <div
+          className="dh-backdrop"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+      <div
+        ref={panelRef}
+        className={`dh-panel${isOpen ? " dh-panel--open" : ""}`}
+        role="dialog"
+        aria-label="Design History"
+        aria-modal="true"
+      >
+        <div className="dh-panel__header">
+          <div>
+            <h2 className="dh-panel__title">Your Designs</h2>
+            <p className="dh-panel__subtitle">
+              {total > 0 ? `${total} design${total !== 1 ? "s" : ""} found` : "No designs yet"}
+            </p>
+          </div>
+          <button className="dh-close-btn" onClick={onClose} aria-label="Close history panel">
+            <X size={16} />
+          </button>
         </div>
-        <button className="dh-close-btn" onClick={onClose} aria-label="Close history panel">
-          <X size={16} />
-        </button>
-      </div>
 
-      <div className="dh-panel__body">
-        {loading ? (
-          <>
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
-          </>
-        ) : jobs.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <>
-            {jobs.map((job) => (
-              <HistoryCard
-                key={job.id || job.job_id}
-                job={job}
-                token={token}
-                onLoadDesign={onLoadDesign}
-                onDeleted={onJobDeleted}
-              />
-            ))}
+        <div className="dh-panel__body">
+          {loading ? (
+            <>
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
+            </>
+          ) : jobs.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <>
+              {jobs.map((job) => (
+                <HistoryCard
+                  key={job.id || job.job_id}
+                  job={job}
+                  token={token}
+                  onLoadDesign={onLoadDesign}
+                  onDeleted={onJobDeleted}
+                />
+              ))}
 
-            {hasMore && (
-              <button
-                className="dh-load-more"
-                onClick={onLoadMore}
-                disabled={loadingMore}
-              >
-                {loadingMore ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" /> Loading…
-                  </>
-                ) : (
-                  "Load more"
-                )}
-              </button>
-            )}
-          </>
-        )}
+              {hasMore && (
+                <button
+                  className="dh-load-more"
+                  onClick={onLoadMore}
+                  disabled={loadingMore}
+                >
+                  {loadingMore ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Loading…
+                    </>
+                  ) : (
+                    "Load more"
+                  )}
+                </button>
+              )}
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

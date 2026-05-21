@@ -1,13 +1,9 @@
-/* ── Push-layout helper applied to the AI tool wrapper ─────────────── */
-@media (min-width: 769px) {
-  #ai-tool.dh-content-pushed {
-    margin-right: 420px;
-    transition: margin-right 250ms ease-in-out;
-  }
-}
-
-#ai-tool {
-  transition: margin-right 250ms ease-in-out;
+/* ── Backdrop ──────────────────────────────────────────────────────── */
+.dh-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(0, 0, 0, 0.45);
 }
 
 /* ── Panel ─────────────────────────────────────────────────────────── */
@@ -19,7 +15,7 @@
   width: 420px;
   max-width: 100vw;
   background: #ffffff;
-  z-index: 500;
+  z-index: 9999;
   display: flex;
   flex-direction: column;
   transform: translateX(100%);

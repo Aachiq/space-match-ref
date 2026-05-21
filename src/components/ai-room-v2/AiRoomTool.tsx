@@ -998,8 +998,6 @@ function ResultStep({
   token,
   onPollTerminal,
   onLoadDesign,
-  onHistoryOpenChange,
-  historyPanelOpen,
 }: {
   products: AiRoomProduct[];
   selectedFurniture: string[];
@@ -1017,8 +1015,6 @@ function ResultStep({
    * so the parent can refresh credits — backend may have refunded. */
   onPollTerminal?: (status: "complete" | "failed") => void;
   onLoadDesign?: (job: AiRoomHistoryJob) => void;
-  onHistoryOpenChange?: (open: boolean) => void;
-  historyPanelOpen?: boolean;
 }) {
   const { addToCart } = useCart();
   const [resolvedImage, setResolvedImage] = useState<string | null>(generatedImageUrl);
@@ -1163,8 +1159,6 @@ function ResultStep({
             <DesignHistory
               token={token}
               onLoadDesign={onLoadDesign}
-              onPanelOpenChange={onHistoryOpenChange}
-              panelOpen={historyPanelOpen}
             />
           </div>
         </div>
@@ -1473,7 +1467,6 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const [generationError, setGenerationError] = useState<AiRoomErrorState | null>(null);
   const [matchStage, setMatchStage] = useState(0);
   const [runKey, setRunKey] = useState(0);
-  const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
 
   const uploadedImageRef = useRef<string | null>(null);
   useEffect(() => { uploadedImageRef.current = uploadedImage; }, [uploadedImage]);
@@ -1745,7 +1738,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   };
 
   return (
-    <div id="ai-tool" className={step === 4 && historyPanelOpen ? "dh-content-pushed" : ""} style={{ backgroundColor: BG }}>
+    <div id="ai-tool" style={{ backgroundColor: BG }}>
       <StepperHeader currentStep={step} />
       <AiRoomErrorBoundary onClose={onClose} onRetry={runGenerateDesign}>
       <AnimatePresence mode="wait">
@@ -1815,8 +1808,6 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             token={aiRoomToken}
             onPollTerminal={() => { identity.refreshCredits(); }}
             onLoadDesign={handleLoadDesign}
-            onHistoryOpenChange={setHistoryPanelOpen}
-            historyPanelOpen={historyPanelOpen}
           />
         )}
       </AnimatePresence>
