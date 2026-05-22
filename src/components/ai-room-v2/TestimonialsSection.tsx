@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 
@@ -87,16 +86,6 @@ export default function TestimonialsSection() {
               className="rounded-2xl overflow-hidden"
               style={{ border: "1px solid #f0ede8", backgroundColor: "#FAFAF8" }}
             >
-              <div className="relative h-44 w-full overflow-hidden">
-                <Image
-                  src={t.image}
-                  alt={t.imageAlt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-black/30" />
-              </div>
               <div className="p-6">
                 <div className="flex gap-0.5 mb-4">
                   {Array.from({ length: 5 }).map((_, idx) => (
