@@ -80,13 +80,13 @@ export default function TestimonialsSection() {
               className="rounded-2xl overflow-hidden"
               style={{ border: "1px solid #f0ede8", backgroundColor: "#FAFAF8" }}
             >
-              <div className="p-6">
+              <div className="p-6 flex flex-col h-full">
                 <div className="flex gap-0.5 mb-4">
                   {Array.from({ length: 5 }).map((_, idx) => (
                     <StarIcon key={idx} filled={idx < t.rating} />
                   ))}
                 </div>
-                <p className="text-sm text-gray-600 leading-relaxed mb-5 italic">
+                <p className="text-sm text-gray-600 leading-relaxed mb-5 italic flex-grow">
                   &ldquo;{t.quote}&rdquo;
                 </p>
                 <div className="flex items-center gap-3 pt-4" style={{ borderTop: "1px solid #f0ede8" }}>
