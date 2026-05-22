@@ -28,7 +28,7 @@ export default function AiRoomInlineSection() {
               Try It Now — Free
             </p>
             <h2
-              className="text-lg font-bold leading-tight"
+              className="text-3xl md:text-4xl font-bold leading-tight"
               style={{ fontFamily: "var(--font-playfair), serif", color: "#1A1A1A" }}
             >
               AI Room Design Tool
