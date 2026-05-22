@@ -903,7 +903,7 @@ export default function NavBar() {
                       <div className="p-7">
                         <div className="flex gap-8">
                           {/* Grouped columns */}
-                          <div className="flex flex-wrap gap-x-8 gap-y-6 flex-1">
+                          <div className="flex flex-wrap gap-x-8 gap-y-6">
                             {GROUP_ORDER.map((group) => {
                               const groupItems = roomTabs[
                                 activeFurnitureTab as keyof typeof roomTabs
@@ -946,8 +946,8 @@ export default function NavBar() {
                               className="block text-gray-700 hover:text-[#d6ac60] transition-colors capitalize"
                             >
                               <Image
-                                width={280}
-                                height={200}
+                                width={320}
+                                height={230}
                                 src={
                                   roomTabs[
                                     activeFurnitureTab as keyof typeof roomTabs
