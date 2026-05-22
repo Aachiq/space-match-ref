@@ -14,7 +14,7 @@ const slides = [
 const scrollToTool = () => {
   const el = document.getElementById("ai-room-tool-section");
   if (!el) return;
-  const offset = 80;
+  const offset = 140;
   const top = el.getBoundingClientRect().top + window.scrollY - offset;
   window.scrollTo({ top, behavior: "smooth" });
 };
@@ -22,7 +22,7 @@ const scrollToTool = () => {
 const scrollToProcess = () => {
   const el = document.getElementById("how-it-works");
   if (!el) return;
-  const offset = 80;
+  const offset = 140;
   const top = el.getBoundingClientRect().top + window.scrollY - offset;
   window.scrollTo({ top, behavior: "smooth" });
 };
