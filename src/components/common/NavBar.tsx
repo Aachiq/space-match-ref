@@ -946,15 +946,15 @@ export default function NavBar() {
                               className="block text-gray-700 hover:text-[#d6ac60] transition-colors capitalize"
                             >
                               <Image
-                                width={320}
-                                height={230}
+                                width={420}
+                                height={300}
                                 src={
                                   roomTabs[
                                     activeFurnitureTab as keyof typeof roomTabs
                                   ].suggestedSubCategories[0].image
                                 }
                                 alt="Spacematch"
-                                className="rounded-md object-cover"
+                                className="rounded-md object-cover max-w-full h-auto"
                               />
                               <p className="text-center text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-2 text-sm">
                                 {
