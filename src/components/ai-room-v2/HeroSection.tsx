@@ -1,8 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+
 const GOLD = "#C9A96E";
+
+const slides = [
+  { src: "/images/ai-room/hero-1.webp", alt: "AI room design – before and after living room" },
+  { src: "/images/ai-room/hero-2.webp", alt: "AI room design – luxury bedroom redesign" },
+];
 
 const scrollToTool = () => {
   document.getElementById("ai-room-tool-section")?.scrollIntoView({ behavior: "smooth" });
@@ -13,25 +20,46 @@ const scrollToProcess = () => {
 };
 
 export default function HeroSection() {
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <section className="relative w-full overflow-hidden" style={{ height: "100vh", minHeight: 600 }}>
-      <Image
-        src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1920&q=80"
-        alt="Luxury living room interior"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={current}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.2, ease: "easeInOut" }}
+          className="absolute inset-0"
+        >
+          <Image
+            src={slides[current].src}
+            alt={slides[current].alt}
+            fill
+            priority={current === 0}
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+        </motion.div>
+      </AnimatePresence>
+
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 z-10"
         style={{
           background:
             "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.6) 100%)",
         }}
       />
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 z-10">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 z-20">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -90,10 +118,32 @@ export default function HeroSection() {
         </motion.div>
       </div>
 
-      <div className="absolute bottom-10 left-0 right-0 flex justify-center z-10">
+      <div className="absolute bottom-10 left-0 right-0 flex justify-center gap-2 z-20">
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setCurrent(i)}
+            className="transition-all duration-300"
+            style={{
+              width: i === current ? 24 : 8,
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: i === current ? GOLD : "rgba(255,255,255,0.4)",
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+            }}
+            aria-label={`Go to slide ${i + 1}`}
+          />
+        ))}
+      </div>
+
+      <div className="absolute bottom-10 right-0 left-0 flex justify-center z-10 pointer-events-none">
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+          className="absolute bottom-0"
+          style={{ marginBottom: -32 }}
         >
           <svg
             width="24"
