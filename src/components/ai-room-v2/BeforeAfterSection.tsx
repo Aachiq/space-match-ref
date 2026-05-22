@@ -50,7 +50,7 @@ export default function BeforeAfterSection() {
             <span style={{ color: GOLD }}>instantly.</span>
           </h2>
           <p className="text-gray-500 mt-4 max-w-md mx-auto text-sm leading-relaxed">
-            See the transformation that AI-powered redesign delivers — same room,
+            See the transformation that AI-powered redesign delivers. Same room,
             completely new atmosphere.
           </p>
         </motion.div>

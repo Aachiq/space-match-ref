@@ -16,7 +16,7 @@ const testimonials = [
   },
   {
     quote:
-      "Honestly didn't expect much, but the result was genuinely useful. The room render looked close enough to my actual space that I could see how the furniture would sit. The delivery estimate was accurate too — sofa arrived in 5 days.",
+      "Honestly didn't expect much, but the result was genuinely useful. The room render looked close enough to my actual space that I could see how the furniture would sit. The delivery estimate was accurate too. The sofa arrived in 5 days.",
     name: "Ahmed Khalil",
     role: "Homeowner, Abu Dhabi",
     rating: 5,

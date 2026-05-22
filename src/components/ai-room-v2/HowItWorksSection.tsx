@@ -23,7 +23,7 @@ const steps = [
   {
     num: "02",
     title: "Set Style Preferences",
-    desc: "Choose your preferred design style from our curated library — Contemporary, Classic, Minimalist, Bohemian, Art Deco, or Coastal.",
+    desc: "Choose your preferred design style from our curated library: Contemporary, Classic, Minimalist, Bohemian, Art Deco, or Coastal.",
     icon: (
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="3"/>

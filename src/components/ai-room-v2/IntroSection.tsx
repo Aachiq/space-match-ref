@@ -72,7 +72,7 @@ export default function IntroSection() {
           <p className="text-gray-500 text-base leading-relaxed mb-5">
             SpaceMatch&apos;s AI Room Design tool analyses the dimensions,
             lighting, and existing elements of your room photo, then generates a
-            fully furnished photorealistic concept — using only pieces available
+            fully furnished photorealistic concept, using only pieces available
             in our verified catalogue.
           </p>
           <p className="text-gray-500 text-base leading-relaxed mb-8">

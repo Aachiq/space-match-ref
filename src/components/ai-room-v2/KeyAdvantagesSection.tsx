@@ -20,7 +20,7 @@ const advantages = [
   {
     badge: "PHOTOREALISTIC",
     title: "True-to-Life Visualisation",
-    desc: "Every AI render accounts for your room's actual dimensions, natural light, and wall finish — producing results that accurately reflect how your space will look when furnished.",
+    desc: "Every AI render accounts for your room's actual dimensions, natural light, and wall finish, producing results that accurately reflect how your space will look when furnished.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="3"/>
@@ -56,7 +56,7 @@ const advantages = [
   {
     badge: "SPATIAL INTELLIGENCE",
     title: "Room-Specific Analysis",
-    desc: "Rather than applying a generic template, the AI reads structural cues from your photo — ceiling height, window placement, floor type — and generates a concept tailored to your actual space.",
+    desc: "Rather than applying a generic template, the AI reads structural cues from your photo, including ceiling height, window placement, and floor type, and generates a concept tailored to your actual space.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="11" cy="11" r="7"/>
