@@ -100,7 +100,7 @@ export default function HeroSection() {
                 borderRadius: 4,
               }}
             >
-              Try It Now — Free
+              Try It Now, Free
             </button>
             <button
               onClick={scrollToProcess}

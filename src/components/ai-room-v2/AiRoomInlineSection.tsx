@@ -25,7 +25,7 @@ export default function AiRoomInlineSection() {
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-[0.25em] font-semibold leading-none mb-0.5" style={{ color: "#C9A96E" }}>
-              Try It Now — Free
+              Try It Now, Free
             </p>
             <h2
               className="text-3xl md:text-4xl font-bold leading-tight"

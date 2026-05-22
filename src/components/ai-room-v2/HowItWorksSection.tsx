@@ -146,7 +146,7 @@ export default function HowItWorksSection() {
             style={{ backgroundColor: GOLD, color: "#fff" }}
           >
             <Sparkles size={16} />
-            Get Started — It&apos;s Free
+            Get Started, It&apos;s Free
           </button>
           <p className="mt-4 text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
             No account required · Results in under 60 seconds

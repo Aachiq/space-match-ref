@@ -54,7 +54,7 @@ export default function CtaSection() {
               borderRadius: 4,
             }}
           >
-            Start Designing — It&apos;s Free
+            Start Designing, It&apos;s Free
           </button>
           <p className="text-xs text-gray-600 mt-5">
             No sign-up required · Results in under 60 seconds · UAE delivery available

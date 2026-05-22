@@ -73,7 +73,7 @@ export default function AiRoomModal() {
             >
               <div>
                 <p className="text-[10px] uppercase tracking-[0.25em] font-semibold mb-0.5" style={{ color: GOLD }}>
-                  Try It Now — Free
+                  Try It Now, Free
                 </p>
                 <h2
                   className="text-lg font-bold leading-tight"
