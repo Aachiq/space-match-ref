@@ -122,7 +122,7 @@ export default function HowItWorksSection() {
 
               {i < steps.length - 1 && (
                 <div
-                  className="hidden lg:block absolute top-1/2 -right-3 z-10"
+                  className="hidden lg:block absolute top-1/2 -right-5 z-10"
                   style={{ transform: "translateY(-50%)" }}
                 >
                   <svg width="16" height="16" viewBox="0 0 16 16" fill={GOLD}>
