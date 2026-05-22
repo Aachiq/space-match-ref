@@ -138,7 +138,7 @@ const ROOM_TYPES = [
 const SAMPLE_ROOMS = [
   {
     label: "Living Room",
-    src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=480&q=80",
+    src: "/images/ai-room/living-room.webp",
     alt: "Sample living room",
   },
   {
