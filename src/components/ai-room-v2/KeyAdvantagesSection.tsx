@@ -119,33 +119,17 @@ export default function KeyAdvantagesSection() {
               initial={{ opacity: 0, y: 24 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.08 * i }}
-              className="group rounded-2xl p-6"
+              className="group rounded-2xl p-6 hover:-translate-y-1.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.10)]"
               style={{
                 backgroundColor: "#f5f3ef",
                 border: "1px solid #ece9e3",
                 transition: "transform 0.3s ease, box-shadow 0.3s ease",
               }}
-              whileHover={{
-                y: -6,
-                boxShadow: "0 12px 32px rgba(0,0,0,0.10)",
-              }}
             >
               <div className="flex items-center justify-between mb-5">
                 <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 group-icon-box"
-                  style={{
-                    backgroundColor: "#ede9e0",
-                    color: GOLD,
-                    transition: "background-color 0.3s ease, color 0.3s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.backgroundColor = GOLD;
-                    (e.currentTarget as HTMLDivElement).style.color = "#fff";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.backgroundColor = "#ede9e0";
-                    (e.currentTarget as HTMLDivElement).style.color = GOLD;
-                  }}
+                  className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#ede9e0] text-[#C9A96E] group-hover:bg-[#C9A96E] group-hover:text-white"
+                  style={{ transition: "background-color 0.3s ease, color 0.3s ease" }}
                 >
                   {adv.icon}
                 </div>
