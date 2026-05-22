@@ -2,7 +2,9 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { openAiRoomModal } from "./AiRoomModal";
+function scrollToAiTool() {
+  document.getElementById("ai-room-tool-section")?.scrollIntoView({ behavior: "smooth" });
+}
 
 const GOLD = "#C9A96E";
 
@@ -46,7 +48,7 @@ export default function CtaSection() {
             photorealistic redesign with real SpaceMatch furniture in under a minute.
           </p>
           <button
-            onClick={openAiRoomModal}
+            onClick={scrollToAiTool}
             className="px-10 py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:opacity-90 hover:scale-105"
             style={{
               backgroundColor: GOLD,

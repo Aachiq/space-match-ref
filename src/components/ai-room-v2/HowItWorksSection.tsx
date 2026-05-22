@@ -3,7 +3,10 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, Fragment } from "react";
 import { Sparkles } from "lucide-react";
-import { openAiRoomModal } from "./AiRoomModal";
+
+function scrollToAiTool() {
+  document.getElementById("ai-room-tool-section")?.scrollIntoView({ behavior: "smooth" });
+}
 
 const GOLD = "#C9A96E";
 
@@ -268,7 +271,7 @@ export default function HowItWorksSection() {
           className="text-center mt-8 md:mt-0"
         >
           <button
-            onClick={openAiRoomModal}
+            onClick={scrollToAiTool}
             className="inline-flex items-center gap-3 px-8 py-4 rounded-xl font-semibold text-sm tracking-wide transition-all duration-300 hover:opacity-90 hover:scale-105"
             style={{ backgroundColor: GOLD, color: "#fff" }}
           >

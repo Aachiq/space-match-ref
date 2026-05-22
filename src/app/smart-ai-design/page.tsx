@@ -7,7 +7,6 @@ import HowItWorksSection from "@/components/ai-room-v2/HowItWorksSection";
 import BeforeAfterSection from "@/components/ai-room-v2/BeforeAfterSection";
 import TestimonialsSection from "@/components/ai-room-v2/TestimonialsSection";
 import PartnersMarquee from "@/components/home/PartnersMarquee";
-import AiRoomModal from "@/components/ai-room-v2/AiRoomModal";
 import AiRoomInlineSection from "@/components/ai-room-v2/AiRoomInlineSection";
 
 export const metadata: Metadata = {
@@ -27,7 +26,6 @@ export default function SmartAiDesignPage() {
       <BeforeAfterSection />
       <TestimonialsSection />
       <PartnersMarquee />
-      <AiRoomModal />
     </main>
   );
 }
