@@ -125,7 +125,7 @@ export default function IntroSection() {
         >
           <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/5]">
             <Image
-              src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80"
+              src="/images/ai-room/about.webp"
               alt="Luxury interior AI redesign"
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
