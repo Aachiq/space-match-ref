@@ -883,19 +883,28 @@ export default function NavBar() {
                     >
                       {/* Horizontal tab bar */}
                       <div className="border-b border-gray-200">
-                        <div className="flex space-x-8 px-8 pt-6">
-                          {Object.keys(roomTabs).map((key) => (
-                            <button
-                              key={key}
-                              onClick={() => setActiveFurnitureTab(key)}
-                              className={`pb-4 text-sm font-medium transition-colors ${activeFurnitureTab === key
-                                  ? "text-gray-900 border-b-2 border-[#d6ac60]"
-                                  : "text-gray-600 hover:text-gray-900"
-                                }`}
-                            >
-                              {roomTabs[key as keyof typeof roomTabs].title}
-                            </button>
-                          ))}
+                        <div className="flex items-center justify-between px-8 pt-6">
+                          <div className="flex space-x-8">
+                            {Object.keys(roomTabs).map((key) => (
+                              <button
+                                key={key}
+                                onClick={() => setActiveFurnitureTab(key)}
+                                className={`pb-4 text-sm font-medium transition-colors ${activeFurnitureTab === key
+                                    ? "text-gray-900 border-b-2 border-[#d6ac60]"
+                                    : "text-gray-600 hover:text-gray-900"
+                                  }`}
+                              >
+                                {roomTabs[key as keyof typeof roomTabs].title}
+                              </button>
+                            ))}
+                          </div>
+                          <Link
+                            href="/category/all"
+                            onClick={closeDropdown}
+                            className="pb-4 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+                          >
+                            Shop All
+                          </Link>
                         </div>
                       </div>
 
