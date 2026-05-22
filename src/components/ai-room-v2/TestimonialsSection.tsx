@@ -57,7 +57,7 @@ export default function TestimonialsSection() {
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section ref={ref} className="py-20 md:py-28" style={{ backgroundColor: "#fff" }}>
+    <section ref={ref} className="py-10 md:py-14" style={{ backgroundColor: "#fff" }}>
       <div className="max-w-6xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

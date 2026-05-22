@@ -14,7 +14,7 @@ export default function IntroSection() {
   return (
     <section
       ref={ref}
-      className="py-20 md:py-28"
+      className="py-10 md:py-14"
       style={{ backgroundColor: "#FAFAF8" }}
     >
       <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 lg:gap-20 items-center">

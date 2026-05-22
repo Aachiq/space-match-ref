@@ -63,7 +63,7 @@ export default function HowItWorksSection() {
     <section
       id="how-it-works"
       ref={ref}
-      className="py-20 md:py-28"
+      className="py-10 md:py-14"
       style={{ backgroundColor: "#111" }}
     >
       <div className="max-w-6xl mx-auto px-6">

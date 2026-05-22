@@ -31,7 +31,7 @@ export default function BeforeAfterSection() {
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section ref={ref} className="py-20 md:py-28" style={{ backgroundColor: "#FAFAF8" }}>
+    <section ref={ref} className="py-10 md:py-14" style={{ backgroundColor: "#FAFAF8" }}>
       <div className="max-w-6xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
