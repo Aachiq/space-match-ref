@@ -8,49 +8,77 @@ const TEXT = "#1A1A1A";
 
 const advantages = [
   {
+    badge: "96% FASTER",
+    title: "Instant Results",
+    desc: "Traditional interior design takes 2–6 weeks of back-and-forth. AI Room Design delivers a complete photorealistic concept in under 30 seconds from a single uploaded photo.",
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2"/>
-        <path d="M3 9h18M9 21V9"/>
-        <circle cx="15.5" cy="15.5" r="2.5"/>
-        <path d="M21 21l-1.5-1.5"/>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
       </svg>
     ),
-    title: "Upload Your Room Photo",
-    desc: "Take a snapshot of your existing space — any angle, any lighting. Our AI handles the rest, from depth detection to furniture placement.",
   },
   {
+    badge: "PHOTOREALISTIC",
+    title: "True-to-Life Visualisation",
+    desc: "Every AI render accounts for your room's actual dimensions, natural light, and wall finish — producing results that accurately reflect how your space will look when furnished.",
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="13.5" cy="6.5" r="2.5"/>
-        <circle cx="6.5" cy="17.5" r="2.5"/>
-        <circle cx="17.5" cy="17.5" r="2.5"/>
-        <path d="M13.5 9v3l-4 5M13.5 9v3l4 5"/>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/>
       </svg>
     ),
-    title: "Choose a Design Style",
-    desc: "Select from Contemporary, Classic, Minimalist, Bohemian, Art Deco, and more. Our AI matches your taste to hundreds of curated furniture options.",
   },
   {
+    badge: "REAL PRODUCTS",
+    title: "Shoppable Furniture Matches",
+    desc: "Every piece shown in your AI design is matched to a real product in the SpaceMatch.ae catalogue. Dimensions, pricing, and vendor information are available at a click.",
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
-        <path d="M12 6v6l4 2"/>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 9V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/>
+        <path d="M2 9h20"/>
+        <path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+        <path d="M10 14h4"/>
       </svg>
     ),
-    title: "AI Analyses Your Space",
-    desc: "In seconds, our model detects room dimensions, light sources, and existing elements — building a photorealistic redesign concept tailored to your space.",
   },
   {
+    badge: "PROFESSIONAL GRADE",
+    title: "Designer-Quality Output",
+    desc: "The AI model is trained on thousands of award-winning Gulf interiors, producing concepts that reflect current design standards across Dubai, Abu Dhabi, and the wider GCC.",
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
-        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-        <line x1="12" y1="12" x2="12" y2="12.01"/>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M8 8H4l-2 8h6M16 8h4l2 8h-6"/>
+        <path d="M9 16l1 4h4l1-4"/>
       </svg>
     ),
-    title: "Smart Furniture Matching",
-    desc: "Every recommended piece is sourced from SpaceMatch's live catalogue — with real prices, real stock, and same-week delivery across the UAE.",
+  },
+  {
+    badge: "SPATIAL INTELLIGENCE",
+    title: "Room-Specific Analysis",
+    desc: "Rather than applying a generic template, the AI reads structural cues from your photo — ceiling height, window placement, floor type — and generates a concept tailored to your actual space.",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M21 21l-4.35-4.35"/>
+        <path d="M8 11h6M11 8v6"/>
+      </svg>
+    ),
+  },
+  {
+    badge: "FULLY ADJUSTABLE",
+    title: "Style & Budget Control",
+    desc: "Select from six curated design styles and set your AED budget range before generating. The AI adapts its furniture selections and design approach to your stated parameters.",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="18" x2="20" y2="18"/>
+        <circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/>
+        <circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/>
+        <circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/>
+      </svg>
+    ),
   },
 ];
 
@@ -68,42 +96,80 @@ export default function KeyAdvantagesSection() {
           className="text-center mb-14"
         >
           <p className="text-xs uppercase tracking-[0.25em] font-medium mb-3" style={{ color: GOLD }}>
-            Why Choose AI Room Design
+            WHY AI ROOM DESIGN WORKS
           </p>
           <h2
-            className="text-3xl md:text-4xl font-bold"
+            className="text-3xl md:text-4xl font-bold mb-5"
             style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}
           >
             Key Advantages
           </h2>
+          <p
+            className="text-sm md:text-base leading-relaxed mx-auto"
+            style={{ color: "#6b7280", maxWidth: 680 }}
+          >
+            AI Room Design by SpaceMatch.ae combines spatial analysis, generative rendering, and a curated furniture catalogue to deliver results that were previously available only through commissioned interior professionals.
+          </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {advantages.map((adv, i) => (
             <motion.div
               key={adv.title}
               initial={{ opacity: 0, y: 24 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.1 * i }}
-              className="group rounded-xl p-6 transition-shadow duration-300 hover:shadow-lg"
+              transition={{ duration: 0.6, delay: 0.08 * i }}
+              className="group rounded-2xl p-6"
               style={{
-                backgroundColor: "#FAFAF8",
-                border: "1px solid #f0ede8",
+                backgroundColor: "#f5f3ef",
+                border: "1px solid #ece9e3",
+                transition: "transform 0.3s ease, box-shadow 0.3s ease",
+              }}
+              whileHover={{
+                y: -6,
+                boxShadow: "0 12px 32px rgba(0,0,0,0.10)",
               }}
             >
-              <div
-                className="w-14 h-14 rounded-xl flex items-center justify-center mb-5 transition-colors duration-300 group-hover:bg-opacity-100"
-                style={{ backgroundColor: `${GOLD}15`, color: GOLD }}
-              >
-                {adv.icon}
+              <div className="flex items-center justify-between mb-5">
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 group-icon-box"
+                  style={{
+                    backgroundColor: "#ede9e0",
+                    color: GOLD,
+                    transition: "background-color 0.3s ease, color 0.3s ease",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLDivElement).style.backgroundColor = GOLD;
+                    (e.currentTarget as HTMLDivElement).style.color = "#fff";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLDivElement).style.backgroundColor = "#ede9e0";
+                    (e.currentTarget as HTMLDivElement).style.color = GOLD;
+                  }}
+                >
+                  {adv.icon}
+                </div>
+                <span
+                  className="text-[10px] font-semibold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full"
+                  style={{
+                    color: GOLD,
+                    border: `1px solid ${GOLD}55`,
+                    backgroundColor: `${GOLD}12`,
+                  }}
+                >
+                  {adv.badge}
+                </span>
               </div>
+
               <h3
-                className="font-bold text-base mb-3"
+                className="font-bold text-base mb-2.5"
                 style={{ color: TEXT, fontFamily: "var(--font-playfair), serif" }}
               >
                 {adv.title}
               </h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{adv.desc}</p>
+              <p className="text-sm leading-relaxed" style={{ color: "#6b7280" }}>
+                {adv.desc}
+              </p>
             </motion.div>
           ))}
         </div>
