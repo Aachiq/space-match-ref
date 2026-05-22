@@ -935,7 +935,7 @@ export default function NavBar() {
                           </div>
 
                           {/* Single featured image */}
-                          <div className="flex-shrink-0 flex flex-col items-center justify-center">
+                          <div className="flex-1 flex flex-col items-center justify-center">
                             <Link
                               href={
                                 roomTabs[
