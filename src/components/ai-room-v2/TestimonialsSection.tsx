@@ -9,30 +9,24 @@ const TEXT = "#1A1A1A";
 const testimonials = [
   {
     quote:
-      "I uploaded a photo of my bare living room on a Tuesday evening. By Wednesday morning I had a full furniture layout with pieces I could actually buy. Incredible.",
+      "I had a rough idea of what I wanted for my living room but couldn't pull it together. I uploaded a photo, picked a style, and within a minute I had something I could actually react to. I didn't go with every piece it suggested, but it gave me a real starting point. Ended up ordering 4 items from the list.",
     name: "Layla Al Mansouri",
     role: "Interior Enthusiast, Dubai",
-    rating: 5,
-    image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&q=80",
-    imageAlt: "Luxury living room design",
+    rating: 4,
   },
   {
     quote:
-      "The AI correctly identified that my bedroom had north-facing light and recommended warmer tones. The final render looked better than anything I'd imagined myself.",
+      "Honestly didn't expect much, but the result was genuinely useful. The room render looked close enough to my actual space that I could see how the furniture would sit. The delivery estimate was accurate too — sofa arrived in 5 days.",
     name: "Ahmed Khalil",
     role: "Homeowner, Abu Dhabi",
     rating: 5,
-    image: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=500&q=80",
-    imageAlt: "Luxury bedroom design",
   },
   {
     quote:
-      "Three rooms redesigned in one afternoon. Every piece showed in-stock availability. We ordered the dining set the same day and it arrived within the week.",
+      "I use it to give clients a quick visual before full planning. It saves time in early discussions by showing real design intent instead of descriptions. AI also helps ensure consistent, realistic elements that match the space in a precise way.",
     name: "Sara Hamdan",
     role: "Interior Designer, Sharjah",
-    rating: 5,
-    image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=500&q=80",
-    imageAlt: "Luxury dining room design",
+    rating: 4,
   },
 ];
 
