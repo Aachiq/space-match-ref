@@ -900,7 +900,7 @@ export default function NavBar() {
                       </div>
 
                       {/* Grouped subcategories + single featured image */}
-                      <div className="p-7">
+                      <div className="p-7 relative">
                         <div className="flex gap-8">
                           {/* Grouped columns */}
                           <div className="flex flex-wrap gap-x-8 gap-y-6">
@@ -966,19 +966,17 @@ export default function NavBar() {
                             </Link>
                           </div>
                         </div>
-                        <div className="flex justify-end mt-5">
-                          <Link
-                            href={
-                              roomTabs[
-                                activeFurnitureTab as keyof typeof roomTabs
-                              ].shopAllLink
-                            }
-                            onClick={closeDropdown}
-                            className="text-sm text-gray-600 hover:text-black transition-colors underline"
-                          >
-                            Shop All
-                          </Link>
-                        </div>
+                        <Link
+                          href={
+                            roomTabs[
+                              activeFurnitureTab as keyof typeof roomTabs
+                            ].shopAllLink
+                          }
+                          onClick={closeDropdown}
+                          className="absolute top-5 right-7 text-sm text-gray-600 hover:text-black transition-colors underline"
+                        >
+                          Shop All
+                        </Link>
                       </div>
                     </div>
                   )}
