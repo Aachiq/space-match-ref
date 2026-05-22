@@ -16,7 +16,11 @@ const scrollToTool = () => {
 };
 
 const scrollToProcess = () => {
-  document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
+  const el = document.getElementById("how-it-works");
+  if (!el) return;
+  const offset = 80;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: "smooth" });
 };
 
 export default function HeroSection() {
