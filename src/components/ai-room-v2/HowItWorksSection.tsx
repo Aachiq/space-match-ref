@@ -98,17 +98,19 @@ export default function HowItWorksSection() {
                 border: "1px solid rgba(255,255,255,0.08)",
               }}
             >
-              <div
-                className="text-5xl font-bold mb-5 leading-none"
-                style={{
-                  fontFamily: "var(--font-playfair), serif",
-                  color: `${GOLD}30`,
-                }}
-              >
-                {step.num}
-              </div>
-              <div className="mb-4" style={{ color: GOLD }}>
-                {step.icon}
+              <div className="flex items-center justify-between mb-5">
+                <div
+                  className="text-5xl font-bold leading-none"
+                  style={{
+                    fontFamily: "var(--font-playfair), serif",
+                    color: `${GOLD}30`,
+                  }}
+                >
+                  {step.num}
+                </div>
+                <div style={{ color: GOLD }}>
+                  {step.icon}
+                </div>
               </div>
               <h3
                 className="font-bold text-base text-white mb-3"
