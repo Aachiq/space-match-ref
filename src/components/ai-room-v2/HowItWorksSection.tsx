@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, Fragment } from "react";
 import { Sparkles } from "lucide-react";
 import { openAiRoomModal } from "./AiRoomModal";
 
@@ -10,6 +10,7 @@ const GOLD = "#C9A96E";
 const steps = [
   {
     num: "01",
+    mobileLabel: "Upload Photo",
     title: "Upload Your Photo",
     desc: "Snap or upload a photo of any room in your home. Our system supports JPG, PNG, and WebP up to 20 MB.",
     icon: (
@@ -22,6 +23,7 @@ const steps = [
   },
   {
     num: "02",
+    mobileLabel: "Set Style",
     title: "Set Style Preferences",
     desc: "Choose your preferred design style from our curated library: Contemporary, Classic, Minimalist, Bohemian, Art Deco, or Coastal.",
     icon: (
@@ -33,6 +35,7 @@ const steps = [
   },
   {
     num: "03",
+    mobileLabel: "AI Renders",
     title: "AI Processes Your Room",
     desc: "Our model analyses room geometry, natural light, and colour tones, then renders a photorealistic redesign in under 60 seconds.",
     icon: (
@@ -43,6 +46,7 @@ const steps = [
   },
   {
     num: "04",
+    mobileLabel: "Get Results",
     title: "Receive Furniture Recommendations",
     desc: "Browse AI-matched pieces from SpaceMatch's verified catalogue. Add favourites to your cart and get them delivered across the UAE.",
     icon: (
@@ -71,13 +75,13 @@ export default function HowItWorksSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7 }}
-          className="text-center mb-14"
+          className="text-center mb-8 md:mb-14"
         >
           <p className="text-xs uppercase tracking-[0.25em] font-medium mb-3" style={{ color: GOLD }}>
             The Process
           </p>
           <h2
-            className="text-3xl md:text-4xl font-bold text-white"
+            className="text-2xl md:text-4xl font-bold text-white"
             style={{ fontFamily: "var(--font-playfair), serif" }}
           >
             How AI Room Design{" "}
@@ -85,7 +89,128 @@ export default function HowItWorksSection() {
           </h2>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+        {/* ── MOBILE LAYOUT ── */}
+        <div className="md:hidden">
+          {/* Part 1 — Horizontal stepper */}
+          <div className="flex items-start mb-5 px-1">
+            {steps.map((step, i) => (
+              <Fragment key={step.num}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 }}>
+                  <div style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: "50%",
+                    border: "1.5px solid #C9A96E",
+                    backgroundColor: "#1e1a14",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}>
+                    <span style={{ fontSize: 11, fontWeight: 500, color: "#C9A96E", lineHeight: 1 }}>
+                      {step.num}
+                    </span>
+                  </div>
+                  <span style={{
+                    fontSize: 8.5,
+                    color: "#b0a898",
+                    textAlign: "center",
+                    marginTop: 5,
+                    lineHeight: 1.2,
+                    whiteSpace: "nowrap",
+                  }}>
+                    {step.mobileLabel}
+                  </span>
+                </div>
+                {i < steps.length - 1 && (
+                  <div style={{
+                    flex: 1,
+                    height: 1.5,
+                    backgroundColor: "rgba(201,169,110,0.4)",
+                    marginTop: 14,
+                    alignSelf: "flex-start",
+                  }} />
+                )}
+              </Fragment>
+            ))}
+          </div>
+
+          {/* Part 2 — Slim detail cards */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {steps.map((step, i) => (
+              <div
+                key={step.num}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  backgroundColor: i === 0 ? "#221d15" : "#1e1a14",
+                  border: `0.5px solid ${i === 0 ? "rgba(200,169,110,0.6)" : "rgba(200,169,110,0.2)"}`,
+                }}
+              >
+                {/* Muted step number */}
+                <span style={{
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "rgba(200,169,110,0.25)",
+                  fontFamily: "var(--font-playfair), serif",
+                  lineHeight: 1,
+                  flexShrink: 0,
+                  width: 28,
+                  textAlign: "center",
+                }}>
+                  {step.num}
+                </span>
+
+                {/* Title + description */}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{
+                    fontSize: 11,
+                    fontWeight: 500,
+                    color: "#e8dcc8",
+                    lineHeight: 1.3,
+                    marginBottom: 2,
+                  }}>
+                    {step.title}
+                  </p>
+                  <p style={{
+                    fontSize: 9.5,
+                    color: "#887f72",
+                    lineHeight: 1.45,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}>
+                    {step.desc}
+                  </p>
+                </div>
+
+                {/* Small icon badge */}
+                <div style={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: 6,
+                  backgroundColor: "rgba(200,169,110,0.1)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  color: GOLD,
+                  overflow: "hidden",
+                }}>
+                  <div style={{ transform: "scale(0.58)", transformOrigin: "center" }}>
+                    {step.icon}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── DESKTOP LAYOUT ── */}
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
           {steps.map((step, i) => (
             <motion.div
               key={step.num}
@@ -140,7 +265,7 @@ export default function HowItWorksSection() {
           initial={{ opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-center"
+          className="text-center mt-8 md:mt-0"
         >
           <button
             onClick={openAiRoomModal}
