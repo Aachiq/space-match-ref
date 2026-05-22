@@ -51,7 +51,7 @@ export default function HeroSection() {
             Redesign Any Room,
             <br />
             In Under{" "}
-            <em style={{ color: GOLD, fontStyle: "italic" }}>One Minute.</em>
+            <em style={{ color: GOLD, fontStyle: "italic" }}><span style={{ fontSize: "1.25em", lineHeight: 1 }}>1</span> Minute.</em>
           </h1>
           <p
             className="text-base md:text-lg mb-10 leading-relaxed mx-auto"
