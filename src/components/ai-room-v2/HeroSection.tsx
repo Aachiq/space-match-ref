@@ -12,7 +12,11 @@ const slides = [
 ];
 
 const scrollToTool = () => {
-  document.getElementById("ai-room-tool-section")?.scrollIntoView({ behavior: "smooth" });
+  const el = document.getElementById("ai-room-tool-section");
+  if (!el) return;
+  const offset = 80;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: "smooth" });
 };
 
 const scrollToProcess = () => {
