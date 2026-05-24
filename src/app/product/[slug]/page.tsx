@@ -112,7 +112,7 @@ export default async function page({ params }: IProductParams) {
     description: json.product.description,
     price: json.product.price,
     originalPrice: json.product.retail_price || undefined,
-    retail_price: json.product.wholesale_price,
+    retail_price: json.product.retail_price,
     vat_percent: json.product.vat_percent,
     discount: json.product.discount,
     designer: json.product.brand || "Unknown Designer",
