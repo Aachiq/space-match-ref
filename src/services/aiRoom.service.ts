@@ -70,6 +70,8 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
   // Email/OTP gate + per-email credits
   INVALID_EMAIL:
     "That email address doesn't look right. Please double-check and try again.",
+  INVALID_PHONE:
+    "Phone must be in international format (e.g. +971501234567). No spaces or dashes.",
   RATE_LIMITED:
     "Too many requests. Please wait a minute and try again.",
   OTP_INVALID:
@@ -380,11 +382,20 @@ export interface CreditsResponse {
   identity: "session" | "email";
 }
 
-export async function requestOtp(email: string): Promise<{ ok: true }> {
+export async function requestOtp(
+  email: string,
+  opts?: { fullName?: string; phone?: string }
+): Promise<{ ok: true }> {
+  const body: Record<string, string> = { email: email.trim().toLowerCase() };
+  const fullName = opts?.fullName?.trim();
+  const phone = opts?.phone?.trim();
+  if (fullName) body.full_name = fullName;
+  if (phone) body.phone = phone;
+
   const response = await fetch(`${API_BACKEND}/api/ai-room/request-otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: email.trim().toLowerCase() }),
+    body: JSON.stringify(body),
   });
   if (!response.ok) await throwApiError(response);
   return { ok: true };

@@ -25,7 +25,7 @@ export interface AiRoomIdentity {
   creditsLimit: number | null;
   /** True while we're loading initial credits. */
   loadingCredits: boolean;
-  requestOtp: (email: string) => Promise<void>;
+  requestOtp: (email: string, opts?: { fullName?: string; phone?: string }) => Promise<void>;
   verifyOtp: (email: string, code: string) => Promise<{ creditsRemaining: number }>;
   refreshCredits: () => Promise<void>;
   /** Local-only: clears stored OTP token (does not affect logged-in session). */
@@ -100,8 +100,8 @@ export function useAiRoomIdentity(): AiRoomIdentity {
     }
   }, [isAuthed, refreshCredits]);
 
-  const requestOtp = useCallback(async (email: string) => {
-    await requestOtpApi(email);
+  const requestOtp = useCallback(async (email: string, opts?: { fullName?: string; phone?: string }) => {
+    await requestOtpApi(email, opts);
   }, []);
 
   const verifyOtp = useCallback(async (email: string, code: string) => {

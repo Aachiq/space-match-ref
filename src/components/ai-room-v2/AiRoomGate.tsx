@@ -16,6 +16,7 @@ const slideVariants = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^\+[1-9]\d{1,14}$/;
 const RESEND_COOLDOWN_S = 30;
 
 export default function AiRoomGate({
@@ -26,11 +27,13 @@ export default function AiRoomGate({
 }: {
   onVerified: () => void;
   onCancel: () => void;
-  requestOtp: (email: string) => Promise<void>;
+  requestOtp: (email: string, opts?: { fullName?: string; phone?: string }) => Promise<void>;
   verifyOtp: (email: string, code: string) => Promise<{ creditsRemaining: number }>;
 }) {
   const [phase, setPhase] = useState<"email" | "otp">("email");
   const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [code, setCode] = useState<string[]>(["", "", "", "", "", ""]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,13 +51,17 @@ export default function AiRoomGate({
     setSubmitting(true);
     setError(null);
     try {
-      await requestOtp(em);
+      const opts: { fullName?: string; phone?: string } = {};
+      const trimmedName = fullName.trim();
+      const trimmedPhone = phone.trim();
+      if (trimmedName) opts.fullName = trimmedName.slice(0, 120);
+      if (trimmedPhone) opts.phone = trimmedPhone;
+      await requestOtp(em, opts);
       trackEvent("ai_room_email_submitted", { email_domain: em.split("@")[1] });
       trackEvent("ai_room_otp_sent", {});
       setPhase("otp");
       setResendIn(RESEND_COOLDOWN_S);
       setCode(["", "", "", "", "", ""]);
-      // Focus the first OTP input shortly after mount
       setTimeout(() => codeRefs.current[0]?.focus(), 50);
     } catch (err) {
       setError(friendlyAiRoomMessage(err, "Could not send the code. Please try again."));
@@ -68,6 +75,11 @@ export default function AiRoomGate({
     const em = email.trim();
     if (!EMAIL_RE.test(em)) {
       setError("Please enter a valid email address.");
+      return;
+    }
+    const trimmedPhone = phone.trim();
+    if (trimmedPhone && !PHONE_RE.test(trimmedPhone)) {
+      setError("Phone must be in international format (e.g. +971501234567). No spaces or dashes.");
       return;
     }
     await sendCode(em);
@@ -187,6 +199,39 @@ export default function AiRoomGate({
                     className="w-full px-4 py-3 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 transition"
                     style={{ borderColor: error ? "#fca5a5" : "#e5e7eb" }}
                   />
+                </div>
+
+                <div>
+                  <label className="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-400 block mb-2">
+                    Full name <span className="normal-case tracking-normal font-normal text-gray-300">(optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => { setFullName(e.target.value.slice(0, 120)); setError(null); }}
+                    placeholder="Jane Doe"
+                    autoComplete="name"
+                    disabled={submitting}
+                    className="w-full px-4 py-3 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 transition"
+                    style={{ borderColor: "#e5e7eb" }}
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-400 block mb-2">
+                    Phone number <span className="normal-case tracking-normal font-normal text-gray-300">(optional)</span>
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => { setPhone(e.target.value); setError(null); }}
+                    placeholder="+971501234567"
+                    autoComplete="tel"
+                    disabled={submitting}
+                    className="w-full px-4 py-3 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 transition"
+                    style={{ borderColor: error && PHONE_RE.test(phone.trim()) === false && phone.trim() ? "#fca5a5" : "#e5e7eb" }}
+                  />
+                  <p className="text-[10px] text-gray-400 mt-1">International format with country code, e.g. +971501234567</p>
                 </div>
 
                 {error && (
