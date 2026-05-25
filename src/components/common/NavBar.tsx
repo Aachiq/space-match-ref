@@ -1297,12 +1297,12 @@ export default function NavBar() {
                                   <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1 px-1">
                                     {group}
                                   </p>
-                                  <div className="space-y-0.5">
+                                  <div>
                                     {groupItems.map(({ name, link }) => (
                                       <Link
                                         key={name}
                                         href={link}
-                                        className="mobile-nav-subitem block"
+                                        className="block py-0.5 text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200 font-normal"
                                         onClick={toggleMenu}
                                       >
                                         {name}
