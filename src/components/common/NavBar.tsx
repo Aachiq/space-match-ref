@@ -1286,17 +1286,32 @@ export default function NavBar() {
                           </button>
                         </div>
                         {activeMobileRoom === key && (
-                          <div className="pl-4 border-l border-gray-100 space-y-1 mt-1">
-                            {room.items.map(({ name, link }) => (
-                              <Link
-                                key={name}
-                                href={link}
-                                className="mobile-nav-subitem block"
-                                onClick={toggleMenu}
-                              >
-                                {name}
-                              </Link>
-                            ))}
+                          <div className="pl-4 border-l border-gray-100 space-y-3 mt-2">
+                            {GROUP_ORDER.map((group) => {
+                              const groupItems = room.items.filter(
+                                ({ name }) => subcategoryGroups[name] === group
+                              );
+                              if (!groupItems.length) return null;
+                              return (
+                                <div key={group}>
+                                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1 px-1">
+                                    {group}
+                                  </p>
+                                  <div className="space-y-0.5">
+                                    {groupItems.map(({ name, link }) => (
+                                      <Link
+                                        key={name}
+                                        href={link}
+                                        className="mobile-nav-subitem block"
+                                        onClick={toggleMenu}
+                                      >
+                                        {name}
+                                      </Link>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
