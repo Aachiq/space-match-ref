@@ -53,7 +53,7 @@ export default function ArticleHero({ blog }: ArticleHeroProps) {
           </h1>
 
           <p className="text-white/80 text-lg md:text-xl font-light leading-relaxed max-w-2xl mb-10">
-            {blog.leadText}
+            {blog.excerpt}
           </p>
 
           <div className="flex flex-wrap gap-6 text-[0.78rem] tracking-[0.12em] uppercase text-white/55 font-normal">
@@ -99,7 +99,7 @@ export default function ArticleHero({ blog }: ArticleHeroProps) {
         </h1>
 
         <p className="text-white/80 text-lg md:text-xl font-light leading-relaxed max-w-2xl mb-10">
-          {blog.leadText}
+          {blog.excerpt}
         </p>
 
         <div className="flex flex-wrap gap-6 text-[0.78rem] tracking-[0.12em] uppercase text-white/55 font-normal">

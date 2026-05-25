@@ -19,3 +19,9 @@ export const CONTENT_TYPE_QUERY = `
     ${CONTENT_TYPE_PROJECTION}
   }
 `;
+
+export const CONTENT_TYPES_QUERY = `
+  *[_type == "contentType"]{
+    ${CONTENT_TYPE_PROJECTION}
+  }
+`;

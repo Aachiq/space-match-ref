@@ -75,7 +75,8 @@ export interface Blog {
   updatedAt: string;
   readTime: string;
   eyebrow: string;
-  leadText: string;
   content: ContentBlock[];
   relatedSlugs: string[];
+  formattedDate: string;
+  formattedUpdatedAt: string;
 }

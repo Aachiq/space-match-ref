@@ -232,6 +232,11 @@ const roomTabs = {
       "Track & Rail Lighting",
       "Recessed Lighting",
       "Decorative Trays",
+      "Kitchenware",
+      "Tableware",
+      "Drinkware",
+      "Dining Accessories",
+      "Kitchen Linen",
     ].map((name) => ({ name, link: `/category/kitchen/${kebab(name)}` })),
     suggestedSubCategories: [
       {
@@ -336,6 +341,12 @@ const roomTabs = {
       "Artificial Plants & Planters",
       "Wall Art & Paintings",
       "Room Fragrance & Diffusers",
+      "Towels & Bath Linen",
+      "Bathroom Accessories",
+      "Toilet Accessories",
+      "Bathroom Storage",
+      "Bathroom Mirrors",
+      "Bathroom Decor",
     ].map((name) => ({ name, link: `/category/toilet/${kebab(name)}` })),
     suggestedSubCategories: [
       {

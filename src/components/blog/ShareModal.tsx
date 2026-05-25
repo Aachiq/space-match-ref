@@ -12,13 +12,22 @@ interface ShareModalProps {
   blogId?: string;
 }
 
+function resolveUrl(url: string): string {
+  if (typeof window !== "undefined" && url.startsWith("/")) {
+    return `${window.location.origin}${url}`;
+  }
+  return url;
+}
+
 export default function ShareModal({ isOpen, onClose, url, title, blogId }: ShareModalProps) {
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
+  const fullUrl = resolveUrl(url);
+
   const trackShare = (platform: string) => {
-    trackEvent('blog_shared', {
+    trackEvent("blog_shared", {
       blog_id: blogId || null,
       blog_title: title,
       platform,
@@ -26,14 +35,14 @@ export default function ShareModal({ isOpen, onClose, url, title, blogId }: Shar
   };
 
   const handleCopyLink = async () => {
-    trackShare('copy_link');
+    trackShare("copy_link");
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       const textArea = document.createElement("textarea");
-      textArea.value = url;
+      textArea.value = fullUrl;
       document.body.appendChild(textArea);
       textArea.select();
       document.execCommand("copy");
@@ -44,14 +53,14 @@ export default function ShareModal({ isOpen, onClose, url, title, blogId }: Shar
   };
 
   const handleWhatsApp = () => {
-    trackShare('whatsapp');
-    const text = encodeURIComponent(`${title} ${url}`);
+    trackShare("whatsapp");
+    const text = encodeURIComponent(`${title} ${fullUrl}`);
     window.open(`https://wa.me/?text=${text}`, "_blank");
   };
 
   const handleLinkedIn = () => {
-    trackShare('linkedin');
-    const encodedUrl = encodeURIComponent(url);
+    trackShare("linkedin");
+    const encodedUrl = encodeURIComponent(fullUrl);
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, "_blank");
   };
 

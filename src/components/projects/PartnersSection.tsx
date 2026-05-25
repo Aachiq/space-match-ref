@@ -1,15 +1,13 @@
-"use client";
-
 import Image from "next/image";
 
 const logos = [
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/heveya.avif",
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/Blossom_Home.svg",
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/Mood.avif",
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/Geometry_Home.avif",
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/jjj.png",
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/maison_du_lys.webp",
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/reciners.png",
+  "/images/projects/partners/heveya.webp",
+  "/images/projects/partners/Blossom_Home.webp",
+  "/images/projects/partners/Mood.webp",
+  "/images/projects/partners/Geometry_Home.avif",
+  "/images/projects/partners/jjj.webp",
+  "/images/projects/partners/maison_du_lys.webp",
+  "/images/projects/partners/reciners.webp",
 ];
 
 const repeated = [...logos, ...logos, ...logos, ...logos, ...logos];
@@ -30,13 +28,7 @@ export default function PartnersSection() {
       </div>
 
       <div className="relative overflow-hidden">
-        <div
-          className="flex items-center"
-          style={{
-            animation: "partners-logo-scroll 22s linear infinite",
-            width: "max-content",
-          }}
-        >
+        <div className="flex items-center projects-partners-track">
           {repeated.map((src, i) => (
             <div
               key={i}

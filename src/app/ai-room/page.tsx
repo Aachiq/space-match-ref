@@ -1075,6 +1075,7 @@ export default function AIRoomPage() {
     window.scrollTo(0, 0);
   }, [currentStep, subStep]);
 
+
   const effectiveStep = currentStep === 4 ? (subStep === "A" ? 3.5 : 4) : currentStep;
 
   return (

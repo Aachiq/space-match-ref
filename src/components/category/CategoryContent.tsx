@@ -1156,81 +1156,81 @@ export default function CategoryContent({
                   <div className="px-4 sm:px-6 py-4 sm:py-6 overflow-y-auto flex-1">
                     <div className="space-y-6 sm:space-y-8">
                       {/* Category Section */}
-                      {selectedRoomType !== "all" &&
-                        tempAvailableCategories.length > 0 && (
-                          <div>
-                            <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">
-                              Category
-                            </h3>
-                            <select
-                              value={tempSelectedCategory}
-                              onChange={(e) => {
-                                setTempSelectedCategory(e.target.value);
-                                setTempSelectedSubcategory("all"); // Reset subcategory when category changes
-                                setTempSelectedSubSubcategory("all"); // Reset subsubcategory when category changes
-                              }}
-                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors"
-                            >
-                              <option value="all">All Categories</option>
-                              {tempAvailableCategories.map((cat) => (
-                                <option key={cat.id} value={cat.name}>
-                                  {cat.name}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        )}
+                      <div>
+                        <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">
+                          Category
+                        </h3>
+                        <select
+                          value={tempSelectedCategory}
+                          onChange={(e) => {
+                            setTempSelectedCategory(e.target.value);
+                            setTempSelectedSubcategory("all");
+                            setTempSelectedSubSubcategory("all");
+                          }}
+                          disabled={selectedRoomType === "all" || tempAvailableCategories.length === 0}
+                          className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                        >
+                          <option value="all">
+                            {selectedRoomType === "all" ? "Select a room type first" : "All Categories"}
+                          </option>
+                          {tempAvailableCategories.map((cat) => (
+                            <option key={cat.id} value={cat.name}>
+                              {cat.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
                       {/* Subcategory Section */}
-                      {selectedRoomType !== "all" &&
-                        tempAvailableSubcategories.length > 0 && (
-                          <div>
-                            <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">
-                              Subcategory
-                            </h3>
-                            <select
-                              value={tempSelectedSubcategory}
-                              onChange={(e) => {
-                                setTempSelectedSubcategory(e.target.value);
-                                setTempSelectedSubSubcategory("all"); // Reset subsubcategory when subcategory changes
-                              }}
-                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors"
-                            >
-                              <option value="all">All Subcategories</option>
-                              {tempAvailableSubcategories.map((subcat) => (
-                                <option key={subcat} value={subcat}>
-                                  {subcat}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        )}
+                      <div>
+                        <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">
+                          Subcategory
+                        </h3>
+                        <select
+                          value={tempSelectedSubcategory}
+                          onChange={(e) => {
+                            setTempSelectedSubcategory(e.target.value);
+                            setTempSelectedSubSubcategory("all");
+                          }}
+                          disabled={selectedRoomType === "all" || tempAvailableSubcategories.length === 0}
+                          className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                        >
+                          <option value="all">
+                            {selectedRoomType === "all" ? "Select a room type first" : tempAvailableSubcategories.length === 0 ? "Select a category first" : "All Subcategories"}
+                          </option>
+                          {tempAvailableSubcategories.map((subcat) => (
+                            <option key={subcat} value={subcat}>
+                              {subcat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
                       {/* SubSubcategory Section */}
-                      {tempSelectedSubcategory !== "all" &&
-                        tempAvailableSubSubcategories.length > 0 && (
-                          <div>
-                            <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">
-                              Sub-Subcategory
-                            </h3>
-                            <select
-                              value={tempSelectedSubSubcategory}
-                              onChange={(e) =>
-                                setTempSelectedSubSubcategory(e.target.value)
-                              }
-                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors"
-                            >
-                              <option value="all">All Sub-Subcategories</option>
-                              {tempAvailableSubSubcategories.map(
-                                (subsubcat) => (
-                                  <option key={subsubcat} value={subsubcat}>
-                                    {subsubcat}
-                                  </option>
-                                ),
-                              )}
-                            </select>
-                          </div>
-                        )}
+                      <div>
+                        <h3 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">
+                          Sub-Subcategory
+                        </h3>
+                        <select
+                          value={tempSelectedSubSubcategory}
+                          onChange={(e) =>
+                            setTempSelectedSubSubcategory(e.target.value)
+                          }
+                          disabled={tempSelectedSubcategory === "all" || tempAvailableSubSubcategories.length === 0}
+                          className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                        >
+                          <option value="all">
+                            {tempSelectedSubcategory === "all" ? "Select a subcategory first" : tempAvailableSubSubcategories.length === 0 ? "No sub-subcategories available" : "All Sub-Subcategories"}
+                          </option>
+                          {tempAvailableSubSubcategories.map(
+                            (subsubcat) => (
+                              <option key={subsubcat} value={subsubcat}>
+                                {subsubcat}
+                              </option>
+                            ),
+                          )}
+                        </select>
+                      </div>
 
                       {/* Colors Section */}
                       <div>

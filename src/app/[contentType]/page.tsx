@@ -1,15 +1,14 @@
-export const dynamic = 'force-dynamic';
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { generatePageMetadata } from "@/utils/seo";
 import {
-  getAllPostsService,
-  getPostsByCategoryService,
-  getAllCategoriesService,
+  getPostsPaginatedService,
   getLatestPostsService,
+  getAllCategoriesService,
 } from "@/lib/sanity/service/post.service";
+import { getAllContentTypesService } from "@/lib/sanity/service/contentType.service";
 import { mapPostsToBlog, mapCategories } from "@/lib/sanity/adapters";
 import { isValidContentType } from "@/lib/sanity/content-types";
 import BlogHero from "@/components/blog/BlogHero";
@@ -17,10 +16,15 @@ import FeaturedSlider from "@/components/blog/FeaturedSlider";
 import CategoryTabs from "@/components/blog/CategoryTabs";
 import BlogGrid from "@/components/blog/BlogGrid";
 import BlogPagination from "@/components/blog/BlogPagination";
-import BlogNewsletter from "@/components/blog/BlogNewsletter";
-import BlogShareSection from "@/components/blog/BlogShareSection";
 import NotFound from "../not-found";
-import { getAllContentTypesService } from "@/lib/sanity/service/contentType.service";
+
+const BlogNewsletter = dynamic(() => import("@/components/blog/BlogNewsletter"), {
+  loading: () => null,
+});
+
+const BlogShareSection = dynamic(() => import("@/components/blog/BlogShareSection"), {
+  loading: () => null,
+});
 
 export const revalidate = 60;
 
@@ -54,43 +58,33 @@ export default async function ContentTypeListingPage({
 }) {
   const { contentType } = await params;
 
-  
-  // handle not found content type 
-  if (!isValidContentType(contentType)){
-    return NotFound()
-  };
+  if (!isValidContentType(contentType)) {
+    return NotFound();
+  }
+
   const resolvedParams = await searchParams;
   const categorySlug = resolvedParams.category || "all";
   const page = Math.max(1, Number(resolvedParams.page) || 1);
 
-  // call services of sanity data
-  const [allPostsRaw, filteredPostsRaw, categoriesRaw] = await Promise.all([
+  const [latestPostsRaw, paginatedResult, categoriesRaw, contentTypes] = await Promise.all([
     getLatestPostsService(contentType),
-    categorySlug === "all"
-      ? getAllPostsService(contentType)
-      : getPostsByCategoryService(categorySlug, contentType),
+    getPostsPaginatedService({ contentType, categorySlug, page, limit: BLOGS_PER_PAGE }),
     getAllCategoriesService(),
+    getAllContentTypesService(contentType),
   ]);
 
-  const contentTypes = await getAllContentTypesService(contentType);
-
-  const allBlogs = mapPostsToBlog(allPostsRaw);
-  const filteredBlogs = mapPostsToBlog(filteredPostsRaw);
+  const allBlogs = mapPostsToBlog(latestPostsRaw);
+  const paginatedBlogs = mapPostsToBlog(paginatedResult.posts);
   const categories = mapCategories(categoriesRaw);
 
-  const totalPages = Math.max(1, Math.ceil(filteredBlogs.length / BLOGS_PER_PAGE));
-  const safePage = Math.min(page, totalPages);
-  const paginatedBlogs = filteredBlogs.slice(
-    (safePage - 1) * BLOGS_PER_PAGE,
-    safePage * BLOGS_PER_PAGE,
-  );
+  const { totalPages, currentPage } = paginatedResult;
 
   return (
     <>
       <SchemaMarkup schema={[generateOrganizationSchema(), generateWebsiteSchema()]} />
 
       <main>
-        <BlogHero contentTypes={contentTypes}/>
+        <BlogHero contentTypes={contentTypes} />
 
         <FeaturedSlider blogs={allBlogs} />
 
@@ -100,9 +94,9 @@ export default async function ContentTypeListingPage({
               <Suspense fallback={<div className="h-10" />}>
                 <CategoryTabs categories={categories} />
               </Suspense>
-              {filteredBlogs.length > 0 && (
+              {paginatedResult.total > 0 && (
                 <p className="text-[0.72rem] text-gray-400 tracking-wide">
-                  {filteredBlogs.length} {filteredBlogs.length === 1 ? "article" : "articles"}
+                  {paginatedResult.total} {paginatedResult.total === 1 ? "article" : "articles"}
                 </p>
               )}
             </div>
@@ -110,7 +104,7 @@ export default async function ContentTypeListingPage({
             <BlogGrid blogs={paginatedBlogs} />
 
             <BlogPagination
-              currentPage={safePage}
+              currentPage={currentPage}
               totalPages={totalPages}
               basePath={`/${contentType}`}
               category={categorySlug}

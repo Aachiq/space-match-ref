@@ -40,14 +40,29 @@ export interface PostSanity {
   updatedAt: string;
   readTime: string;
   eyebrow: string;
-  leadText: string;
   image: SanityImage;
   category: CategorySanity;
   author: AuthorSanity;
   seo?: SeoSanity;
 }
 
-export type PostsListSanity = PostSanity;
+export interface PostCardSanity {
+  _id: string;
+  slug: string;
+  contentType: string;
+  title: string;
+  coloredTitle: string;
+  excerpt: string;
+  publishedAt: string;
+  updatedAt: string;
+  readTime: string;
+  eyebrow: string;
+  image: SanityImage;
+  category: CategorySanity;
+  author: AuthorSanity;
+}
+
+export type PostsListSanity = PostCardSanity;
 
 export interface ContentTypeSanity {
     _id: string;
@@ -58,6 +73,6 @@ export interface ContentTypeSanity {
       coloredTitle: string;
       description: string;
       actionText: string;
-      coverImage: SanityImage;
+      coverImage: string;
     }
 }
