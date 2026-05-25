@@ -1294,15 +1294,18 @@ export default function NavBar() {
                               if (!groupItems.length) return null;
                               return (
                                 <div key={group}>
-                                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1 px-1">
-                                    {group}
-                                  </p>
+                                  <div className="flex items-center gap-2 mb-1.5">
+                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 whitespace-nowrap">
+                                      {group}
+                                    </p>
+                                    <div className="flex-1 h-px bg-gray-200" />
+                                  </div>
                                   <div>
                                     {groupItems.map(({ name, link }) => (
                                       <Link
                                         key={name}
                                         href={link}
-                                        className="block py-0.5 text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200 font-normal"
+                                        className="block py-1 text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200 font-normal"
                                         onClick={toggleMenu}
                                       >
                                         {name}
