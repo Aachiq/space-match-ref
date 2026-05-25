@@ -10,7 +10,6 @@ import { WishlistProvider } from "@/contexts/WishlistContext";
 import { LayoutGuard } from "@/components/common/LayoutGuard";
 import PostHogProvider from "@/components/providers/PostHogProvider";
 import FloatingContact from "@/components/common/FloatingContact";
-import GoogleOneTap from "@/components/common/GoogleOneTap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -78,11 +77,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        {/* Preload hero video poster it is the LCP element on the homepage */}
-        <link rel="preload" as="image" href="/videos/poster_1.webp" fetchPriority="high" />
-      </head>
-      
       <Script
         src="https://analytics.ahrefs.com/analytics.js" 
         data-key="qsCdm1GzdgtQf5f4sudUFg" 
@@ -137,9 +131,6 @@ export default function RootLayout({
                   <LayoutGuard>
                     <NavBar />
                   </LayoutGuard>
-
-                  {/* Google One Tap */}
-                  <GoogleOneTap />
 
                   <main className="flex-1">{children}</main>
                   <LayoutGuard>
