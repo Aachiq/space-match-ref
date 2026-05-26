@@ -2,59 +2,41 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  requestOtp as requestOtpApi,
-  verifyOtp as verifyOtpApi,
-  getCredits as getCreditsApi,
-  getAiRoomOtpToken,
-  getAiRoomOtpEmail,
-  clearAiRoomOtpSession,
-  AiRoomError,
-} from "@/services/aiRoom.service";
+import { getCredits as getCreditsApi } from "@/services/aiRoom.service";
 
+/**
+ * AI Room identity is now just the main-site session. OTP is no longer a
+ * separate identity — verifying an OTP signs the user into their main-site
+ * account (creating a passwordless one if needed). This hook is a thin
+ * wrapper around `useAuth` + the AI Room credits endpoint so the existing
+ * call sites in AiRoomTool keep the same shape.
+ */
 export interface AiRoomIdentity {
-  /** True when the user is authed via Supabase session OR has a verified OTP token. */
   isAuthed: boolean;
-  /** "session" for logged-in user, "email" for OTP, null when unknown. */
-  identity: "session" | "email" | null;
-  /** Email associated with the OTP session (only set when identity === "email"). */
+  /** Kept for legacy event/telemetry compatibility; always "session" now. */
+  identity: "session" | null;
   email: string | null;
-  /** Credits remaining; null until first refresh resolves. */
   creditsRemaining: number | null;
-  /** Credit limit (default 3); null until first refresh resolves. */
   creditsLimit: number | null;
-  /** True while we're loading initial credits. */
   loadingCredits: boolean;
   requestOtp: (email: string, opts?: { fullName?: string; phone?: string }) => Promise<void>;
   verifyOtp: (email: string, code: string) => Promise<{ creditsRemaining: number }>;
   refreshCredits: () => Promise<void>;
-  /** Local-only: clears stored OTP token (does not affect logged-in session). */
-  signOutOtp: () => void;
-  /** Drop a stale OTP token (e.g. backend rejected it as expired/invalid). */
+  /** Sign the user out (e.g. backend rejected the token). */
   invalidateOtp: () => void;
+  /** Alias of invalidateOtp; kept for API compatibility. */
+  signOutOtp: () => void;
 }
 
 export function useAiRoomIdentity(): AiRoomIdentity {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user, signOut, requestEmailOtp, verifyEmailOtp } = useAuth();
 
-  const [otpToken, setOtpToken] = useState<string | null>(null);
-  const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null);
   const [creditsLimit, setCreditsLimit] = useState<number | null>(null);
   const [loadingCredits, setLoadingCredits] = useState(false);
 
-  // Hydrate from sessionStorage on mount (client-only).
-  useEffect(() => {
-    setOtpToken(getAiRoomOtpToken());
-    setOtpEmail(getAiRoomOtpEmail());
-  }, []);
-
-  const isAuthed = isAuthenticated || !!otpToken;
-  const identity: "session" | "email" | null = isAuthenticated
-    ? "session"
-    : otpToken
-      ? "email"
-      : null;
+  const isAuthed = isAuthenticated;
+  const identity: "session" | null = isAuthenticated ? "session" : null;
 
   const refreshCredits = useCallback(async () => {
     if (!isAuthed) {
@@ -66,30 +48,22 @@ export function useAiRoomIdentity(): AiRoomIdentity {
       const res = await getCreditsApi();
       setCreditsRemaining(res.credits_remaining);
       setCreditsLimit(res.limit);
-    } catch (err) {
-      // If the stored OTP token is rejected, drop it so the gate can
-      // reappear instead of leaving the user in a stuck "authed" state.
-      if (err instanceof AiRoomError && err.code === "OTP_REQUIRED" && !isAuthenticated) {
-        clearAiRoomOtpSession();
-        setOtpToken(null);
-        setOtpEmail(null);
-      }
-      // Surface no number rather than crashing — the gate UI handles unknown.
+    } catch {
+      // Don't force a global sign-out from a credits fetch failure — the
+      // token may simply be transient/network-flaky. The auth context owns
+      // session invalidation via its own /me check; we just clear the
+      // local credit display so the user isn't shown stale numbers.
       setCreditsRemaining(null);
     } finally {
       setLoadingCredits(false);
     }
-  }, [isAuthed, isAuthenticated]);
+  }, [isAuthed]);
 
-  /** Drop a stale OTP token (e.g. backend rejected it with OTP_REQUIRED).
-   * No-op for logged-in users. */
   const invalidateOtp = useCallback(() => {
-    if (isAuthenticated) return;
-    clearAiRoomOtpSession();
-    setOtpToken(null);
-    setOtpEmail(null);
+    // Token is bad — drop the session entirely. The gate will reappear.
+    void signOut();
     setCreditsRemaining(null);
-  }, [isAuthenticated]);
+  }, [signOut]);
 
   // Refresh credits whenever the identity becomes available (or changes).
   useEffect(() => {
@@ -100,36 +74,35 @@ export function useAiRoomIdentity(): AiRoomIdentity {
     }
   }, [isAuthed, refreshCredits]);
 
-  const requestOtp = useCallback(async (email: string, opts?: { fullName?: string; phone?: string }) => {
-    await requestOtpApi(email, opts);
-  }, []);
+  const requestOtp = useCallback(
+    async (email: string, opts?: { fullName?: string; phone?: string }) => {
+      await requestEmailOtp(email, opts);
+    },
+    [requestEmailOtp]
+  );
 
-  const verifyOtp = useCallback(async (email: string, code: string) => {
-    const res = await verifyOtpApi(email, code);
-    setOtpToken(res.token);
-    setOtpEmail(email.trim().toLowerCase());
-    setCreditsRemaining(res.credits_remaining);
-    return { creditsRemaining: res.credits_remaining };
-  }, []);
-
-  const signOutOtp = useCallback(() => {
-    clearAiRoomOtpSession();
-    setOtpToken(null);
-    setOtpEmail(null);
-    if (!isAuthenticated) setCreditsRemaining(null);
-  }, [isAuthenticated]);
+  const verifyOtp = useCallback(
+    async (email: string, code: string) => {
+      await verifyEmailOtp(email, code);
+      // Credits will be refreshed by the effect above once `isAuthenticated`
+      // flips true. Return 0 as a placeholder — the caller (AiRoomGate) does
+      // not use this value, it just needs verify to resolve.
+      return { creditsRemaining: 0 };
+    },
+    [verifyEmailOtp]
+  );
 
   return {
     isAuthed,
     identity,
-    email: identity === "email" ? otpEmail : null,
+    email: user?.email ?? null,
     creditsRemaining,
     creditsLimit,
     loadingCredits,
     requestOtp,
     verifyOtp,
     refreshCredits,
-    signOutOtp,
     invalidateOtp,
+    signOutOtp: invalidateOtp,
   };
 }

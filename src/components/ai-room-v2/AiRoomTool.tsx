@@ -1414,14 +1414,15 @@ function LimitReachedPanel({ onDismiss }: { onDismiss: () => void }) {
           You&apos;ve used all 3 free designs
         </h3>
         <p className="text-sm text-gray-500 mb-6">
-          Create a free account to keep designing and save your favourite rooms.
+          Get in touch with our team to unlock unlimited AI room designs and a
+          personalised consultation.
         </p>
         <Link
-          href="/signup"
+          href="/contact"
           className="inline-flex items-center justify-center w-full py-3 rounded-md font-semibold text-sm tracking-wide text-white transition-opacity hover:opacity-90"
           style={{ backgroundColor: GOLD }}
         >
-          Create an account
+          Contact us
         </Link>
         <button
           onClick={onDismiss}
@@ -1765,7 +1766,7 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
             onNext={handleStartProcessing}
             creditsRemaining={identity.creditsRemaining}
             creditsLimit={identity.creditsLimit}
-            showCredits={identity.isAuthed && identity.identity === "email"}
+            showCredits={identity.isAuthed}
           />
         )}
         {step === 2 && showGate && !showLimitReached && (

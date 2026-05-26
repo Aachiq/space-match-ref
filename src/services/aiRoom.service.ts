@@ -86,45 +86,35 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
     "You've used all 3 free designs. Create an account to keep going.",
 };
 
-// ---- OTP token storage (sessionStorage: survives refresh, dies with tab) ----
-const OTP_TOKEN_KEY = "ai_room_otp_token";
-const OTP_EMAIL_KEY = "ai_room_otp_email";
+// AI Room is now gated by the main-site session. The bearer is always the
+// standard `access_token` written by AuthContext. The legacy OTP-only
+// sessionStorage keys are kept here purely so we can clear any stale value
+// left from previous releases (see `clearLegacyAiRoomOtpSession`).
 const ACCESS_TOKEN_KEY = "access_token"; // mirrors AuthContext
+const LEGACY_OTP_TOKEN_KEY = "ai_room_otp_token";
+const LEGACY_OTP_EMAIL_KEY = "ai_room_otp_email";
 
-function safeSession(): Storage | null {
-  if (typeof window === "undefined") return null;
-  try { return window.sessionStorage; } catch { return null; }
-}
 function safeLocal(): Storage | null {
   if (typeof window === "undefined") return null;
   try { return window.localStorage; } catch { return null; }
 }
-
-export function getAiRoomOtpToken(): string | null {
-  return safeSession()?.getItem(OTP_TOKEN_KEY) ?? null;
-}
-export function getAiRoomOtpEmail(): string | null {
-  return safeSession()?.getItem(OTP_EMAIL_KEY) ?? null;
-}
-export function setAiRoomOtpSession(token: string, email: string): void {
-  const s = safeSession();
-  if (!s) return;
-  s.setItem(OTP_TOKEN_KEY, token);
-  s.setItem(OTP_EMAIL_KEY, email.toLowerCase());
-}
-export function clearAiRoomOtpSession(): void {
-  const s = safeSession();
-  if (!s) return;
-  s.removeItem(OTP_TOKEN_KEY);
-  s.removeItem(OTP_EMAIL_KEY);
+function safeSession(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try { return window.sessionStorage; } catch { return null; }
 }
 
-/** Returns the bearer to attach to AI Room calls.
- * Prefers a logged-in account token; falls back to OTP token. */
+/** One-shot cleanup for stale AI-Room-only OTP tokens left in sessionStorage
+ * by the pre-unified-auth release. Safe to call on every app boot. */
+export function clearLegacyAiRoomOtpSession(): void {
+  const s = safeSession();
+  if (!s) return;
+  s.removeItem(LEGACY_OTP_TOKEN_KEY);
+  s.removeItem(LEGACY_OTP_EMAIL_KEY);
+}
+
+/** Returns the bearer to attach to AI Room calls (the main-site access_token). */
 export function getAiRoomBearer(): string | null {
-  const access = safeLocal()?.getItem(ACCESS_TOKEN_KEY);
-  if (access) return access;
-  return getAiRoomOtpToken();
+  return safeLocal()?.getItem(ACCESS_TOKEN_KEY) ?? null;
 }
 
 function authHeaders(extra?: Record<string, string>): Record<string, string> {
@@ -367,22 +357,35 @@ export async function pollDesign(jobId: string): Promise<PollDesignResponse> {
 }
 
 // ---------------------------------------------------------------------------
-// Email/OTP gate + per-email credits (task #109)
+// Passwordless email-OTP login (unified with main-site auth).
+//
+// `requestAuthOtp` / `verifyAuthOtp` hit /api/auth/* and, on verify success,
+// return a real main-site `access_token` + `user` object — the same shape
+// `/api/auth/login` returns. The caller (AuthContext) is responsible for
+// writing the token to localStorage so the user is fully signed in.
 // ---------------------------------------------------------------------------
 
-export interface VerifyOtpResponse {
+export interface OtpUser {
+  id: string;
+  email: string;
+  user_metadata?: {
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+  };
+}
+
+export interface VerifyAuthOtpResponse {
+  user: OtpUser;
   token: string;
-  credits_remaining: number;
-  expires_at?: string | null;
 }
 
 export interface CreditsResponse {
   credits_remaining: number;
   limit: number;
-  identity: "session" | "email";
 }
 
-export async function requestOtp(
+export async function requestAuthOtp(
   email: string,
   opts?: { fullName?: string; phone?: string }
 ): Promise<{ ok: true }> {
@@ -392,7 +395,7 @@ export async function requestOtp(
   if (fullName) body.full_name = fullName;
   if (phone) body.phone = phone;
 
-  const response = await fetch(`${API_BACKEND}/api/ai-room/request-otp`, {
+  const response = await fetch(`${API_BACKEND}/api/auth/request-otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -401,39 +404,35 @@ export async function requestOtp(
   return { ok: true };
 }
 
-export async function verifyOtp(
+export async function verifyAuthOtp(
   email: string,
   code: string
-): Promise<VerifyOtpResponse> {
+): Promise<VerifyAuthOtpResponse> {
   const normalisedEmail = email.trim().toLowerCase();
-  const response = await fetch(`${API_BACKEND}/api/ai-room/verify-otp`, {
+  const response = await fetch(`${API_BACKEND}/api/auth/verify-otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email: normalisedEmail, code: code.trim() }),
   });
   if (!response.ok) await throwApiError(response);
 
-  type RawVerify = Partial<VerifyOtpResponse> & {
-    creditsRemaining?: number;
-    credits?: number;
-    expiresAt?: string;
+  type RawVerify = {
+    user?: OtpUser;
+    data?: OtpUser;
+    token?: string;
+    access_token?: string;
   };
   const data = (await response.json()) as RawVerify;
-  const token = data.token ?? "";
-  const credits =
-    typeof data.credits_remaining === "number"
-      ? data.credits_remaining
-      : typeof data.creditsRemaining === "number"
-        ? data.creditsRemaining
-        : typeof data.credits === "number"
-          ? data.credits
-          : 0;
-  if (token) setAiRoomOtpSession(token, normalisedEmail);
-  return {
-    token,
-    credits_remaining: credits,
-    expires_at: data.expires_at ?? data.expiresAt ?? null,
-  };
+  const token = data.token ?? data.access_token ?? "";
+  const user = data.user ?? data.data;
+  if (!token || !user) {
+    throw new AiRoomError(
+      "INTERNAL_ERROR",
+      "Sign-in response missing user or token.",
+      response.status
+    );
+  }
+  return { user, token };
 }
 
 // ---------------------------------------------------------------------------
@@ -581,6 +580,5 @@ export async function getCredits(): Promise<CreditsResponse> {
   return {
     credits_remaining: credits,
     limit: typeof data.limit === "number" ? data.limit : 3,
-    identity: data.identity === "session" ? "session" : "email",
   };
 }

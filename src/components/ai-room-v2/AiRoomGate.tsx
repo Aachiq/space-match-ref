@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Loader2, Mail, ArrowLeft, CheckCircle } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { friendlyAiRoomMessage } from "@/services/aiRoom.service";
@@ -24,11 +25,23 @@ export default function AiRoomGate({
   onCancel,
   requestOtp,
   verifyOtp,
+  title,
+  subtitle,
+  showPasswordLink = true,
+  cancelLabel = "Cancel",
 }: {
   onVerified: () => void;
   onCancel: () => void;
   requestOtp: (email: string, opts?: { fullName?: string; phone?: string }) => Promise<void>;
   verifyOtp: (email: string, code: string) => Promise<{ creditsRemaining: number }>;
+  /** Optional title for the email step. Defaults to AI Room copy. */
+  title?: string;
+  /** Optional subtitle for the email step. Defaults to AI Room copy. */
+  subtitle?: string;
+  /** Show "Prefer a password? Sign in" link below the form. Default true. */
+  showPasswordLink?: boolean;
+  /** Label for the secondary action (defaults to "Cancel"). */
+  cancelLabel?: string;
 }) {
   const [phase, setPhase] = useState<"email" | "otp">("email");
   const [email, setEmail] = useState("");
@@ -176,11 +189,10 @@ export default function AiRoomGate({
                 className="text-xl text-center font-bold mb-2"
                 style={{ fontFamily: "var(--font-playfair), serif", color: TEXT }}
               >
-                Verify your email
+                {title ?? "Verify your email"}
               </h3>
               <p className="text-center text-sm text-gray-500 mb-6">
-                We&apos;ll send you a 6-digit code so we can save your designs and
-                give you 3 free generations.
+                {subtitle ?? "We'll send you a 6-digit code so we can save your designs and give you 3 free generations."}
               </p>
 
               <form onSubmit={handleEmailSubmit} className="space-y-4">
@@ -256,8 +268,21 @@ export default function AiRoomGate({
                   onClick={onCancel}
                   className="w-full text-xs text-gray-400 hover:text-gray-600 transition-colors"
                 >
-                  Cancel
+                  {cancelLabel}
                 </button>
+
+                {showPasswordLink && (
+                  <p className="text-center text-xs text-gray-500 pt-2 border-t border-gray-100 mt-3">
+                    Prefer a password?{" "}
+                    <Link
+                      href="/signin"
+                      className="font-medium hover:underline"
+                      style={{ color: GOLD }}
+                    >
+                      Sign in
+                    </Link>
+                  </p>
+                )}
               </form>
             </>
           ) : (

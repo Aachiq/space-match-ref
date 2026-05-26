@@ -1,6 +1,12 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState } from "react";
+import {
+  requestAuthOtp,
+  verifyAuthOtp,
+  clearLegacyAiRoomOtpSession,
+  AiRoomError,
+} from "@/services/aiRoom.service";
 
 // localStorage Wrapper to prevent call Loclastore in render run
 const safeLocalStorage = {
@@ -39,6 +45,10 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   isAuthenticated: boolean;
   checkAuth: () => Promise<void>;
+  /** Send a 6-digit passwordless-login code to the email. Throws AiRoomError on failure. */
+  requestEmailOtp: (email: string, opts?: { fullName?: string; phone?: string }) => Promise<void>;
+  /** Verify the 6-digit code; on success the user is fully signed in. Throws AiRoomError on failure. */
+  verifyEmailOtp: (email: string, code: string) => Promise<{ user: User }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -72,9 +82,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Check if user is authenticated
   const checkAuth = async () => {
+    const token = safeLocalStorage.getItem("access_token");
     try {
-      const token = safeLocalStorage.getItem("access_token");
-      
       // If no token, immediately clear everything and stop loading
       if (!token) {
         clearAuthData();
@@ -90,6 +99,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         },
       });
 
+      // Guard against clobbering a fresher session: only apply the response
+      // if the token we validated still matches what's in storage. Otherwise
+      // a stale /me check could overwrite a session created mid-flight by
+      // OTP verify or another sign-in.
+      const currentToken = safeLocalStorage.getItem("access_token");
+      if (currentToken !== token) {
+        return;
+      }
+
       if (response.ok) {
         const data = await response.json();
         setUser(data.user || data.data);
@@ -99,7 +117,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     } catch (error) {
       console.error("Auth check failed:", error);
-      clearAuthData();
+      // Only clear if the token we tried to validate is still the current one.
+      const currentToken = safeLocalStorage.getItem("access_token");
+      if (currentToken === token) {
+        clearAuthData();
+      }
     } finally {
       setLoading(false);
       setIsInitialized(true);
@@ -115,6 +137,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   // Initial auth check
   useEffect(() => {
     checkAuth();
+  }, []);
+
+  // One-shot cleanup of stale AI-Room-only OTP tokens left in sessionStorage
+  // by the pre-unified-auth release. Safe to run on every boot.
+  useEffect(() => {
+    clearLegacyAiRoomOtpSession();
   }, []);
 
   // Listen for localStorage changes to detect manual token deletion
@@ -342,6 +370,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // Passwordless login: request a 6-digit code. Throws AiRoomError on failure
+  // so callers (AiRoomGate, SignInForm) can render friendly messages via
+  // `friendlyAiRoomMessage`.
+  const requestEmailOtp = async (
+    email: string,
+    opts?: { fullName?: string; phone?: string }
+  ) => {
+    await requestAuthOtp(email, opts);
+  };
+
+  // Verify the code; on success store the returned token + user exactly like
+  // `signIn` does so the rest of the app sees the user as logged in.
+  const verifyEmailOtp = async (email: string, code: string) => {
+    const { user: verifiedUser, token } = await verifyAuthOtp(email, code);
+    if (!verifiedUser || !token) {
+      throw new AiRoomError(
+        "INTERNAL_ERROR",
+        "Sign-in response missing user or token.",
+        500
+      );
+    }
+    safeLocalStorage.setItem("access_token", token);
+    safeLocalStorage.setItem("user", JSON.stringify(verifiedUser));
+    setUser(verifiedUser as User);
+    setAuthToken(token);
+    return { user: verifiedUser as User };
+  };
+
   // isAuthenticated based on reactive state, not localStorage directly
   const isAuthenticated = !!authToken;
 
@@ -355,7 +411,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     isAuthenticated: isAuthenticated,
     // isAuthenticated: getIsAuthenticated(),
     checkAuth,
-  };
+    requestEmailOtp,
+    verifyEmailOtp,
+  } as AuthContextType;
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
