@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Logo from "@/components/common/Logo";
 import { trackEvent, identifyUser } from "@/lib/analytics";
+import { wasPasswordNudgeDismissed } from "@/components/auth/PasswordNudgeBanner";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -38,14 +39,23 @@ export default function SignInForm() {
       const { user } = await verifyEmailOtp(email, code);
       trackEvent("user_signed_in", { method: "otp" });
       if (user?.id) identifyUser(user.id, { email: user.email });
-      // OTP users land on the security page so they can set a password.
-      // The page itself surfaces the welcome state (`?from=otp`) and falls
-      // back to the regular form if `has_password` is already true.
+      // Honor an explicit non-default redirect target.
       const redirectParam = searchParams.get("redirect_to");
+      if (redirectParam && redirectParam !== "/dashboard") {
+        setOtpRedirect(redirectParam);
+        return { creditsRemaining: 0 };
+      }
+      // Only nudge passwordless users who haven't already dismissed it.
+      // If `has_password` isn't yet exposed by the backend it will be
+      // undefined — treat that as passwordless so OTP-only accounts still
+      // get a one-shot trip to the security page (dismissal then short-
+      // circuits it on future logins).
+      const isPasswordless = user?.has_password !== true;
+      const dismissed = user?.id ? wasPasswordNudgeDismissed(user.id) : false;
       setOtpRedirect(
-        redirectParam && redirectParam !== "/dashboard"
-          ? redirectParam
-          : "/dashboard/security?from=otp"
+        isPasswordless && !dismissed
+          ? "/dashboard/security?from=otp"
+          : "/dashboard"
       );
       return { creditsRemaining: 0 };
     },
