@@ -46,7 +46,7 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   isAuthenticated: boolean;
-  checkAuth: () => Promise<void>;
+  checkAuth: () => Promise<User | null>;
   /** Send a 6-digit passwordless-login code to the email. Throws AiRoomError on failure. */
   requestEmailOtp: (email: string, opts?: { fullName?: string; phone?: string }) => Promise<void>;
   /** Verify the 6-digit code; on success the user is fully signed in. Throws AiRoomError on failure. */
@@ -83,7 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
     // Check if user is authenticated
-  const checkAuth = async () => {
+  const checkAuth = async (): Promise<User | null> => {
     const token = safeLocalStorage.getItem("access_token");
     try {
       // If no token, immediately clear everything and stop loading
@@ -91,7 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         clearAuthData();
         setLoading(false);
         setIsInitialized(true);
-        return;
+        return null;
       }
 
       const response = await fetch(`${API_BACKEND_URL}/api/auth/me`, {
@@ -107,15 +107,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // OTP verify or another sign-in.
       const currentToken = safeLocalStorage.getItem("access_token");
       if (currentToken !== token) {
-        return;
+        return null;
       }
 
       if (response.ok) {
         const data = await response.json();
-        setUser(data.user || data.data);
+        const fresh: User = data.user || data.data;
+        setUser(fresh);
         setAuthToken(token); // keep isAuthenticated in sync with the validated token
+        return fresh ?? null;
       } else {
         clearAuthData();
+        return null;
       }
     } catch (error) {
       console.error("Auth check failed:", error);
@@ -124,6 +127,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (currentToken === token) {
         clearAuthData();
       }
+      return null;
     } finally {
       setLoading(false);
       setIsInitialized(true);

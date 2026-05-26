@@ -24,7 +24,7 @@ export default function SignInForm() {
   const [otpRedirect, setOtpRedirect] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const navigate = useRouter();
-  const { signIn, isAuthenticated, requestEmailOtp, verifyEmailOtp } = useAuth();
+  const { signIn, isAuthenticated, requestEmailOtp, verifyEmailOtp, checkAuth } = useAuth();
 
   const handleOtpRequest = useCallback(
     async (email: string, opts?: { fullName?: string; phone?: string }) => {
@@ -45,21 +45,29 @@ export default function SignInForm() {
         setOtpRedirect(redirectParam);
         return { creditsRemaining: 0 };
       }
-      // Only nudge passwordless users who haven't already dismissed it.
-      // If `has_password` isn't yet exposed by the backend it will be
-      // undefined — treat that as passwordless so OTP-only accounts still
-      // get a one-shot trip to the security page (dismissal then short-
-      // circuits it on future logins).
-      const isPasswordless = user?.has_password !== true;
-      const dismissed = user?.id ? wasPasswordNudgeDismissed(user.id) : false;
-      setOtpRedirect(
-        isPasswordless && !dismissed
-          ? "/dashboard/security?from=otp"
-          : "/dashboard"
-      );
+      // The verify-otp response may not include `has_password`. Refresh from
+      // /me so we never nudge a user who actually has a password set.
+      let resolved = user;
+      if (resolved?.has_password === undefined) {
+        try {
+          const fresh = await checkAuth();
+          if (fresh) resolved = fresh;
+        } catch {
+          /* keep `resolved` as the verify-otp user; fall through */
+        }
+      }
+      const userId = resolved?.id;
+      const isPasswordless = resolved?.has_password !== true;
+      const dismissed = userId ? wasPasswordNudgeDismissed(userId) : false;
+      if (isPasswordless && !dismissed) {
+        trackEvent("password_nudge_shown", { source: "signin_otp" });
+        setOtpRedirect("/dashboard/security?from=otp");
+      } else {
+        setOtpRedirect("/dashboard");
+      }
       return { creditsRemaining: 0 };
     },
-    [verifyEmailOtp, searchParams]
+    [verifyEmailOtp, searchParams, checkAuth]
   );
 
   // OTP verify writes the access_token + sets isAuthenticated, which the
