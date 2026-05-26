@@ -7,6 +7,18 @@ const USE_GIF_BAR = true;
 function GifAnnouncementBar() {
   return (
     <div className="w-full leading-none">
+      {/* Mobile */}
+      <Image
+        src="/announcement-bar-2.gif"
+        alt="Announcement"
+        width={768}
+        height={80}
+        priority
+        unoptimized
+        className="w-full h-auto block md:hidden"
+      />
+
+      {/* Desktop */}
       <Image
         src="/announcement-bar.gif"
         alt="Announcement"
@@ -14,7 +26,7 @@ function GifAnnouncementBar() {
         height={100}
         priority
         unoptimized
-        className="w-full h-auto block"
+        className="w-full h-auto hidden md:block"
       />
     </div>
   );
