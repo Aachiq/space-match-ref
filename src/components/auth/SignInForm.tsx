@@ -20,6 +20,7 @@ export default function SignInForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [useOtp, setUseOtp] = useState(false);
+  const [otpRedirect, setOtpRedirect] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const navigate = useRouter();
   const { signIn, isAuthenticated, requestEmailOtp, verifyEmailOtp } = useAuth();
@@ -37,9 +38,18 @@ export default function SignInForm() {
       const { user } = await verifyEmailOtp(email, code);
       trackEvent("user_signed_in", { method: "otp" });
       if (user?.id) identifyUser(user.id, { email: user.email });
+      // OTP users land on the security page so they can set a password.
+      // The page itself surfaces the welcome state (`?from=otp`) and falls
+      // back to the regular form if `has_password` is already true.
+      const redirectParam = searchParams.get("redirect_to");
+      setOtpRedirect(
+        redirectParam && redirectParam !== "/dashboard"
+          ? redirectParam
+          : "/dashboard/security?from=otp"
+      );
       return { creditsRemaining: 0 };
     },
-    [verifyEmailOtp]
+    [verifyEmailOtp, searchParams]
   );
 
   // OTP verify writes the access_token + sets isAuthenticated, which the
@@ -48,11 +58,11 @@ export default function SignInForm() {
   const handleOtpVerified = useCallback(() => {}, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      const redirectTo = searchParams.get("redirect_to") || "/dashboard";
-      navigate.push(redirectTo);
-    }
-  }, [isAuthenticated, navigate, searchParams]);
+    if (!isAuthenticated) return;
+    const target =
+      otpRedirect || searchParams.get("redirect_to") || "/dashboard";
+    navigate.push(target);
+  }, [isAuthenticated, navigate, searchParams, otpRedirect]);
 
   // Handle OAuth errors from URL parameters
   useEffect(() => {

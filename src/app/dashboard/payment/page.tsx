@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic';
 import AddCardModal from "@/components/payment/AddCardModal";
 import { PaymentMethod, paymentService } from "@/services/paymentService";
-import { AlertCircle, Building, CreditCard, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Plus, Shield, User, X } from "lucide-react";
+import { AlertCircle, Building, CreditCard, Heart, HelpCircle, Home, Lock, MapPin, MessageCircle, Package, Plus, Shield, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -131,6 +131,7 @@ export default function page() {
     { id: 'addresses', label: 'Addresses', icon: MapPin, path: '/dashboard/addresses' },
     { id: 'payment', label: 'Payment Methods', icon: CreditCard, path: '/dashboard/payment' },
     { id: 'profile', label: 'Profile Settings', icon: User, path: '/dashboard/profile' },
+    { id: 'security', label: 'Security', icon: Lock, path: '/dashboard/security' },
     { id: 'company', label: 'Company Profile', icon: Building, path: '/dashboard/company-profile' },
     { id: 'support', label: 'Help & Support', icon: HelpCircle, path: '/dashboard/support' },
     { id: 'consultations', label: 'Consultations Chat', icon: MessageCircle, path: '/dashboard/consultations' },

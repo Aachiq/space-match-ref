@@ -25,6 +25,8 @@ const safeLocalStorage = {
 interface User {
   id: string;
   email: string;
+  has_password?: boolean;
+  password_set_at?: string | null;
   user_metadata?: {
     first_name?: string;
     last_name?: string;

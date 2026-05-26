@@ -9,6 +9,10 @@ import Link from "next/link";
 import AiRoomErrorBoundary from "./AiRoomErrorBoundary";
 import AiRoomGate from "./AiRoomGate";
 import { useAiRoomIdentity } from "@/hooks/useAiRoomIdentity";
+import { useAuth } from "@/contexts/AuthContext";
+import PasswordNudgeBanner, {
+  wasPasswordNudgeDismissed,
+} from "@/components/auth/PasswordNudgeBanner";
 import DesignHistory from "./DesignHistory";
 import {
   matchProducts,
@@ -1437,6 +1441,9 @@ function LimitReachedPanel({ onDismiss }: { onDismiss: () => void }) {
 
 export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const identity = useAiRoomIdentity();
+  const { user: authUser, checkAuth } = useAuth();
+  const [showPasswordNudge, setShowPasswordNudge] = useState(false);
+  const [pendingPostOtpNudge, setPendingPostOtpNudge] = useState(false);
   const [aiRoomToken, setAiRoomToken] = useState<string | null>(null);
   const [showGate, setShowGate] = useState(false);
   const [showLimitReached, setShowLimitReached] = useState(false);
@@ -1684,7 +1691,36 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   const handleGateVerified = useCallback(() => {
     setShowGate(false);
     startProcessingNow();
-  }, [startProcessingNow]);
+    // Mark that a post-OTP nudge decision is pending. The decision itself is
+    // taken in an effect that watches `authUser`, so we read fresh state
+    // (avoiding the stale-closure issue where `authUser` hasn't hydrated yet
+    // by the time `verifyEmailOtp` resolves). Non-blocking — the generation
+    // flow continues regardless.
+    setPendingPostOtpNudge(true);
+    void checkAuth().catch(() => {});
+  }, [startProcessingNow, checkAuth]);
+
+  // Decide whether to surface the post-OTP password nudge once the auth user
+  // has hydrated. We re-check dismissal here (not just at render) so a user
+  // who dismissed the nudge in a previous session never re-sees it after
+  // hydration, and we never flip `showPasswordNudge` on for an already-
+  // dismissed or already-passworded account.
+  useEffect(() => {
+    if (!pendingPostOtpNudge) return;
+    if (!authUser?.id) return; // wait until /me returns
+    setPendingPostOtpNudge(false);
+    if (authUser.has_password === true) return;
+    if (wasPasswordNudgeDismissed(authUser.id)) return;
+    setShowPasswordNudge(true);
+  }, [pendingPostOtpNudge, authUser?.id, authUser?.has_password]);
+
+  // If the user signs out or has_password flips true (e.g. they just set one
+  // on /dashboard/security and came back), hide any visible nudge.
+  useEffect(() => {
+    if (!authUser?.id || authUser.has_password === true) {
+      setShowPasswordNudge(false);
+    }
+  }, [authUser?.id, authUser?.has_password]);
 
   // After the AI Analysis step finishes matching products, advance straight
   // to the Result step. If matching failed or returned nothing, surface the
@@ -1741,6 +1777,17 @@ export default function AiRoomTool({ onClose }: { onClose?: () => void }) {
   return (
     <div id="ai-tool" style={{ backgroundColor: BG }}>
       <StepperHeader currentStep={step} />
+      {showPasswordNudge &&
+        identity.isAuthed &&
+        authUser?.id &&
+        authUser.has_password !== true &&
+        !wasPasswordNudgeDismissed(authUser.id) && (
+          <PasswordNudgeBanner
+            userId={authUser.id}
+            source="ai_room"
+            onDismiss={() => setShowPasswordNudge(false)}
+          />
+        )}
       <AiRoomErrorBoundary onClose={onClose} onRetry={runGenerateDesign}>
       <AnimatePresence mode="wait">
         {step === 1 && (

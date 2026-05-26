@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic';
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
-import { ArrowRight, Building, ChevronRight, CreditCard, ExternalLink, Filter, Grid, Heart, HelpCircle, Home, List, MapPin, MessageCircle, Package, ShoppingCart, Star, Trash2, User } from "lucide-react";
+import { ArrowRight, Building, ChevronRight, CreditCard, ExternalLink, Filter, Grid, Heart, HelpCircle, Home, List, Lock, MapPin, MessageCircle, Package, ShoppingCart, Star, Trash2, User } from "lucide-react";
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import { usePathname, useRouter } from "next/navigation";
@@ -183,6 +183,7 @@ export default function page() {
     { id: 'addresses', label: 'Addresses', icon: MapPin, path: '/dashboard/addresses' },
     { id: 'payment', label: 'Payment Methods', icon: CreditCard, path: '/dashboard/payment' },
     { id: 'profile', label: 'Profile Settings', icon: User, path: '/dashboard/profile' },
+    { id: 'security', label: 'Security', icon: Lock, path: '/dashboard/security' },
     { id: 'company', label: 'Company Profile', icon: Building, path: '/dashboard/company-profile' },
     { id: 'support', label: 'Help & Support', icon: HelpCircle, path: '/dashboard/support' },
     { id: 'consultations', label: 'Consultations Chat', icon: MessageCircle, path: '/dashboard/consultations' },
