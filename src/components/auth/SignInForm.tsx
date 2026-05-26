@@ -9,7 +9,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Logo from "@/components/common/Logo";
 import { trackEvent, identifyUser } from "@/lib/analytics";
-import { wasPasswordNudgeDismissed } from "@/components/auth/PasswordNudgeBanner";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -21,10 +20,9 @@ export default function SignInForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [useOtp, setUseOtp] = useState(false);
-  const [otpRedirect, setOtpRedirect] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const navigate = useRouter();
-  const { signIn, isAuthenticated, requestEmailOtp, verifyEmailOtp, checkAuth } = useAuth();
+  const { signIn, isAuthenticated, requestEmailOtp, verifyEmailOtp } = useAuth();
 
   const handleOtpRequest = useCallback(
     async (email: string, opts?: { fullName?: string; phone?: string }) => {
@@ -39,35 +37,9 @@ export default function SignInForm() {
       const { user } = await verifyEmailOtp(email, code);
       trackEvent("user_signed_in", { method: "otp" });
       if (user?.id) identifyUser(user.id, { email: user.email });
-      // Honor an explicit non-default redirect target.
-      const redirectParam = searchParams.get("redirect_to");
-      if (redirectParam && redirectParam !== "/dashboard") {
-        setOtpRedirect(redirectParam);
-        return { creditsRemaining: 0 };
-      }
-      // The verify-otp response may not include `has_password`. Refresh from
-      // /me so we never nudge a user who actually has a password set.
-      let resolved = user;
-      if (resolved?.has_password === undefined) {
-        try {
-          const fresh = await checkAuth();
-          if (fresh) resolved = fresh;
-        } catch {
-          /* keep `resolved` as the verify-otp user; fall through */
-        }
-      }
-      const userId = resolved?.id;
-      const isPasswordless = resolved?.has_password !== true;
-      const dismissed = userId ? wasPasswordNudgeDismissed(userId) : false;
-      if (isPasswordless && !dismissed) {
-        trackEvent("password_nudge_shown", { source: "signin_otp" });
-        setOtpRedirect("/dashboard/security?from=otp");
-      } else {
-        setOtpRedirect("/dashboard");
-      }
       return { creditsRemaining: 0 };
     },
-    [verifyEmailOtp, searchParams, checkAuth]
+    [verifyEmailOtp]
   );
 
   // OTP verify writes the access_token + sets isAuthenticated, which the
@@ -76,11 +48,11 @@ export default function SignInForm() {
   const handleOtpVerified = useCallback(() => {}, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
-    const target =
-      otpRedirect || searchParams.get("redirect_to") || "/dashboard";
-    navigate.push(target);
-  }, [isAuthenticated, navigate, searchParams, otpRedirect]);
+    if (isAuthenticated) {
+      const redirectTo = searchParams.get("redirect_to") || "/dashboard";
+      navigate.push(redirectTo);
+    }
+  }, [isAuthenticated, navigate, searchParams]);
 
   // Handle OAuth errors from URL parameters
   useEffect(() => {

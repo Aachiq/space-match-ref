@@ -25,8 +25,6 @@ const safeLocalStorage = {
 interface User {
   id: string;
   email: string;
-  has_password?: boolean;
-  password_set_at?: string | null;
   user_metadata?: {
     first_name?: string;
     last_name?: string;
@@ -46,7 +44,7 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   isAuthenticated: boolean;
-  checkAuth: () => Promise<User | null>;
+  checkAuth: () => Promise<void>;
   /** Send a 6-digit passwordless-login code to the email. Throws AiRoomError on failure. */
   requestEmailOtp: (email: string, opts?: { fullName?: string; phone?: string }) => Promise<void>;
   /** Verify the 6-digit code; on success the user is fully signed in. Throws AiRoomError on failure. */
@@ -83,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
     // Check if user is authenticated
-  const checkAuth = async (): Promise<User | null> => {
+  const checkAuth = async () => {
     const token = safeLocalStorage.getItem("access_token");
     try {
       // If no token, immediately clear everything and stop loading
@@ -91,7 +89,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         clearAuthData();
         setLoading(false);
         setIsInitialized(true);
-        return null;
+        return;
       }
 
       const response = await fetch(`${API_BACKEND_URL}/api/auth/me`, {
@@ -107,18 +105,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // OTP verify or another sign-in.
       const currentToken = safeLocalStorage.getItem("access_token");
       if (currentToken !== token) {
-        return null;
+        return;
       }
 
       if (response.ok) {
         const data = await response.json();
-        const fresh: User = data.user || data.data;
-        setUser(fresh);
+        setUser(data.user || data.data);
         setAuthToken(token); // keep isAuthenticated in sync with the validated token
-        return fresh ?? null;
       } else {
         clearAuthData();
-        return null;
       }
     } catch (error) {
       console.error("Auth check failed:", error);
@@ -127,7 +122,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (currentToken === token) {
         clearAuthData();
       }
-      return null;
     } finally {
       setLoading(false);
       setIsInitialized(true);

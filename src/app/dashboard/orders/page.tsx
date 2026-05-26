@@ -13,7 +13,6 @@ import {
   Heart,
   HelpCircle,
   Home,
-  Lock,
   MapPin,
   MessageCircle,
   Package,
@@ -433,12 +432,6 @@ export default function page() {
       label: "Profile Settings",
       icon: User,
       path: "/dashboard/profile",
-    },
-    {
-      id: "security",
-      label: "Security",
-      icon: Lock,
-      path: "/dashboard/security",
     },
     {
       id: "company",

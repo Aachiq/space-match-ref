@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { trackEvent } from "@/lib/analytics";
 import {
   Home, Package, Heart, MapPin, CreditCard, User, HelpCircle, MessageCircle,
-  Building, ChevronRight, Loader2, Lock,
+  Building, ChevronRight, Loader2,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { profileService, Profile } from '@/services/profileService';
@@ -45,7 +45,6 @@ export default function CompanyProfilePage() {
     { id: 'addresses', label: 'Addresses', icon: MapPin, path: '/dashboard/addresses' },
     { id: 'payment', label: 'Payment Methods', icon: CreditCard, path: '/dashboard/payment' },
     { id: 'profile', label: 'Profile Settings', icon: User, path: '/dashboard/profile' },
-    { id: 'security', label: 'Security', icon: Lock, path: '/dashboard/security' },
     { id: 'company', label: 'Company Profile', icon: Building, path: '/dashboard/company-profile' },
     { id: 'support', label: 'Help & Support', icon: HelpCircle, path: '/dashboard/support' },
     { id: 'consultations', label: 'Consultations Chat', icon: MessageCircle, path: '/dashboard/consultations' },

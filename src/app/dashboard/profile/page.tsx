@@ -1,7 +1,7 @@
 "use client"
 export const dynamic = 'force-dynamic';
 import { profileService } from "@/services/profileService";
-import { Building, Camera, CheckCircle, CreditCard, Heart, HelpCircle, Home, Lock, MapPin, MessageCircle, Package, Save, User } from "lucide-react";
+import { Building, Camera, CheckCircle, CreditCard, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Save, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -128,12 +128,6 @@ export default function page() {
       label: "Profile Settings",
       icon: User,
       path: "/dashboard/profile",
-    },
-    {
-      id: "security",
-      label: "Security",
-      icon: Lock,
-      path: "/dashboard/security",
     },
     {
       id: "company",
