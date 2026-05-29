@@ -1,5 +1,6 @@
 "use client"
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, User, Eye, EyeOff, ArrowRight, Heart, Star } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -26,7 +27,12 @@ const WishlistAuthModal = ({
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isClosing, setIsClosing] = useState(false);
-  
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -151,7 +157,9 @@ const WishlistAuthModal = ({
     }
   }, [isOpen]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <>
@@ -416,7 +424,8 @@ const WishlistAuthModal = ({
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 
