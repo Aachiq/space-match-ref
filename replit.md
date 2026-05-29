@@ -4,6 +4,14 @@
 SpaceMatch is a luxury furniture and home decor e-commerce frontend built with Next.js 16. It connects to an external backend API for products, authentication, orders, payments (Stripe), and real-time features (Socket.io).
 
 ## Recent Changes
+- 2026-05-29: Homepage performance optimization (LCP/FCP/Lighthouse)
+  - `src/app/page.tsx`: removed `export const dynamic = 'force-dynamic'` → `export const revalidate = 3600` (homepage now prerendered Static/ISR, build shows `○ /` with 1h revalidate; was per-request SSR). Removed dead server-side `isMobile`/`window` check.
+  - `src/components/home/HeroVideo.tsx`: hero `VIDEO_SRC` now points at `hero_demo_compressed.mp4` (~11 MB) instead of `hero_demo.mp4` (~60 MB). Poster-as-LCP + lazy-load-after-`load` strategy unchanged.
+  - `src/app/layout.tsx`: removed unused `Geist` and `Syne` font families (never applied via any class; `sans` maps to Inter). Kept Playfair (trimmed to 400/600/700 + italic), Montserrat, DM_Sans, all with `display: swap`. Removed duplicate inline Ahrefs loader (now loaded once). Moved Ahrefs, GA4, and Facebook Pixel scripts from `afterInteractive` → `lazyOnload` to cut Total Blocking Time.
+  - `tailwind.config.js`: removed unused `syne` font-family entry.
+  - `src/components/home/LuxuryFavorites.tsx`: tightened product image `sizes` from `100vw/50vw` to `(max-width: 768px) 260px, 300px` to match rendered card width.
+  - `public/videos/`: deleted unused `hero_demo.mp4` (60 MB) and `home contact section video.mp4` (7.7 MB).
+  - Note: a live Lighthouse mobile run could not be captured in the Replit sandbox (no Chrome binary; PageSpeed API quota exhausted). Verified via production build instead: homepage is Static/ISR, total `public/videos` weight dropped from ~88 MB to ~20 MB, font families reduced 5→3, single Ahrefs script, analytics deferred to idle.
 - 2026-05-12: Project Reviews feature added to project detail pages (`/projects/[category]/[id]`)
   - Completely separate from product reviews — no shared code
   - New files: `src/services/projectReview.service.ts`, `src/components/projects/ProjectReviewsModal.tsx`, `src/components/projects/ProjectReviewsSection.tsx`

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const MOBILE_BREAKPOINT = 768;
-const VIDEO_SRC = "/videos/hero_demo.mp4";
+const VIDEO_SRC = "/videos/hero_demo_compressed.mp4";
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);

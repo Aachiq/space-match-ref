@@ -1,4 +1,4 @@
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 import Link from "next/link";
 import { generatePageMetadata } from "@/utils/seo";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";
@@ -23,9 +23,6 @@ export async function generateMetadata() {
 }
 
 export default function RootPage() {
-
-  const isMobile =
-  typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
     <>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Playfair_Display, Montserrat, Syne, DM_Sans } from "next/font/google";
+import { Playfair_Display, Montserrat, DM_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Footer from "@/components/common/Footer";
@@ -11,34 +11,26 @@ import { LayoutGuard } from "@/components/common/LayoutGuard";
 import PostHogProvider from "@/components/providers/PostHogProvider";
 import FloatingContact from "@/components/common/FloatingContact";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   style: ["normal", "italic"],
+  display: "swap",
 });
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-});
-
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -78,25 +70,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <Script
-        src="https://analytics.ahrefs.com/analytics.js" 
-        data-key="qsCdm1GzdgtQf5f4sudUFg" 
-        strategy="afterInteractive"
+        src="https://analytics.ahrefs.com/analytics.js"
+        data-key="qsCdm1GzdgtQf5f4sudUFg"
+        strategy="lazyOnload"
       />
-      <Script id="ahrefs-analytics" strategy="afterInteractive">
-        {`
-          var ahrefs_analytics_script = document.createElement('script');
-          ahrefs_analytics_script.async = true;
-          ahrefs_analytics_script.src = 'https://analytics.ahrefs.com/analytics.js';
-          ahrefs_analytics_script.setAttribute('data-key', 'qsCdm1GzdgtQf5f4sudUFg');
-          document.getElementsByTagName('head')[0].appendChild(ahrefs_analytics_script);
-        `}
-      </Script>
-
+      
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-L3LJ2CGQ3J"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
-      <Script id="google-analytics" strategy="afterInteractive">
+      <Script id="google-analytics" strategy="lazyOnload">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
@@ -104,7 +87,7 @@ export default function RootLayout({
           gtag('config', 'G-L3LJ2CGQ3J');
         `}
       </Script>
-      <Script id="facebook-pixel" strategy="afterInteractive">
+      <Script id="facebook-pixel" strategy="lazyOnload">
         {`
           !function(f,b,e,v,n,t,s)
           {if(f.fbq)return;n=f.fbq=function(){n.callMethod ?
@@ -121,7 +104,7 @@ export default function RootLayout({
         `}
       </Script>
       <body
-        className={`${geistSans.variable} ${playfair.variable} ${montserrat.variable} ${syne.variable} ${dmSans.variable} antialiased`}
+        className={`${playfair.variable} ${montserrat.variable} ${dmSans.variable} antialiased`}
       >
         <PostHogProvider>
           <AuthProvider>
