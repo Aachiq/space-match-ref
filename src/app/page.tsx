@@ -23,6 +23,10 @@ export async function generateMetadata() {
 }
 
 export default function RootPage() {
+
+  const isMobile =
+  typeof window !== "undefined" && window.innerWidth < 768;
+
   return (
     <>
     {/* Viewport-aware preload of hero video poster (LCP). React 19 hoists into <head>. */}

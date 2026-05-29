@@ -21,6 +21,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { kebab } from "@/utils/helpers";
 import Image from "next/image";
+import AnnouncementBar from "./AnnouncementBar";
 import { getNotificationsService } from "@/services/notification.service";
 import { trackEvent, resetUser } from "@/lib/analytics";
 import SearchDrawer from "../home/SearchDrawer";
@@ -825,21 +826,7 @@ export default function NavBar() {
         className="sticky top-0 z-50 bg-white border-b border-gray-100 overflow-x-clip"
       >
         {/* Top banner */}
-        <div className="bg-black text-white py-2">
-          <div className="container-custom text-center">
-            <p className="text-xs font-medium tracking-wider uppercase">
-              Free shipping on orders over{" "}
-              <Image
-                width={20}
-                height={20}
-                src="/ed.png"
-                className="w-[20px] inline-block"
-                alt=""
-              />{" "}
-              500
-            </p>
-          </div>
-        </div>
+        <AnnouncementBar />
 
         {/* Main navigation */}
         <div className="py-4">
