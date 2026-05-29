@@ -1,7 +1,9 @@
+import { cache } from "react";
 import { API_BACKEND } from "@/utils/constants";
 import type {
   FiltersResponse,
   ProjectDetail,
+  ProjectSummary,
   ProjectsParams,
   ProjectsResponse,
 } from "@/types/spacematch";
@@ -47,9 +49,12 @@ export async function fetchProjects(
   };
 }
 
-export async function fetchProject(id: string): Promise<ProjectDetail> {
+// Wrapped in React cache() so the layout's generateMetadata and the page's
+// render share a single fetch per request (no double-fetch). ISR-cached so the
+// detail route can be statically revalidated instead of force-dynamic.
+export const fetchProject = cache(async (id: string): Promise<ProjectDetail> => {
   const res = await fetch(`${BASE}/api/projects/${id}`, {
-    cache: "no-store",
+    next: { revalidate: 300 },
   });
   if (res.status === 404) {
     const err = new Error("Project not found") as Error & { status: number };
@@ -58,4 +63,4 @@ export async function fetchProject(id: string): Promise<ProjectDetail> {
   }
   if (!res.ok) throw new Error("Failed to fetch project");
   return res.json();
-}
+});

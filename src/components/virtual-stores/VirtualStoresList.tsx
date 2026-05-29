@@ -32,6 +32,9 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                             height={230}
                             src={store.image}
                             alt={store.name}
+                            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 330px"
+                            priority={index === 0}
+                            loading={index === 0 ? "eager" : "lazy"}
                             className="w-full h-full object-contain transition-transform duration-300 hover:scale-105"
                         />
                         <div className="absolute top-4 left-4 bg-stone-600/90 text-white px-3 py-1 rounded-full text-sm font-medium flex items-center">

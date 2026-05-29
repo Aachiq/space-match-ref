@@ -10,6 +10,7 @@ interface ProjectCardProps {
   project?: ProjectSummary;
   categorySlug: string;
   loading?: boolean;
+  priority?: boolean;
 }
 
 function formatBudget(min?: number, max?: number): string {
@@ -61,6 +62,7 @@ export default function ProjectCard({
   project,
   categorySlug,
   loading,
+  priority,
 }: ProjectCardProps) {
   if (loading || !project) return <ProjectCardSkeleton />;
 
@@ -95,7 +97,8 @@ export default function ProjectCard({
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
-              loading="lazy"
+              priority={priority}
+              loading={priority ? "eager" : "lazy"}
             />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-all duration-300 flex items-center justify-center">
               <span

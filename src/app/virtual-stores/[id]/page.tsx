@@ -1,10 +1,11 @@
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { getVirtualStoresByIdService, getVirtualStoresService } from "@/services/virtualStore.service";
-import FramerMotion from "@/components/common/FramerMotion";
 import { generatePageMetadata } from "@/utils/seo";
 import VirtualStoreTracker from "@/components/virtual-stores/VirtualStoreTracker";
+import VirtualTourFrame from "@/components/virtual-stores/VirtualTourFrame";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
@@ -85,31 +86,28 @@ export default async function page({ params }: IVirtualStoreItemParams) {
         </div>
 
         <div className="relative">
-          <div className="absolute inset-0 z-10" />
-          <div
-            className="h-[300px] bg-cover bg-center"
-            style={{ backgroundImage: `url('${store.banner_image}')`, }}
-          ></div>
+          <div className="relative h-[300px]">
+            {store.banner_image && (
+              <Image
+                src={store.banner_image}
+                alt={`${store.name} banner`}
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+            )}
+          </div>
           <div className="container-custom relative z-20 -mt-24">
-            <FramerMotion
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="bg-white rounded-lg shadow-md p-8"
-            >
+            <div className="bg-white rounded-lg shadow-md p-8">
               <h1 className="font-serif text-3xl md:text-4xl mb-2">{store.name}</h1>
               <p className="text-gray-600 mb-4">{store.description}</p>
-            </FramerMotion>
+            </div>
           </div>
         </div>
 
         <div className="container-custom py-12">
-          <FramerMotion
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="bg-white rounded-lg overflow-hidden shadow-lg"
-          >
+          <div className="bg-white rounded-lg overflow-hidden shadow-lg">
             <div className="p-6 border-b border-gray-200">
               <h2 className="font-serif text-2xl mb-2">Virtual Showroom Experience</h2>
               <p className="text-gray-600">
@@ -117,17 +115,13 @@ export default async function page({ params }: IVirtualStoreItemParams) {
               </p>
             </div>
             <div className="aspect-[16/9] bg-gray-900 relative">
-              <iframe
-                src={store.iframe_url}
-                width="100%"
-                height="100%"
-                frameBorder="0"
-                allowFullScreen
-                className="w-full h-full"
-                title={`${store.name} - Virtual Store`}
+              <VirtualTourFrame
+                iframeUrl={store.iframe_url}
+                storeName={store.name}
+                poster={store.banner_image || store.image}
               />
             </div>
-          </FramerMotion>
+          </div>
         </div>
       </div>
     </>

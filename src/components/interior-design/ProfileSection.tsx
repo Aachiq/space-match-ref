@@ -18,6 +18,13 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
 
   const onProfileMouseMove = useCallback((e: React.MouseEvent) => {
     if (!profileCardRef.current) return;
+    if (
+      typeof window !== "undefined" &&
+      (!window.matchMedia("(pointer: fine)").matches ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      return;
+    }
     const rect = profileCardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
