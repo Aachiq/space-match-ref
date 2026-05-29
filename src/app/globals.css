@@ -3,14 +3,6 @@
 @tailwind utilities;
 
 @font-face {
-  font-family: 'Hatton';
-  src: url('https://fonts.cdnfonts.com/s/86895/PP Hatton Medium 500.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Didot';
   src: local('Didot'), local('Didot Regular'), local('GillSans'), local('Optima');
   font-weight: normal;
