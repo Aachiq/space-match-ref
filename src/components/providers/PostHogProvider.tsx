@@ -1,17 +1,21 @@
 'use client';
 
-import { useEffect, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { PostHogProvider as PHProvider } from 'posthog-js/react';
 import posthog from '@/lib/posthog';
 import { initPostHog } from '@/lib/posthog';
 import PostHogPageView from './PostHogPageView';
 
 export default function PostHogProvider({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
 
     const run = () => {
-      if (!cancelled) initPostHog();
+      if (cancelled) return;
+      initPostHog();
+      setReady(true);
     };
 
     const schedule = () => {
@@ -39,9 +43,11 @@ export default function PostHogProvider({ children }: { children: React.ReactNod
 
   return (
     <PHProvider client={posthog}>
-      <Suspense fallback={null}>
-        <PostHogPageView />
-      </Suspense>
+      {ready && (
+        <Suspense fallback={null}>
+          <PostHogPageView />
+        </Suspense>
+      )}
       {children}
     </PHProvider>
   );
