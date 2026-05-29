@@ -78,6 +78,13 @@ export interface ProjectDetail extends ProjectSummary {
   style?: string;
   duration?: string;
   tags?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
+  seoRobots?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
 }
 
 export interface ProjectsResponse {
