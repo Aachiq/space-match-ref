@@ -11,6 +11,7 @@ import ShopWithUs from "@/components/home/ShopWithUs";
 import HeroShopNowLink from "@/components/home/HeroShopNowLink";
 import HeroVideo from "@/components/home/HeroVideo";
 import LazyIframe from "@/components/home/LazyIframe";
+import LazyVideo from "@/components/home/LazyVideo";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
@@ -146,15 +147,10 @@ export default function RootPage() {
         className="relative w-full overflow-hidden"
         style={{ height: "65vh" }}
       >
-        <video
+        <LazyVideo
           src="/videos/demo_2.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-          preload="none"
           poster="/videos/poster_2.webp"
+          className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/30" />
         <div className="absolute inset-0 flex items-center justify-center">

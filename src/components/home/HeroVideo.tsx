@@ -23,6 +23,18 @@ export default function HeroVideo() {
 
     const start = () => {
       if (video.getAttribute("src")) return;
+
+      const conn = (
+        navigator as Navigator & {
+          connection?: { saveData?: boolean; effectiveType?: string };
+        }
+      ).connection;
+      if (conn) {
+        if (conn.saveData) return;
+        if (typeof conn.effectiveType === "string" && /2g$/.test(conn.effectiveType))
+          return;
+      }
+
       video.setAttribute("src", VIDEO_SRC);
       video.load();
       const playPromise = video.play();
