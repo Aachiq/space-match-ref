@@ -344,6 +344,32 @@
   to { width: 100%; }
 }
 
+.id-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  will-change: opacity, transform;
+}
+
+.id-reveal.id-revealed {
+  animation: id-fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes id-fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .id-reveal,
+  .id-reveal.id-revealed {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
 .projects-page .projects-reveal {
   opacity: 0;
   transform: translateY(20px);
