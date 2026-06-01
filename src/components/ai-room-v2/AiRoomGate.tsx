@@ -53,10 +53,6 @@ export default function AiRoomGate({
   const [resendIn, setResendIn] = useState(0);
 
   const codeRefs = useRef<Array<HTMLInputElement | null>>([]);
-  // Synchronous in-flight lock. State-based `submitting` can be bypassed by
-  // rapid same-tick clicks (the disabled attr lags a render); this ref blocks
-  // concurrent request-otp calls so exactly one fires per user-initiated send.
-  const sendingRef = useRef(false);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -65,8 +61,6 @@ export default function AiRoomGate({
   }, [resendIn]);
 
   const sendCode = async (em: string) => {
-    if (sendingRef.current) return;
-    sendingRef.current = true;
     setSubmitting(true);
     setError(null);
     try {
@@ -86,7 +80,6 @@ export default function AiRoomGate({
       setError(friendlyAiRoomMessage(err, "Could not send the code. Please try again."));
     } finally {
       setSubmitting(false);
-      sendingRef.current = false;
     }
   };
 
@@ -365,11 +358,6 @@ export default function AiRoomGate({
                   {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
                 </button>
               </div>
-
-              <p className="text-[11px] text-gray-400 text-center mt-4 leading-relaxed">
-                Enter the code from your most recent email. Requesting a new code
-                makes older codes stop working.
-              </p>
             </>
           )}
         </div>
