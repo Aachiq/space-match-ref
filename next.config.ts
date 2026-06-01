@@ -24,17 +24,6 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
-  // Permanent redirect: the legacy /custom-projects page is superseded by
-  // the /projects showcase. Catches the old URL plus any stray/bookmarked links.
-  async redirects() {
-    return [
-      {
-        source: "/custom-projects",
-        destination: "/projects",
-        permanent: true,
-      },
-    ];
-  },
   // Long-lived immutable caching for static /public assets (videos, posters,
   // images, favicon, fonts). /_next/static is already immutable by default.
   async headers() {
