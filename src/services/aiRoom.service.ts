@@ -412,7 +412,8 @@ export async function verifyAuthOtp(
   const response = await fetch(`${API_BACKEND}/api/auth/verify-otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: normalisedEmail, code: code.trim() }),
+    // Send the raw 6-digit code exactly as entered — no trim/reformat.
+    body: JSON.stringify({ email: normalisedEmail, code }),
   });
   if (!response.ok) await throwApiError(response);
 
