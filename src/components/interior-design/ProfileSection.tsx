@@ -3,7 +3,7 @@ import { useCallback, useRef } from "react";
 import { scrollTo } from "./HeroInteriorDesign";
 import Image from "next/image";
 import { Images, ListChecks, Tag, Send, CheckCircle2 } from "lucide-react";
-import Reveal from "./Reveal";
+import { motion } from "framer-motion";
 
 const FEATURES = [
   { Icon: Images, title: "Portfolio Gallery", desc: "High-resolution imagery in a clean, editorial format" },
@@ -18,13 +18,6 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
 
   const onProfileMouseMove = useCallback((e: React.MouseEvent) => {
     if (!profileCardRef.current) return;
-    if (
-      typeof window !== "undefined" &&
-      (!window.matchMedia("(pointer: fine)").matches ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    ) {
-      return;
-    }
     const rect = profileCardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -42,32 +35,43 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[72px] items-center max-w-[1200px] mx-auto">
 
         <div className="max-w-[480px]">
-          <Reveal
+          <motion.div
             className="inline-flex items-center gap-2.5 text-[0.65rem] font-semibold tracking-[0.22em] uppercase text-[#c9973e] mb-[18px] before:content-[''] before:block before:w-[26px] before:h-px before:bg-current before:flex-shrink-0"
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
             YOUR DIGITAL IDENTITY
-          </Reveal>
-          <Reveal
-            as="h2"
+          </motion.div>
+          <motion.h2
             className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-[#0d0d0d] leading-[1.15] mb-7 [&>em]:italic [&>em]:text-[#c9973e]"
-            delay={100}
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+            transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
             A profile that<br /><em>works for you.</em>
-          </Reveal>
-          <Reveal
-            as="p"
+          </motion.h2>
+          <motion.p
             className="font-playfair text-[1.08rem] font-light text-[#1a1a2e] leading-[1.72] mb-7"
-            delay={200}
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+            transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             Every approved designer receives a fully dedicated page, always live, built to
             convert visitors into qualified inquiries.
-          </Reveal>
+          </motion.p>
           <div className="flex flex-col">
             {FEATURES.map(({ Icon, title, desc }, i) => (
-              <Reveal
+              <motion.div
                 key={i}
                 className="flex items-start gap-3.5 py-3.5 border-b border-black/8 cursor-default transition-all duration-[260ms] hover:pl-2 group"
-                delay={i * 80}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+                transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="w-[34px] h-[34px] rounded-[7px] bg-[#0d0d0d] text-[#f1c975] flex items-center justify-center flex-shrink-0 transition-transform duration-[260ms] group-hover:scale-[1.06]">
                   <Icon className="w-3.5 h-3.5" />
@@ -76,15 +80,18 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
                   <h4 className="text-[0.88rem] font-semibold text-[#0d0d0d] mb-0.5">{title}</h4>
                   <p className="text-[0.8rem] text-[#7a7a94] m-0 leading-[1.5]">{desc}</p>
                 </div>
-              </Reveal>
+              </motion.div>
             ))}
           </div>
         </div>
 
-        <Reveal
+        <motion.div
           className="[perspective:1100px]"
           style={{ perspective: "1100px" }}
-          delay={200}
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+          transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           onMouseMove={onProfileMouseMove}
           onMouseLeave={onProfileMouseLeave}
         >
@@ -164,7 +171,7 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
               ))}
             </div>
           </div>
-        </Reveal>
+        </motion.div>
       </div>
     </section>
   );

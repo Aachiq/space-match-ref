@@ -87,7 +87,7 @@ export const roomTabs: Record<string, RoomTabItem> = {
       "Vanity Tables & Mirrors", "Table Lamps", "Floor Lamps", "Desk Lamps",
       "Wall Art & Paintings", "Mirrors", "Candles & Holders", "Cushions & Throws",
       "Rugs", "Curtains & Blinds", "Room Fragrance & Diffusers",
-      "Sheets", "Duvets & Covers", "Pillows", "Mattress Protection",
+      "Sheets", "Matress", "Duvets & Covers", "Pillows", "Mattress Protection",
       "Bedcovers & Quilts", "Throws & Blankets", "Cushions"
     ],
   },
@@ -231,6 +231,7 @@ export const subcategoryToCategory: SubcategoryToCategory = {
 
   // Bedding (category_id: 6)
   "Sheets": "Bedding",
+  "Matress": "Bedding",
   "Duvets & Covers": "Bedding",
   "Pillows": "Bedding",
   "Mattress Protection": "Bedding",
@@ -349,6 +350,7 @@ export const subSubcategoriesMap: SubSubcategoriesMapType = {
 
   // Bedding sub-subcategories
   "Sheets": ["Sheet Set", "Fitted Sheet", "Flat Sheet"],
+  "Matress": ["Memory Foam Mattress", "Spring Mattress", "Hybrid Mattress", "Latex Mattress", "Orthopedic Mattress"],
   "Duvets & Covers": ["Duvet", "Duvet Cover", "Duvet Set"],
   "Pillows": ["Sleeping Pillow", "Pillowcase", "Pillow Protector"],
   "Mattress Protection": ["Mattress Cover", "Mattress Protector", "Mattress Topper"],

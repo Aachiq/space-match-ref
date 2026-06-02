@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { NAV_HEIGHT } from "@/data/interiorDesign";
 import { trackEvent } from "@/lib/analytics";
 import Image from "next/image";
+import { motion } from "framer-motion";
 
 interface IHeroInteriorDesignProps {
     scrollValue1: string;
@@ -55,17 +56,9 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                     0%, 100% { opacity: 0.4; transform: scaleY(1); }
                     50%       { opacity: 1; transform: scaleY(1.2); }
                 }
-                @keyframes heroRise {
-                    from { opacity: 0; transform: translateY(26px); }
-                    to   { opacity: 1; transform: translateY(0); }
-                }
                 .hero-bg-zoom { animation: kzoom 14s ease-out forwards; }
                 .hero-dot-pulse { animation: heroPulse 2s ease-in-out infinite; }
                 .scroll-line-anim { animation: scrollLine 2s ease-in-out infinite; }
-                .hero-rise { opacity: 0; animation: heroRise 0.55s cubic-bezier(0.22,1,0.36,1) forwards; }
-                @media (prefers-reduced-motion: reduce) {
-                    .hero-bg-zoom, .hero-rise { animation: none; opacity: 1; transform: none; }
-                }
             `}</style>
             <section className="relative h-[100svh] min-h-[600px] flex items-center justify-center pb-[10vh] bg-[#0d0d0d] overflow-hidden" id="hero">
                 <div className="absolute inset-0 hero-bg-zoom">
@@ -84,28 +77,37 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                 <div className="absolute inset-0 z-[1] bg-[linear-gradient(105deg,rgba(0,0,0,.92)_0%,rgba(0,0,0,.72)_52%,rgba(0,0,0,.38)_100%)]" />
 
                 <div className="relative z-10 text-center max-w-[1100px] px-6">
-                    <div
-                        className="hero-rise inline-flex items-center gap-2.5 text-[0.65rem] font-bold tracking-[0.22em] uppercase text-[#f1c975] mb-7"
+                    <motion.div
+                        className="inline-flex items-center gap-2.5 text-[0.65rem] font-bold tracking-[0.22em] uppercase text-[#f1c975] mb-7"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f1c975] hero-dot-pulse " />
                         FOR INTERIOR DESIGNERS · UAE
-                    </div>
-                    <h1
-                        className="hero-rise font-playfair text-[clamp(2.4rem,5.8vw,5.4rem)] font-light text-white leading-[1.15] mb-6 [&>em]:italic [&>em]:text-[#f1c975]"
-                        style={{ animationDelay: "0.15s" }}
+                    </motion.div>
+                    <motion.h1
+                        className="font-playfair text-[clamp(2.4rem,5.8vw,5.4rem)] font-light text-white leading-[1.15] mb-6 [&>em]:italic [&>em]:text-[#f1c975]"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                     >
                         Your talent deserves<br />the <em>right audience.</em>
-                    </h1>
-                    <p
-                        className="hero-rise text-[1.08rem] text-[#ffffff9e] max-w-[554px] mx-auto mb-9 leading-[1.7]"
-                        style={{ animationDelay: "0.3s" }}
+                    </motion.h1>
+                    <motion.p
+                        className="text-[1.08rem] text-[#ffffff9e] max-w-[554px] mx-auto mb-9 leading-[1.7]"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
                     >
                         SpaceMatch connects elite designers with high-intent UAE clients, giving your practice
                         the visibility and infrastructure it deserves.
-                    </p>
-                    <div
-                        className="hero-rise flex gap-4 justify-center flex-wrap"
-                        style={{ animationDelay: "0.45s" }}
+                    </motion.p>
+                    <motion.div
+                        className="flex gap-4 justify-center flex-wrap"
+                        initial={{ opacity: 0, y: 26 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <button
                             className="bg-[#f1c975] text-[#0d0d0d] border-0 rounded text-[0.9rem] font-semibold px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-[#f7dda0] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(241,201,117,0.38)]"
@@ -119,7 +121,7 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                         >
                             Explore Platform
                         </button>
-                    </div>
+                    </motion.div>
                 </div>
 
                 <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10">

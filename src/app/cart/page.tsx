@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import CartContent from "@/components/cart/CartContent";
 import { generatePageMetadata } from "@/utils/seo";
 

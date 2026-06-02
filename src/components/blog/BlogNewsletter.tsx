@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { API_BACKEND } from "@/utils/constants";
 import { trackEvent } from "@/lib/analytics";
-import { sendNewsletterEmail } from "@/services/email";
 
 export default function BlogNewsletter() {
   const [email, setEmail] = useState("");
@@ -27,11 +27,26 @@ export default function BlogNewsletter() {
     setStatus("loading");
     try {
       const cleanEmail = email.toLowerCase().trim();
-      const data = await sendNewsletterEmail({ email: cleanEmail });
-      trackEvent("newsletter_subscribed");
-      setStatus("success");
-      setMessage(data.message || "Successfully subscribed!");
-      setEmail("");
+      const userName = cleanEmail.split("@")[0];
+      const response = await fetch(`${API_BACKEND}/api/send-email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          toEmail: cleanEmail,
+          toName: userName,
+          type: "newsletter",
+          templateParams: { PRENOM: userName },
+        }),
+      });
+      const data = await response.json();
+      if (data.success) {
+        trackEvent("newsletter_subscribed");
+        setStatus("success");
+        setMessage(data.message || "Successfully subscribed!");
+        setEmail("");
+      } else {
+        throw new Error(data.error || "Subscription failed");
+      }
     } catch (error) {
       trackEvent("newsletter_subscription_failed", {
         error_message: error instanceof Error ? error.message : "Unknown error",

@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import DashboardConsultWrapper from "@/components/dashboard/DashboardConsultWrapper";
 import { Suspense } from "react";
 

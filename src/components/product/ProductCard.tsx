@@ -8,7 +8,6 @@ import { useWishlist } from "../../contexts/WishlistContext";
 import { useAuth } from "../../contexts/AuthContext";
 import WishlistAuthModal from "../wishlist/WishlistAuthModal";
 import Link from "next/link";
-import Image from "next/image";
 
 interface ProductCardProps {
   product: Product;
@@ -167,17 +166,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
       >
         <div className="relative aspect-square overflow-hidden bg-gray-50">
           <Link href={`/product/${product.slug}`}>
-            {primaryImage ? (
-              <Image
-                src={primaryImage}
-                alt={product.name}
-                fill
-                sizes="(max-width: 768px) 50vw, 300px"
-                className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
-              />
-            ) : (
-              <div className="w-full h-full bg-gray-100" />
-            )}
+            <img
+              src={primaryImage}
+              alt={product.name}
+              className="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+            />
           </Link>
 
           <div className="absolute top-3 left-3 flex flex-col gap-1.5">
@@ -249,11 +242,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
                           title={product.is_fabric ? "Sample" : color.name}
                         >
                           {product.is_fabric && product.side_png && (
-                            <Image
+                            <img
                               src={product.side_png}
                               alt={color.name}
-                              width={16}
-                              height={16}
                               className="w-full h-full object-cover"
                             />
                           )}
@@ -277,12 +268,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
           <div className="flex items-baseline gap-2 pt-1">
             <span className="font-semibold text-gray-900 flex items-center gap-0.5">
-              <Image src="/ed.png" width={16} height={16} className="w-[1em] h-[1em]" alt="" />
+              <img src="/ed.png" className="w-[1em] h-[1em]" alt="" />
               {formatPrice(currentPrice)}
             </span>
             {hasDiscount && (
               <span className="text-xs text-gray-400 line-through flex items-center gap-0.5">
-                <Image src="/ed.png" width={16} height={16} className="w-[1em] h-[1em]" alt="" />
+                <img src="/ed.png" className="w-[1em] h-[1em]" alt="" />
                 {formatPrice(retailPrice * (1 + vatPercent / 100))}
               </span>
             )}

@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import ForgetPasswordForm from "@/components/auth/ForgetPasswordForm";
 import FramerMotion from "@/components/common/FramerMotion";
 import { generatePageMetadata } from "@/utils/seo";

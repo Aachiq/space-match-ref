@@ -123,12 +123,12 @@ export const transformArrivalProducts = (apiProduct: Product): TransformedProduc
     })),
     category: apiProduct.category?.toLowerCase() || 'furniture',
     subcategory: apiProduct.subcategory || '',
-    rating: apiProduct.rating ?? 0,
-    reviews: (apiProduct as any).review_count ?? apiProduct.reviews ?? 0,
+    rating: 4.5,
+    reviews: 12,
     stock: apiProduct.stockQuantity || 0,
     description: apiProduct.description || '',
     inStock: (apiProduct.stockQuantity || 0) > 0,
-    featured: apiProduct.featured ?? false,
+    featured: false,
     isNew: true, // All products from new arrivals API are new
     stockQuantity: apiProduct.stockQuantity || 0,
     materials: apiProduct.materials || '',
@@ -720,12 +720,12 @@ export const transformFurnitureProduct = (apiProduct: FurnitureProductTransformi
     })),
     category: apiProduct.category?.toLowerCase() || 'furniture',
     subcategory: apiProduct.subcategory || '',
-    rating: apiProduct.rating ?? 0,
-    reviews: apiProduct.review_count ?? apiProduct.reviews ?? 0,
+    rating: 4.5,
+    reviews: 12,
     stock: apiProduct.stock_quantity || 0,
     description: apiProduct.description || '',
     inStock: (apiProduct.stock_quantity || 0) > 0,
-    featured: apiProduct.featured ?? false,
+    featured: false,
     isNew: apiProduct.new_in || false,
     stockQuantity: apiProduct.stock_quantity || 0,
     materials: apiProduct.materials || '',
@@ -745,10 +745,7 @@ export const transformFurnitureProduct = (apiProduct: FurnitureProductTransformi
     countryOfOrigin: apiProduct.country_of_origin || '',
     finish: apiProduct.finish || '',
     shippingCost: apiProduct.shipping_cost || 0,
-    tags: apiProduct.tag ? [apiProduct.tag] : [],
-    bestsellerRank: apiProduct.bestseller_rank,
-    totalOrders: apiProduct.total_orders,
-    totalQuantitySold: apiProduct.total_quantity_sold,
+    tags: apiProduct.tag ? [apiProduct.tag] : []
   };
 };
 

@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 @font-face {
+  font-family: 'Hatton';
+  src: url('https://fonts.cdnfonts.com/s/86895/PP Hatton Medium 500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Didot';
   src: local('Didot'), local('Didot Regular'), local('GillSans'), local('Optima');
   font-weight: normal;
@@ -342,32 +350,6 @@
 
 @keyframes projects-gold-underline {
   to { width: 100%; }
-}
-
-.id-reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  will-change: opacity, transform;
-}
-
-.id-reveal.id-revealed {
-  animation: id-fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes id-fadeInUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .id-reveal,
-  .id-reveal.id-revealed {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
 }
 
 .projects-page .projects-reveal {

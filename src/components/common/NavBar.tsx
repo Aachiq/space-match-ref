@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, JSX, Suspense } from "react";
+import { useState, useEffect, useRef, JSX } from "react";
 import Logo from "./Logo";
 import {
   Heart,
@@ -128,6 +128,7 @@ const roomTabs = {
       "Curtains & Blinds",
       "Room Fragrance & Diffusers",
       "Sheets",
+      "Matress",
       "Duvets & Covers",
       "Pillows",
       "Mattress Protection",
@@ -364,99 +365,6 @@ const roomTabs = {
       },
     ],
   },
-};
-
-const GROUP_ORDER = [
-  "Furniture",
-  "Appliances",
-  "Lighting",
-  "Decor & Accessories",
-  "Outdoor",
-  "Bedding",
-  "Kitchen & Dining",
-  "Bathroom",
-] as const;
-
-const subcategoryGroups: Record<string, string> = {
-  "Sofas & Sectionals": "Furniture",
-  "Armchairs & Accent Chairs": "Furniture",
-  "Coffee Tables": "Furniture",
-  "Side Tables": "Furniture",
-  "Console Tables": "Furniture",
-  "TV Units & Media Consoles": "Furniture",
-  "Bookcases & Shelving": "Furniture",
-  "Cabinets & Storage Units": "Furniture",
-  "Room Dividers": "Furniture",
-  "Nursery & Kids Furniture": "Furniture",
-  "Beds": "Furniture",
-  "Nightstands": "Furniture",
-  "Dressers & Chests": "Furniture",
-  "Wardrobes & Closets": "Furniture",
-  "Vanity Tables & Mirrors": "Furniture",
-  "Office Desks": "Furniture",
-  "Office Chairs": "Furniture",
-  "Entryway Benches & Shoe Racks": "Furniture",
-  "Sitting Ball": "Furniture",
-  "Kitchen Appliances": "Appliances",
-  "Small Appliances": "Appliances",
-  "Chandeliers": "Lighting",
-  "Pendant Lights": "Lighting",
-  "Flush & Semi-Flush Mounts": "Lighting",
-  "Wall Sconces": "Lighting",
-  "Picture Lights": "Lighting",
-  "Table Lamps": "Lighting",
-  "Floor Lamps": "Lighting",
-  "Desk Lamps": "Lighting",
-  "Track & Rail Lighting": "Lighting",
-  "Recessed Lighting": "Lighting",
-  "Lighting Fixtures": "Lighting",
-  "Outdoor Lighting": "Lighting",
-  "Wall Art & Paintings": "Decor & Accessories",
-  "Mirrors": "Decor & Accessories",
-  "Clocks": "Decor & Accessories",
-  "Sculptures & Figurines": "Decor & Accessories",
-  "Vases & Bowls": "Decor & Accessories",
-  "Decorative Trays": "Decor & Accessories",
-  "Candles & Holders": "Decor & Accessories",
-  "Artificial Plants & Planters": "Decor & Accessories",
-  "Cushions & Throws": "Decor & Accessories",
-  "Rugs": "Decor & Accessories",
-  "Curtains & Blinds": "Decor & Accessories",
-  "Room Fragrance & Diffusers": "Decor & Accessories",
-  "Tabletop Decor": "Decor & Accessories",
-  "Books & Magazines": "Decor & Accessories",
-  "Planters & Pots": "Decor & Accessories",
-  "Home Office Accessories": "Decor & Accessories",
-  "Outdoor Sofas & Lounge Chairs": "Outdoor",
-  "Outdoor Dining Tables": "Outdoor",
-  "Outdoor Dining Chairs": "Outdoor",
-  "Hammocks & Swings": "Outdoor",
-  "Daybeds & Sun Loungers": "Outdoor",
-  "Patio Umbrellas": "Outdoor",
-  "Fire Pits & Heaters": "Outdoor",
-  "Outdoor Rugs": "Outdoor",
-  "Garden Storage": "Outdoor",
-  "BBQs & Grills": "Outdoor",
-  "Outdoor Cushions": "Outdoor",
-  "Outdoor Accessories & Covers": "Outdoor",
-  "Sheets": "Bedding",
-  "Duvets & Covers": "Bedding",
-  "Pillows": "Bedding",
-  "Mattress Protection": "Bedding",
-  "Bedcovers & Quilts": "Bedding",
-  "Throws & Blankets": "Bedding",
-  "Cushions": "Bedding",
-  "Dining Tables": "Kitchen & Dining",
-  "Dining Chairs & Benches": "Kitchen & Dining",
-  "Bar Stools": "Kitchen & Dining",
-  "Vanity Units": "Bathroom",
-  "Wall Cabinets & Storage": "Bathroom",
-  "Towel Racks & Holders": "Bathroom",
-  "Bathroom Shelving": "Bathroom",
-  "Shower Accessories": "Bathroom",
-  "Soap Dispensers & Holders": "Bathroom",
-  "Toilet Paper Holders": "Bathroom",
-  "Bathroom Rugs": "Bathroom",
 };
 
 export default function NavBar() {
@@ -887,8 +795,8 @@ export default function NavBar() {
                               key={key}
                               onClick={() => setActiveFurnitureTab(key)}
                               className={`pb-4 text-sm font-medium transition-colors ${activeFurnitureTab === key
-                                  ? "text-gray-900 border-b-2 border-[#d6ac60]"
-                                  : "text-gray-600 hover:text-gray-900"
+                                ? "text-gray-900 border-b-2 border-[#d6ac60]"
+                                : "text-gray-600 hover:text-gray-900"
                                 }`}
                             >
                               {roomTabs[key as keyof typeof roomTabs].title}
@@ -897,84 +805,101 @@ export default function NavBar() {
                         </div>
                       </div>
 
-                      {/* Grouped subcategories + single featured image */}
-                      <div className="p-7 relative">
-                        <div className="flex gap-8">
-                          {/* Grouped columns */}
-                          <div className="flex flex-wrap gap-x-8 gap-y-6">
-                            {GROUP_ORDER.map((group) => {
-                              const groupItems = roomTabs[
+                      {/* 3-column grid (identical layout) */}
+                      <div className="p-7">
+                        <div className="flex justify-between items-center mb-8">
+                          <h2 className="text-2xl font-medium text-gray-900">
+                            {
+                              roomTabs[
                                 activeFurnitureTab as keyof typeof roomTabs
-                              ].items.filter(
-                                ({ name }) => subcategoryGroups[name] === group
-                              );
-                              if (!groupItems.length) return null;
-                              return (
-                                <div key={group} className="min-w-[130px]">
-                                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-                                    {group}
-                                  </p>
-                                  <ul className="space-y-0.5">
-                                    {groupItems.map(({ name, link }) => (
-                                      <li key={name}>
-                                        <Link
-                                          href={link}
-                                          onClick={closeDropdown}
-                                          className="block text-sm text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-0.5 capitalize"
-                                        >
-                                          {name}
-                                        </Link>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              );
-                            })}
-                          </div>
+                              ].title
+                            }
+                          </h2>
+                          <Link
+                            href={
+                              roomTabs[
+                                activeFurnitureTab as keyof typeof roomTabs
+                              ].shopAllLink
+                            }
+                            onClick={closeDropdown}
+                            className="text-sm text-gray-600 hover:text-black transition-colors underline"
+                          >
+                            Shop All
+                          </Link>
+                        </div>
 
-                          {/* Single featured image */}
-                          <div className="flex-1 flex flex-col items-center justify-center">
+                        <div className="grid grid-cols-2 gap-y-1">
+                          <div className="grid grid-cols-3 gap-x-6 gap-y-1 auto-rows-min">
+                            {roomTabs[
+                              activeFurnitureTab as keyof typeof roomTabs
+                            ].items.map(({ name, link }) => (
+                              <Link
+                                key={name}
+                                href={link}
+                                onClick={closeDropdown}
+                                className="block text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-1 capitalize"
+                              >
+                                {name}
+                              </Link>
+                            ))}
+                          </div>
+                          {/* show images */}
+                          <div className="flex justify-between gap-3">
                             <Link
-                              href={
-                                roomTabs[
-                                  activeFurnitureTab as keyof typeof roomTabs
-                                ].suggestedSubCategories[0].link
-                              }
+                              href={`/category/${roomTabs[
+                                activeFurnitureTab as keyof typeof roomTabs
+                              ].suggestedSubCategories[0].link
+                                }`}
                               onClick={closeDropdown}
-                              className="block text-gray-700 hover:text-[#d6ac60] transition-colors capitalize"
+                              className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
                             >
                               <Image
-                                width={420}
-                                height={300}
+                                width={354}
+                                height={236}
                                 src={
                                   roomTabs[
                                     activeFurnitureTab as keyof typeof roomTabs
                                   ].suggestedSubCategories[0].image
                                 }
+                                // className="h-[330px] "
                                 alt="Spacematch"
-                                className="rounded-md object-cover max-w-full h-auto"
                               />
-                              <p className="text-center text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-2 text-sm">
+                              <h3 className="text-center text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-2 capitalize text-lg ">
                                 {
                                   roomTabs[
                                     activeFurnitureTab as keyof typeof roomTabs
                                   ].suggestedSubCategories[0].name
                                 }
-                              </p>
+                              </h3>
+                            </Link>
+                            <Link
+                              href={`/category/${roomTabs[
+                                activeFurnitureTab as keyof typeof roomTabs
+                              ].suggestedSubCategories[1].link
+                                }`}
+                              className="block text-gray-700 hover:text-[#d6ac60] transition-colors py-1 capitalize"
+                            >
+                              <Image
+                                width={354}
+                                height={236}
+                                src={
+                                  roomTabs[
+                                    activeFurnitureTab as keyof typeof roomTabs
+                                  ].suggestedSubCategories[1].image
+                                }
+                                // className="h-[330px] "
+                                alt="Spacematch"
+                              />
+                              <h3 className="text-center text-gray-700 hover:text-[#d6ac60] hover:underline transition-colors py-2 capitalize text-lg ">
+                                {
+                                  roomTabs[
+                                    activeFurnitureTab as keyof typeof roomTabs
+                                  ].suggestedSubCategories[1].name
+                                }
+                              </h3>
                             </Link>
                           </div>
                         </div>
-                        <Link
-                          href={
-                            roomTabs[
-                              activeFurnitureTab as keyof typeof roomTabs
-                            ].shopAllLink
-                          }
-                          onClick={closeDropdown}
-                          className="absolute top-5 right-7 text-sm text-gray-600 hover:text-black transition-colors underline"
-                        >
-                          Shop All
-                        </Link>
                       </div>
                     </div>
                   )}
@@ -1007,11 +932,11 @@ export default function NavBar() {
                 </Link>
 
                 <Link
-                  href="/smart-ai-design"
+                  href="/designer-room-styles"
                   onClick={() =>
                     trackEvent("nav_link_clicked", {
                       link_text: "Smart AI Design",
-                      link_url: "/smart-ai-design",
+                      link_url: "/designer-room-styles",
                     })
                   }
                   className="nav-link-minimal flex items-center whitespace-nowrap"
@@ -1235,6 +1160,20 @@ export default function NavBar() {
             <div className="py-6 px-4 space-y-6 overflow-y-auto max-h-[calc(100vh-80px)]">
               {/* Mobile Shop - Expandable with all categories */}
               <div className="space-y-1">
+
+
+                {/* Search - opens full SearchDrawer with live results */}
+                <button
+                  onClick={() => {
+                    toggleMenu();
+                    setIsSearchOpen(true);
+                  }}
+                  className="w-full flex items-center mb-4 gap-3 pl-3 pr-4 py-3 border border-gray-200 text-sm text-gray-400 hover:border-black transition-colors text-left"
+                >
+                  <Search size={16} className="shrink-0 text-gray-400" />
+                  <span>Search products...</span>
+                </button>
+
                 <button
                   onClick={() => setIsMobileShopOpen(!isMobileShopOpen)}
                   className="mobile-nav-item flex items-center justify-between w-full"
@@ -1284,35 +1223,17 @@ export default function NavBar() {
                           </button>
                         </div>
                         {activeMobileRoom === key && (
-                          <div className="pl-4 border-l border-gray-100 space-y-3 mt-2">
-                            {GROUP_ORDER.map((group) => {
-                              const groupItems = room.items.filter(
-                                ({ name }) => subcategoryGroups[name] === group
-                              );
-                              if (!groupItems.length) return null;
-                              return (
-                                <div key={group}>
-                                  <div className="flex items-center gap-2 mb-1.5">
-                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 whitespace-nowrap">
-                                      {group}
-                                    </p>
-                                    <div className="flex-1 h-px bg-gray-200" />
-                                  </div>
-                                  <div>
-                                    {groupItems.map(({ name, link }) => (
-                                      <Link
-                                        key={name}
-                                        href={link}
-                                        className="block py-1 text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200 font-normal"
-                                        onClick={toggleMenu}
-                                      >
-                                        {name}
-                                      </Link>
-                                    ))}
-                                  </div>
-                                </div>
-                              );
-                            })}
+                          <div className="pl-4 border-l border-gray-100 space-y-1 mt-1">
+                            {room.items.map(({ name, link }) => (
+                              <Link
+                                key={name}
+                                href={link}
+                                className="mobile-nav-subitem block"
+                                onClick={toggleMenu}
+                              >
+                                {name}
+                              </Link>
+                            ))}
                           </div>
                         )}
                       </div>
@@ -1338,7 +1259,7 @@ export default function NavBar() {
               </Link>
 
               <Link
-                href="/smart-ai-design"
+                href="/designer-room-styles"
                 className="mobile-nav-item"
                 onClick={toggleMenu}
               >
@@ -1401,18 +1322,6 @@ export default function NavBar() {
                 )}
               </div>
 
-              {/* Search - opens full SearchDrawer with live results */}
-              <button
-                onClick={() => {
-                  toggleMenu();
-                  setIsSearchOpen(true);
-                }}
-                className="w-full flex items-center gap-3 pl-3 pr-4 py-3 border border-gray-200 text-sm text-gray-400 hover:border-black transition-colors text-left"
-              >
-                <Search size={16} className="shrink-0 text-gray-400" />
-                <span>Search products...</span>
-              </button>
-
               {/* Mobile Auth Links with Loading State */}
               <MobileUserSection />
 
@@ -1461,12 +1370,10 @@ export default function NavBar() {
       </div>
 
       <div>
-        <Suspense fallback={null}>
-          <SearchDrawer
-            isOpen={isSearchOpen}
-            onClose={() => setIsSearchOpen(false)}
-          />
-        </Suspense>
+        <SearchDrawer
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+        />
       </div>
     </>
   );

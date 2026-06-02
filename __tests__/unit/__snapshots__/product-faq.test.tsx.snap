@@ -24,7 +24,9 @@ exports[`ProductFaq SSR content matches structural snapshot 1`] = `
         class="mt-4 mx-auto w-12 h-px bg-[#d6ac60]"
       />
     </div>
-    <div>
+    <div
+      class="divide-y-0"
+    >
       <div
         class="border-b border-gray-100"
       >
@@ -59,10 +61,11 @@ exports[`ProductFaq SSR content matches structural snapshot 1`] = `
           </span>
         </button>
         <div
-          class="overflow-hidden transition-all duration-200 max-h-0 opacity-0"
+          aria-hidden="true"
+          style="height: 0px; overflow: hidden; opacity: 0; transition: height 0.2s ease-out, opacity 0.2s ease-out;"
         >
           <div
-            class="pb-5 pr-8"
+            class="pb-5 pl-0 pr-8"
           >
             <p
               class="text-[13.5px] text-gray-500 leading-[1.85]"
@@ -106,10 +109,11 @@ exports[`ProductFaq SSR content matches structural snapshot 1`] = `
           </span>
         </button>
         <div
-          class="overflow-hidden transition-all duration-200 max-h-0 opacity-0"
+          aria-hidden="true"
+          style="height: 0px; overflow: hidden; opacity: 0; transition: height 0.2s ease-out, opacity 0.2s ease-out;"
         >
           <div
-            class="pb-5 pr-8"
+            class="pb-5 pl-0 pr-8"
           >
             <p
               class="text-[13.5px] text-gray-500 leading-[1.85]"
@@ -153,10 +157,11 @@ exports[`ProductFaq SSR content matches structural snapshot 1`] = `
           </span>
         </button>
         <div
-          class="overflow-hidden transition-all duration-200 max-h-0 opacity-0"
+          aria-hidden="true"
+          style="height: 0px; overflow: hidden; opacity: 0; transition: height 0.2s ease-out, opacity 0.2s ease-out;"
         >
           <div
-            class="pb-5 pr-8"
+            class="pb-5 pl-0 pr-8"
           >
             <p
               class="text-[13.5px] text-gray-500 leading-[1.85]"
@@ -200,10 +205,11 @@ exports[`ProductFaq SSR content matches structural snapshot 1`] = `
           </span>
         </button>
         <div
-          class="overflow-hidden transition-all duration-200 max-h-0 opacity-0"
+          aria-hidden="true"
+          style="height: 0px; overflow: hidden; opacity: 0; transition: height 0.2s ease-out, opacity 0.2s ease-out;"
         >
           <div
-            class="pb-5 pr-8"
+            class="pb-5 pl-0 pr-8"
           >
             <p
               class="text-[13.5px] text-gray-500 leading-[1.85]"
@@ -247,10 +253,11 @@ exports[`ProductFaq SSR content matches structural snapshot 1`] = `
           </span>
         </button>
         <div
-          class="overflow-hidden transition-all duration-200 max-h-0 opacity-0"
+          aria-hidden="true"
+          style="height: 0px; overflow: hidden; opacity: 0; transition: height 0.2s ease-out, opacity 0.2s ease-out;"
         >
           <div
-            class="pb-5 pr-8"
+            class="pb-5 pl-0 pr-8"
           >
             <p
               class="text-[13.5px] text-gray-500 leading-[1.85]"
@@ -294,10 +301,11 @@ exports[`ProductFaq SSR content matches structural snapshot 1`] = `
           </span>
         </button>
         <div
-          class="overflow-hidden transition-all duration-200 max-h-0 opacity-0"
+          aria-hidden="true"
+          style="height: 0px; overflow: hidden; opacity: 0; transition: height 0.2s ease-out, opacity 0.2s ease-out;"
         >
           <div
-            class="pb-5 pr-8"
+            class="pb-5 pl-0 pr-8"
           >
             <p
               class="text-[13.5px] text-gray-500 leading-[1.85]"

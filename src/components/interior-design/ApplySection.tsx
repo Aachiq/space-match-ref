@@ -6,7 +6,7 @@ import { sendDesignerApplicationEmail } from "@/services/email";
 import { scrollTo } from "./HeroInteriorDesign";
 import Link from "next/link";
 import { Lock, Clock, Mail, CheckCircle2, XCircle } from "lucide-react";
-import Reveal from "./Reveal";
+import { motion } from "framer-motion";
 
 export default function ApplySection() {
   const [formSuccess, setFormSuccess] = useState(false);
@@ -117,29 +117,40 @@ export default function ApplySection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start max-w-[1200px] mx-auto relative">
           <div>
-            <Reveal
+            <motion.div
               className="inline-flex items-center gap-2.5 text-[0.65rem] font-semibold tracking-[0.22em] uppercase text-[#f1c975] mb-[18px] before:content-[''] before:block before:w-[26px] before:h-px before:bg-current before:flex-shrink-0"
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
               APPLY NOW
-            </Reveal>
-            <Reveal
-              as="h2"
+            </motion.div>
+            <motion.h2
               className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-white leading-[1.15] mb-7 [&>em]:italic [&>em]:text-[#f1c975]"
-              delay={100}
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+              transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             >
               Ready to <em>grow your practice?</em>
-            </Reveal>
-            <Reveal
-              as="p"
+            </motion.h2>
+            <motion.p
               className="text-[0.9rem] text-white/50 leading-[1.85] mb-8"
-              delay={200}
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+              transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               Complete the form below and our team will review your application within 48 business
               hours. We evaluate every submission individually to ensure the best fit.
-            </Reveal>
-            <Reveal
+            </motion.p>
+            <motion.div
               className="flex flex-wrap gap-[18px] pt-4"
-              delay={300}
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+              transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
               {TRUST.map(({ Icon, label }, i) => (
                 <div key={i} className="flex items-center gap-1.5 text-[0.74rem] text-white/32">
@@ -147,11 +158,15 @@ export default function ApplySection() {
                   <span className="text-[#ffffff52]">{label}</span>
                 </div>
               ))}
-            </Reveal>
+            </motion.div>
           </div>
 
-          <Reveal
+          <motion.div
             className="bg-white rounded-[14px] shadow-[0_24px_64px_rgba(0,0,0,0.36)] overflow-hidden"
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
             {formSuccess ? (
               <div className="px-8 py-12 text-center">
@@ -244,7 +259,7 @@ export default function ApplySection() {
                 </div>
               </>
             )}
-          </Reveal>
+          </motion.div>
         </div>
       </section>
 

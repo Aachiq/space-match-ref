@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import FramerMotion from '@/components/common/FramerMotion';
 import Logo from '@/components/common/Logo';
 import { generatePageMetadata } from '@/utils/seo';

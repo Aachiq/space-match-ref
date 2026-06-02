@@ -6,17 +6,11 @@ import { API_BACKEND } from '@/utils/constants';
 // Wishlist Types
 interface WishlistItem {
   id: string;
-  type: 'product' | 'room-style' | 'designer-collection' | 'design-look' | 'project';
-  product_id?: string;
-  room_style_id?: string;
-  designer_collection_id?: string;
-  look_id?: string;
-  project_id?: string;
-  productId?: string;
-  roomStyleId?: string;
-  designerCollectionId?: string;
-  lookId?: string;
-  projectId?: string;
+  type: 'product' | 'room-style' | 'designer-collection' | 'design-look';
+  product_id?: string;  // Changed from productId
+  room_style_id?: string;  // Changed from roomStyleId
+  designer_collection_id?: string;  // Changed from designerCollectionId
+  look_id?: string;  // Changed from lookId
   name: string;
   designer: string;
   price: number | string;
@@ -41,7 +35,7 @@ interface WishlistItem {
   updated_at?: string;
   collectionName?: string;
   collectionId?: string;
-  product?: {
+  product: {
     id: string,
     slug: string,
     public_id: string
@@ -320,7 +314,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return false;
     }
 
-    if (!['product', 'room-style', 'designer-collection', 'design-look', 'project'].includes(type)) {
+    if (!['product', 'room-style', 'designer-collection', 'design-look'].includes(type)) {
       console.warn(`Invalid type provided to isInWishlist: ${type}. Defaulting to 'product'`);
       type = 'product';
     }
@@ -328,15 +322,17 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const found = wishlist.items.some(item => {
       switch (type) {
         case 'product':
+          // Database uses snake_case: product_id
           return item.product_id === id && item.type === 'product';
         case 'room-style':
+          // Database uses snake_case: room_style_id
           return item.room_style_id === id && item.type === 'room-style';
         case 'designer-collection':
+          // Database uses snake_case: designer_collection_id
           return item.designer_collection_id === id && item.type === 'designer-collection';
         case 'design-look':
+          // Database uses snake_case: look_id
           return item.look_id === id && item.type === 'design-look';
-        case 'project':
-          return (item.projectId === id || item.project_id === id) && item.type === 'project';
         default:
           return false;
       }

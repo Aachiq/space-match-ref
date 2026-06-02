@@ -1,5 +1,4 @@
 "use client"
-export const dynamic = 'force-dynamic';
 
 import { useWishlist } from "@/contexts/WishlistContext";
 import { AlertTriangle, Building, CheckCircle, ChevronRight, Clock, CreditCard, Eye, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Star, Truck, User, X, XCircle } from "lucide-react";

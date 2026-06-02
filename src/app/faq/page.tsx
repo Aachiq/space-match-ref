@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import { Mail, Phone } from "lucide-react";
 import FramerMotion from "@/components/common/FramerMotion";
 import FaqContent from "@/components/faq/FaqContent";

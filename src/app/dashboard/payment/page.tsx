@@ -1,5 +1,4 @@
 "use client"
-export const dynamic = 'force-dynamic';
 import AddCardModal from "@/components/payment/AddCardModal";
 import { PaymentMethod, paymentService } from "@/services/paymentService";
 import { AlertCircle, Building, CreditCard, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Plus, Shield, User, X } from "lucide-react";

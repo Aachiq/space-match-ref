@@ -7,37 +7,31 @@ import RevealWrapper from "./RevealWrapper";
 const categories = [
   {
     title: "Living Spaces",
-    slug: "living-spaces",
     description: "Open-plan living areas designed for elegance and comfort",
     image: "/images/projects/whatCreate_section/living_space.webp",
   },
   {
     title: "Private Cinemas",
-    slug: "private-cinemas",
     description: "Immersive entertainment rooms with bespoke acoustics",
     image: "/images/projects/whatCreate_section/private_cinema.webp",
   },
   {
     title: "Master Suites",
-    slug: "master-suites",
     description: "Serene bedrooms crafted for ultimate relaxation",
     image: "/images/projects/whatCreate_section/bedroom.webp",
   },
   {
     title: "Dining & Entertaining",
-    slug: "dining-and-entertaining",
     description: "Sophisticated spaces for hosting and fine dining",
     image: "/images/projects/whatCreate_section/dining.webp",
   },
   {
     title: "Executive Offices",
-    slug: "executive-offices",
     description: "Prestigious workspaces that command respect",
     image: "/images/projects/whatCreate_section/office.webp",
   },
   {
     title: "Complete Residences",
-    slug: "complete-residences",
     description: "Full turnkey homes designed from foundation to finish",
     image: "/images/projects/whatCreate_section/complete_residence.webp",
   },

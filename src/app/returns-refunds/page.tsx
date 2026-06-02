@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import ContentTableSummary from "@/components/common/ContentTableSummary";
 import HeroSection from "@/components/common/HeroSection";
 import SchemaMarkup from "@/components/common/SchemaMarkup";

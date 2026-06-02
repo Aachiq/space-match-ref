@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import AuthCallbackClientWrapper from "@/components/auth/AuthCallbackClientWrapper";
 import { Suspense } from "react";
 

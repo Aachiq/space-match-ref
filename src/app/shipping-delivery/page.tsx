@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import HeroSection from "@/components/common/HeroSection";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import DeliveryProcess from "@/components/shipping/DeliveryProcess";

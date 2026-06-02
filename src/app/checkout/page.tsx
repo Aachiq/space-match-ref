@@ -1,8 +1,6 @@
 import CheckoutContent from "@/components/checkout/CheckoutContent";
 import { generatePageMetadata } from "@/utils/seo";
 
-export const dynamic = 'force-dynamic';
-
 export async function generateMetadata() {
 
   return generatePageMetadata(

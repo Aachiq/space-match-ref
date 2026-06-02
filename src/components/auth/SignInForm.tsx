@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
-import AiRoomGate from "@/components/ai-room-v2/AiRoomGate";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Logo from "@/components/common/Logo";
 import { trackEvent, identifyUser } from "@/lib/analytics";
@@ -19,40 +18,16 @@ export default function SignInForm() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [useOtp, setUseOtp] = useState(false);
   const searchParams = useSearchParams();
   const navigate = useRouter();
-  const { signIn, isAuthenticated, requestEmailOtp, verifyEmailOtp } = useAuth();
-
-  const handleOtpRequest = useCallback(
-    async (email: string, opts?: { fullName?: string; phone?: string }) => {
-      await requestEmailOtp(email, opts);
-      trackEvent("sign_in_otp_requested", { method: "otp" });
-    },
-    [requestEmailOtp]
-  );
-
-  const handleOtpVerify = useCallback(
-    async (email: string, code: string) => {
-      const { user } = await verifyEmailOtp(email, code);
-      trackEvent("user_signed_in", { method: "otp" });
-      if (user?.id) identifyUser(user.id, { email: user.email });
-      return { creditsRemaining: 0 };
-    },
-    [verifyEmailOtp]
-  );
-
-  // OTP verify writes the access_token + sets isAuthenticated, which the
-  // effect below picks up to do the single canonical redirect. We don't
-  // navigate from this callback to avoid a double push race.
-  const handleOtpVerified = useCallback(() => {}, []);
+  const { signIn, isAuthenticated } = useAuth();
 
   useEffect(() => {
     if (isAuthenticated) {
       const redirectTo = searchParams.get("redirect_to") || "/dashboard";
       navigate.push(redirectTo);
     }
-  }, [isAuthenticated, navigate, searchParams]);
+  }, [isAuthenticated, navigate]);
 
   // Handle OAuth errors from URL parameters
   useEffect(() => {
@@ -174,25 +149,6 @@ export default function SignInForm() {
           </motion.div>
         )}
 
-        {useOtp ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <AiRoomGate
-              requestOtp={handleOtpRequest}
-              verifyOtp={handleOtpVerify}
-              onVerified={handleOtpVerified}
-              onCancel={() => setUseOtp(false)}
-              title="Sign in with an email code"
-              subtitle="We'll email you a 6-digit code. No password required — and if you don't have an account yet, we'll create one for you."
-              showPasswordLink={false}
-              cancelLabel="Use password instead"
-            />
-          </motion.div>
-        ) : (
-        <>
         {/* Google Sign In */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -204,15 +160,6 @@ export default function SignInForm() {
             onError={handleOAuthError}
             onSuccess={handleOAuthSuccess}
           />
-
-          <button
-            type="button"
-            onClick={() => { setError(""); setUseOtp(true); }}
-            className="w-full mt-3 py-3 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 transition-colors text-sm font-medium text-stone-700 flex items-center justify-center gap-2"
-          >
-            <Mail className="w-4 h-4" />
-            Email me a sign-in code
-          </button>
 
           {/* Divider */}
           <div className="relative my-6">
@@ -347,8 +294,6 @@ export default function SignInForm() {
             </p>
           </div>
         </motion.form>
-        </>
-        )}
       </div>
     </div>
   );

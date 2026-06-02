@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import { Suspense } from "react";
 import ProSpaceWrapper from "@/components/pro-space/ProSpaceWrapper";
 import SchemaMarkup from "@/components/common/SchemaMarkup";

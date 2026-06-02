@@ -9,14 +9,14 @@ const logos = [
   "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/Geometry_Home.avif",
   "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/jjj.png",
   "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/maison_du_lys.webp",
-  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/reciners.png",
+  "https://marahb-media.s3.us-east-1.amazonaws.com/sm_partner_brands/reciners.png"
 ];
 
 const repeated = [...logos, ...logos, ...logos, ...logos, ...logos];
 
 export default function PartnersMarquee() {
   return (
-    <section className="pt-4 md:pt-6 pb-5 md:pb-10 bg-white border-t border-gray-100">
+    <section className="pt-8 md:pt-12 pb-10 md:pb-20 bg-white border-t border-gray-100">
       <div className="container-custom mb-6 md:mb-12 text-center">
         <h2 className="font-playfair text-3xl md:text-5xl font-semibold text-gray-900">
           Our Partners
@@ -38,7 +38,7 @@ export default function PartnersMarquee() {
                 key={i}
                 type="button"
                 onClick={() =>
-                  trackEvent("partner_logo_clicked", {
+                  trackEvent('partner_logo_clicked', {
                     partner_name: `partner_${partnerIndex + 1}`,
                     partner_url: src,
                   })

@@ -1,4 +1,3 @@
-export const dynamic = 'force-dynamic';
 import { Heart, Shield, Star } from "lucide-react";
 import SignUpForm from "@/components/auth/SignUpForm";
 import FramerMotion from "@/components/common/FramerMotion";

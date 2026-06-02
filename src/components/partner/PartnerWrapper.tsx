@@ -1,12 +1,10 @@
 "use client";
 import ComingSoonOverlay from "@/components/ui/ComingSoonOverlay";
 import { Briefcase, Globe, Shield } from "lucide-react";
-import { sendNewsletterEmail } from "@/services/email";
 
 export default function PartnerWrapper() {
    return (
     <ComingSoonOverlay
-      emailService={(email) => sendNewsletterEmail({ email })}
       title="Become a Partner"
       subtitle="Coming Soon"
       description="A dedicated space for professionals, businesses, and trade clients. Discover how Spacematch partners with interior designers, developers, and hospitality groups to deliver luxury at scale."
