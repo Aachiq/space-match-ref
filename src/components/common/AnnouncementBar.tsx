@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 // ─── Toggle here to switch between the GIF bar and the text bar ───────────────
-const USE_GIF_BAR = true;
+const USE_GIF_BAR = false;
 // ─────────────────────────────────────────────────────────────────────────────
 
 function GifAnnouncementBar() {
