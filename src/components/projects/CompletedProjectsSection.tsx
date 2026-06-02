@@ -60,8 +60,7 @@ const projects = [
     weeks: 6,
     price: "AED 80,000 – 130,000",
     tags: ["Handcrafted Table", "Designer Seating", "Ambient Lighting"],
-    image:
-      "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600&q=80",
+    image: "/images/projects/inspiration_section/dining.webp",
   },
   {
     badge: "Office",

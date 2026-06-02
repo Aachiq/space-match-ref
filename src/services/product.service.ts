@@ -197,13 +197,24 @@ export const getAllProductsByRoomTypeService = async (
         } else {
             baseUrl = `${API_BACKEND}/api/category/${roomType}`;
         }
-        
-        const queryString = queryParamsObjectToUrlString(searchParams)
+
+        // Ensure sort=featured is sent by default so the backend already biases toward quality
+        let enrichedParams: Record<string, string | string[] | undefined> = {};
+        if (searchParams instanceof URLSearchParams) {
+            searchParams.forEach((v, k) => { enrichedParams[k] = v; });
+        } else if (searchParams) {
+            enrichedParams = { ...searchParams };
+        }
+        if (!enrichedParams["sort"]) {
+            enrichedParams["sort"] = "featured";
+        }
+
+        const queryString = queryParamsObjectToUrlString(enrichedParams);
 
         // With query params this becomes user-driven filtering/pagination → don't cache.
         const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
 
-        // fetch API uisng searchPrams
+        // fetch API using searchParams
         const response = await fetch(`${baseUrl}${queryString}`, {
             cache: cacheMode,
         });
@@ -225,8 +236,17 @@ export const getProductsBySubCategoryService = async (
     try {
         const baseUrl = `${API_BACKEND}/api/category/${roomType}/${subCategory}`;
 
-        const queryString = queryParamsObjectToUrlString(searchParams);
+        let enrichedParams: Record<string, string | string[] | undefined> = {};
+        if (searchParams instanceof URLSearchParams) {
+            searchParams.forEach((v, k) => { enrichedParams[k] = v; });
+        } else if (searchParams) {
+            enrichedParams = { ...searchParams };
+        }
+        if (!enrichedParams["sort"]) {
+            enrichedParams["sort"] = "featured";
+        }
 
+        const queryString = queryParamsObjectToUrlString(enrichedParams);
         const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
 
         const response = await fetch(`${baseUrl}${queryString}`, {
@@ -252,10 +272,18 @@ export const getProductsBySubSubCategory = async (
     try {
         const baseUrl = `${API_BACKEND}/api/category/${roomType}/${subCategory}/${subSubCategory}`;
 
-        const queryString = queryParamsObjectToUrlString(searchParams);
+        let enrichedParams: Record<string, string | string[] | undefined> = {};
+        if (searchParams instanceof URLSearchParams) {
+            searchParams.forEach((v, k) => { enrichedParams[k] = v; });
+        } else if (searchParams) {
+            enrichedParams = { ...searchParams };
+        }
+        if (!enrichedParams["sort"]) {
+            enrichedParams["sort"] = "featured";
+        }
 
-        const cacheMode =
-            queryString && queryString !== "?" ? "no-store" : "force-cache";
+        const queryString = queryParamsObjectToUrlString(enrichedParams);
+        const cacheMode = queryString && queryString !== "?" ? "no-store" : "force-cache";
 
         const response = await fetch(`${baseUrl}${queryString}`, {
             cache: cacheMode,

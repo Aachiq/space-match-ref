@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { Suspense } from "react";
 import CustomProjectsWrapper from "@/components/custom-projects/CustomProjectsWrapper";
 import { generatePageMetadata } from "@/utils/seo";

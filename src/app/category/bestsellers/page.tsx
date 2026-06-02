@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { Award, TrendingUp, Star } from "lucide-react";
 import Link from "next/link";
 import BestsellersPageContent from "@/components/bestSellers/BestsellersPageContent";
@@ -7,6 +8,7 @@ import { generatePageMetadata } from "@/utils/seo";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { Suspense } from "react";
+import CategoryPageSkeleton from "@/components/category/CategoryPageSkeleton";
 import NewsletterBar from "@/components/home/NewsletterBar";
 
 interface IBestsellersPageParams {
@@ -99,7 +101,7 @@ export default async function page({ searchParams }: IBestsellersPageParams) {
         </section> */}
 
         {/* Products + Filters */}
-        <Suspense fallback={<div className="py-16 text-center text-gray-500">Loading...</div>}>
+        <Suspense fallback={<CategoryPageSkeleton showTitle={false} />}>
           <BestsellersPageContent
             productsByCategory={bestsellersData?.data}
             meta={bestsellersData?.meta}

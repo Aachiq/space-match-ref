@@ -1,0 +1,103 @@
+Update the existing /projects/[category] page to match the attached design exactly. 
+No layout or component changes — visual and structural adjustments only.
+
+---
+
+## 1. Hero banner
+- Full-width image, no gap to navbar
+- Dark gradient overlay (bottom-to-top, semi-transparent black)
+- Bottom-left aligned text:
+  • Small gold pill badge: "New Project" with a "+" or arrow icon
+  • Large white bold heading: project/category name (e.g. "Luxury Living Room Transformation")
+- Hero height: ~280px
+
+---
+
+## 2. "Explore by Style" intro section
+- White background, generous vertical padding
+- Left-aligned layout (not centered):
+  • Small gold uppercase label: "DISCOVER"
+  • Large bold serif heading: "Explore by Style"
+  • Muted body text below: "Browse our curated collection by design aesthetic. Each style 
+    represents a unique approach to luxury and sophistication."
+
+---
+
+## 3. Filter toolbar
+- Sits directly below the intro section, no card/box wrapper — inline on the page
+- Left side: funnel/filter icon + "X Projects" count in muted small text
+- Three filter columns side by side, each with:
+  • Small bold uppercase label above (STYLE / VENDOR / SUPPLIER / BUDGET)
+  • A full-width dropdown select below with a bottom-border-only style (no full border box)
+    — looks like an underline input, not a boxed select
+- No "Search" button — filters apply on change
+
+---
+
+## 4. Project grid
+- 4 columns desktop, 2 tablet, 1 mobile
+- Cards have NO outer border or shadow — image sits flush, content below
+- Card structure (top to bottom):
+  • Cover image — 4:3 ratio, rounded top corners, object-cover
+  • Bold title (1rem, tight line-height)
+  • Muted subtitle (0.8rem)
+  • Supplier name in small muted text with a person icon
+  • Star rating (gold filled stars) + review count in muted text — same line
+  • Budget range: "X,XXX – XX,XXX" in small text, no "AED" suffix on the card
+  • Style tag pills — small, gold text on light gold background, rounded-full
+  • "View Project →" in small gold text, no button wrapper, bottom of card
+- Tight gap between cards (16px), no card padding on sides
+
+---
+
+## 5. Our Partners strip
+- White background, centered "Our Partners" heading (serif, no label above)
+- Horizontal scrolling row of circular partner logos (grey circle background, logo inside)
+- Logos scroll/marquee continuously left — infinite loop animation
+- No arrows or pagination dots
+
+---
+
+## 6. "Why Choose Our Suppliers" section
+- Light grey background (#F8F7F4 or equivalent CSS var)
+- Two-column layout: left 55% text, right 45% image
+- Left side:
+  • Small gold uppercase label: "BENEFITS"
+  • Large bold heading: "Why Choose Our Suppliers"
+  • Three benefit rows, each with:
+    - Gold numbered circle badge (01, 02, 03)
+    - Bold benefit title
+    - Muted description below
+- Right side: full-height image of Dubai skyline/Burj Khalifa, rounded corners
+
+---
+
+## 7. "How We Make It Seamless" section
+- Dark background (#111 or existing dark token)
+- Centered layout
+- Small gold uppercase label: "OUR PROCESS"
+- Large white heading: "How We Make It " + gold italic "Seamless"
+- Muted white subtitle below
+- Four steps in a row, each:
+  • Large muted gold step number (01, 02, 03, 04) — large, light weight
+  • Bold white step title below
+  • Small muted white description below that
+- Equal column widths, no dividers between steps
+
+---
+
+## 8. "Ready to Begin?" CTA section
+- Separate dark section below the process section (slightly different dark shade or same)
+- Centered:
+  • Large white heading: "Ready to " + gold "Begin?"
+  • Muted white subtitle
+  • Outlined white pill button: "Book a Consultation" — no fill, white border, white text, 
+    hover fills white with dark text
+
+---
+
+## Typography & color reminders
+- Gold accent: use the existing gold/amber CSS variable (e.g. #BA7517 or site token)
+- Headings: existing serif font already in the project
+- All section backgrounds alternate: white → light grey → dark → dark
+- No new fonts, no new color values — use only what already exists in the codebase

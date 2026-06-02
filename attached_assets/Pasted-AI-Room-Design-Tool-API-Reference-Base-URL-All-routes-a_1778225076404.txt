@@ -1,0 +1,155 @@
+AI Room Design Tool — API Reference
+Base URL
+All routes are relative to your app's domain, e.g. https://your-app.replit.app
+
+1. Match Products
+POST /api/ai-room/match-products
+
+Finds catalogue products that best match a room's style preferences. Returns up to 12 scored results.
+
+Request — multipart/form-data
+
+Field	Type	Required	Description
+room_image	File (JPG/PNG/WEBP, ≤20 MB)	✅	Photo of the room
+style	string	—	Design style (see values below)
+colour_palette	string	—	Colour scheme (see values below)
+room_type	string	—	Type of room (see values below)
+budget_range	string	—	Budget bracket (see values below)
+Accepted style values: Contemporary Luxury, Minimalist, Classic Arabic, Modern Coastal, Maximalist, Industrial Chic
+
+Accepted colour_palette values: Warm Neutrals, Cool Whites, Earth Tones, Dark & Moody, Gold Accents
+
+Accepted room_type values: Living Room, Bedroom, Dining Room, Home Office, Kitchen
+
+Accepted budget_range values: under_15000, 15000_50000, 50000_150000, 150000_plus (prices in AED)
+
+Success Response — 200 OK
+
+{
+  "products": [
+    {
+      "id": "uuid",
+      "name": "Sofa Name",
+      "brand": "Brand Name",
+      "price": 4500,
+      "currency": "AED",
+      "category": "Sofas",
+      "image_url": "https://...",
+      "slug": "sofa-name-abc123",
+      "recommended": true,
+      "match_score": 0.85
+    }
+  ],
+  "total": 8
+}
+
+recommended: true is set on the top 4 results. match_score ranges from 0 (no keyword overlap) to 1 (best match in the result set).
+
+Error Responses
+
+Code	HTTP	Meaning
+INVALID_IMAGE_FORMAT	400	room_image missing or wrong type
+IMAGE_TOO_LARGE	400	File exceeds 20 MB
+NO_PRODUCTS_FOUND	404	No catalogue products match the filters
+INTERNAL_ERROR	500	Database error
+2. Generate Design
+POST /api/ai-room/generate-design
+
+Uploads the room photo to S3 and calls the Railway AI service to generate a redesigned room image.
+
+Rate limit: 5 requests per IP per hour.
+
+Request — multipart/form-data
+
+Field	Type	Required	Description
+room_image	File (JPG/PNG/WEBP, ≤20 MB)	✅	Photo of the room to redesign
+style	string	—	Design style
+colour_palette	string	—	Colour scheme
+room_type	string	—	Type of room
+product_ids	JSON string (array)	—	Product IDs to incorporate, e.g. ["uuid1","uuid2"]
+product_descriptions	JSON string (array)	—	Descriptions matching each product ID
+Synchronous Success Response — 200 OK
+
+Railway processed the request immediately:
+
+{
+  "image_url": "https://bucket.s3.region.amazonaws.com/ai-room-uploads/...",
+  "job_id": null
+}
+
+Asynchronous Response — 202 Accepted
+
+Railway queued the job:
+
+{
+  "image_url": null,
+  "job_id": "railway-job-id-string"
+}
+
+→ Poll the job status endpoint (below) until status is complete or failed.
+
+Error Responses
+
+Code	HTTP	Meaning
+INVALID_IMAGE_FORMAT	400	room_image missing or wrong type
+IMAGE_TOO_LARGE	400	File exceeds 20 MB
+RATE_LIMIT_EXCEEDED	429	5/hour limit reached for this IP
+AI_SERVICE_UNAVAILABLE	503	S3 upload failed, Railway unreachable, or returned an error
+3. Poll Job Status
+GET /api/ai-room/generate-design/:job_id
+
+Checks the status of an async design job. On each poll, if the job is still pending, the server also queries Railway for updates and writes the result back to the database automatically.
+
+Recommended polling interval: every 3–5 seconds until status is complete or failed.
+
+Success Response — 200 OK
+
+{
+  "status": "pending" | "complete" | "failed",
+  "image_url": "https://..." | null
+}
+
+image_url is always present in the response — it's null until the job completes.
+
+For failed jobs, an additional error field is included:
+
+{
+  "status": "failed",
+  "image_url": null,
+  "error": "Job failed on AI service."
+}
+
+Error Responses
+
+Code	HTTP	Meaning
+JOB_NOT_FOUND	404	No job with that ID exists
+INTERNAL_ERROR	500	Database error
+Typical Frontend Flow
+1. User uploads room photo + selects style/room type/budget
+   → POST /api/ai-room/match-products
+   → Display the returned products; let user pick up to N
+2. User clicks "Generate"
+   → POST /api/ai-room/generate-design
+      (include room_image + product_ids from step 1)
+   If response is 200 → show image_url immediately
+   If response is 202 → store job_id, start polling:
+     GET /api/ai-room/generate-design/{job_id}  every 3s
+     → When status === "complete" → show image_url
+     → When status === "failed"   → show error message
+
+Environment Variables
+Variable	Required	Default	Description
+AI_ROOM_SERVICE_URL	No	https://furniture-ai-service-production.up.railway.app	Railway AI service base URL
+AWS_ACCESS_KEY_ID	Yes	—	S3 credentials
+AWS_SECRET_ACCESS_KEY	Yes	—	S3 credentials
+NEXT_PUBLIC_AWS_REGION	Yes	—	S3 bucket region
+NEXT_PUBLIC_AWS_BUCKET_NAME	Yes	—	S3 bucket name
+Error Response Shape
+All errors follow the same structure:
+
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable description."
+  }
+}

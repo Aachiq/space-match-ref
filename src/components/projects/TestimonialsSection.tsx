@@ -13,8 +13,7 @@ const testimonials = [
     project: "COMPLETE VILLA FURNISHING",
     quote:
       "Exceptional service from start to finish. They coordinated 8 different vendors seamlessly, and our villa looks absolutely stunning. The attention to detail was remarkable.",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80",
+    image: "/images/projects/testimonials/villa.webp",
   },
   {
     name: "Mohammed Al-Hashimi",
@@ -22,8 +21,7 @@ const testimonials = [
     project: "HOME THEATER INSTALLATION",
     quote:
       "The project management was flawless. They matched us with premium vendors for audio, seating, and lighting. The result exceeded our expectations.",
-    image:
-      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=600&q=80",
+    image: "/images/projects/testimonials/theater.webp",
   },
   {
     name: "Layla Rahman",
@@ -31,8 +29,7 @@ const testimonials = [
     project: "PENTHOUSE RENOVATION",
     quote:
       "Working with multiple vendors used to be stressful, but they made it effortless. Every piece arrived on time and the quality was impeccable.",
-    image:
-      "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600&q=80",
+    image: "/images/projects/testimonials/penthouse.webp",
   },
 ];
 

@@ -3,16 +3,17 @@ import {
   RoomType,
 } from "@/services/product.service";
 import { Suspense } from "react";
+import CategoryPageSkeleton from "@/components/category/CategoryPageSkeleton";
 import {
   getRoomTypeBySubCategory,
-  kebab,
-  SubCatWithSubSubCategoriesArray,
 } from "@/utils/helpers";
 import CategoryContent from "@/components/category/CategoryContent";
 import { generatePageMetadata } from "@/utils/seo";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 import { toPascalCase } from "../../page";
+
+export const dynamic = 'force-dynamic';
 
 interface ISubSubCategoryParams {
   params: Promise<{
@@ -37,38 +38,32 @@ export async function generateMetadata({ params }: ISubSubCategoryParams) {
   );
 }
 
-export async function generateStaticParams() {
-  return SubCatWithSubSubCategoriesArray.flatMap((item) => {
-    const roomType =
-      getRoomTypeBySubCategory(item.subCategory) || "living-room";
-
-    // return the mapped array for flatMap
-    return item.subSubCategories.map((subSubItem) => ({
-      subcategory: kebab(item.subCategory),
-      subsubcategory: kebab(subSubItem),
-      roomType,
-    }));
-  });
-}
-
 export default async function page({ params, searchParams }: ISubSubCategoryParams) {
   const { roomType, subcategory, subsubcategory } = await params;
   const queryParams = searchParams ? await searchParams : undefined;
 
-  // fetch initial data by subCategory as ssr
-  const productsBySubSubCategory = await getProductsBySubSubCategory(
-    roomType,
-    subcategory,
-    subsubcategory,
-    queryParams
-  );
+  let productsBySubSubCategory;
+  try {
+    productsBySubSubCategory = await getProductsBySubSubCategory(
+      roomType,
+      subcategory,
+      subsubcategory,
+      queryParams
+    );
+  } catch {
+    productsBySubSubCategory = {
+      result: "error" as const,
+      data: [],
+      meta: { total: 0, page: 1, limit: 24, totalPages: 0 },
+    };
+  }
 
   return (
     <>
       <SchemaMarkup
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<CategoryPageSkeleton />}>
         <CategoryContent productsByCategory={productsBySubSubCategory.data} meta={productsBySubSubCategory.meta} />
       </Suspense>
     </>
