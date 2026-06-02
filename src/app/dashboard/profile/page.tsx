@@ -1,4 +1,5 @@
 "use client"
+export const dynamic = 'force-dynamic';
 import { profileService } from "@/services/profileService";
 import { Building, Camera, CheckCircle, CreditCard, Heart, HelpCircle, Home, MapPin, MessageCircle, Package, Save, User } from "lucide-react";
 import Link from "next/link";

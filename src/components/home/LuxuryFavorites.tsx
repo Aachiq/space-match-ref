@@ -147,7 +147,7 @@ function MarqueeTrack({ products }: { products: Product[] }) {
                   alt={product.name}
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  sizes="(max-width: 768px) 260px, 300px"
                 />
                 )}
               </div>

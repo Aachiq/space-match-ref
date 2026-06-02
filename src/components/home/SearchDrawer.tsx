@@ -6,11 +6,13 @@ import { X, Search, Heart } from "lucide-react";
 import Image from "next/image";
 import { Product } from "@/types";
 import { transformFurnitureProduct } from "@/utils/helpers";
+import { sortByQuality } from "@/utils/productQualityScore";
 import Link from "next/link";
 import AddToCartButton from "../cart/AddToCartButton";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { useAuth } from "@/contexts/AuthContext";
 import WishlistAuthModal from "../wishlist/WishlistAuthModal";
+import { useSearchParams, usePathname } from "next/navigation";
 
 interface SearchDrawerProps {
   isOpen: boolean;
@@ -22,6 +24,8 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
   const [searchResult, setSearchResult] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const urlSearchParams = useSearchParams();
+  const pathname = usePathname();
   const { addToWishlist, removeFromWishlist, isInWishlist, wishlist } =
     useWishlist();
   const { isAuthenticated } = useAuth();
@@ -42,6 +46,7 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
       const params = new URLSearchParams();
       params.append("search", keyword.trim());
       params.append("limit", "6");
+      params.append("sort", "featured");
 
       const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/category/all?${params.toString()}`;
       const response = await fetch(url);
@@ -51,7 +56,7 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
       const json = await response.json();
 
       if (json.result === "success" && json.data) {
-        const products = json.data.map(transformFurnitureProduct);
+        const products = sortByQuality(json.data.map(transformFurnitureProduct));
         setSearchResult(products);
       } else {
         setSearchResult([]);
@@ -221,7 +226,18 @@ const SearchDrawer: React.FC<SearchDrawerProps> = ({ isOpen, onClose }) => {
                       Products
                     </h3>
                     <Link
-                      href={`/category/all?search=${encodeURIComponent(searchQuery)}`}
+                      href={(() => {
+                        const p = new URLSearchParams();
+                        p.set("search", searchQuery);
+                        const preserve = ["priceMin", "priceMax", "colors", "category", "fabric", "sort"];
+                        preserve.forEach((key) => {
+                          const val = urlSearchParams.get(key);
+                          if (val) p.set(key, val);
+                        });
+                        const isCategoryPage = pathname.startsWith("/category/");
+                        const base = isCategoryPage ? pathname : "/category/all";
+                        return `${base}?${p.toString()}`;
+                      })()}
                       className="px-5 py-2 text-xs font-medium tracking-wide uppercase bg-[#d6ac60] hover:bg-[#c49b50] text-white rounded-full transition-colors"
                       onClick={onClose}
                     >

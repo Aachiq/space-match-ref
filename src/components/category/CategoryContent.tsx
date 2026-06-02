@@ -18,6 +18,7 @@ import {
   getProductByCatgeoryColorHex,
   kebab,
 } from "@/utils/helpers";
+import { sortByQuality } from "@/utils/productQualityScore";
 import {
   ROOM_TYPE_MAPPING,
   roomTabs,
@@ -79,6 +80,10 @@ export default function CategoryContent({
     productsByCategory || [],
   );
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchParams.get("search") || "");
+  const debouncedSearchQueryRef = useRef(searchParams.get("search") || "");
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFirstSearchRender = useRef(true);
   const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
   const _initPriceMin = parseInt(searchParams.get("priceMin") || "0", 10);
   const _initPriceMax = parseInt(searchParams.get("priceMax") || "30000", 10);
@@ -86,6 +91,8 @@ export default function CategoryContent({
   const [priceMax, setPriceMax] = useState(_initPriceMax);
   const [debouncedPriceMin, setDebouncedPriceMin] = useState(_initPriceMin);
   const [debouncedPriceMax, setDebouncedPriceMax] = useState(_initPriceMax);
+  const [draftPriceMin, setDraftPriceMin] = useState(_initPriceMin);
+  const [draftPriceMax, setDraftPriceMax] = useState(_initPriceMax);
   const PRICE_SLIDER_MIN = 0;
   const PRICE_SLIDER_MAX = 30000;
   const [selectedColors, setSelectedColors] = useState<string[]>(
@@ -214,13 +221,13 @@ export default function CategoryContent({
       })),
       category: apiProduct.category?.toLowerCase() || "furniture",
       subcategory: apiProduct.subcategory || "",
-      rating: 0,
-      reviews: 0,
+      rating: apiProduct.rating ?? 0,
+      reviews: apiProduct.review_count ?? apiProduct.reviews ?? 0,
       stock: apiProduct.stock_quantity || apiProduct.total_inventory || 0,
       description: apiProduct.description || "",
       inStock:
         (apiProduct.stock_quantity || apiProduct.total_inventory || 0) > 0,
-      featured: false,
+      featured: apiProduct.featured ?? false,
       isNew: apiProduct.new_in || apiProduct.is_on_sale || false,
       stockQuantity:
         apiProduct.stock_quantity || apiProduct.total_inventory || 0,
@@ -244,13 +251,19 @@ export default function CategoryContent({
       tags: apiProduct.tag ? [apiProduct.tag] : [],
       side_png: apiProduct.side_png || "",
       is_fabric: apiProduct.is_fabric || false,
+      bestsellerRank: apiProduct.bestseller_rank,
+      totalOrders: apiProduct.total_orders,
+      totalQuantitySold: apiProduct.total_quantity_sold,
     };
   };
 
   // Keep state in sync with SSR props (on URL navigation)
   useEffect(() => {
     const rawProducts = productsByCategory || [];
-    const nextProducts = rawProducts.map((p: any) => transformProduct(p));
+    const mapped = rawProducts.map((p: any) => transformProduct(p));
+    const currentSort = searchParams.get("sort") || "featured";
+    const nextProducts =
+      currentSort === "featured" ? sortByQuality(mapped) : mapped;
   
     setAllProducts(nextProducts);
     setFilteredProducts(nextProducts);
@@ -340,7 +353,7 @@ export default function CategoryContent({
       return;
     }
     const params = new URLSearchParams();
-    if (searchQuery) params.set("search", searchQuery);
+    if (debouncedSearchQuery) params.set("search", debouncedSearchQuery);
     if (sortBy !== "featured") params.set("sort", sortBy);
     if (debouncedPriceMin > PRICE_SLIDER_MIN) params.set("priceMin", debouncedPriceMin.toString());
     if (debouncedPriceMax < PRICE_SLIDER_MAX) params.set("priceMax", debouncedPriceMax.toString());
@@ -351,7 +364,7 @@ export default function CategoryContent({
     const qs = params.toString();
     setLoading(true);
     navigate.replace(`${pathname}${qs ? `?${qs}` : ""}`);
-  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, filterFabric, selectedCategory, currentPage, searchQuery, pathname]);
+  }, [sortBy, debouncedPriceMin, debouncedPriceMax, selectedColors, filterFabric, selectedCategory, currentPage, debouncedSearchQuery, pathname]);
 
   // Sync currentPage and searchQuery from URL (handles browser back/forward)
   useEffect(() => {
@@ -359,8 +372,34 @@ export default function CategoryContent({
     if (pageFromUrl !== currentPage) {
       setCurrentPage(pageFromUrl);
     }
-    setSearchQuery(searchParams.get("search") || "");
+    const urlSearch = searchParams.get("search") || "";
+    // Only reset the live input when the URL's search value genuinely changed
+    // (back/forward navigation). If another filter updated the URL while the
+    // user is mid-typing, urlSearch still equals the last committed value so
+    // we leave searchQuery untouched.
+    if (urlSearch !== debouncedSearchQueryRef.current) {
+      setSearchQuery(urlSearch);
+      setDebouncedSearchQuery(urlSearch);
+      debouncedSearchQueryRef.current = urlSearch;
+    }
   }, [searchParams]);
+
+  // Debounce search: only commit to debouncedSearchQuery (and reset page) 500ms after the user stops typing
+  useEffect(() => {
+    if (isFirstSearchRender.current) {
+      isFirstSearchRender.current = false;
+      return;
+    }
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+      debouncedSearchQueryRef.current = searchQuery;
+      setCurrentPage(1);
+    }, 500);
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
+  }, [searchQuery]);
 
   // Extract available colors from products (exclude fabric products they don't have meaningful color names)
   useEffect(() => {
@@ -447,13 +486,15 @@ export default function CategoryContent({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Sync draft state to committed values each time the popover opens,
+  // so a user who closed without applying doesn't see stale draft values.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedPriceMin(priceMin);
-      setDebouncedPriceMax(priceMax);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [priceMin, priceMax]);
+    if (showPriceDropdown) {
+      setDraftPriceMin(priceMin);
+      setDraftPriceMax(priceMax);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showPriceDropdown]);
 
   const isPriceFilterActive = priceMin > PRICE_SLIDER_MIN || priceMax < PRICE_SLIDER_MAX;
 
@@ -501,7 +542,7 @@ export default function CategoryContent({
     if (tempSortBy !== "featured") filterParams.set("sort", tempSortBy);
     if (debouncedPriceMin > PRICE_SLIDER_MIN) filterParams.set("priceMin", debouncedPriceMin.toString());
     if (debouncedPriceMax < PRICE_SLIDER_MAX) filterParams.set("priceMax", debouncedPriceMax.toString());
-    if (searchQuery) filterParams.set("search", searchQuery);
+    if (debouncedSearchQuery) filterParams.set("search", debouncedSearchQuery);
     const filterQs = filterParams.toString();
 
     // Navigate to the correct path, including filter params in the URL
@@ -615,7 +656,6 @@ export default function CategoryContent({
                         query: e.target.value.trim(),
                       });
                     }
-                    setCurrentPage(1);
                   }}
                   className={`w-full px-4 py-2.5 pl-10 border rounded-lg outline-none transition-colors ${
                     searchQuery.trim()
@@ -627,8 +667,8 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Room Type - Custom Dropdown - 3 columns */}
-            <div className="md:col-span-3" ref={roomTypeDropdownRef}>
+            {/* Room Type - Custom Dropdown - 2 columns */}
+            <div className="md:col-span-2" ref={roomTypeDropdownRef}>
               <div className="relative">
                 <button
                   type="button"
@@ -671,8 +711,8 @@ export default function CategoryContent({
               </div>
             </div>
 
-            {/* Price Range Dropdown - 2 columns */}
-            <div className="md:col-span-2" ref={priceDropdownRef}>
+            {/* Price Range Dropdown - 3 columns */}
+            <div className="md:col-span-3" ref={priceDropdownRef}>
               <div className="relative">
                 <button
                   type="button"
@@ -685,21 +725,26 @@ export default function CategoryContent({
                 >
                   <span className={`truncate ${isPriceFilterActive ? "font-medium" : ""}`}>
                     {isPriceFilterActive
-                      ? `${formatPrice(priceMin)} ${formatPrice(priceMax)} AED`
+                      ? `AED ${formatPrice(priceMin)} – ${formatPrice(priceMax)}`
                       : "Price"}
                   </span>
                   <ChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${showPriceDropdown ? "rotate-180" : ""}`} />
                 </button>
 
                 {showPriceDropdown && (
-                  <div className="absolute left-0 top-full mt-1 w-full bg-white border border-gray-100 rounded-lg shadow-xl z-50 p-4 animate-[fade-in-up_0.15s_ease-out]">
+                  <div className="absolute left-0 top-full mt-2 min-w-[280px] w-full bg-white border border-gray-100 rounded-lg shadow-xl z-50 p-4 animate-[fade-in-up_0.15s_ease-out]">
+                    {/* Caret pointing up toward the trigger button */}
+                    <div className="absolute -top-1.5 left-4 w-3 h-3 bg-white border-l border-t border-gray-100 rotate-45" />
+                    {/* Heading */}
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-3">Price range</p>
+                    {/* Dual-thumb slider */}
                     <div className="relative h-5 flex items-center mb-4">
                       <div className="absolute inset-x-0 h-1.5 bg-gray-200 rounded-full" />
                       <div
                         className="absolute h-1.5 bg-[#d6ac60] rounded-full"
                         style={{
-                          left: `${(priceMin / PRICE_SLIDER_MAX) * 100}%`,
-                          right: `${100 - (priceMax / PRICE_SLIDER_MAX) * 100}%`,
+                          left: `${(draftPriceMin / PRICE_SLIDER_MAX) * 100}%`,
+                          right: `${100 - (draftPriceMax / PRICE_SLIDER_MAX) * 100}%`,
                         }}
                       />
                       <input
@@ -707,11 +752,9 @@ export default function CategoryContent({
                         min={PRICE_SLIDER_MIN}
                         max={PRICE_SLIDER_MAX}
                         step={100}
-                        value={priceMin}
+                        value={draftPriceMin}
                         onChange={(e) => {
-                          const val = Math.min(Number(e.target.value), priceMax - 100);
-                          setPriceMin(val);
-                          setCurrentPage(1);
+                          setDraftPriceMin(Math.min(Number(e.target.value), draftPriceMax - 100));
                         }}
                         className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-10"
                       />
@@ -720,41 +763,75 @@ export default function CategoryContent({
                         min={PRICE_SLIDER_MIN}
                         max={PRICE_SLIDER_MAX}
                         step={100}
-                        value={priceMax}
+                        value={draftPriceMax}
                         onChange={(e) => {
-                          const val = Math.max(Number(e.target.value), priceMin + 100);
-                          setPriceMax(val);
-                          setCurrentPage(1);
+                          setDraftPriceMax(Math.max(Number(e.target.value), draftPriceMin + 100));
                         }}
                         className="price-range-thumb absolute inset-x-0 w-full appearance-none bg-transparent pointer-events-none z-20"
                       />
                     </div>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="number"
-                        min={PRICE_SLIDER_MIN}
-                        max={priceMax - 100}
-                        value={priceMin}
-                        onChange={(e) => {
-                          const val = Math.max(PRICE_SLIDER_MIN, Math.min(Number(e.target.value) || 0, priceMax - 100));
-                          setPriceMin(val);
+                    {/* Min / Max inputs with AED prefix */}
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="relative flex-1">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none select-none font-medium">AED</span>
+                        <input
+                          type="number"
+                          min={PRICE_SLIDER_MIN}
+                          max={draftPriceMax - 100}
+                          value={draftPriceMin}
+                          onChange={(e) => {
+                            setDraftPriceMin(Math.max(PRICE_SLIDER_MIN, Math.min(Number(e.target.value) || 0, draftPriceMax - 100)));
+                          }}
+                          className="w-full pl-10 pr-2 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        />
+                      </div>
+                      <span className="text-sm text-gray-400 shrink-0">–</span>
+                      <div className="relative flex-1">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none select-none font-medium">AED</span>
+                        <input
+                          type="number"
+                          min={draftPriceMin + 100}
+                          max={PRICE_SLIDER_MAX}
+                          value={draftPriceMax}
+                          onChange={(e) => {
+                            setDraftPriceMax(Math.min(PRICE_SLIDER_MAX, Math.max(Number(e.target.value) || 0, draftPriceMin + 100)));
+                          }}
+                          className="w-full pl-10 pr-2 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        />
+                      </div>
+                    </div>
+                    {/* Apply / Reset */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPriceMin(draftPriceMin);
+                          setPriceMax(draftPriceMax);
+                          setDebouncedPriceMin(draftPriceMin);
+                          setDebouncedPriceMax(draftPriceMax);
+                          setCurrentPage(1);
+                          setShowPriceDropdown(false);
+                        }}
+                        className="flex-1 py-2 rounded-lg text-white text-sm font-medium transition-opacity hover:opacity-90"
+                        style={{ backgroundColor: "#d6ac60" }}
+                      >
+                        Apply
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftPriceMin(PRICE_SLIDER_MIN);
+                          setDraftPriceMax(PRICE_SLIDER_MAX);
+                          setPriceMin(PRICE_SLIDER_MIN);
+                          setPriceMax(PRICE_SLIDER_MAX);
+                          setDebouncedPriceMin(PRICE_SLIDER_MIN);
+                          setDebouncedPriceMax(PRICE_SLIDER_MAX);
                           setCurrentPage(1);
                         }}
-                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      />
-                      <span className="text-sm text-gray-400">to</span>
-                      <input
-                        type="number"
-                        min={priceMin + 100}
-                        max={PRICE_SLIDER_MAX}
-                        value={priceMax}
-                        onChange={(e) => {
-                          const val = Math.min(PRICE_SLIDER_MAX, Math.max(Number(e.target.value) || 0, priceMin + 100));
-                          setPriceMax(val);
-                          setCurrentPage(1);
-                        }}
-                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 outline-none focus:border-[#d6ac60] focus:ring-1 focus:ring-[#d6ac60]/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      />
+                        className="px-3 py-2 text-sm text-gray-500 hover:text-gray-700 transition-colors"
+                      >
+                        Reset
+                      </button>
                     </div>
                   </div>
                 )}
@@ -805,9 +882,13 @@ export default function CategoryContent({
                   setPriceMax(PRICE_SLIDER_MAX);
                   setDebouncedPriceMin(PRICE_SLIDER_MIN);
                   setDebouncedPriceMax(PRICE_SLIDER_MAX);
+                  setDraftPriceMin(PRICE_SLIDER_MIN);
+                  setDraftPriceMax(PRICE_SLIDER_MAX);
                   setSelectedColors([]);
                   setFilterFabric(false);
                   setSearchQuery("");
+                  setDebouncedSearchQuery("");
+                  debouncedSearchQueryRef.current = "";
                   setSelectedRoomType("all");
                   setSelectedCategory("all");
                   setSelectedSubcategory("all");
@@ -916,7 +997,7 @@ export default function CategoryContent({
         {/* Active Filter Summary */}
         {(() => {
           const hasActiveFilters =
-            searchQuery.trim() ||
+            debouncedSearchQuery.trim() ||
             selectedRoomType !== "all" ||
             isPriceFilterActive ||
             selectedCategory !== "all" ||
@@ -929,10 +1010,10 @@ export default function CategoryContent({
 
           const pills: { label: string; onRemove: () => void }[] = [];
 
-          if (searchQuery.trim()) {
+          if (debouncedSearchQuery.trim()) {
             pills.push({
-              label: `"${searchQuery.trim()}"`,
-              onRemove: () => { setSearchQuery(""); setCurrentPage(1); },
+              label: `"${debouncedSearchQuery.trim()}"`,
+              onRemove: () => { setSearchQuery(""); setDebouncedSearchQuery(""); debouncedSearchQueryRef.current = ""; setCurrentPage(1); },
             });
           }
           if (selectedRoomType !== "all") {
@@ -945,12 +1026,14 @@ export default function CategoryContent({
           }
           if (isPriceFilterActive) {
             pills.push({
-              label: `${formatPrice(debouncedPriceMin)} ${formatPrice(debouncedPriceMax)} AED`,
+              label: `AED ${formatPrice(debouncedPriceMin)} – ${formatPrice(debouncedPriceMax)}`,
               onRemove: () => {
                 setPriceMin(PRICE_SLIDER_MIN);
                 setPriceMax(PRICE_SLIDER_MAX);
                 setDebouncedPriceMin(PRICE_SLIDER_MIN);
                 setDebouncedPriceMax(PRICE_SLIDER_MAX);
+                setDraftPriceMin(PRICE_SLIDER_MIN);
+                setDraftPriceMax(PRICE_SLIDER_MAX);
                 setCurrentPage(1);
               },
             });

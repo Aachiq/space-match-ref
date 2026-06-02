@@ -1,3 +1,4 @@
+export const revalidate = 3600;
 import Link from "next/link";
 import { generatePageMetadata } from "@/utils/seo";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";
@@ -8,6 +9,9 @@ import CategoriesSlider from "@/components/home/CategoriesSlider";
 import { roomTypes } from "@/data";
 import ShopWithUs from "@/components/home/ShopWithUs";
 import HeroShopNowLink from "@/components/home/HeroShopNowLink";
+import HeroVideo from "@/components/home/HeroVideo";
+import LazyIframe from "@/components/home/LazyIframe";
+import LazyVideo from "@/components/home/LazyVideo";
 import SchemaMarkup from "@/components/common/SchemaMarkup";
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
@@ -21,11 +25,23 @@ export async function generateMetadata() {
 
 export default function RootPage() {
 
-  const isMobile =
-  typeof window !== "undefined" && window.innerWidth < 768;
-
   return (
     <>
+    {/* Viewport-aware preload of hero video poster (LCP). React 19 hoists into <head>. */}
+    <link
+      rel="preload"
+      as="image"
+      href="/videos/poster_1.webp"
+      fetchPriority="high"
+      media="(min-width: 768px)"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/videos/poster_mobile.webp"
+      fetchPriority="high"
+      media="(max-width: 767px)"
+    />
     <SchemaMarkup
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
@@ -34,19 +50,8 @@ export default function RootPage() {
       <h1 className="sr-only">Luxury Furniture for Elegant Modern Living</h1>
 
       {/* SECTION 1 Hero */}
-      <section className="relative w-full h-[45vh] md:h-[60vh] lg:h-[80vh] overflow-hidden">  
-        <video
-          src="/videos/hero_demo.mp4"
-          autoPlay
-          loop
-          playsInline
-          poster={isMobile ? "/videos/poster_mobile.webp" : "/videos/poster_1.webp"}
-          className="w-full block outline-none border-none"
-          muted={true}
-          webkit-playsinline="true"
-          preload="auto"
-        />
-        {/* <div className="absolute inset-0 bg-black/30" /> */}
+      <section className="relative w-full h-[45vh] md:h-[60vh] lg:h-[80vh] overflow-hidden">
+        <HeroVideo />
         <div className="absolute bottom-8 left-0 right-0 flex justify-center md:bottom-[30%]">
           <HeroShopNowLink />
         </div>
@@ -85,13 +90,11 @@ export default function RootPage() {
             </p>
           </div>
           <div className="border border-gray-200 overflow-hidden">
-            <iframe
+            <LazyIframe
               src="https://360-test-rho.vercel.app/3/"
-              width="100%"
-              height="500"
+              title="SpaceMatch Virtual Showroom"
+              height={500}
               allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
-              loading="lazy"
-              className="block"
             />
           </div>
         </div>
@@ -144,15 +147,10 @@ export default function RootPage() {
         className="relative w-full overflow-hidden"
         style={{ height: "65vh" }}
       >
-        <video
+        <LazyVideo
           src="/videos/demo_2.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-          preload="none"
           poster="/videos/poster_2.webp"
+          className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/30" />
         <div className="absolute inset-0 flex items-center justify-center">

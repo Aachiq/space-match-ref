@@ -1,0 +1,47 @@
+Fix the following UI issues on the /projects/[category] page. No logic or data changes — 
+visual fixes only.
+
+## 1. Filter toolbar
+- The three dropdowns (Style, Vendor/Supplier, Budget) are currently full boxed selects
+- Change to bottom-border-only style: remove all borders except a single bottom border line
+- The filter row and project count ("1 Project") should be on the same line, not stacked
+- Reduce vertical gap between the intro text and the filter row
+
+## 2. Project grid
+- Currently showing 1 column — fix to 4 columns desktop, 2 tablet, 1 mobile using CSS grid
+- The single card is rendering too wide (full width) — constrain each card to its grid cell
+- Add "View Project →" gold text link at the bottom of each card if missing
+
+## 3. Gap between grid and "Our Partners"
+- There is too much empty whitespace between the last project card and the "Our Partners" 
+  section — reduce bottom margin/padding on the grid container to match the design
+
+## 4. Our Partners logos
+- Logos are currently large and uneven sizes — normalize all to the same fixed size 
+  (circle container ~80px, logo inside max 60px)
+- Ensure the marquee/scroll animation is running (infinite left scroll)
+- Add more visual spacing between the "Our Partners" heading and the logo strip
+
+## 5. "Why Choose Our Suppliers" section
+- Left and right columns are not vertically centered — add align-items: center to the 
+  flex container
+- The right image is not filling the column height — set height: 100%, object-fit: cover,
+  and add border-radius matching the design
+- Numbered badges (01, 02, 03) should be gold filled circles, not outlined — check current 
+  styling and fix to match design
+
+## 6. "How We Make It Seamless" section
+- Step numbers (01–04) should be large (~64px), light font-weight (300), muted gold color —
+  check if they are currently too small or too bold
+- Increase vertical padding inside this dark section to give more breathing room above 
+  and below the steps row
+
+## 7. "Ready to Begin?" section
+- Button should be an outlined pill (white border, white text, transparent background,
+  border-radius: 9999px) — if it currently has a filled background, remove it
+- Center all text and button horizontally
+
+## 8. General spacing
+- Reduce the gap between the hero banner bottom edge and the "Explore by Style" intro — 
+  currently too much whitespace
+- Section vertical padding should be consistent: ~80px top/bottom for all major sections

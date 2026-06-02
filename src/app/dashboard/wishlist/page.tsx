@@ -1,7 +1,8 @@
 "use client"
+export const dynamic = 'force-dynamic';
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
-import { ArrowRight, Building, CreditCard, Filter, Grid, Heart, HelpCircle, Home, List, MapPin, MessageCircle, Package, ShoppingCart, Trash2, User } from "lucide-react";
+import { ArrowRight, Building, ChevronRight, CreditCard, ExternalLink, Filter, Grid, Heart, HelpCircle, Home, List, MapPin, MessageCircle, Package, ShoppingCart, Star, Trash2, User } from "lucide-react";
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import { usePathname, useRouter } from "next/navigation";
@@ -65,8 +66,12 @@ export default function page() {
   }, [navigate]);
 
 
-  // Filter and sort wishlist items
-  const filteredItems = wishlist.items.filter(item => {
+  // Separate project items from other wishlist items
+  const projectItems = wishlist.items.filter(item => item.type === 'project');
+  const nonProjectItems = wishlist.items.filter(item => item.type !== 'project');
+
+  // Filter and sort non-project wishlist items
+  const filteredItems = nonProjectItems.filter(item => {
     if (selectedType === 'all') return true;
     return item.type === selectedType;
   });
@@ -78,9 +83,9 @@ export default function page() {
       case 'oldest':
         return new Date(a.addedAt).getTime() - new Date(b.addedAt).getTime();
       case 'price-low':
-        return a.price - b.price;
+        return (a.price as number) - (b.price as number);
       case 'price-high':
-        return b.price - a.price;
+        return (b.price as number) - (a.price as number);
       case 'name':
         return a.name.localeCompare(b.name);
       default:
@@ -242,7 +247,7 @@ export default function page() {
           <div className="lg:col-span-3">
             <div className="space-y-6">
               {/* Controls and Filters */}
-              {wishlist.items.length > 0 && (
+              {nonProjectItems.length > 0 && (
                 <div className="bg-white rounded-lg shadow-sm p-6">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -303,7 +308,7 @@ export default function page() {
                 </div>
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="font-medium text-gray-900">
-                    My Wishlist ({wishlist.itemCount} {wishlist.itemCount === 1 ? 'item' : 'items'})
+                    My Wishlist ({nonProjectItems.length} {nonProjectItems.length === 1 ? 'item' : 'items'})
                   </h3>
                   {wishlist.items.length > 0 && (
                     <button
@@ -315,7 +320,7 @@ export default function page() {
                   )}
                 </div>
 
-                {wishlist.items.length === 0 ? (
+                {nonProjectItems.length === 0 ? (
                   <div className="text-center py-12">
                     <Heart className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-gray-900 mb-2">Your wishlist is empty</h3>
@@ -503,7 +508,7 @@ export default function page() {
                     )}
 
                     {/* Bulk Actions */}
-                    {wishlist.items.length > 0 && (
+                    {nonProjectItems.length > 0 && (
                       <div className="mt-8 p-6 bg-gray-50 rounded-lg">
                         <div className="text-center">
                           <h4 className="font-medium text-gray-900 mb-2">Ready to purchase?</h4>
@@ -513,14 +518,13 @@ export default function page() {
                           <button
                             onClick={(e) => {
                               e.preventDefault();
-                              // Move all items to cart
-                              wishlist.items.forEach(item => {
+                              nonProjectItems.forEach(item => {
                                 addToCart({
                                   type: item.type,
-                                  ...(item.type === 'product' && { productId: item.productId }),
-                                  ...(item.type === 'room-style' && { roomStyleId: item.roomStyleId }),
-                                  ...(item.type === 'designer-collection' && { designerCollectionId: item.designerCollectionId }),
-                                  ...(item.type === 'design-look' && { lookId: item.lookId }),
+                                  ...(item.type === 'product' && { productId: item.product_id }),
+                                  ...(item.type === 'room-style' && { roomStyleId: item.room_style_id }),
+                                  ...(item.type === 'designer-collection' && { designerCollectionId: item.designer_collection_id }),
+                                  ...(item.type === 'design-look' && { lookId: item.look_id }),
                                   name: item.name,
                                   designer: item.designer,
                                   price: item.price,
@@ -532,7 +536,6 @@ export default function page() {
                                   sourceDesignerId: item.sourceDesignerId
                                 });
                               });
-                              clearWishlist();
                             }}
                             className="bg-black text-white px-6 py-3 font-medium hover:bg-gray-900 transition-colors flex items-center justify-center gap-2 mx-auto"
                           >
@@ -545,6 +548,122 @@ export default function page() {
                   </>
                 )}
               </div>
+
+              {/* ── Saved Projects ── */}
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="font-serif text-2xl text-gray-900">Saved Projects</h2>
+                    <p className="text-gray-600 text-sm mt-0.5">Interior design projects you&apos;ve bookmarked</p>
+                  </div>
+                  <span className="text-sm text-gray-500">
+                    {projectItems.length} {projectItems.length === 1 ? 'project' : 'projects'}
+                  </span>
+                </div>
+
+                {projectItems.length === 0 ? (
+                  <div className="text-center py-12 border border-dashed border-gray-200 rounded-lg">
+                    <div className="w-12 h-12 rounded-full bg-[rgba(201,169,110,0.1)] flex items-center justify-center mx-auto mb-4">
+                      <Heart className="w-6 h-6" style={{ color: '#c9a96e' }} />
+                    </div>
+                    <h3 className="text-base font-medium text-gray-900 mb-1">No saved projects yet</h3>
+                    <p className="text-gray-500 text-sm mb-4">Browse our portfolio and save the ones that inspire you.</p>
+                    <Link
+                      href="/projects"
+                      className="inline-flex items-center px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-900 transition-colors text-sm"
+                    >
+                      Explore Projects
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {projectItems.map((item) => {
+                      const categorySlug = item.category || 'projects';
+                      const projectId = item.projectId || item.project_id;
+                      const projectHref = `/projects/${categorySlug}/${projectId}`;
+                      return (
+                        <div
+                          key={item.id}
+                          className="group border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow"
+                        >
+                          {/* Cover image */}
+                          <div className="relative overflow-hidden" style={{ aspectRatio: '16/9' }}>
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+                                <User className="w-8 h-8 text-gray-300" />
+                              </div>
+                            )}
+                            {/* Gold "Project" badge */}
+                            <div className="absolute top-3 left-3">
+                              <span
+                                className="text-xs px-2.5 py-1 rounded-full font-medium"
+                                style={{ backgroundColor: 'rgba(201,169,110,0.15)', color: '#9a7b3f', border: '1px solid rgba(201,169,110,0.3)' }}
+                              >
+                                Project
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Details */}
+                          <div className="p-4">
+                            <h4
+                              className="font-bold mb-1 line-clamp-1 leading-snug"
+                              style={{ fontFamily: 'var(--font-playfair), serif', color: '#111', fontSize: '1rem' }}
+                            >
+                              {item.name}
+                            </h4>
+
+                            {item.designer && (
+                              <div className="flex items-center gap-1 mb-2" style={{ fontSize: '0.78rem', color: '#555' }}>
+                                <User size={11} style={{ flexShrink: 0, color: '#c9a96e' }} />
+                                <span className="truncate font-medium">{item.designer}</span>
+                              </div>
+                            )}
+
+                            {(item.price as number) > 0 && (
+                              <p className="text-sm text-gray-500 mb-3">
+                                From AED {(item.price as number).toLocaleString()}
+                              </p>
+                            )}
+
+                            <p className="text-xs text-gray-400 mb-4">
+                              Saved {new Date(item.addedAt).toLocaleDateString()}
+                            </p>
+
+                            <div className="flex gap-2">
+                              <Link
+                                href={projectHref}
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg transition-colors text-white"
+                                style={{ backgroundColor: '#c9a96e' }}
+                                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#b8934f')}
+                                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#c9a96e')}
+                              >
+                                View Project
+                                <ChevronRight size={14} />
+                              </Link>
+                              <button
+                                onClick={(e) => handleRemoveFromWishlist(item.id, e)}
+                                className="p-2 border border-gray-200 rounded-lg hover:bg-red-50 hover:border-red-300 transition-colors"
+                                title="Remove from saved"
+                              >
+                                <Trash2 className="w-4 h-4 text-gray-500 hover:text-red-600" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
             </div>
           </div>
         </div>

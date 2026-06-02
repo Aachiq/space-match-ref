@@ -15,10 +15,9 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import Image from "next/image";
+import { sendNewsletterEmail } from "@/services/email";
 
 export default function Footer() {
-  const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "";
-
   const [email, setEmail] = useState("");
   const [newsletterStatus, setNewsletterStatus] = useState<
     "idle" | "loading" | "success" | "error"
@@ -35,30 +34,15 @@ export default function Footer() {
     setNewsletterStatus("loading");
     try {
       const cleanEmail = email.toLowerCase().trim();
-      const userName = cleanEmail.split("@")[0];
-      const response = await fetch(`${API_BASE_URL}/api/send-email`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          toEmail: cleanEmail,
-          toName: userName,
-          type: "newsletter",
-          templateParams: { PRENOM: userName },
-        }),
-      });
-      const data = await response.json();
-      if (data.success) {
-        setNewsletterStatus("success");
-        setNewsletterMessage(
-          data.message ||
-            "Successfully subscribed! Check your email for a welcome message.",
-        );
-        setEmail("");
-        if (typeof window !== "undefined" && (window as any).gtag) {
-          (window as any).gtag("event", "sign_up", { method: "newsletter" });
-        }
-      } else {
-        throw new Error(data.error || "Subscription failed");
+      const data = await sendNewsletterEmail({ email: cleanEmail });
+      setNewsletterStatus("success");
+      setNewsletterMessage(
+        data.message ||
+          "Successfully subscribed! Check your email for a welcome message.",
+      );
+      setEmail("");
+      if (typeof window !== "undefined" && (window as any).gtag) {
+        (window as any).gtag("event", "sign_up", { method: "newsletter" });
       }
     } catch (error) {
       console.error("Newsletter subscription error:", error);
@@ -173,7 +157,7 @@ export default function Footer() {
                 { href: "/about-us", label: "About" },
                 { href: "/interior-designers", label: "Interior Designers" },
                 { href: "/shipping-delivery", label: "Shipping & Delivery" },
-                { href: "/designer-room-styles", label: "Smart AI Design" },
+                { href: "/smart-ai-design", label: "Smart AI Design" },
                 { href: "/become-a-partner", label: "Become a Partner" },
                 { href: "/projects", label: "Projects" },
               ].map(({ href, label }) => (

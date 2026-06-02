@@ -9,6 +9,8 @@ import ProcessSection from "@/components/interior-design/ProcessSection";
 import ProfileSection from "@/components/interior-design/ProfileSection";
 import ApplySection from "@/components/interior-design/ApplySection";
 
+export const revalidate = 3600;
+
 export async function generateMetadata() {
   return generatePageMetadata(
     "SpaceMatch — For Interior Designers | Dubai",

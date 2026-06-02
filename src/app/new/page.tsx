@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { Clock, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import NewArrivalsPageContent from "@/components/newArrivals/NewArrivalsPageContent";

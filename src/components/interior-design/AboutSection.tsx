@@ -1,8 +1,7 @@
-"use client";
 import Image from "next/image";
 import { ShieldCheck, Award, TrendingUp, Percent } from "lucide-react";
 import AboutAction from "./AboutAction";
-import { motion } from "framer-motion";
+import Reveal from "./Reveal";
 
 const ABOUT_CARDS = [
   { Icon: Award, title: "Curated Positioning", desc: "Displayed alongside UAE's finest furniture brands" },
@@ -15,13 +14,7 @@ export default function AboutSection() {
     <section className="bg-white py-[clamp(72px,8vw,112px)] px-[clamp(24px,6vw,80px)]" id="about">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[72px] items-center max-w-[1200px] mx-auto">
 
-        <motion.div
-          className="relative"
-          initial={{ opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "0px 0px -36px 0px" }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <Reveal className="relative">
           <div className="relative h-[500px] max-h-[500px] rounded-[14px] overflow-hidden group">
             <Image
               src="/images/interiorDesign/about.webp"
@@ -47,51 +40,40 @@ export default function AboutSection() {
               className="w-full block"
             />
           </div>
-        </motion.div>
+        </Reveal>
 
         <div className="max-w-[540px]">
-          <motion.div
+          <Reveal
             className="inline-flex items-center gap-2.5 text-[0.65rem] font-semibold tracking-[0.22em] uppercase text-[#c9973e] mb-[18px] before:content-[''] before:block before:w-[26px] before:h-px before:bg-current before:flex-shrink-0"
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
             THE PLATFORM
-          </motion.div>
-          <motion.h2
+          </Reveal>
+          <h2
             className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-[#0d0d0d] leading-[1.15] mb-7 [&>em]:font-playfair [&>em]:font-[400] [&>em]:italic [&>em]:text-[#c9973e]"
           >
             More than a marketplace.
             <br />
             <em>A growth engine.</em>
-          </motion.h2>
-          <motion.p
+          </h2>
+          <Reveal
+            as="p"
             className="font-playfair text-[1.1rem] font-light leading-[1.72] text-[#1a1a2e] mb-4"
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
-            transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            delay={200}
           >
             SpaceMatch is the UAE&apos;s first curated platform built to convert interior design
             talent into a scalable, lead-generating business.
-          </motion.p>
-          <motion.p
+          </Reveal>
+          <Reveal
+            as="p"
             className="text-[0.95rem] leading-[1.88] text-[#3d3d55] mb-7"
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
-            transition={{ duration: 0.55, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            delay={250}
           >
             We connect your practice with property owners, developers, and luxury homeowners who
             are actively investing, not just browsing.
-          </motion.p>
-          <motion.div
+          </Reveal>
+          <Reveal
             className="flex flex-col gap-3.5 mb-4"
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
-            transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            delay={300}
           >
             {ABOUT_CARDS.map(({ Icon, title, desc }, i) => (
               <div
@@ -107,15 +89,10 @@ export default function AboutSection() {
                 </div>
               </div>
             ))}
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -36px 0px" }}
-            transition={{ duration: 0.55, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
+          </Reveal>
+          <Reveal delay={350}>
             <AboutAction scrollAction="apply" />
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

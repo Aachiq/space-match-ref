@@ -1,11 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useConsultationModal } from "./ConsultationModalContext";
 import RevealWrapper from "./RevealWrapper";
 
-export default function CTASection() {
-  const { open } = useConsultationModal();
+interface CTASectionProps {
+  consultationHref?: string;
+}
 
+const buttonClassName =
+  "inline-block px-10 py-4 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 cursor-pointer border-none bg-white text-[#111] hover:bg-[#c9a96e] hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(201,169,110,0.3)]";
+
+function ModalButton() {
+  const { open } = useConsultationModal();
+  return (
+    <button
+      onClick={() => open("cta_section")}
+      className={buttonClassName}
+    >
+      Book a Consultation
+    </button>
+  );
+}
+
+export default function CTASection({ consultationHref }: CTASectionProps = {}) {
   return (
     <section
       id="cta"
@@ -21,12 +39,13 @@ export default function CTASection() {
             Schedule a private consultation to discuss your vision. Our team
             will curate a bespoke proposal tailored to your requirements.
           </p>
-          <button
-            onClick={() => open("cta_section")}
-            className="px-10 py-4 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 cursor-pointer border-none bg-white text-[#111] hover:bg-[#c9a96e] hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(201,169,110,0.3)]"
-          >
-            Book a Consultation
-          </button>
+          {consultationHref ? (
+            <Link href={consultationHref} className={buttonClassName}>
+              Book a Consultation
+            </Link>
+          ) : (
+            <ModalButton />
+          )}
         </RevealWrapper>
       </div>
     </section>
