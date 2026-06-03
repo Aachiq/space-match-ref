@@ -2,6 +2,7 @@
 
 import { CustomCheckoutForm } from "@/components/checkout-form/checkout-form";
 import StockErrorModal from "@/components/checkout/StockErrorModal";
+import CheckoutOtpModal from "@/components/checkout/CheckoutOtpModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { Address, addressService } from "@/services/addressService";
@@ -81,6 +82,10 @@ export default function CheckoutContent() {
     insufficientStock: [],
     allStockInfo: []
   });
+
+  // Email OTP verification state (for guests continuing to payment)
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   // Address management state
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -195,34 +200,61 @@ export default function CheckoutContent() {
     }));
   };
 
+  // Advance from Shipping → Payment. Only runs once the user is authenticated
+  // (either they already were, or they just verified via the OTP modal). The
+  // address-save side effect is gated on auth so it only runs for real users.
+  const proceedToPayment = async () => {
+    if (isAuthenticated && showAddressForm && formData.saveInfo) {
+      try {
+        await addressService.createAddress({
+          address_type: 'shipping',
+          is_default: false, // Don't set as default
+          full_name: `${formData.firstName} ${formData.lastName}`,
+          company: '',
+          address_line_1: formData.address,
+          address_line_2: formData.apartment,
+          city: formData.city,
+          state: formData.city, // Using city as state for now
+          postal_code: formData.postalCode,
+          country: formData.country,
+          phone: formData.phone
+        });
+      } catch (error) {
+        console.error('Error saving address:', error);
+      }
+    }
+
+    setActiveStep('payment');
+    window.scrollTo(0, 0);
+  };
+
+  // Called by the OTP modal after a successful verification. At this point the
+  // auth context has stored the token + user, so the user is signed in.
+  const handleOtpVerified = () => {
+    setShowOtpModal(false);
+    proceedToPayment();
+  };
+
   // here API 2
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
 
     if (activeStep === 'shipping') {
-      // If saveInfo is checked and user is authenticated, save the address
-      if (isAuthenticated && showAddressForm && formData.saveInfo) {
-        try {
-          await addressService.createAddress({
-            address_type: 'shipping',
-            is_default: false, // Don't set as default
-            full_name: `${formData.firstName} ${formData.lastName}`,
-            company: '',
-            address_line_1: formData.address,
-            address_line_2: formData.apartment,
-            city: formData.city,
-            state: formData.city, // Using city as state for now
-            postal_code: formData.postalCode,
-            country: formData.country,
-            phone: formData.phone
-          });
-        } catch (error) {
-          console.error('Error saving address:', error);
+      // Guests must verify their email (passwordless OTP) before reaching the
+      // Payment step — the payment-intent and order endpoints require a real
+      // authenticated user. Send a code to the email they entered and open the
+      // verification popup instead of advancing.
+      if (!isAuthenticated) {
+        const email = formData.email.trim();
+        if (!EMAIL_RE.test(email)) {
+          alert('Please enter a valid email address to continue.');
+          return;
         }
+        setShowOtpModal(true);
+        return;
       }
-      
-      setActiveStep('payment');
-      window.scrollTo(0, 0);
+
+      await proceedToPayment();
     } else if (activeStep === 'payment') {
       setActiveStep('review');
       window.scrollTo(0, 0);
@@ -1166,6 +1198,16 @@ export default function CheckoutContent() {
         insufficientStock={stockError.insufficientStock}
         allStockInfo={stockError.allStockInfo}
       />
+
+      {showOtpModal && (
+        <CheckoutOtpModal
+          email={formData.email.trim()}
+          fullName={`${formData.firstName} ${formData.lastName}`.trim()}
+          phone={formData.phone}
+          onVerified={handleOtpVerified}
+          onClose={() => setShowOtpModal(false)}
+        />
+      )}
 
     </div>
   )

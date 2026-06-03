@@ -1,0 +1,1 @@
+- [Passwordless OTP auth](passwordless-otp-auth.md) — checkout/AI-room sign-in reuses one OTP system; request-otp rejects non-E.164 phone, verify-otp must auto-create accounts.
