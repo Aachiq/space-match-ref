@@ -128,9 +128,13 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
             }
 
             // NEW: Send saveCard flag to backend
+            const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
             const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/create-payment-intent`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
                 body: JSON.stringify({
                     paymentMethodId,
                     email,
