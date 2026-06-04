@@ -521,7 +521,7 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                             className="w-[1em] h-[1em]"
                             alt=""
                           />
-                          ${formatPrice(parsePrice(cart.shipping))}
+                          {formatPrice(parsePrice(cart.shipping))}
                         </span>
                       )}
                     </span>

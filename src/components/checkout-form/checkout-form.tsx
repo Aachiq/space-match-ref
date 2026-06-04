@@ -159,9 +159,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                         await savePaymentMethodToDatabase(data.paymentMethod);
                     }
                     
-                    setTimeout(() => {
-                        onPaySubmit();
-                    }, 500);
+                    onPaySubmit();
                 } else {
                     trackEvent('payment_failed', { error_message: confirmResult.error?.message });
                 }
@@ -173,9 +171,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                     await savePaymentMethodToDatabase(data.paymentMethod);
                 }
                 
-                setTimeout(() => {
-                    onPaySubmit();
-                }, 500);
+                onPaySubmit();
             } else {
                 trackEvent('payment_failed', { error_message: data.error });
                 setStatus(` ${data.error}`);
@@ -348,7 +344,7 @@ export const CustomCheckoutForm: React.FC<{ amount: number; onPaySubmit: any }> 
                         PROCESSING...
                     </>
                 ) : (
-                    'CONTINUE TO REVIEW'
+                    'PLACE ORDER'
                 )}
             </button>
             {status && <p className="text-center text-sm mt-2">{status}</p>}

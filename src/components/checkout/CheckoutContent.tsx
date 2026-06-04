@@ -1,7 +1,6 @@
 "use client"
 
 import { CustomCheckoutForm } from "@/components/checkout-form/checkout-form";
-import StockErrorModal from "@/components/checkout/StockErrorModal";
 import CheckoutOtpModal from "@/components/checkout/CheckoutOtpModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
@@ -9,7 +8,7 @@ import { Address, addressService } from "@/services/addressService";
 import { parsePriceCart } from "@/utils/helpers";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { ArrowLeft, CheckCircle, ChevronDown, Edit, MapPin, Shield, Truck } from "lucide-react";
+import { ArrowLeft, CheckCircle, ChevronDown, ChevronLeft, ChevronRight, Edit, MapPin, Plus, Shield, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -22,12 +21,17 @@ export default function CheckoutContent() {
   const navigate = useRouter();
 
   const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
-  const [activeStep, setActiveStep] = useState<'shipping' | 'payment' | 'review'>('shipping');
+  const [activeStep, setActiveStep] = useState<'shipping' | 'payment'>('shipping');
+  const [orderCreationFailed, setOrderCreationFailed] = useState<
+    | { type: 'stock'; items: Array<{ productName: string; requestedQty: number; availableStock: number }> }
+    | { type: 'error'; message: string }
+    | null
+  >(null);
   const [shippingMethod, setShippingMethodState] = useState<'standard' | 'express' | 'premium'>('standard');
   const [summaryExpanded, setSummaryExpanded] = useState(true);
   const SHIPPING_PRICES: Record<'standard' | 'express' | 'premium', number> = {
-    standard: 0,
-    express: 50,
+    standard: cart.shipping,
+    express: 75,
     premium: 150,
   };
   const lastTrackedShippingMethod = useRef(shippingMethod);
@@ -62,36 +66,23 @@ export default function CheckoutContent() {
   };
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank' | 'cod'>('card');
   const [isProcessing, setIsProcessing] = useState(false);
-  const [stockError, setStockError] = useState<{
-    show: boolean;
-    insufficientStock: Array<{
-      productId: string;
-      productName: string;
-      requestedQuantity: number;
-      availableStock: number;
-    }>;
-    allStockInfo?: Array<{
-      productId: string;
-      productName: string;
-      requestedQuantity: number;
-      availableStock: number;
-      sufficient: boolean;
-    }>;
-  }>({
-    show: false,
-    insufficientStock: [],
-    allStockInfo: []
-  });
 
   // Email OTP verification state (for guests continuing to payment)
   const [showOtpModal, setShowOtpModal] = useState(false);
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [carouselIdx, setCarouselIdx] = useState(0);
 
   // Address management state
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [defaultAddress, setDefaultAddress] = useState<Address | null>(null);
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [loadingAddresses, setLoadingAddresses] = useState(true);
+  const [shippingConfirmed, setShippingConfirmed] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [stockChecking, setStockChecking] = useState(false);
+  const [stockIssues, setStockIssues] = useState<{ name: string; requested: number; available: number }[]>([]);
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -139,19 +130,60 @@ export default function CheckoutContent() {
     }
   }, [isAuthenticated, user, loading]);
 
+  // Proactive stock check — runs on mount and whenever cart changes
+  useEffect(() => {
+    const productItems = cart.items.filter(
+      item => item.type === 'product' && item.productId
+    );
+    if (productItems.length === 0) {
+      setStockIssues([]);
+      return;
+    }
+    let cancelled = false;
+    const check = async () => {
+      setStockChecking(true);
+      try {
+        const results = await Promise.all(
+          productItems.map(item =>
+            fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/product?id=${item.productId}`)
+              .then(r => r.ok ? r.json() : null)
+              .catch(() => null)
+          )
+        );
+        if (cancelled) return;
+        const issues: { name: string; requested: number; available: number }[] = [];
+        results.forEach((data, idx) => {
+          const item = productItems[idx];
+          const stockQty = data?.product?.stock_quantity ?? data?.stock_quantity;
+          if (stockQty !== undefined && stockQty !== null && stockQty < item.quantity) {
+            issues.push({ name: item.name, requested: item.quantity, available: stockQty });
+          }
+        });
+        setStockIssues(issues);
+      } catch {
+        // Fail open — don't block checkout if the check itself errors
+        setStockIssues([]);
+      } finally {
+        if (!cancelled) setStockChecking(false);
+      }
+    };
+    check();
+    return () => { cancelled = true; };
+  }, [cart.items]);
+
   const fetchAddresses = async () => {
     try {
       setLoadingAddresses(true);
       const fetchedAddresses = await addressService.getUserAddresses();
       setAddresses(fetchedAddresses);
       
-      // Find default shipping address
-      const defaultShipping = fetchedAddresses.find(
-        addr => addr.is_default && addr.address_type === 'shipping'
-      );
-      
-      if (defaultShipping) {
+      const shippingAddresses = fetchedAddresses.filter(a => a.address_type !== 'billing');
+      if (shippingAddresses.length > 0) {
+        const defaultShipping = shippingAddresses.find(
+          addr => addr.is_default
+        ) || shippingAddresses[0];
         setDefaultAddress(defaultShipping);
+        setSelectedAddressId(defaultShipping.id);
         setShowAddressForm(false);
         // Pre-fill form data with default address for submission
         setFormData(prev => ({
@@ -184,20 +216,64 @@ export default function CheckoutContent() {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
+
+    if (formErrors[name]) {
+      setFormErrors(prev => { const next = { ...prev }; delete next[name]; return next; });
+    }
+
+    // Any edit to the shipping form invalidates the confirmation checkbox
+    if (name !== 'saveInfo') {
+      setShippingConfirmed(false);
+    }
+  };
+
+  const validateShippingForm = (): boolean => {
+    const errors: Record<string, string> = {};
+    const NAME_RE = /^[a-zA-Z\s\-']+$/;
+    const PHONE_RE = /^[+\d\s\-().]+$/;
+
+    const firstName = formData.firstName.trim();
+    const lastName  = formData.lastName.trim();
+    const email     = formData.email.trim();
+    const phone     = formData.phone.trim();
+    const address   = formData.address.trim();
+    const city      = formData.city.trim();
+    const postalCode = formData.postalCode.trim();
+
+    if (!firstName)                          errors.firstName = 'First name is required.';
+    else if (firstName.length < 2)           errors.firstName = 'First name must be at least 2 characters.';
+    else if (!NAME_RE.test(firstName))       errors.firstName = 'First name can only contain letters, spaces, hyphens, or apostrophes.';
+
+    if (!lastName)                           errors.lastName = 'Last name is required.';
+    else if (lastName.length < 2)            errors.lastName = 'Last name must be at least 2 characters.';
+    else if (!NAME_RE.test(lastName))        errors.lastName = 'Last name can only contain letters, spaces, hyphens, or apostrophes.';
+
+    if (!isAuthenticated) {
+      if (!email)                            errors.email = 'Email address is required.';
+      else if (!EMAIL_RE.test(email))        errors.email = 'Please enter a valid email address.';
+    }
+
+    const digits = phone.replace(/\D/g, '');
+    if (!phone)                              errors.phone = 'Phone number is required.';
+    else if (!PHONE_RE.test(phone))          errors.phone = 'Phone number contains invalid characters.';
+    else if (digits.length < 7 || digits.length > 15) errors.phone = 'Please enter a valid phone number (7–15 digits).';
+
+    if (!address)                            errors.address = 'Address is required.';
+    else if (address.length < 5)             errors.address = 'Please enter a complete address (at least 5 characters).';
+
+    if (!city)                               errors.city = 'City is required.';
+    else if (city.length < 2)               errors.city = 'City must be at least 2 characters.';
+
+    if (postalCode && !/^\d{4,10}$/.test(postalCode))
+                                             errors.postalCode = 'Postal code must be 4–10 digits.';
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleChangeAddress = () => {
-    setShowAddressForm(true);
-    // Clear form data to start fresh
-    setFormData(prev => ({
-      ...prev,
-      address: '',
-      apartment: '',
-      city: '',
-      country: 'UAE',
-      postalCode: '',
-      saveInfo: false
-    }));
+    // Show the address picker (all saved tiles) instead of jumping to a blank form
+    setShowAddressForm(false);
   };
 
   // Advance from Shipping → Payment. Only runs once the user is authenticated
@@ -235,40 +311,33 @@ export default function CheckoutContent() {
     proceedToPayment();
   };
 
-  // here API 2
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
 
-    if (activeStep === 'shipping') {
-      // Guests must verify their email (passwordless OTP) before reaching the
-      // Payment step — the payment-intent and order endpoints require a real
-      // authenticated user. Send a code to the email they entered and open the
-      // verification popup instead of advancing.
-      if (!isAuthenticated) {
-        const email = formData.email.trim();
-        if (!EMAIL_RE.test(email)) {
-          alert('Please enter a valid email address to continue.');
-          return;
-        }
-        setShowOtpModal(true);
-        return;
-      }
-
-      await proceedToPayment();
-    } else if (activeStep === 'payment') {
-      setActiveStep('review');
-      window.scrollTo(0, 0);
-    } else {
-      handlePlaceOrder();
+    if (activeStep !== 'shipping') return;
+    if (!shippingConfirmed) {
+      setFormErrors(prev => ({ ...prev, confirm: 'Please confirm your shipping details are correct before continuing.' }));
+      return;
     }
+    if (!validateShippingForm()) return;
+
+    // Guests must verify their email (passwordless OTP) before reaching the
+    // Payment step — the payment-intent and order endpoints require a real
+    // authenticated user. Send a code to the email they entered and open the
+    // verification popup instead of advancing.
+    if (!isAuthenticated) {
+      setShowOtpModal(true);
+      return;
+    }
+
+    await proceedToPayment();
   };
 
   const handlePlaceOrder = async () => {
     setIsProcessing(true);
-    setStockError({ show: false, insufficientStock: [], allStockInfo: [] }); // Reset stock error
+    setOrderCreationFailed(null);
 
     try {
-      // here API 3 fetch orders
       const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
       const token = localStorage.getItem('access_token');
 
@@ -286,7 +355,7 @@ export default function CheckoutContent() {
         shippingInfo: {
           firstName: formData.firstName,
           lastName: formData.lastName,
-          email: formData.email,
+          email: isAuthenticated ? (user?.email ?? formData.email) : formData.email,
           phone: formData.phone,
           address: formData.address,
           apartment: formData.apartment,
@@ -295,6 +364,8 @@ export default function CheckoutContent() {
           postalCode: formData.postalCode,
         },
         shippingMethod,
+        shippingCost: displayedShipping,
+        totalAmount: orderTotal,
         paymentMethod,
         paymentInfo: paymentMethod === 'card' ? {
           cardNumber: formData.cardNumber,
@@ -318,17 +389,19 @@ export default function CheckoutContent() {
       const result = await response.json();
 
       if (!response.ok) {
-        // Handle insufficient stock error
         if (result.code === 'INSUFFICIENT_STOCK') {
-          setStockError({
-            show: true,
-            insufficientStock: result.insufficientStock || [],
-            allStockInfo: result.allStockInfo || []
+          // Payment already succeeded — show inline recovery UI instead of
+          // redirecting to cart (which would require a new payment attempt).
+          setOrderCreationFailed({
+            type: 'stock',
+            items: (result.insufficientStock || []).map((i: { productName: string; requestedQuantity: number; availableStock: number }) => ({
+              productName: i.productName,
+              requestedQty: i.requestedQuantity,
+              availableStock: i.availableStock,
+            })),
           });
-          return; // Don't show generic error alert
+          return;
         }
-        
-        // Handle other errors
         throw new Error(result.error || 'Failed to create order');
       }
 
@@ -338,17 +411,29 @@ export default function CheckoutContent() {
 
     } catch (error) {
       console.error('Order creation error:', error);
-      alert(error instanceof Error ? error.message : 'Failed to place order. Please try again.');
+      setOrderCreationFailed({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Failed to place order. Please try again.',
+      });
     } finally {
       setIsProcessing(false);
     }
   };
 
   const shippingCost = {
-    standard: 0,
-    express: 50,
+    // Standard is threshold-based (free when subtotal >= 500, else 50 AED),
+    // matching the cart modal. Express is a flat 75, Premium a flat 150.
+    standard: cart.shipping,
+    express: 75,
     premium: 150
   };
+
+  // The Order Summary shows the shipping cost of the SELECTED method.
+  const displayedShipping = shippingCost[shippingMethod];
+
+  // cart.total already includes the threshold-based base shipping (cart.shipping);
+  // swap it out for the selected method's shipping so the total stays correct.
+  const orderTotal = cart.total - cart.shipping + displayedShipping;
 
   if (loading) {
     return (
@@ -380,62 +465,38 @@ export default function CheckoutContent() {
           <div className="flex items-center justify-center">
             <div className="flex items-center">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                activeStep === 'shipping' || activeStep === 'payment' || activeStep === 'review'
+                activeStep === 'shipping' || activeStep === 'payment'
                   ? 'bg-black text-white'
                   : 'bg-gray-200 text-gray-500'
               }`}>
                 1
               </div>
               <span className={`ml-2 text-sm hidden sm:inline ${
-                activeStep === 'shipping' || activeStep === 'payment' || activeStep === 'review'
+                activeStep === 'shipping' || activeStep === 'payment'
                   ? 'text-black font-medium'
                   : 'text-gray-500'
               }`}>
                 Shipping
               </span>
               <div className={`w-8 sm:w-24 h-0.5 mx-2 sm:mx-4 ${
-                activeStep === 'payment' || activeStep === 'review'
-                  ? 'bg-black'
-                  : 'bg-gray-200'
+                activeStep === 'payment' ? 'bg-black' : 'bg-gray-200'
               }`} />
             </div>
 
             <div className="flex items-center">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                activeStep === 'payment' || activeStep === 'review'
+                activeStep === 'payment'
                   ? 'bg-black text-white'
                   : 'bg-gray-200 text-gray-500'
               }`}>
                 2
               </div>
               <span className={`ml-2 text-sm hidden sm:inline ${
-                activeStep === 'payment' || activeStep === 'review'
+                activeStep === 'payment'
                   ? 'text-black font-medium'
                   : 'text-gray-500'
               }`}>
                 Payment
-              </span>
-              <div className={`w-8 sm:w-24 h-0.5 mx-2 sm:mx-4 ${
-                activeStep === 'review'
-                  ? 'bg-black'
-                  : 'bg-gray-200'
-              }`} />
-            </div>
-
-            <div className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                activeStep === 'review'
-                  ? 'bg-black text-white'
-                  : 'bg-gray-200 text-gray-500'
-              }`}>
-                3
-              </div>
-              <span className={`ml-2 text-sm hidden sm:inline ${
-                activeStep === 'review'
-                  ? 'text-black font-medium'
-                  : 'text-gray-500'
-              }`}>
-                Review
               </span>
             </div>
           </div>
@@ -457,7 +518,7 @@ export default function CheckoutContent() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium mr-3 ${
-                      activeStep === 'shipping' || activeStep === 'payment' || activeStep === 'review'
+                      activeStep === 'shipping' || activeStep === 'payment'
                         ? 'bg-black text-white'
                         : 'bg-gray-200 text-gray-500'
                     }`}>
@@ -465,12 +526,8 @@ export default function CheckoutContent() {
                     </div>
                     <h2 className="font-medium text-lg text-gray-900">Shipping Information</h2>
                   </div>
-                  {activeStep !== 'shipping' && (
-                    activeStep === 'payment' || activeStep === 'review' ? (
-                      <CheckCircle className="w-5 h-5 text-green-500" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-gray-500" />
-                    )
+                  {activeStep === 'payment' && (
+                    <CheckCircle className="w-5 h-5 text-green-500" />
                   )}
                 </div>
               </div>
@@ -482,41 +539,148 @@ export default function CheckoutContent() {
                       <div className="w-6 h-6 border-2 border-black border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                       <p className="text-sm text-gray-600">Loading addresses...</p>
                     </div>
-                  ) : !showAddressForm && defaultAddress ? (
-                    // Show saved default address as card
+                  ) : !showAddressForm && addresses.filter(a => a.address_type !== 'billing').length > 0 ? (
+                    // Show address picker — all saved tiles + "Use a new address"
                     <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-medium text-gray-900">Delivery Address</h3>
-                        <button
-                          type="button"
-                          onClick={handleChangeAddress}
-                          className="text-sm text-gray-700 hover:text-black hover:underline flex items-center gap-1"
+                      <h3 className="font-medium text-gray-900 mb-4">Delivery Address</h3>
+
+                      <div className="space-y-3 mb-6">
+                        {addresses
+                          .filter(a => a.address_type !== 'billing')
+                          .map(addr => (
+                            <div
+                              key={addr.id}
+                              onClick={() => {
+                                setSelectedAddressId(addr.id);
+                                setFormData(prev => ({
+                                  ...prev,
+                                  firstName: addr.full_name.split(' ')[0] || '',
+                                  lastName: addr.full_name.split(' ').slice(1).join(' ') || '',
+                                  address: addr.address_line_1,
+                                  apartment: addr.address_line_2 || '',
+                                  city: addr.city,
+                                  country: addr.country,
+                                  postalCode: addr.postal_code,
+                                  phone: addr.phone || prev.phone,
+                                }));
+                              }}
+                              className={`border px-4 py-3 rounded-lg cursor-pointer transition-colors ${
+                                selectedAddressId === addr.id
+                                  ? 'border-black bg-gray-50'
+                                  : 'border-gray-200 hover:border-gray-400'
+                              }`}
+                            >
+                              <div className="flex items-start gap-3">
+                                <input
+                                  type="radio"
+                                  name="savedAddress"
+                                  readOnly
+                                  checked={selectedAddressId === addr.id}
+                                  className="mt-1 h-4 w-4 text-black focus:ring-black border-gray-300 flex-shrink-0"
+                                />
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <p className="font-medium text-sm text-gray-900">{addr.full_name}</p>
+                                    {addr.is_default && (
+                                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Default</span>
+                                    )}
+                                  </div>
+                                  <p className="text-sm text-gray-600 mt-0.5">
+                                    {addr.address_line_1}{addr.address_line_2 ? `, ${addr.address_line_2}` : ''}
+                                  </p>
+                                  <p className="text-sm text-gray-600">
+                                    {addr.city}{addr.state ? `, ${addr.state}` : ''}{addr.postal_code ? ` ${addr.postal_code}` : ''}, {addr.country}
+                                  </p>
+                                  {addr.phone && <p className="text-sm text-gray-600">{addr.phone}</p>}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+
+                        {/* Use a new address tile */}
+                        <div
+                          onClick={() => {
+                            setShowAddressForm(true);
+                            setSelectedAddressId(null);
+                            setShippingConfirmed(false);
+                            setFormData(prev => ({
+                              ...prev,
+                              firstName: '',
+                              lastName: '',
+                              address: '',
+                              apartment: '',
+                              city: '',
+                              country: 'UAE',
+                              postalCode: '',
+                              saveInfo: false,
+                            }));
+                          }}
+                          className="border px-4 py-3 rounded-lg cursor-pointer transition-colors border-gray-200 hover:border-gray-400"
                         >
-                          <Edit className="w-3 h-3" />
-                          Change
-                        </button>
+                          <div className="flex items-center gap-3">
+                            <Plus className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                            <span className="text-sm font-medium text-gray-700">Use a new address</span>
+                          </div>
+                        </div>
                       </div>
-                      
-                      <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6">
-                        <div className="flex items-start gap-3">
-                          <div className="flex-shrink-0 mt-1">
-                            <MapPin className="w-5 h-5 text-gray-500" />
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <p className="font-medium text-gray-900">{defaultAddress.full_name}</p>
-                              {defaultAddress.company && (
-                                <span className="text-sm text-gray-600">({defaultAddress.company})</span>
-                              )}
+
+                      {/* Order Items Carousel */}
+                      <div className="mb-6">
+                        <h3 className="font-medium text-gray-900 mb-3">Your Items ({cart.items.length})</h3>
+                        <div className="relative">
+                          {cart.items.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setCarouselIdx(i => (i - 1 + cart.items.length) % cart.items.length)}
+                              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-7 h-7 bg-white border border-gray-300 rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50"
+                            >
+                              <ChevronLeft className="w-4 h-4 text-gray-600" />
+                            </button>
+                          )}
+                          {cart.items[carouselIdx] && (() => { const item = cart.items[carouselIdx]; return (
+                            <div className="flex gap-4 p-4 bg-gray-50 rounded-lg border border-gray-100">
+                              <div className="w-16 h-16 bg-white rounded-md overflow-hidden flex-shrink-0">
+                                <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <h4 className="font-medium text-gray-900 text-sm truncate">{item.name}</h4>
+                                    <p className="text-xs text-gray-600">{item.designer}</p>
+                                    {item.selectedColor && (
+                                      <div className="flex items-center mt-1">
+                                        <div className="w-3 h-3 rounded-full border border-gray-300 mr-1" style={{ backgroundColor: item.selectedColor.hex }} />
+                                        <span className="text-xs text-gray-600">{item.selectedColor.name}</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="text-right flex-shrink-0">
+                                    <p className="font-medium text-gray-900 text-sm flex items-center gap-1 justify-end">
+                                      <img src="/ed.png" className="w-[16px] inline-block" alt="" />
+                                      {(parsePriceCart(item.price) * item.quantity).toLocaleString()}
+                                    </p>
+                                    <p className="text-xs text-gray-600">Qty: {item.quantity}</p>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
-                            <div className="text-sm text-gray-600 space-y-1">
-                              <p>{defaultAddress.address_line_1}</p>
-                              {defaultAddress.address_line_2 && <p>{defaultAddress.address_line_2}</p>}
-                              <p>{defaultAddress.city}, {defaultAddress.state} {defaultAddress.postal_code}</p>
-                              <p>{defaultAddress.country}</p>
-                              {defaultAddress.phone && <p>Phone: {defaultAddress.phone}</p>}
+                          ); })()}
+                          {cart.items.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setCarouselIdx(i => (i + 1) % cart.items.length)}
+                              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-7 h-7 bg-white border border-gray-300 rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50"
+                            >
+                              <ChevronRight className="w-4 h-4 text-gray-600" />
+                            </button>
+                          )}
+                          {cart.items.length > 1 && (
+                            <div className="flex justify-center gap-1.5 mt-3">
+                              {cart.items.map((_, i) => (
+                                <button key={i} type="button" onClick={() => setCarouselIdx(i)} className={`w-1.5 h-1.5 rounded-full transition-colors ${i === carouselIdx ? 'bg-gray-900' : 'bg-gray-300'}`} />
+                              ))}
                             </div>
-                          </div>
+                          )}
                         </div>
                       </div>
 
@@ -614,17 +778,68 @@ export default function CheckoutContent() {
                         </div>
                       </div>
 
+                      {stockIssues.length > 0 && (
+                        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                          <p className="text-sm font-medium text-red-700 mb-2">Some items are unavailable or have limited stock:</p>
+                          <ul className="space-y-1">
+                            {stockIssues.map((issue, i) => (
+                              <li key={i} className="text-xs text-red-600">
+                                <span className="font-medium">{issue.name}</span>
+                                {issue.available === 0
+                                  ? ' — out of stock'
+                                  : ` — requested ${issue.requested}, only ${issue.available} available`}
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-xs text-red-500 mt-2">Please update your cart before continuing.</p>
+                        </div>
+                      )}
+
+                      <div className="mb-4">
+                        <div className="flex items-start">
+                          <input
+                            id="shippingConfirmedPicker"
+                            type="checkbox"
+                            checked={shippingConfirmed}
+                            onChange={e => {
+                              setShippingConfirmed(e.target.checked);
+                              if (formErrors.confirm) {
+                                setFormErrors(prev => { const next = { ...prev }; delete next.confirm; return next; });
+                              }
+                            }}
+                            className="h-4 w-4 mt-0.5 text-black focus:ring-black bg-white border-gray-300 rounded flex-shrink-0"
+                          />
+                          <label htmlFor="shippingConfirmedPicker" className="ml-2 text-sm text-gray-700">
+                            I confirm my shipping address and contact details are correct
+                          </label>
+                        </div>
+                        {formErrors.confirm && (
+                          <p className="mt-1 text-xs text-red-600 ml-6">{formErrors.confirm}</p>
+                        )}
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => handleSubmit()}
-                        className="w-full bg-black text-white py-4 px-6 font-medium hover:bg-gray-900 transition-all duration-300 uppercase tracking-wide flex items-center justify-center"
+                        disabled={!shippingConfirmed || stockChecking || stockIssues.length > 0}
+                        className="w-full bg-black text-white py-4 px-6 font-medium hover:bg-gray-900 transition-all duration-300 uppercase tracking-wide flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        CONTINUE TO PAYMENT
+                        {stockChecking ? 'CHECKING STOCK…' : 'CONTINUE TO PAYMENT'}
                       </button>
                     </div>
                   ) : (
                     // Show address input form
                     <form onSubmit={handleSubmit}>
+                      {addresses.filter(a => a.address_type !== 'billing').length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAddressForm(false)}
+                          className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-black mb-5"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                          Back to saved addresses
+                        </button>
+                      )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                         <div>
                           <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
@@ -636,9 +851,9 @@ export default function CheckoutContent() {
                             name="firstName"
                             value={formData.firstName}
                             onChange={handleInputChange}
-                            required
-                            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
+                            className={`w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900 ${formErrors.firstName ? 'border-red-500' : 'border-gray-300'}`}
                           />
+                          {formErrors.firstName && <p className="mt-1 text-xs text-red-600">{formErrors.firstName}</p>}
                         </div>
                         <div>
                           <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
@@ -650,9 +865,9 @@ export default function CheckoutContent() {
                             name="lastName"
                             value={formData.lastName}
                             onChange={handleInputChange}
-                            required
-                            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
+                            className={`w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900 ${formErrors.lastName ? 'border-red-500' : 'border-gray-300'}`}
                           />
+                          {formErrors.lastName && <p className="mt-1 text-xs text-red-600">{formErrors.lastName}</p>}
                         </div>
                       </div>
 
@@ -667,9 +882,17 @@ export default function CheckoutContent() {
                             name="email"
                             value={formData.email}
                             onChange={handleInputChange}
-                            required
-                            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
+                            disabled={isAuthenticated}
+                            className={`w-full px-4 py-3 border rounded-lg focus:outline-none text-gray-900 ${
+                              isAuthenticated
+                                ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
+                                : `bg-white focus:ring-1 focus:ring-black focus:border-black ${formErrors.email ? 'border-red-500' : 'border-gray-300'}`
+                            }`}
                           />
+                          {isAuthenticated && (
+                            <p className="mt-1 text-xs text-gray-500">Email is linked to your account and cannot be changed here.</p>
+                          )}
+                          {!isAuthenticated && formErrors.email && <p className="mt-1 text-xs text-red-600">{formErrors.email}</p>}
                         </div>
                         <div>
                           <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
@@ -681,9 +904,10 @@ export default function CheckoutContent() {
                             name="phone"
                             value={formData.phone}
                             onChange={handleInputChange}
-                            required
-                            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
+                            placeholder="+971 5x xxx xxxx"
+                            className={`w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900 ${formErrors.phone ? 'border-red-500' : 'border-gray-300'}`}
                           />
+                          {formErrors.phone && <p className="mt-1 text-xs text-red-600">{formErrors.phone}</p>}
                         </div>
                       </div>
 
@@ -697,9 +921,9 @@ export default function CheckoutContent() {
                           name="address"
                           value={formData.address}
                           onChange={handleInputChange}
-                          required
-                          className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
+                          className={`w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900 ${formErrors.address ? 'border-red-500' : 'border-gray-300'}`}
                         />
+                        {formErrors.address && <p className="mt-1 text-xs text-red-600">{formErrors.address}</p>}
                       </div>
 
                       <div className="mb-6">
@@ -727,9 +951,9 @@ export default function CheckoutContent() {
                             name="city"
                             value={formData.city}
                             onChange={handleInputChange}
-                            required
-                            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
+                            className={`w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900 ${formErrors.city ? 'border-red-500' : 'border-gray-300'}`}
                           />
+                          {formErrors.city && <p className="mt-1 text-xs text-red-600">{formErrors.city}</p>}
                         </div>
                         <div>
                           <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-2">
@@ -761,13 +985,14 @@ export default function CheckoutContent() {
                             name="postalCode"
                             value={formData.postalCode}
                             onChange={handleInputChange}
-                            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900"
+                            className={`w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-black text-gray-900 ${formErrors.postalCode ? 'border-red-500' : 'border-gray-300'}`}
                           />
+                          {formErrors.postalCode && <p className="mt-1 text-xs text-red-600">{formErrors.postalCode}</p>}
                         </div>
                       </div>
 
                       {isAuthenticated && (
-                        <div className="mb-6">
+                        <div className="mb-4">
                           <div className="flex items-center">
                             <input
                               id="saveInfo"
@@ -783,6 +1008,66 @@ export default function CheckoutContent() {
                           </div>
                         </div>
                       )}
+
+                      {/* Order Items Carousel */}
+                      <div className="mb-6">
+                        <h3 className="font-medium text-gray-900 mb-3">Your Items ({cart.items.length})</h3>
+                        <div className="relative">
+                          {cart.items.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setCarouselIdx(i => (i - 1 + cart.items.length) % cart.items.length)}
+                              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-7 h-7 bg-white border border-gray-300 rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50"
+                            >
+                              <ChevronLeft className="w-4 h-4 text-gray-600" />
+                            </button>
+                          )}
+                          {cart.items[carouselIdx] && (() => { const item = cart.items[carouselIdx]; return (
+                            <div className="flex gap-4 p-4 bg-gray-50 rounded-lg border border-gray-100">
+                              <div className="w-16 h-16 bg-white rounded-md overflow-hidden flex-shrink-0">
+                                <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <h4 className="font-medium text-gray-900 text-sm truncate">{item.name}</h4>
+                                    <p className="text-xs text-gray-600">{item.designer}</p>
+                                    {item.selectedColor && (
+                                      <div className="flex items-center mt-1">
+                                        <div className="w-3 h-3 rounded-full border border-gray-300 mr-1" style={{ backgroundColor: item.selectedColor.hex }} />
+                                        <span className="text-xs text-gray-600">{item.selectedColor.name}</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="text-right flex-shrink-0">
+                                    <p className="font-medium text-gray-900 text-sm flex items-center gap-1 justify-end">
+                                      <img src="/ed.png" className="w-[16px] inline-block" alt="" />
+                                      {(parsePriceCart(item.price) * item.quantity).toLocaleString()}
+                                    </p>
+                                    <p className="text-xs text-gray-600">Qty: {item.quantity}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ); })()}
+                          {cart.items.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setCarouselIdx(i => (i + 1) % cart.items.length)}
+                              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-7 h-7 bg-white border border-gray-300 rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50"
+                            >
+                              <ChevronRight className="w-4 h-4 text-gray-600" />
+                            </button>
+                          )}
+                          {cart.items.length > 1 && (
+                            <div className="flex justify-center gap-1.5 mt-3">
+                              {cart.items.map((_, i) => (
+                                <button key={i} type="button" onClick={() => setCarouselIdx(i)} className={`w-1.5 h-1.5 rounded-full transition-colors ${i === carouselIdx ? 'bg-gray-900' : 'bg-gray-300'}`} />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
 
                       <div className="mb-6">
                         <h3 className="font-medium text-gray-900 mb-4">Shipping Method</h3>
@@ -877,11 +1162,52 @@ export default function CheckoutContent() {
                         </div>
                       </div>
 
+                      {stockIssues.length > 0 && (
+                        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                          <p className="text-sm font-medium text-red-700 mb-2">Some items are unavailable or have limited stock:</p>
+                          <ul className="space-y-1">
+                            {stockIssues.map((issue, i) => (
+                              <li key={i} className="text-xs text-red-600">
+                                <span className="font-medium">{issue.name}</span>
+                                {issue.available === 0
+                                  ? ' — out of stock'
+                                  : ` — requested ${issue.requested}, only ${issue.available} available`}
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-xs text-red-500 mt-2">Please update your cart before continuing.</p>
+                        </div>
+                      )}
+
+                      <div className="mb-4">
+                        <div className="flex items-start">
+                          <input
+                            id="shippingConfirmedForm"
+                            type="checkbox"
+                            checked={shippingConfirmed}
+                            onChange={e => {
+                              setShippingConfirmed(e.target.checked);
+                              if (formErrors.confirm) {
+                                setFormErrors(prev => { const next = { ...prev }; delete next.confirm; return next; });
+                              }
+                            }}
+                            className="h-4 w-4 mt-0.5 text-black focus:ring-black bg-white border-gray-300 rounded flex-shrink-0"
+                          />
+                          <label htmlFor="shippingConfirmedForm" className="ml-2 text-sm text-gray-700">
+                            I confirm my shipping address and contact details are correct
+                          </label>
+                        </div>
+                        {formErrors.confirm && (
+                          <p className="mt-1 text-xs text-red-600 ml-6">{formErrors.confirm}</p>
+                        )}
+                      </div>
+
                       <button
                         type="submit"
-                        className="w-full bg-black text-white py-4 px-6 font-medium hover:bg-gray-900 transition-all duration-300 uppercase tracking-wide flex items-center justify-center"
+                        disabled={!shippingConfirmed || stockChecking || stockIssues.length > 0}
+                        className="w-full bg-black text-white py-4 px-6 font-medium hover:bg-gray-900 transition-all duration-300 uppercase tracking-wide flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        CONTINUE TO PAYMENT
+                        {stockChecking ? 'CHECKING STOCK…' : 'CONTINUE TO PAYMENT'}
                       </button>
                     </form>
                   )}
@@ -890,180 +1216,96 @@ export default function CheckoutContent() {
             </div>
 
             {/* Payment Information */}
-            <div className={`bg-gray-50 rounded-lg overflow-hidden ${
-              activeStep !== 'payment' ? 'border border-gray-200' : ''
-            }`}>
-              <div
-                className={`p-6 ${
-                  activeStep !== 'payment' ? 'cursor-pointer' : ''
-                } ${activeStep !== 'payment' ? 'border-b border-gray-200' : ''}`}
-                onClick={() => activeStep === 'review' && setActiveStep('payment')}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium mr-3 ${
-                      activeStep === 'payment' || activeStep === 'review'
-                        ? 'bg-black text-white'
-                        : 'bg-gray-200 text-gray-500'
-                    }`}>
-                      2
-                    </div>
-                    <h2 className="font-medium text-lg text-gray-900">Payment Method</h2>
+            <div className="bg-gray-50 rounded-lg overflow-hidden">
+              <div className="p-6">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium mr-3 bg-black text-white">
+                    2
                   </div>
-                  {activeStep !== 'payment' && (
-                    activeStep === 'review' ? (
-                      <CheckCircle className="w-5 h-5 text-green-500" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-gray-500" />
-                    )
-                  )}
+                  <h2 className="font-medium text-lg text-gray-900">Payment Method</h2>
                 </div>
               </div>
 
-              {
-                activeStep === 'payment' && (
-                  "Payment Step"
-                )
-              }
               {activeStep === 'payment' && (
-                <Elements stripe={stripePromise}>
-                  <CustomCheckoutForm 
-                    amount={(cart.total + shippingCost[shippingMethod])} 
-                    onPaySubmit={handleSubmit} 
-                  />
-                </Elements>
-              )}
-            </div>
+                <>
+                  <Elements stripe={stripePromise}>
+                    <CustomCheckoutForm
+                      amount={orderTotal}
+                      onPaySubmit={handlePlaceOrder}
+                    />
+                  </Elements>
 
-            {/* Order Review */}
-            <div className={`bg-gray-50 rounded-lg overflow-hidden ${
-              activeStep !== 'review' ? 'border border-gray-200' : ''
-            }`}>
-              <div
-                className={`p-6 ${
-                  activeStep !== 'review' ? 'cursor-pointer' : ''
-                }`}
-                onClick={() => activeStep === 'review' && setActiveStep('review')}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium mr-3 ${
-                      activeStep === 'review'
-                        ? 'bg-black text-white'
-                        : 'bg-gray-200 text-gray-500'
-                    }`}>
-                      3
-                    </div>
-                    <h2 className="font-medium text-lg text-gray-900">Review Order</h2>
-                  </div>
-                  {activeStep !== 'review' && (
-                    <ChevronDown className="w-5 h-5 text-gray-500" />
-                  )}
-                </div>
-              </div>
-
-              {activeStep === 'review' && (
-                <div className="p-6 border-t border-gray-200">
-                  <div className="space-y-6">
-                    {/* Shipping Information Summary */}
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-medium text-gray-900">Shipping Information</h3>
-                        <button
-                          type="button"
-                          onClick={() => setActiveStep('shipping')}
-                          className="text-sm text-gray-700 hover:underline"
-                        >
-                          Edit
-                        </button>
-                      </div>
-                      <div className="bg-gray-100 p-4 rounded-lg">
-                        <p className="font-medium text-gray-900">{formData.firstName} {formData.lastName}</p>
-                        <p className="text-gray-700">{formData.address}</p>
-                        {formData.apartment && <p className="text-gray-700">{formData.apartment}</p>}
-                        <p className="text-gray-700">{formData.city}, {formData.country} {formData.postalCode}</p>
-                        <p className="text-gray-700">{formData.phone}</p>
-                        <p className="text-gray-700">{formData.email}</p>
-                        <div className="mt-2 pt-2 border-t border-gray-200">
-                          <p className="text-gray-900 font-medium">
-                            {shippingMethod === 'standard' && 'Standard Shipping (3-5 business days)'}
-                            {shippingMethod === 'express' && 'Express Shipping (1-2 business days)'}
-                            {shippingMethod === 'premium' && 'Premium Delivery (White glove service)'}
+                  {/* Order-creation failed after payment — inline recovery UI.
+                      Payment has already been captured; do NOT redirect to cart. */}
+                  {orderCreationFailed && (
+                    <div className="mx-4 mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                      {orderCreationFailed.type === 'stock' ? (
+                        <>
+                          <p className="text-sm font-medium text-red-800 mb-2">
+                            Some items are no longer available
                           </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Order Items */}
-                    <div>
-                      <h3 className="font-medium text-gray-900 mb-4">Order Items</h3>
-                      <div className="space-y-4">
-                        {cart.items.map((item) => (
-                          <div key={item.id} className="flex gap-4 p-4 bg-gray-100 rounded-lg">
-                            <div className="w-16 h-16 bg-white rounded-md overflow-hidden flex-shrink-0">
-                              <img
-                                src={item.image}
-                                alt={item.name}
-                                className="w-full h-full object-contain"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex justify-between">
-                                <div>
-                                  <h4 className="font-medium text-gray-900 text-sm">{item.name}</h4>
-                                  <p className="text-xs text-gray-600">{item.designer}</p>
-                                  {item.selectedColor && (
-                                    <div className="flex items-center mt-1">
-                                      <div
-                                        className="w-3 h-3 rounded-full border border-gray-300 mr-1"
-                                        style={{ backgroundColor: item.selectedColor.hex }}
-                                      />
-                                      <span className="text-xs text-gray-600">{item.selectedColor.name}</span>
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="text-right">
-                                  <p className="font-medium text-gray-900 flex items-center gap-1">
-                                    <img src="/ed.png" className="w-[20px] inline-block" alt="" />
-                                    {(parsePriceCart(item.price) * item.quantity).toLocaleString()}
-                                  </p>
-                                  <p className="text-xs text-gray-600">Qty: {item.quantity}</p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Place Order Button */}
-                    <button
-                      type="button"
-                      onClick={handlePlaceOrder}
-                      disabled={isProcessing}
-                      className="w-full bg-black text-white py-4 px-6 font-medium hover:bg-gray-900 transition-all duration-300 uppercase tracking-wide flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {isProcessing ? (
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <ul className="text-sm text-red-700 mb-3 space-y-1 list-disc list-inside">
+                            {orderCreationFailed.items.map((item, i) => (
+                              <li key={i}>
+                                <span className="font-medium">{item.productName}</span>
+                                {' '}— requested {item.requestedQty}, only {item.availableStock} in stock
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-xs text-red-600 mb-3">
+                            Your payment was processed successfully. You can retry to place the order with
+                            current stock levels, or{' '}
+                            <Link href="/contact" className="underline font-medium">contact our support team</Link>
+                            {' '}for a refund if items remain unavailable.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handlePlaceOrder}
+                            disabled={isProcessing}
+                            className="w-full bg-black text-white py-2 px-4 text-sm font-medium rounded-md hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                          >
+                            {isProcessing ? (
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              'Retry Order'
+                            )}
+                          </button>
+                        </>
                       ) : (
-                        'PLACE ORDER'
+                        <>
+                          <p className="text-sm font-medium text-red-800 mb-1">Order creation failed</p>
+                          <p className="text-sm text-red-700 mb-3">{orderCreationFailed.message}</p>
+                          <p className="text-xs text-red-600 mb-3">
+                            Your payment was processed. Click &quot;Retry&quot; to create your order without being charged again.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handlePlaceOrder}
+                            disabled={isProcessing}
+                            className="w-full bg-black text-white py-2 px-4 text-sm font-medium rounded-md hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                          >
+                            {isProcessing ? (
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              'Retry Order'
+                            )}
+                          </button>
+                        </>
                       )}
-                    </button>
-
-                    <div className="flex items-center justify-center text-sm text-gray-600">
-                      <p>
-                        By placing your order, you agree to our{' '}
-                        <Link href="/terms-and-conditions" className="text-gray-900 hover:underline">
-                          Terms and Conditions
-                        </Link>{' '}
-                        and{' '}
-                        <Link href="/privacy-policy" className="text-gray-900 hover:underline">
-                          Privacy Policy
-                        </Link>
-                      </p>
                     </div>
+                  )}
+
+                  <div className="px-4 pb-4 text-center text-xs text-gray-500">
+                    By placing your order, you agree to our{' '}
+                    <Link href="/terms-of-service" className="text-gray-900 hover:underline">
+                      Terms of Service
+                    </Link>{' '}
+                    and{' '}
+                    <Link href="/privacy-policy" className="text-gray-900 hover:underline">
+                      Privacy Policy
+                    </Link>
                   </div>
-                </div>
+                </>
               )}
             </div>
           </div>
@@ -1100,10 +1342,10 @@ export default function CheckoutContent() {
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Shipping</span>
                   <span className="font-medium text-gray-900">
-                    {shippingCost[shippingMethod] === 0 ? 'Free' : (
+                    {displayedShipping === 0 ? 'Free' : (
                       <span className="flex items-center gap-1">
                         <img src="/ed.png" className="w-[20px] inline-block" alt="" />
-                        {shippingCost[shippingMethod]}
+                        {displayedShipping.toLocaleString()}
                       </span>
                     )}
                   </span>
@@ -1121,7 +1363,7 @@ export default function CheckoutContent() {
                   <span className="font-medium text-gray-900">Total (incl. VAT)</span>
                   <span className="font-bold text-xl text-gray-900 flex items-center gap-1">
                     <img src="/ed.png" className="w-[20px] inline-block" alt="" />
-                    {(cart.total + shippingCost[shippingMethod]).toLocaleString()}
+                    {orderTotal.toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -1173,8 +1415,8 @@ export default function CheckoutContent() {
                     </Link>
                   </p>
                   <p>
-                    <Link href="/returns-exchanges" className="text-gray-700 hover:underline">
-                      Returns & Exchanges
+                    <Link href="/terms-of-service" className="text-gray-700 hover:underline">
+                      Terms of Service
                     </Link>
                   </p>
                   <p>
@@ -1188,16 +1430,6 @@ export default function CheckoutContent() {
           </div>
         </div>
       </div>
-
-      <StockErrorModal
-        isOpen={stockError.show}
-        onClose={() => {
-          setStockError({ show: false, insufficientStock: [], allStockInfo: [] });
-          navigate.push('/cart'); // Redirect to cart to update quantities
-        }}
-        insufficientStock={stockError.insufficientStock}
-        allStockInfo={stockError.allStockInfo}
-      />
 
       {showOtpModal && (
         <CheckoutOtpModal

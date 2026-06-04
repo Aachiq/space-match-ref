@@ -18,8 +18,17 @@ interface OrderDetails {
   shipping_method: string;
   payment_method: string;
   shipping_cost?: number;
+  discount?: number;
   notes?: string;
-  order_items: any[];
+  order_items: {
+    product_name: string;
+    product_image?: string;
+    product_designer?: string;
+    quantity: number;
+    unit_price?: number;
+    total_price: number;
+    selected_color?: string | { name: string };
+  }[];
   customer_invoice_path?: string;
 }
 
@@ -272,12 +281,23 @@ export default function OrderConfirmClientWrapper() {
                         <p className="text-sm text-gray-600">
                           {item.product_designer}
                         </p>
+                        {item.selected_color && (
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            Color:{" "}
+                            {typeof item.selected_color === "object"
+                              ? item.selected_color.name
+                              : item.selected_color}
+                          </p>
+                        )}
                         <div className="flex items-center justify-between mt-2">
                           <span className="text-sm text-gray-600">
                             Qty: {item.quantity}
+                            {item.unit_price != null && (
+                              <span className="text-gray-400"> × <img src="/ed.png" className="w-[14px] inline-block mx-0.5" alt="" />{Number(item.unit_price).toLocaleString()}</span>
+                            )}
                           </span>
                           <span className="font-medium text-gray-900 flex items-center gap-1">
-                            <img src="/ed.png" className='w-[20px] inline-block' alt="" /> {item.total_price?.toLocaleString()}
+                            <img src="/ed.png" className='w-[20px] inline-block' alt="" /> {Number(item.total_price)?.toLocaleString()}
                           </span>
                         </div>
                       </div>
@@ -285,16 +305,56 @@ export default function OrderConfirmClientWrapper() {
                   ))}
                 </div>
 
-                {/* Order Total */}
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-gray-900">
-                      Total Amount
-                    </span>
-                    <span className="font-bold text-xl text-gray-900 flex items-center gap-1">
-                      <img src="/ed.png" className='w-[20px] inline-block' alt="" /> {order.total_amount?.toLocaleString()}
-                    </span>
-                  </div>
+                {/* Pricing breakdown */}
+                <div className="mt-4 pt-4 border-t border-gray-200 space-y-2 text-sm">
+                  {(() => {
+                    const subtotal = order.order_items.reduce(
+                      (sum, item) => sum + Number(item.total_price || 0),
+                      0
+                    );
+                    const shippingCost = Number(order.shipping_cost ?? 0);
+                    const discount = Number(order.discount ?? 0);
+                    return (
+                      <>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Subtotal ({order.order_items.length} {order.order_items.length === 1 ? 'item' : 'items'})</span>
+                          <span className="font-medium text-gray-900 flex items-center gap-1">
+                            <img src="/ed.png" className="w-[16px] inline-block" alt="" />
+                            {subtotal.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Shipping</span>
+                          <span className="font-medium text-gray-900">
+                            {shippingCost === 0 ? (
+                              'Free'
+                            ) : (
+                              <span className="flex items-center gap-1">
+                                <img src="/ed.png" className="w-[16px] inline-block" alt="" />
+                                {shippingCost.toLocaleString()}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        {discount > 0 && (
+                          <div className="flex justify-between text-green-600">
+                            <span>Discount</span>
+                            <span className="font-medium flex items-center gap-1">
+                              −<img src="/ed.png" className="w-[16px] inline-block" alt="" />
+                              {discount.toLocaleString()}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex justify-between items-center pt-3 border-t border-gray-200">
+                          <span className="font-medium text-gray-900">Total (incl. VAT)</span>
+                          <span className="font-bold text-xl text-gray-900 flex items-center gap-1">
+                            <img src="/ed.png" className="w-[20px] inline-block" alt="" />
+                            {Number(order.total_amount)?.toLocaleString()}
+                          </span>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             )}
