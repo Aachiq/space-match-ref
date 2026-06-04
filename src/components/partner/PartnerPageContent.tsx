@@ -116,7 +116,7 @@ const partnerTypes = [
   { num: "01", img: "/become-a-partner/sofa.jpg", title: "Furniture Brands & Manufacturers", desc: "List your luxury furniture and accessories directly on our curated marketplace. Reach qualified buyers actively searching for premium pieces across all 7 Emirates, with dedicated brand storefronts, AI staging integration, and complete catalogue management.", tags: ["Brand Storefront", "Catalogue Management", "AI Staging"], cta: "Apply Now", ctaLink: "#contact", alt: true },
   { num: "02", img: "/become-a-partner/interior.jpg", title: "Interior Designers & Studios", desc: "Showcase your portfolio to Dubai's most exclusive clientele. Our client-matching system connects you with projects that fit your aesthetic and scale, from private residences to flagship commercial developments across the UAE.", tags: ["Portfolio Showcase", "Client Matching", "Project Access"], cta: "Apply Now", ctaLink: "#contact", alt: false },
   { num: "03", img: "/become-a-partner/hotel.jpg", title: "Hotels & Hospitality Groups", desc: "Source world-class furniture and complete interior design solutions for your property, from boutique guesthouses to five-star resorts. SpaceMatch manages end-to-end furnishing projects with direct access to top designers and exclusive product lines.", tags: ["Full Room Furnishing", "Designer Access", "Project Management"], cta: "Get in Touch", ctaLink: "#contact", alt: true },
-  { num: "04", img: "/become-a-partner/villa.jpg", title: "Real Estate Developers & Villa Operators", desc: "Deliver fully furnished, market-ready properties that command premium valuations. SpaceMatch provides turnkey furnishing packages for residential developments, villas, penthouses, and short-term rental portfolios, executed with precision and luxury standards.", tags: ["Turnkey Packages", "Bulk Supply", "Staged Properties"], cta: "Start a Project", ctaLink: "/projects", alt: false },
+  { num: "04", img: "/become-a-partner/villa.jpg", title: "Real Estate Developers & Villa Operators", desc: "Deliver fully furnished, market-ready properties that command premium valuations. SpaceMatch provides turnkey furnishing packages for residential developments, villas, penthouses, and short-term rental portfolios, executed with precision and luxury standards.", tags: ["Turnkey Packages", "Bulk Supply", "Staged Properties"], cta: "Apply Now", ctaLink: "#contact", alt: false },
   { num: "05", img: "/become-a-partner/decor.jpg", title: "Décor Brands & Manufacturers", desc: "Enter the UAE luxury market through a trusted retail partner. List your décor, lighting, textiles, and accessories alongside the most sought-after brands on SpaceMatch, with market entry support, strategic brand positioning, and access to our growing distribution network.", tags: ["Market Entry", "Brand Positioning", "Distribution Network"], cta: "List Your Brand", ctaLink: "#contact", alt: true },
 ];
 
@@ -159,7 +159,7 @@ export default function PartnerWrapper() {
     <div style={{ fontFamily: "var(--font-montserrat), sans-serif", color: "#1a1a1a", background: "#fff" }}>
 
       {/* HERO */}
-      <section style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", overflow: "hidden" }}>
+      <section className="p-hero-section" style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0 }}>
           <Image src="/become-a-partner/hero.jpg" alt="Luxury interior" fill style={{ objectFit: "cover" }} priority />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(105deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.2) 100%)" }} />
@@ -200,7 +200,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* ABOUT */}
-      <section id="about" style={{ padding: "60px 0", background: "#fff" }}>
+      <section id="about" style={{ padding: "50px 0", background: "#fff" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
           <div className="p-two-col">
             <div>
@@ -227,7 +227,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* SERVICES */}
-      <section id="services" style={{ padding: "60px 0", background: "#f9f9f9" }}>
+      <section id="services" style={{ padding: "50px 0", background: "#f9f9f9" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
           <div style={{ marginBottom: 60, textAlign: "center" }}>
             <SectionLabel>What We Offer</SectionLabel>
@@ -241,7 +241,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* WHO WE WORK WITH */}
-      <section id="partners" style={{ padding: "60px 0", background: "#fff" }}>
+      <section id="partners" style={{ padding: "50px 0", background: "#fff" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
           <div className="p-two-col-intro" style={{ marginBottom: 48, paddingBottom: 32, borderBottom: "1px solid #e5e5e5" }}>
             <div>
@@ -255,7 +255,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* JOIN CTA */}
-      <section style={{ position: "relative", padding: "100px 0", overflow: "hidden", background: "#1a1a1a" }}>
+      <section className="p-dark-cta-section" style={{ position: "relative", padding: "80px 0", overflow: "hidden", background: "#1a1a1a" }}>
         <div style={{ position: "absolute", inset: 0 }}>
           <Image src="/become-a-partner/hero.jpg" alt="Luxury interior" fill style={{ objectFit: "cover", opacity: 0.35 }} />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg,rgba(26,26,26,.88) 0%,rgba(26,26,26,.70) 50%,rgba(26,26,26,.60) 100%)" }} />
@@ -276,7 +276,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* WHY SPACEMATCH */}
-      <section id="why" style={{ padding: "60px 0", background: "#f9f9f9" }}>
+      <section id="why" style={{ padding: "50px 0", background: "#f9f9f9" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
           <div className="p-why-grid">
             <div className="p-why-images">
@@ -290,10 +290,10 @@ export default function PartnerWrapper() {
               <p style={{ fontSize: "0.95rem", color: "#404040", lineHeight: 1.85, marginBottom: 8 }}>In the UAE, luxury is the standard. SpaceMatch is built to exceed it, delivering a platform experience that matches the expectations of the region&apos;s most discerning buyers and the world&apos;s finest brands.</p>
               <div style={{ marginTop: 32, display: "flex", flexDirection: "column", gap: 24 }}>
                 {[
-                  { num: "01", title: "UAE-First, Globally Connected", desc: "Deep roots in the UAE market with a global network of premium brands and designers. We understand Dubai's culture of luxury better than anyone." },
+                  { num: "01", title: "Partnerships That Drive Growth", desc: "More than a platform, SpaceMatch connects you with the right clients, projects, and collaborations to expand your presence and scale your business in the UAE luxury market." },
                   { num: "02", title: "AI-Powered Product Discovery", desc: "Our proprietary Smart AI Design tool places your products in contextual room settings, dramatically increasing purchase intent and time-on-site for every listed brand." },
-                  { num: "03", title: "Authenticated and Curated Only", desc: "Every product on SpaceMatch is verified and curated. Your brand will only appear alongside the finest names in luxury, protecting your positioning and prestige." },
-                  { num: "04", title: "Real-Time Performance Dashboard", desc: "Track views, engagement, inquiries, and conversions in real time. Data-driven insights help you optimize your presence and grow within our ecosystem." },
+                  { num: "03", title: "UAE-First, Globally Connected", desc: "Deep roots in the UAE market with a global network of premium brands and designers. We understand Dubai's culture of luxury better than anyone." },
+                  { num: "04", title: "Authenticated & Curated Only", desc: "Every product and project on SpaceMatch is meticulously verified and curated. Your brand is presented exclusively among the most distinguished names in luxury, safeguarding your positioning and enhancing your prestige." },
                 ].map((item, i) => (
                   <div key={i} style={{ display: "flex", gap: 18, alignItems: "flex-start", paddingBottom: 24, borderBottom: i < 3 ? "1px solid #e5e5e5" : "none" }}>
                     <div style={{ fontFamily: "var(--font-playfair), serif", fontSize: "1.6rem", fontWeight: 400, color: GOLD, opacity: 0.5, lineHeight: 1, flexShrink: 0, width: 44, textAlign: "center", paddingTop: 2 }}>{item.num}</div>
@@ -310,7 +310,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* STEPS,HowItWorksSection style */}
-      <section id="how-it-works" style={{ backgroundColor: "#111", padding: "60px 0" }}>
+      <section id="how-it-works" style={{ backgroundColor: "#111", padding: "50px 0" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
           <div style={{ textAlign: "center", marginBottom: 40 }}>
             <p style={{ fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.25em", fontWeight: 500, color: GOLD, marginBottom: 12 }}>The Partnership Process</p>
@@ -344,14 +344,12 @@ export default function PartnerWrapper() {
       <PartnersMarquee />
 
       {/* TESTIMONIALS */}
-      <section id="testimonials" style={{ padding: "60px 0", background: "#faf9f7" }}>
+      <section id="testimonials" style={{ padding: "50px 0", background: "#faf9f7" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
-          <div className="p-two-col-intro" style={{ marginBottom: 40, paddingBottom: 32, borderBottom: "1px solid #e5e5e5" }}>
-            <div>
-              <SectionLabel>Partner Stories</SectionLabel>
-              <h2 className="p-section-title">What Our Partners<br /><em>Say About Us</em></h2>
-            </div>
-            <p style={{ fontSize: "0.95rem", color: "#737373", lineHeight: 1.85, maxWidth: 420, alignSelf: "flex-end" }}>Real voices from brands, designers, and developers who have grown their business through SpaceMatch.</p>
+          <div style={{ textAlign: "center", marginBottom: 40, paddingBottom: 32, borderBottom: "1px solid #e5e5e5" }}>
+            <SectionLabel>Partner Stories</SectionLabel>
+            <h2 className="p-section-title" style={{ textAlign: "center" }}>What Our Partners<br /><em>Say About Us</em></h2>
+            <p style={{ fontSize: "0.95rem", color: "#737373", lineHeight: 1.85, maxWidth: 480, margin: "0 auto" }}>Real voices from brands, designers, and developers who have grown their business through SpaceMatch.</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 2, background: "#e5e5e5", border: "1px solid #e5e5e5" }} className="p-tms-grid">
             {testimonials.map((t, i) => <TestimonialCard key={i} {...t} />)}
@@ -360,7 +358,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* CONTACT FORM */}
-      <section id="contact" style={{ padding: "60px 0", background: "#f9f9f9" }}>
+      <section id="contact" style={{ padding: "50px 0", background: "#f9f9f9" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
           <div className="p-contact-grid">
             <div>
@@ -437,7 +435,9 @@ export default function PartnerWrapper() {
                     {errors.consent && <span style={{ fontSize: "0.72rem", color: "#dc2626", marginTop: 5, display: "block" }}>{errors.consent}</span>}
                   </div>
 
-                  <SubmitBtn loading={loading} disabled={!formData.consent}>Submit Partnership Inquiry</SubmitBtn>
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <SubmitBtn loading={loading} disabled={!formData.consent}>Submit Inquiry</SubmitBtn>
+                  </div>
                 </form>
               ) : (
                 <div style={{ background: "#fff", border: "1px solid #e5e5e5", padding: "80px 40px", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
@@ -498,6 +498,9 @@ export default function PartnerWrapper() {
           .p-steps-grid{grid-template-columns:1fr;}
           .p-form-row{grid-template-columns:1fr;}
           .p-trust-grid{grid-template-columns:1fr 1fr;gap:20px;}
+          section{padding-top:30px!important;padding-bottom:30px!important;}
+          .p-hero-section{padding-top:0!important;padding-bottom:0!important;}
+          .p-dark-cta-section{padding-top:56px!important;padding-bottom:56px!important;}
         }
       `}</style>
     </div>
@@ -539,7 +542,7 @@ function SubmitBtn({ children, loading, disabled }: { children: React.ReactNode;
   const [hov, setHov] = useState(false);
   const isDisabled = loading || disabled;
   return (
-    <button type="submit" disabled={isDisabled} style={{ width: "100%", background: hov && !isDisabled ? GOLD : "#1a1a1a", color: "#fff", border: "none", padding: 16, fontSize: "0.82rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", cursor: isDisabled ? "not-allowed" : "pointer", opacity: isDisabled ? 0.45 : 1, fontFamily: "var(--font-montserrat),sans-serif", transition: "background .3s, opacity .3s" }} onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}>
+    <button type="submit" disabled={isDisabled} style={{ background: hov && !isDisabled ? GOLD : "#1a1a1a", color: "#fff", border: "none", padding: "12px 32px", borderRadius: 9999, fontSize: "0.82rem", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", cursor: isDisabled ? "not-allowed" : "pointer", opacity: isDisabled ? 0.45 : 1, fontFamily: "var(--font-montserrat),sans-serif", transition: "background .3s, opacity .3s" }} onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}>
       {loading ? "Sending..." : children}
     </button>
   );
