@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import RevealWrapper from "./RevealWrapper";
 
@@ -51,36 +52,36 @@ function CategoryCard({
   index: number;
 }) {
   return (
-    <RevealWrapper
-      delay={index * 100}
-      className="group relative rounded-xl overflow-hidden cursor-pointer projects-category-card h-[320px]"
+    <Link
+      href={`/projects/${category.slug}`}
       onClick={() => trackEvent("projects_category_selected", { category: category.title })}
     >
-      <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.08]">
-        <Image
-          src={category.image}
-          alt={category.title}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover"
-          loading="lazy"
-        />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/0 group-hover:from-black/85 group-hover:to-black/40 transition-all duration-500" />
-      <div className="relative z-10 h-full flex flex-col justify-end p-6">
-        <h3
-          className="font-playfair text-xl font-bold text-white mb-2"
-        >
-          {category.title}
-        </h3>
-        <p className="text-gray-300 text-sm mb-3">{category.description}</p>
-        <span
-          className="text-sm font-medium inline-block transition-transform duration-300 group-hover:translate-x-1 text-[#c9a96e]"
-        >
-          Explore &rarr;
-        </span>
-      </div>
-    </RevealWrapper>
+      <RevealWrapper
+        delay={index * 100}
+        className="group relative rounded-xl overflow-hidden cursor-pointer projects-category-card h-[320px]"
+      >
+        <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.08]">
+          <Image
+            src={category.image}
+            alt={category.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover"
+            loading="lazy"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/0 group-hover:from-black/85 group-hover:to-black/40 transition-all duration-500" />
+        <div className="relative z-10 h-full flex flex-col justify-end p-6">
+          <h3 className="font-playfair text-xl font-bold text-white mb-2">
+            {category.title}
+          </h3>
+          <p className="text-gray-300 text-sm mb-3">{category.description}</p>
+          <span className="text-sm font-medium inline-block transition-transform duration-300 group-hover:translate-x-1 text-[#c9a96e]">
+            Explore &rarr;
+          </span>
+        </div>
+      </RevealWrapper>
+    </Link>
   );
 }
 

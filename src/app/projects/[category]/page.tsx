@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Plus } from "lucide-react";
 import { ConsultationModalProvider } from "@/components/projects/ConsultationModalContext";
-import ConsultationModal from "@/components/projects/ConsultationModal";
+import { PartnerModalProvider } from "@/components/projects/PartnerModalContext";
+import ConsultationModalPortal from "@/components/projects/ConsultationModalPortal";
+import PartnerModalPortal from "@/components/projects/PartnerModalPortal";
 import CTASection from "@/components/projects/CTASection";
 import ProcessSection from "@/components/projects/ProcessSection";
 import PartnersSection from "@/components/projects/PartnersSection";
@@ -232,8 +234,11 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
       {/* ── 8. Ready to Begin? CTA ── */}
       <ConsultationModalProvider>
-        <CTASection />
-        <ConsultationModal />
+        <PartnerModalProvider>
+          <CTASection />
+          <ConsultationModalPortal />
+          <PartnerModalPortal />
+        </PartnerModalProvider>
       </ConsultationModalProvider>
     </div>
   );

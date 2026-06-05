@@ -299,3 +299,50 @@ export async function sendProjectFormEmail({
 
   return data;
 }
+
+interface IPartnerInquiryEmailPayload {
+  contact_name: string;
+  email: string;
+  phone?: string;
+  company_name?: string;
+  job_title?: string;
+  city?: string;
+  business_type: string;
+  partnership_interest: string;
+  project_details?: string;
+}
+
+export async function sendPartnerInquiryEmail({
+  contact_name,
+  email,
+  phone,
+  company_name,
+  job_title,
+  city,
+  business_type,
+  partnership_interest,
+  project_details,
+}: IPartnerInquiryEmailPayload) {
+  const res = await fetch(`${API_BACKEND}/api/send-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      toEmail: "partners@spacematch.ae",
+      toName: "SpaceMatch Partnerships",
+      type: "contact",
+      templateParams: {
+        NAME: contact_name,
+        EMAIL: email,
+        PHONE: phone || "",
+        SUBJECT: `Partner Inquiry from ${contact_name} — ${company_name || ""}`,
+        MESSAGE: `Business Type: ${business_type}\nPartnership Interest: ${partnership_interest}\nJob Title: ${job_title || ""}\nCompany: ${company_name || ""}\nCity: ${city || ""}\n\n${project_details || ""}`,
+      },
+    }),
+  });
+
+  const data = await res.json();
+  if (!data.success) {
+    throw new Error(data.error || "Failed to send partner inquiry email");
+  }
+  return data;
+}

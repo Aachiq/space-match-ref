@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import PartnersMarquee from "@/components/home/PartnersMarquee";
+import { createPartnerInquiryService } from "@/services/project.service";
+import { sendPartnerInquiryEmail } from "@/services/email";
 
 const GOLD = "#d6ac60";
 
@@ -150,9 +152,15 @@ export default function PartnerWrapper() {
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setLoading(true);
-    await new Promise(r => setTimeout(r, 800));
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      await createPartnerInquiryService(formData);
+      await sendPartnerInquiryEmail(formData);
+      setSubmitted(true);
+    } catch {
+      setErrors(p => ({ ...p, email: "Something went wrong. Please try again." }));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

@@ -10,6 +10,10 @@ import {
 } from "lucide-react";
 
 import CTASection from "@/components/projects/CTASection";
+import { ConsultationModalProvider } from "@/components/projects/ConsultationModalContext";
+import { PartnerModalProvider } from "@/components/projects/PartnerModalContext";
+import ConsultationModalPortal from "@/components/projects/ConsultationModalPortal";
+import PartnerModalPortal from "@/components/projects/PartnerModalPortal";
 import ProjectCard from "@/components/projects/ProjectCard";
 import ProjectGallery from "@/components/projects/ProjectGallery";
 import ProjectReviewsSection from "@/components/projects/ProjectReviewsSection";
@@ -557,7 +561,13 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       </div>
 
       {/* CTA */}
-      <CTASection consultationHref="/contact" />
+      <ConsultationModalProvider>
+        <PartnerModalProvider>
+          <CTASection />
+          <ConsultationModalPortal />
+          <PartnerModalPortal />
+        </PartnerModalProvider>
+      </ConsultationModalProvider>
     </div>
   );
 }

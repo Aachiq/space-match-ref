@@ -33,6 +33,7 @@ export interface ProjectStory {
 
 export interface ProjectSummary {
   id: string;
+  slug: string;
   title: string;
   subtitle?: string;
   coverImage: string;

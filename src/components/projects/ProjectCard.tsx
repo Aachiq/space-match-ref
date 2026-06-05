@@ -67,7 +67,7 @@ export default function ProjectCard({
   if (loading || !project) return <ProjectCardSkeleton />;
 
   const budget = formatBudget(project.budgetMin, project.budgetMax);
-  const href = `/projects/${categorySlug}/${project.id}`;
+  const href = `/projects/${categorySlug}/${project.slug || project.id}`;
 
   return (
     <Link

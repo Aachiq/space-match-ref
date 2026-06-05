@@ -1,4 +1,5 @@
 import { ConsultationModalProvider } from "@/components/projects/ConsultationModalContext";
+import { PartnerModalProvider } from "@/components/projects/PartnerModalContext";
 import HeroSection from "@/components/projects/HeroSection";
 import AboutSection from "@/components/projects/AboutSection";
 import CategoriesSection from "@/components/projects/CategoriesSection";
@@ -7,6 +8,7 @@ import ProcessSection from "@/components/projects/ProcessSection";
 import PartnersSection from "@/components/projects/PartnersSection";
 import CTASection from "@/components/projects/CTASection";
 import ConsultationModalPortal from "@/components/projects/ConsultationModalPortal";
+import PartnerModalPortal from "@/components/projects/PartnerModalPortal";
 import TestimonialsSectionLazy from "@/components/projects/TestimonialsSectionLazy";
 import { generatePageMetadata } from "@/utils/seo";
 
@@ -22,17 +24,20 @@ export async function generateMetadata() {
 export default function ProjectsPage() {
   return (
     <ConsultationModalProvider>
-      <div className="projects-page">
-        <HeroSection />
-        <AboutSection />
-        <CategoriesSection />
-        <CompletedProjectsSection />
-        <ProcessSection />
-        <PartnersSection />
-        <TestimonialsSectionLazy />
-        <CTASection />
-        <ConsultationModalPortal />
-      </div>
+      <PartnerModalProvider>
+        <div className="projects-page">
+          <HeroSection />
+          <AboutSection />
+          <CategoriesSection />
+          <CompletedProjectsSection />
+          <ProcessSection />
+          <PartnersSection />
+          <TestimonialsSectionLazy />
+          <CTASection />
+          <ConsultationModalPortal />
+          <PartnerModalPortal />
+        </div>
+      </PartnerModalProvider>
     </ConsultationModalProvider>
   );
 }
