@@ -4,7 +4,7 @@ import { Briefcase, Globe, Shield } from "lucide-react";
 import { sendNewsletterEmail } from "@/services/email";
 
 export default function PartnerWrapper() {
-   return (
+  return (
     <ComingSoonOverlay
       emailService={(email) => sendNewsletterEmail({ email })}
       title="Become a Partner"
