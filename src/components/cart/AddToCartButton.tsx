@@ -154,7 +154,7 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => handleQuantityUpdate(cartQuantity + 1)}
-              disabled={cartQuantity >= (product.stockQuantity || 1)}
+              disabled={product.stockQuantity != null && cartQuantity >= product.stockQuantity}
               className="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-full disabled:opacity-50"
             >
               <Plus size={14} />
@@ -233,7 +233,7 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => handleQuantityUpdate(cartQuantity + 1)}
-              // disabled={cartQuantity >= (product.stockQuantity || 1)}
+              disabled={product.stockQuantity != null && cartQuantity >= product.stockQuantity}
               className="w-10 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-r-md disabled:opacity-50"
             >
               <Plus size={16} />

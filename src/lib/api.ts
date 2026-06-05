@@ -50,11 +50,11 @@ export async function fetchProjects(
 }
 
 // Wrapped in React cache() so the layout's generateMetadata and the page's
-// render share a single fetch per request (no double-fetch). ISR-cached so the
-// detail route can be statically revalidated instead of force-dynamic.
+// render share a single fetch per request (no double-fetch). Not cross-request
+// cached — the detail route is force-dynamic and always fetches fresh data.
 export const fetchProject = cache(async (id: string): Promise<ProjectDetail> => {
   const res = await fetch(`${BASE}/api/projects/${id}`, {
-    next: { revalidate: 300 },
+    cache: "no-store",
   });
   if (res.status === 404) {
     const err = new Error("Project not found") as Error & { status: number };

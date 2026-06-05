@@ -120,12 +120,17 @@ export default function ProductDetails({ product, similarProducts, relatedProduc
 
               <p className="text-xs text-gray-400 tracking-wide">Inclusive of VAT</p>
 
-              {product?.stockQuantity && product.stockQuantity <= 5 && (
+              {product.stockQuantity === 0 ? (
+                <p className="text-xs font-semibold text-red-600 bg-red-50 inline-flex items-center gap-1 px-2.5 py-1 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
+                  Out of Stock
+                </p>
+              ) : product.stockQuantity > 0 && product.stockQuantity <= 5 ? (
                 <p className="text-xs font-semibold text-orange-600 bg-orange-50 inline-flex items-center gap-1 px-2.5 py-1 rounded-full">
                   <span className="w-1.5 h-1.5 rounded-full bg-orange-500 inline-block" />
                   Only {product.stockQuantity} left in stock!
                 </p>
-              )}
+              ) : null}
             </div>
 
             {/* Interactive: colors, cart, wishlist, accordion, features */}

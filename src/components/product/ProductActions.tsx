@@ -168,6 +168,7 @@ export default function ProductActions({ product }: Props) {
             quantity={quantity}
             variant="primary"
             size="lg"
+            disabled={!product.inStock}
             className="flex-1 bg-black text-white py-4 text-xs tracking-widest hover:bg-gray-900 transition-colors duration-200 rounded-none"
           />
           <motion.button

@@ -18,7 +18,7 @@ import { fetchProject } from "@/lib/api";
 import { WEBSITE_URL } from "@/utils/constants";
 import type { ProjectDetail } from "@/types/spacematch";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 function StarRating({ rating, size = 14 }: { rating: number; size?: number }) {
   return (
