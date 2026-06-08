@@ -18,7 +18,7 @@ const services = [
       "Our proprietary AI platform analyses your space and lifestyle to deliver personalised design recommendations, shortlisting the perfect combination of products for your home.",
     image: "/about/aidesign_cta2.webp",
     alt: "AI-powered interior design",
-    href: "/designer-room-styles",
+    href: "/smart-ai-design",
     cta: "Try AI Design",
   },
   {
@@ -27,7 +27,7 @@ const services = [
       "For clients with a distinct vision, our bespoke service creates one-of-a-kind furniture and décor, built to your exact specifications by master craftsmen.",
     image: "/about/bespoke_cta3.webp",
     alt: "Custom bespoke furniture craftsmanship",
-    href: "/custom-projects",
+    href: "/projects",
     cta: "Start a Project",
   },
   {
@@ -36,7 +36,7 @@ const services = [
       "From concept to completion, our expert project team coordinates every stage of your interior transformation, delivering on time, on budget, and beyond expectation.",
     image: "/about/project_cta4.webp",
     alt: "Interior project execution",
-    href: "/custom-projects",
+    href: "/projects",
     cta: "Get in Touch",
   },
 ];

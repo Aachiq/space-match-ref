@@ -59,6 +59,43 @@ const TIMELINES = [
   "Flexible",
 ];
 
+function validateField(field: keyof FormData, value: string): string {
+  switch (field) {
+    case "fullName":
+      if (!value.trim()) return "Full name is required";
+      if (value.trim().length < 2) return "Please enter your full name";
+      return "";
+    case "email":
+      if (!value.trim()) return "Email address is required";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Please enter a valid email address";
+      return "";
+    case "phone": {
+      if (!value.trim()) return "Phone number is required";
+      const digits = value.replace(/\D/g, "");
+      if (digits.length < 7) return "Phone number is too short — please enter at least 7 digits";
+      if (digits.length > 15) return "Phone number is too long — please check and try again";
+      if (!/^\+?[\d\s\-().]+$/.test(value)) return "Please enter a valid phone number";
+      return "";
+    }
+    case "location":
+      return value ? "" : "Please select your emirate";
+    case "projectType":
+      return value ? "" : "Please select a project type";
+    case "propertyType":
+      return value ? "" : "Please select a property type";
+    case "budgetRange":
+      return value ? "" : "Please select a budget range";
+    case "timeline":
+      return value ? "" : "Please select a timeline";
+    case "vision":
+      if (!value.trim()) return "Please describe your project vision";
+      if (value.trim().length < 10) return "Please provide a bit more detail about your vision";
+      return "";
+    default:
+      return "";
+  }
+}
+
 interface FormData {
   fullName: string;
   email: string;
@@ -122,6 +159,7 @@ function TextInput({
   error,
   value,
   onChange,
+  onBlur,
   type = "text",
   placeholder,
   id,
@@ -131,6 +169,7 @@ function TextInput({
   error?: string;
   value: string;
   onChange: (v: string) => void;
+  onBlur?: () => void;
   type?: string;
   placeholder?: string;
   id: string;
@@ -146,11 +185,11 @@ function TextInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={() => { setFocused(false); onBlur?.(); }}
         placeholder={placeholder}
         aria-invalid={!!error}
         aria-describedby={errorId}
-        className={`w-full py-2.5 text-sm text-[#111] outline-none bg-transparent transition-colors duration-300 border-b ${focused ? "border-[#c9a96e]" : "border-[#d0d0d0]"}`}
+        className={`w-full py-2.5 text-sm text-[#111] outline-none bg-transparent transition-colors duration-300 border-b ${error ? "border-red-400" : focused ? "border-[#c9a96e]" : "border-[#d0d0d0]"}`}
       />
     </FormInput>
   );
@@ -162,6 +201,7 @@ function SelectInput({
   error,
   value,
   onChange,
+  onBlur,
   options,
   placeholder,
   id,
@@ -171,6 +211,7 @@ function SelectInput({
   error?: string;
   value: string;
   onChange: (v: string) => void;
+  onBlur?: () => void;
   options: string[];
   placeholder?: string;
   id: string;
@@ -185,10 +226,10 @@ function SelectInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={() => { setFocused(false); onBlur?.(); }}
         aria-invalid={!!error}
         aria-describedby={errorId}
-        className={`w-full py-2.5 text-sm outline-none bg-transparent transition-colors duration-300 cursor-pointer appearance-none border-0 rounded-none projects-select-arrow border-b ${focused ? "border-[#c9a96e]" : "border-[#d0d0d0]"} ${value ? "text-[#111]" : "text-[#999]"}`}
+        className={`w-full py-2.5 text-sm outline-none bg-transparent transition-colors duration-300 cursor-pointer appearance-none border-0 rounded-none projects-select-arrow border-b ${error ? "border-red-400" : focused ? "border-[#c9a96e]" : "border-[#d0d0d0]"} ${value ? "text-[#111]" : "text-[#999]"}`}
       >
         <option value="" disabled>
           {placeholder || "Select..."}
@@ -220,6 +261,7 @@ export default function ConsultationModal() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsError, setTermsError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [visionFocused, setVisionFocused] = useState(false);
@@ -296,9 +338,15 @@ export default function ConsultationModal() {
         delete nextErrors[field];
         return nextErrors;
       });
+      setSubmitError("");
     },
     []
   );
+
+  const handleBlur = useCallback((field: keyof FormData, value: string) => {
+    const msg = validateField(field, value);
+    if (msg) setErrors((prev) => ({ ...prev, [field]: msg }));
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -341,6 +389,7 @@ export default function ConsultationModal() {
       setErrors({});
       setTermsAccepted(false);
       setTermsError("");
+      setSubmitError("");
       setSubmitted(false);
       setSubmitting(false);
       sectionCompletedRef.current = { contact: false, requirements: false, vision: false };
@@ -350,24 +399,18 @@ export default function ConsultationModal() {
 
   const validateAll = () => {
     const e: Partial<Record<keyof FormData, string>> = {};
-    if (!formData.fullName.trim()) e.fullName = "Full name is required";
-    if (!formData.email.trim()) e.email = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
-      e.email = "Enter a valid email address";
-    if (!formData.phone.trim()) e.phone = "Phone number is required";
-    if (!formData.location) e.location = "Please select your emirate";
-    if (!formData.projectType) e.projectType = "Please select a project type";
-    if (!formData.propertyType) e.propertyType = "Please select a property type";
-    if (!formData.budgetRange) e.budgetRange = "Please select a budget range";
-    if (!formData.timeline) e.timeline = "Please select a timeline";
-    if (!formData.vision.trim()) e.vision = "Please describe your project vision";
-    if (!termsAccepted) setTermsError("You must accept the terms and conditions");
+    (Object.keys(formData) as (keyof FormData)[]).forEach((field) => {
+      const msg = validateField(field, formData[field]);
+      if (msg) e[field] = msg;
+    });
+    if (!termsAccepted) setTermsError("You must accept the terms and conditions to proceed");
     else setTermsError("");
     setErrors(e);
     return Object.keys(e).length === 0 && termsAccepted;
   };
 
   const handleSubmit = async () => {
+    setSubmitError("");
     if (!validateAll()) {
       trackEvent("consultation_submission_failed", {
         error_message: "validation_failed",
@@ -395,10 +438,7 @@ export default function ConsultationModal() {
         error_message: err instanceof Error ? err.message : "unknown_error",
         step_index: computeLastStep(),
       });
-      setErrors((prev) => ({
-        ...prev,
-        email: "Something went wrong. Try again.",
-      }));
+      setSubmitError("Something went wrong submitting your request. Please try again or contact us directly.");
     } finally {
       setSubmitting(false);
     }
@@ -519,6 +559,7 @@ export default function ConsultationModal() {
                         required
                         value={formData.fullName}
                         onChange={(v) => updateField("fullName", v)}
+                        onBlur={() => handleBlur("fullName", formData.fullName)}
                         placeholder="Enter your full name"
                         error={errors.fullName}
                       />
@@ -529,6 +570,7 @@ export default function ConsultationModal() {
                         type="email"
                         value={formData.email}
                         onChange={(v) => updateField("email", v)}
+                        onBlur={() => handleBlur("email", formData.email)}
                         placeholder="your@email.com"
                         error={errors.email}
                       />
@@ -539,7 +581,8 @@ export default function ConsultationModal() {
                         type="tel"
                         value={formData.phone}
                         onChange={(v) => updateField("phone", v)}
-                        placeholder="+971 XX XXX XXXX"
+                        onBlur={() => handleBlur("phone", formData.phone)}
+                        placeholder="+971 50 123 4567"
                         error={errors.phone}
                       />
                       <SelectInput
@@ -548,6 +591,7 @@ export default function ConsultationModal() {
                         required
                         value={formData.location}
                         onChange={(v) => updateField("location", v)}
+                        onBlur={() => handleBlur("location", formData.location)}
                         options={EMIRATES}
                         placeholder="Select emirate"
                         error={errors.location}
@@ -562,6 +606,7 @@ export default function ConsultationModal() {
                         required
                         value={formData.projectType}
                         onChange={(v) => updateField("projectType", v)}
+                        onBlur={() => handleBlur("projectType", formData.projectType)}
                         options={PROJECT_TYPES}
                         placeholder="Select project type"
                         error={errors.projectType}
@@ -572,6 +617,7 @@ export default function ConsultationModal() {
                         required
                         value={formData.propertyType}
                         onChange={(v) => updateField("propertyType", v)}
+                        onBlur={() => handleBlur("propertyType", formData.propertyType)}
                         options={PROPERTY_TYPES}
                         placeholder="Select property type"
                         error={errors.propertyType}
@@ -582,6 +628,7 @@ export default function ConsultationModal() {
                         required
                         value={formData.budgetRange}
                         onChange={(v) => updateField("budgetRange", v)}
+                        onBlur={() => handleBlur("budgetRange", formData.budgetRange)}
                         options={BUDGET_RANGES}
                         placeholder="Select budget range"
                         error={errors.budgetRange}
@@ -592,6 +639,7 @@ export default function ConsultationModal() {
                         required
                         value={formData.timeline}
                         onChange={(v) => updateField("timeline", v)}
+                        onBlur={() => handleBlur("timeline", formData.timeline)}
                         options={TIMELINES}
                         placeholder="Select timeline"
                         error={errors.timeline}
@@ -612,7 +660,7 @@ export default function ConsultationModal() {
                           value={formData.vision}
                           onChange={(e) => updateField("vision", e.target.value)}
                           onFocus={() => setVisionFocused(true)}
-                          onBlur={() => setVisionFocused(false)}
+                          onBlur={() => { setVisionFocused(false); handleBlur("vision", formData.vision); }}
                           placeholder="Describe your vision, aesthetic preferences, and what you hope to achieve with this project..."
                           aria-invalid={!!errors.vision}
                           aria-describedby={errors.vision ? `${uid}-vision-error` : undefined}
@@ -673,6 +721,12 @@ export default function ConsultationModal() {
                         </span>
                       )}
                     </div>
+
+                    {submitError && (
+                      <div className="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600" role="alert">
+                        {submitError}
+                      </div>
+                    )}
 
                     <div className="flex justify-end">
                       <button
