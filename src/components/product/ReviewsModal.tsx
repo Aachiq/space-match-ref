@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Star, Edit2, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import WishlistAuthModal from "@/components/wishlist/WishlistAuthModal";
+import { DeleteProductReviewService } from "@/services/product.service";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
@@ -16,6 +17,8 @@ interface Review {
   created_at: string;
   user_name?: string;
   is_verified_purchase?: boolean;
+  product_id: string,
+  user_id: string,
 }
 
 interface ReviewSummary {
@@ -112,7 +115,6 @@ export default function ReviewsModal({
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
   const [page, setPage] = useState(1);
-  const [loadingMore, setLoadingMore] = useState(false);
 
   // Form state
   const [showForm, setShowForm] = useState(false);
@@ -131,27 +133,28 @@ export default function ReviewsModal({
   };
 
   const fetchReviews = useCallback(
-    async (pageNum: number, append = false) => {
-      if (append) setLoadingMore(true);
-      else setLoading(true);
+    async (pageNum: number) => {
+      
+      setLoading(true);
       setFetchError(false);
 
       try {
         const res = await fetch(
-          `${BACKEND_URL}/api/reviews?product_id=${productId}&page=${pageNum}&limit=10&status=published`
+          `${BACKEND_URL}/api/reviews?product_id=${productId}&page=${pageNum}&limit=5&status=published`
         );
         if (!res.ok) throw new Error("failed");
         const data = await res.json();
 
         const newReviews: Review[] = data.reviews ?? [];
-        setReviews((prev) => (append ? [...prev, ...newReviews] : newReviews));
+
+        setReviews(newReviews);
+        
         setSummary(data.summary ?? null);
         setPagination(data.pagination ?? null);
       } catch {
         setFetchError(true);
       } finally {
         setLoading(false);
-        setLoadingMore(false);
       }
     },
     [productId]
@@ -164,13 +167,12 @@ export default function ReviewsModal({
     setSubmitted(false);
     setShowForm(false);
     setEditingId(null);
-    fetchReviews(1, false);
+    fetchReviews(1);
   }, [isOpen, productId]);
 
-  const handleLoadMore = () => {
-    const next = page + 1;
-    setPage(next);
-    fetchReviews(next, true);
+  const handlePageChange = (pageNum: number) => {
+    setPage(pageNum);
+    fetchReviews(pageNum);
   };
 
   const handleClose = () => {
@@ -284,12 +286,19 @@ export default function ReviewsModal({
       if (!res.ok) throw new Error("failed");
 
       setSubmitted(true);
+
+      // Hide success message after 3 seconds
+      setTimeout(() => {
+        setSubmitted(false);
+      }, 3000);
+
+      //
       setShowForm(false);
       setEditingId(null);
       setForm({ rating: 0, title: "", body: "" });
       // Refresh reviews list
       setPage(1);
-      fetchReviews(1, false);
+      fetchReviews(1);
     } catch {
       setSubmitError("Something went wrong. Please try again.");
     } finally {
@@ -299,15 +308,18 @@ export default function ReviewsModal({
 
   const handleDeleteReview = async (reviewId: string) => {
     const token = getToken();
+    const payload = {
+      token,
+      reviewId
+    }
     try {
-      await fetch(`${BACKEND_URL}/api/reviews/${reviewId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      console.log("payload:, ", payload)
+      // await DeleteProductReviewService(payload)
       setPage(1);
-      fetchReviews(1, false);
-    } catch {
+      fetchReviews(1);
+    } catch (error) {
       // silently fail
+      console.error(error);
     }
   };
 
@@ -325,6 +337,10 @@ export default function ReviewsModal({
 
   const avgRating = summary?.avg_rating ?? 0;
   const totalReviews = summary?.total_reviews ?? 0;
+
+  const totalPages = pagination
+  ? Math.ceil(pagination.total / pagination.limit)
+  : 0;
 
   return (
     <>
@@ -529,7 +545,7 @@ export default function ReviewsModal({
                             </div>
                             <div className="flex items-center gap-2 flex-shrink-0">
                               <StarRating rating={r.rating} size={13} />
-                              {isAuthenticated && (
+                              {isAuthenticated && r.user_id == user?.id && (
                                 <div className="flex gap-1">
                                   <button
                                     onClick={() => {
@@ -544,12 +560,17 @@ export default function ReviewsModal({
                                   >
                                     <Edit2 size={13} />
                                   </button>
+                                  {/* DELETE */}
                                   <button
+                                    type="button"
                                     onClick={() => handleDeleteReview(r.id)}
                                     className="p-1 text-gray-300 hover:text-red-500 transition-colors"
-                                    aria-label="Delete review"
                                   >
-                                    <Trash2 size={13} />
+                                    <Trash2
+                                      size={13}
+                                      className="pointer-events-none"
+                                    />
+                                    
                                   </button>
                                 </div>
                               )}
@@ -571,18 +592,29 @@ export default function ReviewsModal({
                     </div>
                   )}
 
-                  {/* Load more */}
-                  {pagination?.has_more && (
-                    <div className="mt-6 text-center">
-                      <button
-                        onClick={handleLoadMore}
-                        disabled={loadingMore}
-                        className="text-xs text-gray-500 hover:text-gray-900 underline underline-offset-2 transition-colors disabled:opacity-50"
-                      >
-                        {loadingMore ? "Loading…" : "Load more reviews"}
-                      </button>
+                  {/* Pagination */}
+                  {totalPages > 1 && (pagination?.total ?? 0) > 5 && (
+                    <div className="flex justify-center items-center gap-2 my-8">
+                      {Array.from({ length: totalPages }, (_, i) => {
+                        const pageNumber = i + 1;
+
+                        return (
+                          <button
+                            key={pageNumber}
+                            onClick={() => handlePageChange(pageNumber)}
+                            className={`w-8 h-8 text-xs border transition-colors ${
+                              page === pageNumber
+                                ? "bg-black text-white border-black"
+                                : "bg-white text-gray-700 border-gray-300 hover:border-black"
+                            }`}
+                          >
+                            {pageNumber}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
+
                 </div>
               </div>
             </motion.div>

@@ -442,3 +442,22 @@ export const getBestsellersPageService = async (
         throw new Error("Failed to fetch bestsellers page data");
     }
 };
+
+interface IDeleteProductReview {
+    token: string | null;
+    reviewId: string;
+}
+
+export const DeleteProductReviewService = async (payload: IDeleteProductReview) => {
+    const {token, reviewId} = payload;
+          console.log("payload:, ", payload)
+
+      const res = await fetch(`${API_BACKEND}/api/reviews/${reviewId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    if(!res.ok){
+        throw new Error("Failed to delete review");
+    }
+    return res.json()
+}
