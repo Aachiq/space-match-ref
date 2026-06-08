@@ -114,7 +114,7 @@ export default function ProjectReviewsModal({
   projectId,
   projectName,
 }: ProjectReviewsModalProps) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
@@ -127,7 +127,6 @@ export default function ProjectReviewsModal({
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
   const [page, setPage] = useState(1);
-  const [loadingMore, setLoadingMore] = useState(false);
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -144,22 +143,18 @@ export default function ProjectReviewsModal({
   };
 
   const loadReviews = useCallback(
-    async (pageNum: number, append = false) => {
-      if (append) setLoadingMore(true);
-      else setLoading(true);
+    async (pageNum: number) => {
+      setLoading(true);
       setFetchError(false);
       try {
         const data = await fetchProjectReviews(projectId, pageNum);
-        setReviews((prev) =>
-          append ? [...prev, ...(data.reviews ?? [])] : (data.reviews ?? [])
-        );
+        setReviews(data.reviews ?? []);
         setSummary(data.summary ?? null);
         setPagination(data.pagination ?? null);
       } catch {
         setFetchError(true);
       } finally {
         setLoading(false);
-        setLoadingMore(false);
       }
     },
     [projectId]
@@ -172,13 +167,12 @@ export default function ProjectReviewsModal({
     setSubmitted(false);
     setShowForm(false);
     setEditingId(null);
-    loadReviews(1, false);
+    loadReviews(1);
   }, [isOpen, projectId]);
 
-  const handleLoadMore = () => {
-    const next = page + 1;
-    setPage(next);
-    loadReviews(next, true);
+  const handlePageChange = (pageNum: number) => {
+    setPage(pageNum);
+    loadReviews(pageNum);
   };
 
   const handleClose = () => {
@@ -270,7 +264,7 @@ export default function ProjectReviewsModal({
       setEditingId(null);
       setForm({ rating: 0, title: "", body: "" });
       setPage(1);
-      loadReviews(1, false);
+      loadReviews(1);
     } catch {
       setSubmitError("Something went wrong. Please try again.");
     } finally {
@@ -284,7 +278,7 @@ export default function ProjectReviewsModal({
     try {
       await deleteProjectReview(reviewId, token);
       setPage(1);
-      loadReviews(1, false);
+      loadReviews(1);
     } catch {
       // silently fail
     }
@@ -304,6 +298,8 @@ export default function ProjectReviewsModal({
 
   const avgRating = summary?.avg_rating ?? 0;
   const totalReviews = summary?.total_reviews ?? 0;
+
+  const totalPages = pagination ? Math.ceil(pagination.total / pagination.limit) : 0;
 
   if (!mounted) return null;
 
@@ -530,7 +526,7 @@ export default function ProjectReviewsModal({
                             </div>
                             <div className="flex items-center gap-2 flex-shrink-0">
                               <StarRating rating={r.rating} size={13} />
-                              {isAuthenticated && (
+                              {isAuthenticated && (r.user_id === user?.id) && (
                                 <div className="flex gap-1">
                                   <button
                                     onClick={() => {
@@ -575,17 +571,29 @@ export default function ProjectReviewsModal({
                     </div>
                   )}
 
-                  {pagination?.has_more && (
-                    <div className="mt-6 text-center">
-                      <button
-                        onClick={handleLoadMore}
-                        disabled={loadingMore}
-                        className="text-xs text-gray-500 hover:text-gray-900 underline underline-offset-2 transition-colors disabled:opacity-50"
-                      >
-                        {loadingMore ? "Loading…" : "Load more reviews"}
-                      </button>
+                  {/* Pagination */}
+                  {totalPages > 1 && (pagination?.total ?? 0) > 5 && (
+                    <div className="flex justify-center items-center gap-2 my-8">
+                      {Array.from({ length: totalPages }, (_, i) => {
+                        const pageNumber = i + 1;
+
+                        return (
+                          <button
+                            key={pageNumber}
+                            onClick={() => handlePageChange(pageNumber)}
+                            className={`w-8 h-8 text-xs border transition-colors ${
+                              page === pageNumber
+                                ? "bg-black text-white border-black"
+                                : "bg-white text-gray-700 border-gray-300 hover:border-black"
+                            }`}
+                          >
+                            {pageNumber}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
+                  
                 </div>
               </div>
             </motion.div>

@@ -7,6 +7,7 @@ export interface ProjectReview {
   body?: string;
   created_at: string;
   user_name?: string;
+  user_id: string;
 }
 
 export interface ProjectReviewSummary {
@@ -42,11 +43,9 @@ function authHeaders(token: string): HeadersInit {
 export async function fetchProjectReviews(
   projectId: string,
   page = 1,
-  limit = 10
+  limit = 5
 ): Promise<ProjectReviewsResponse> {
-  const res = await fetch(
-    `${BACKEND_URL}/api/project-reviews?project_id=${projectId}&page=${page}&limit=${limit}&status=published`
-  );
+  const res = await fetch(`${BACKEND_URL}/api/project-reviews?project_id=${projectId}&page=${page}&limit=${limit}&status=published`);
   if (!res.ok) throw new Error("Failed to fetch project reviews");
   return res.json();
 }
