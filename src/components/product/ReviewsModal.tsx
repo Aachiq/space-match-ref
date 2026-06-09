@@ -100,6 +100,11 @@ function RatingBar({ star, count, total }: { star: number; count: number; total:
   );
 }
 
+// review text Criteria
+const MAX_TITLE_LENGTH = 30;
+const MAX_REVIEW_LENGTH = 200;
+const MIN_REVIEW_LENGTH = 20;
+
 export default function ReviewsModal({
   isOpen,
   onClose,
@@ -233,10 +238,21 @@ export default function ReviewsModal({
       setSubmitError("Please select a star rating.");
       return;
     }
-    if (!form.body.trim()) {
+   
+    const trimmedReview = form.body.trim();
+
+    if (!trimmedReview) {
       setSubmitError("Please write your review.");
       return;
     }
+
+    if (trimmedReview.length < MIN_REVIEW_LENGTH) {
+      setSubmitError(
+        `Please write at least ${MIN_REVIEW_LENGTH} characters so your review can provide meaningful feedback.`
+      );
+      return;
+    }
+
     setSubmitting(true);
     setSubmitError("");
 
@@ -313,8 +329,7 @@ export default function ReviewsModal({
       reviewId
     }
     try {
-      console.log("payload:, ", payload)
-      // await DeleteProductReviewService(payload)
+      await DeleteProductReviewService(payload)
       setPage(1);
       fetchReviews(1);
     } catch (error) {
@@ -341,6 +356,26 @@ export default function ReviewsModal({
   const totalPages = pagination
   ? Math.ceil(pagination.total / pagination.limit)
   : 0;
+
+  // title & description limit rules
+
+  const titleLength = form.title.length;
+  const reviewLength = form.body.length;
+
+  const isReviewTooShort =
+    reviewLength > 0 &&
+    reviewLength < MIN_REVIEW_LENGTH;
+
+  const isNearLimit =
+    reviewLength >= MAX_REVIEW_LENGTH * 0.9 &&
+    reviewLength < MAX_REVIEW_LENGTH;
+
+  const hasReachedLimit =
+    reviewLength >= MAX_REVIEW_LENGTH;
+
+  const isReviewValid =
+    form.rating > 0 &&
+    form.body.trim().length >= MIN_REVIEW_LENGTH;
 
   return (
     <>
@@ -439,7 +474,7 @@ export default function ReviewsModal({
                   </div>
                 )}
 
-                {/* Review form */}
+                {/* Review form create/edit */}
                 {showForm && (
                   <div className="px-6 py-6 border-b border-gray-100">
                     <div className="flex items-center justify-between mb-4">
@@ -474,10 +509,31 @@ export default function ReviewsModal({
                         <input
                           type="text"
                           value={form.title}
-                          onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                          onChange={(e) =>
+                            setForm((f) => ({
+                              ...f,
+                              title: e.target.value.slice(0, MAX_TITLE_LENGTH),
+                            }))
+                          }
                           placeholder="Summarise your experience"
                           className="w-full border border-gray-200 px-3 py-2.5 text-sm text-gray-800 rounded-none focus:outline-none focus:border-gray-900 transition-colors"
                         />
+
+                        <div className="flex justify-between mt-1">
+                          <span className="text-[11px] text-gray-400">
+                            Optional
+                          </span>
+
+                          <span
+                            className={`text-[11px] ${
+                              titleLength > MAX_TITLE_LENGTH * 0.9
+                                ? "text-amber-600"
+                                : "text-gray-400"
+                            }`}
+                          >
+                            {titleLength}/{MAX_TITLE_LENGTH}
+                          </span>
+                        </div>
                       </div>
 
                       <div>
@@ -486,12 +542,104 @@ export default function ReviewsModal({
                         </label>
                         <textarea
                           value={form.body}
-                          onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
-                          placeholder="What did you love about this product?"
-                          rows={4}
+                          onChange={(e) =>
+                            setForm((f) => ({
+                              ...f,
+                              body: e.target.value.slice(0, MAX_REVIEW_LENGTH),
+                            }))
+                          }
+                          placeholder="Tell others what you liked about this product, its quality, design, performance, or overall experience."
+                          rows={5}
                           className="w-full border border-gray-200 px-3 py-2.5 text-sm text-gray-800 rounded-none focus:outline-none focus:border-gray-900 transition-colors resize-none"
                         />
                       </div>
+
+                      <div className="mt-2">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <div>
+                            {reviewLength === 0 && (
+                              <span className="text-gray-400">
+                                Share meaningful details to help other customers.
+                              </span>
+                            )}
+
+                            {isReviewTooShort && (
+                              <span className="text-amber-600">
+                                Add at least{" "}
+                                {MIN_REVIEW_LENGTH - reviewLength} more character
+                                {MIN_REVIEW_LENGTH - reviewLength !== 1 ? "s" : ""}
+                                .
+                              </span>
+                            )}
+
+                            {!isReviewTooShort &&
+                              reviewLength >= MIN_REVIEW_LENGTH &&
+                              !isNearLimit &&
+                              !hasReachedLimit && (
+                                <span className="text-green-600">
+                                  Great! Your review contains enough detail.
+                                </span>
+                              )}
+
+                            {isNearLimit && (
+                              <span className="text-amber-600">
+                                You're approaching the maximum length.
+                              </span>
+                            )}
+
+                            {hasReachedLimit && (
+                              <span className="text-red-500">
+                                Maximum character limit reached.
+                              </span>
+                            )}
+                          </div>
+
+                          <span
+                            className={`font-medium ${
+                              hasReachedLimit
+                                ? "text-red-500"
+                                : isNearLimit
+                                ? "text-amber-600"
+                                : "text-gray-400"
+                            }`}
+                          >
+                            {reviewLength}/{MAX_REVIEW_LENGTH}
+                          </span>
+                        </div>
+
+                        <div className="mt-2 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-300 ${
+                              hasReachedLimit
+                                ? "bg-red-500"
+                                : isNearLimit
+                                ? "bg-amber-500"
+                                : "bg-[#d6ac60]"
+                            }`}
+                            style={{
+                              width: `${Math.min(
+                                (reviewLength / MAX_REVIEW_LENGTH) * 100,
+                                100
+                              )}%`,
+                            }}
+                          />
+                        </div>
+
+                        {reviewLength === 0 && (
+                          <div className="mt-3 bg-[#fafaf9] border border-[#ece9e3] p-3">
+                            <p className="text-[11px] uppercase tracking-wider text-[#d6ac60] mb-1">
+                              Helpful Review Tips
+                            </p>
+
+                            <ul className="text-xs text-gray-500 space-y-1">
+                              <li>• How was the quality of the product?</li>
+                              <li>• Did it meet your expectations?</li>
+                              <li>• What stood out the most?</li>
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+
 
                       {submitError && (
                         <p className="text-xs text-red-500">{submitError}</p>
@@ -499,7 +647,10 @@ export default function ReviewsModal({
 
                       <button
                         type="submit"
-                        disabled={submitting}
+                        disabled={
+                          submitting ||
+                          !isReviewValid
+                        }
                         className="w-full bg-black text-white text-xs tracking-widest uppercase py-3.5 hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {submitting ? "Submitting…" : editingId ? "Update Review" : "Submit Review"}
@@ -570,7 +721,7 @@ export default function ReviewsModal({
                                       size={13}
                                       className="pointer-events-none"
                                     />
-                                    
+
                                   </button>
                                 </div>
                               )}
