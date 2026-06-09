@@ -108,9 +108,9 @@ function RatingBar({
   );
 }
 
-// review text Criteria 
-const MAX_TITLE_LENGTH = 80;
-const MAX_REVIEW_LENGTH = 500;
+// review text Criteria
+const MAX_TITLE_LENGTH = 30;
+const MAX_REVIEW_LENGTH = 200;
 const MIN_REVIEW_LENGTH = 20;
 
 export default function ProjectReviewsModal({

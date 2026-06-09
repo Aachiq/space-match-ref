@@ -449,14 +449,13 @@ interface IDeleteProductReview {
 }
 
 export const DeleteProductReviewService = async (payload: IDeleteProductReview) => {
-    const {token, reviewId} = payload;
-          console.log("payload:, ", payload)
+    const { token, reviewId } = payload;
 
-      const res = await fetch(`${API_BACKEND}/api/reviews/${reviewId}`, {
+    const res = await fetch(`${API_BACKEND}/api/reviews/${reviewId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
-      });
-    if(!res.ok){
+    });
+    if (!res.ok) {
         throw new Error("Failed to delete review");
     }
     return res.json()
