@@ -908,7 +908,6 @@ export default function NavBar() {
                               ].items.filter(
                                 ({ name }) => subcategoryGroups[name] === group
                               );
-                              if (!groupItems.length) return null;
                               return (
                                 <div key={group} className="min-w-[130px]">
                                   <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
@@ -1289,7 +1288,6 @@ export default function NavBar() {
                               const groupItems = room.items.filter(
                                 ({ name }) => subcategoryGroups[name] === group
                               );
-                              if (!groupItems.length) return null;
                               return (
                                 <div key={group}>
                                   <div className="flex items-center gap-2 mb-1.5">
