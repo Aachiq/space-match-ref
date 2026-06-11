@@ -1171,7 +1171,7 @@ export default function CategoryContent({
                           className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                         >
                           <option value="all">
-                            {selectedRoomType === "all" ? "Select a room type first" : "All Categories"}
+                            {selectedRoomType === "all" ? "— Select a room type first —" : "All Categories"}
                           </option>
                           {tempAvailableCategories.map((cat) => (
                             <option key={cat.id} value={cat.name}>
@@ -1179,6 +1179,13 @@ export default function CategoryContent({
                             </option>
                           ))}
                         </select>
+                        {selectedRoomType === "all" && (
+                          <p className="mt-2 text-xs text-gray-400">
+                            Close this panel and use the{" "}
+                            <span className="font-medium text-gray-500">Room Type</span>{" "}
+                            dropdown in the filter bar to select a room first.
+                          </p>
+                        )}
                       </div>
 
                       {/* Subcategory Section */}
