@@ -1167,10 +1167,12 @@ export default function CategoryContent({
                             setTempSelectedSubcategory("all");
                             setTempSelectedSubSubcategory("all");
                           }}
-                          disabled={tempAvailableCategories.length === 0}
+                          disabled={selectedRoomType === "all" || tempAvailableCategories.length === 0}
                           className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                         >
-                          <option value="all">All Categories</option>
+                          <option value="all">
+                            {selectedRoomType === "all" ? "Select a room type first" : "All Categories"}
+                          </option>
                           {tempAvailableCategories.map((cat) => (
                             <option key={cat.id} value={cat.name}>
                               {cat.name}
@@ -1190,11 +1192,11 @@ export default function CategoryContent({
                             setTempSelectedSubcategory(e.target.value);
                             setTempSelectedSubSubcategory("all");
                           }}
-                          disabled={tempAvailableSubcategories.length === 0}
+                          disabled={selectedRoomType === "all" || tempAvailableSubcategories.length === 0}
                           className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#d6ac60]/40 focus:border-[#d6ac60] outline-none transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                         >
                           <option value="all">
-                            {tempAvailableSubcategories.length === 0 ? "Select a category first" : "All Subcategories"}
+                            {selectedRoomType === "all" ? "Select a room type first" : tempAvailableSubcategories.length === 0 ? "Select a category first" : "All Subcategories"}
                           </option>
                           {tempAvailableSubcategories.map((subcat) => (
                             <option key={subcat} value={subcat}>
