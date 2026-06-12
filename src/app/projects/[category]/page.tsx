@@ -7,7 +7,7 @@ import ConsultationModalPortal from "@/components/projects/ConsultationModalPort
 import PartnerModalPortal from "@/components/projects/PartnerModalPortal";
 import CTASection from "@/components/projects/CTASection";
 import ProcessSection from "@/components/projects/ProcessSection";
-import PartnersSection from "@/components/projects/PartnersSection";
+import PartnersSection from "@/components/common/PartnersSection";
 import ProjectsBrowser from "@/components/projects/ProjectsBrowser";
 import { fetchFilters, fetchProjects } from "@/lib/api";
 

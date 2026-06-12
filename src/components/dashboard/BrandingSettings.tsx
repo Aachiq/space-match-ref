@@ -76,7 +76,7 @@ export default function BrandingSettings({ data, onUpdate }: Props) {
             />
           </div>
         ) : (
-          <span className="text-sm font-mono text-gray-700">{data[field] || '—'}</span>
+          <span className="text-sm font-mono text-gray-700">{data[field] || 'N/A'}</span>
         )}
       </div>
     </div>
@@ -156,7 +156,7 @@ export default function BrandingSettings({ data, onUpdate }: Props) {
               />
             ) : (
               <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 whitespace-pre-wrap min-h-[60px]">
-                {data.email_signature || '—'}
+                {data.email_signature || 'N/A'}
               </div>
             )}
           </div>

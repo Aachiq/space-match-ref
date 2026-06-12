@@ -139,7 +139,7 @@ export default function ProjectCard({
           style={{ fontSize: "0.78rem", color: "#555" }}
         >
           <User size={11} style={{ flexShrink: 0, color: "#c9a96e" }} />
-          <span className="truncate font-medium">{project.supplier?.name || "—"}</span>
+          <span className="truncate font-medium">{project.supplier?.name || "N/A"}</span>
         </div>
 
         {/* Stars + review count — only shown when there are real reviews */}

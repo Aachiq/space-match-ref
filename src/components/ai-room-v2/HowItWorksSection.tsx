@@ -171,7 +171,7 @@ export default function HowItWorksSection() {
                   <p style={{
                     fontSize: 11,
                     fontWeight: 500,
-                    color: "#e8dcc8",
+                    color: "#ffffff",
                     lineHeight: 1.3,
                     marginBottom: 2,
                   }}>
@@ -179,7 +179,7 @@ export default function HowItWorksSection() {
                   </p>
                   <p style={{
                     fontSize: 9.5,
-                    color: "#887f72",
+                    color: "rgba(255,255,255,0.6)",
                     lineHeight: 1.45,
                     display: "-webkit-box",
                     WebkitLineClamp: 2,

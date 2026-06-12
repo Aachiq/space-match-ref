@@ -43,7 +43,7 @@ const services = [
 
 export default function ServicesSection() {
   return (
-    <section className="py-24 bg-white">
+    <section className="py-8 md:py-12 bg-white">
       {/* Heading stays inside max-width container */}
       <div className="container-custom">
         <FramerMotion
@@ -51,11 +51,14 @@ export default function ServicesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-8 md:mb-10"
         >
-          <h2 className="font-playfair font-bold text-3xl md:text-4xl text-gray-900">
+          <h2 className="font-playfair font-semibold text-3xl md:text-4xl text-gray-900 mb-3 md:mb-4">
             A Full Spectrum of Luxury Solutions
           </h2>
+          <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">
+            From curated furniture to full AI-driven design, we cover every dimension of your space.
+          </p>
         </FramerMotion>
       </div>
 

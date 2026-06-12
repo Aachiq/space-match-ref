@@ -3,7 +3,7 @@ import FramerMotion from "@/components/common/FramerMotion";
 
 export default function FinalCtaSection() {
   return (
-    <section className="relative py-28 bg-[#0E0E0D] overflow-hidden">
+    <section className="relative py-10 md:py-14 bg-[#0E0E0D] overflow-hidden">
       {/* subtle background texture */}
       <div className="absolute inset-0 opacity-5 pointer-events-none">
         <div
@@ -24,14 +24,14 @@ export default function FinalCtaSection() {
           transition={{ duration: 0.8 }}
           className="text-center max-w-2xl mx-auto"
         >
-          <h2 className="font-playfair italic font-bold text-4xl md:text-5xl text-white leading-tight mb-4">
+          <h2 className="font-playfair italic font-semibold text-3xl md:text-4xl text-white leading-tight mb-4">
             Begin Your Luxury Interior Journey.
           </h2>
           <div
-            className="w-10 h-0.5 mx-auto mb-8"
+            className="w-10 h-0.5 mx-auto mb-6"
             style={{ backgroundColor: "#d6ac60" }}
           />
-          <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-10">
+          <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-8">
             Discover luxury furniture products in the UAE and connect with qualified buyers and premium interior projects.
           </p>
           <Link

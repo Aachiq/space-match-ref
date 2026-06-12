@@ -67,7 +67,7 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                     .hero-bg-zoom, .hero-rise { animation: none; opacity: 1; transform: none; }
                 }
             `}</style>
-            <section className="relative h-[100svh] min-h-[600px] flex items-center justify-center pb-[10vh] bg-[#0d0d0d] overflow-hidden" id="hero">
+            <section className="relative page-hero-standard flex items-center justify-center pb-[5vh] md:pb-[10vh] bg-[#0d0d0d] overflow-hidden" id="hero">
                 <div className="absolute inset-0 hero-bg-zoom">
                     <Image
                         src="/images/interiorDesign/hero_img.webp"
@@ -91,13 +91,13 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                         FOR INTERIOR DESIGNERS · UAE
                     </div>
                     <h1
-                        className="hero-rise font-playfair text-[clamp(2.4rem,5.8vw,5.4rem)] font-light text-white leading-[1.15] mb-6 [&>em]:italic [&>em]:text-[#f1c975]"
+                        className="hero-rise font-playfair text-[clamp(1.6rem,5.8vw,5.4rem)] font-light text-white leading-[1.15] mb-4 md:mb-6 [&>em]:italic [&>em]:text-[#f1c975]"
                         style={{ animationDelay: "0.15s" }}
                     >
                         Your talent deserves<br />the <em>right audience.</em>
                     </h1>
                     <p
-                        className="hero-rise text-[1.08rem] text-[#ffffff9e] max-w-[554px] mx-auto mb-9 leading-[1.7]"
+                        className="hero-rise text-[0.9rem] md:text-[1.08rem] text-[#ffffff9e] max-w-[554px] mx-auto mb-5 md:mb-9 leading-[1.7]"
                         style={{ animationDelay: "0.3s" }}
                     >
                         SpaceMatch connects elite designers with high-intent UAE clients, giving your practice
@@ -108,13 +108,13 @@ export default function HeroInteriorDesign({ scrollValue1, scrollValue2 }: IHero
                         style={{ animationDelay: "0.45s" }}
                     >
                         <button
-                            className="bg-[#f1c975] text-[#0d0d0d] border-0 rounded text-[0.9rem] font-semibold px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-[#f7dda0] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(241,201,117,0.38)]"
+                            className="bg-[#f1c975] text-[#0d0d0d] border-0 rounded text-[0.85rem] md:text-[0.9rem] font-semibold px-5 py-[10px] md:px-8 md:py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-[#f7dda0] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(241,201,117,0.38)]"
                             onClick={() => scrollTo(scrollValue1)}
                         >
                             Join as a Designer →
                         </button>
                         <button
-                            className="bg-transparent text-white border border-[#ffffff52] rounded text-[0.9rem] font-medium px-8 py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-white/7 hover:border-white/60 hover:-translate-y-0.5"
+                            className="bg-transparent text-white border border-[#ffffff52] rounded text-[0.85rem] md:text-[0.9rem] font-medium px-5 py-[10px] md:px-8 md:py-[15px] cursor-pointer transition-all duration-[260ms] hover:bg-white/7 hover:border-white/60 hover:-translate-y-0.5"
                             onClick={() => scrollTo(scrollValue2)}
                         >
                             Explore Platform

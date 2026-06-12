@@ -112,7 +112,7 @@ export default function ApplySection() {
 
   return (
     <>
-      <section className="bg-[#0d0d0d] relative overflow-hidden py-[clamp(72px,8vw,112px)] px-[clamp(24px,6vw,80px)]" id="apply">
+      <section className="bg-[#0d0d0d] relative overflow-hidden py-8 md:py-12 px-[clamp(24px,6vw,80px)]" id="apply">
         <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 40% 60% at 8% 50%, rgba(241,201,117,0.05), transparent), radial-gradient(ellipse 40% 60% at 88% 50%, rgba(241,201,117,0.05), transparent)" }} />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start max-w-[1200px] mx-auto relative">
@@ -124,7 +124,7 @@ export default function ApplySection() {
             </Reveal>
             <Reveal
               as="h2"
-              className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-white leading-[1.15] mb-7 [&>em]:italic [&>em]:text-[#f1c975]"
+              className="font-playfair text-3xl md:text-4xl font-semibold text-white leading-[1.15] mb-5 [&>em]:italic [&>em]:text-[#f1c975]"
               delay={100}
             >
               Ready to <em>grow your practice?</em>

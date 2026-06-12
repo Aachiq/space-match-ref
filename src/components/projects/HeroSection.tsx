@@ -70,10 +70,10 @@ export default function HeroSection() {
         transition={{ duration: 1, delay: 0.3 }}
         className="relative z-10 text-center px-6"
       >
-        <h1 className="font-playfair text-5xl sm:text-6xl md:text-7xl font-bold text-white mb-6 leading-[1.1]">
-          Bespoke Interiors.
-          <br />
-          <span className="text-[#c9a96e]">Seamlessly Curated.</span>
+        <h1 className="font-playfair text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[1.1]">
+          <span className="block sm:inline">Bespoke Interiors.</span>
+          <br className="hidden sm:block" />
+          <span className="block sm:inline text-[#c9a96e]">Seamlessly Curated.</span>
         </h1>
 
         <p className="text-base text-white/90 mb-8 mx-auto leading-relaxed max-w-[500px]">

@@ -122,28 +122,28 @@ export default function TestimonialsSection() {
   };
 
   return (
-    <section id="testimonials" className="bg-[#f5f5f5] py-[60px] px-[40px]">
+    <section id="testimonials" className="bg-[#f5f5f5] py-8 md:py-12">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="text-center mb-12"
+          className="text-center mb-8 md:mb-10 px-6"
         >
-          <p className="text-xs font-semibold tracking-[3px] uppercase mb-4 text-[#c9a96e]">
+          <p className="text-xs font-semibold tracking-[3px] uppercase mb-3 text-[#c9a96e]">
             CLIENT STORIES
           </p>
-          <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-[#222]">
+          <h2 className="font-playfair text-3xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-4">
             Trusted by <span className="text-[#c9a96e]">Discerning</span>{" "}
             Clients
           </h2>
-          <p className="text-base mt-4 max-w-2xl mx-auto text-[#777]">
+          <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">
             Hear from clients who have transformed their spaces with our curated vendor network
           </p>
         </motion.div>
 
-        <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory md:grid md:grid-cols-3 md:overflow-visible pb-4 md:pb-0">
+        <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-hide md:grid md:grid-cols-3 md:overflow-visible px-6 pb-4 md:pb-0">
           {testimonials.map((t, i) => (
             <TestimonialCard
               key={t.name}

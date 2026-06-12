@@ -93,8 +93,8 @@ export default function SignUpForm() {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
+    <div className="flex-1 flex items-start justify-center px-4 sm:px-6 lg:px-8 py-8 overflow-y-auto">
+        <div className="max-w-md w-full space-y-6">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -102,8 +102,8 @@ export default function SignUpForm() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/" className="inline-block mb-8">
-             <Logo className="h-12 md:h-14 w-auto mx-auto" />
+            <Link href="/" className="inline-block mb-5">
+             <Logo className="h-10 md:h-12 w-auto mx-auto" />
             </Link>
             <h2 className="font-didot text-3xl text-gray-900 mb-2">
               Create Your Account
@@ -136,7 +136,7 @@ export default function SignUpForm() {
             />
 
             {/* Divider */}
-            <div className="relative my-6">
+            <div className="relative my-4">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-300" />
               </div>
@@ -152,7 +152,7 @@ export default function SignUpForm() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             onSubmit={handleSubmit}
-            className="space-y-6"
+            className="space-y-4"
           >
             {/* Name Fields */}
             <div className="grid grid-cols-2 gap-4">

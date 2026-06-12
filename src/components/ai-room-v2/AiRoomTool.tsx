@@ -930,7 +930,7 @@ function ErrorPanel({
   } else if (code === "TIMEOUT") {
     icon = <Timer size={36} className="text-amber-400" />;
     headline = "That took too long";
-    subMessage = "The design generation timed out. Try again — it usually works on the second attempt.";
+    subMessage = "The design generation timed out. Try again, it usually works on the second attempt.";
     actions = <>{retryBtn}{startOverBtn}</>;
   } else if (code === "INVALID_IMAGE_FORMAT" || code === "IMAGE_TOO_LARGE") {
     icon = <ImageOff size={36} className="text-gray-400" />;

@@ -94,7 +94,7 @@ export default function CompanyOverview({ data, onUpdate }: Props) {
       ) : (
         <div className="flex items-center gap-2 text-sm text-gray-900">
           {Icon && <Icon className="w-4 h-4 text-gray-400" />}
-          <span>{(data[field] as string) || '—'}</span>
+          <span>{(data[field] as string) || 'N/A'}</span>
         </div>
       )}
     </div>
@@ -168,7 +168,7 @@ export default function CompanyOverview({ data, onUpdate }: Props) {
                   {SIZE_OPTIONS.map((s) => <option key={s} value={s}>{s} employees</option>)}
                 </select>
               ) : (
-                <p className="text-sm text-gray-900">{data.size ? `${data.size} employees` : '—'}</p>
+                <p className="text-sm text-gray-900">{data.size ? `${data.size} employees` : 'N/A'}</p>
               )}
             </div>
             <Field label="Website" field="website" type="url" icon={Globe} />
@@ -185,7 +185,7 @@ export default function CompanyOverview({ data, onUpdate }: Props) {
               ) : (
                 <div className="flex items-center gap-2 text-sm text-gray-900">
                   <MapPin className="w-4 h-4 text-gray-400" />
-                  <span>{data.address || '—'}</span>
+                  <span>{data.address || 'N/A'}</span>
                 </div>
               )}
             </div>
@@ -199,7 +199,7 @@ export default function CompanyOverview({ data, onUpdate }: Props) {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 resize-none"
                 />
               ) : (
-                <p className="text-sm text-gray-900">{data.description || '—'}</p>
+                <p className="text-sm text-gray-900">{data.description || 'N/A'}</p>
               )}
             </div>
           </div>

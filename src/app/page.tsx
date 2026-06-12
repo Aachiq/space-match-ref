@@ -3,7 +3,7 @@ import Link from "next/link";
 import { generatePageMetadata } from "@/utils/seo";
 import LuxuryFavorites from "@/components/home/LuxuryFavorites";
 import TrendingSection from "@/components/home/TrendingSection";
-import PartnersMarquee from "@/components/home/PartnersMarquee";
+import PartnersSection from "@/components/common/PartnersSection";
 import NewsletterBar from "@/components/home/NewsletterBar";
 import CategoriesSlider from "@/components/home/CategoriesSlider";
 import { roomTypes } from "@/data";
@@ -58,12 +58,12 @@ export default function RootPage() {
       </section>
 
       {/* SECTION 2 --- CATEGORIES SECTION --- */}
-      <section className="py-8 md:py-14 overflow-hidden bg-white">
-        <div className="text-center mb-6 md:mb-12 px-4">
-          <h2 className="text-2xl md:text-5xl font-serif text-gray-800 mb-2 md:mb-4">
+      <section className="py-8 md:py-12 overflow-hidden bg-white">
+        <div className="text-center mb-8 md:mb-10 px-4">
+          <h2 className="font-playfair text-3xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-4">
             Our Categories
           </h2>
-          <p className="text-gray-500 italic text-sm">
+          <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">
             Discover our curated collections
           </p>
         </div>
@@ -140,7 +140,7 @@ export default function RootPage() {
       </section> */}
 
       {/* SECTION 8 Our Partners */}
-      <PartnersMarquee />
+      <PartnersSection />
 
       {/* SECTION 9 Closing CTA Video */}
       <section

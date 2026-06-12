@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import PartnersMarquee from "@/components/home/PartnersMarquee";
+import PartnersSection from "@/components/common/PartnersSection";
 import { createPartnerInquiryService } from "@/services/project.service";
 import { sendPartnerInquiryEmail } from "@/services/email";
 
@@ -167,7 +167,7 @@ export default function PartnerWrapper() {
     <div style={{ fontFamily: "var(--font-montserrat), sans-serif", color: "#1a1a1a", background: "#fff" }}>
 
       {/* HERO */}
-      <section className="p-hero-section" style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", overflow: "hidden" }}>
+      <section className="p-hero-section page-hero-standard" style={{ position: "relative", display: "flex", alignItems: "center", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0 }}>
           <Image src="/become-a-partner/hero.jpg" alt="Luxury interior" fill style={{ objectFit: "cover" }} priority />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(105deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.2) 100%)" }} />
@@ -175,10 +175,10 @@ export default function PartnerWrapper() {
         <div style={{ position: "relative", zIndex: 2, maxWidth: 1280, margin: "0 auto", padding: "0 32px", width: "100%" }}>
           <div style={{ maxWidth: 680, margin: "0 auto", textAlign: "center" }}>
             <span style={{ display: "inline-block", fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", color: GOLD, marginBottom: 16 }}>B2B Partnerships, UAE</span>
-            <h1 style={{ fontFamily: "var(--font-playfair), serif", fontSize: "clamp(2.4rem, 4.5vw, 3.8rem)", fontWeight: 700, lineHeight: 1.12, color: "#fff", marginBottom: 24 }}>
+            <h1 style={{ fontFamily: "var(--font-playfair), serif", fontSize: "clamp(1.5rem, 4.5vw, 3.8rem)", fontWeight: 700, lineHeight: 1.12, color: "#fff", marginBottom: 24 }}>
               Grow Your Business<br />with <span style={{ color: GOLD }}>SpaceMatch</span>
             </h1>
-            <p style={{ fontSize: "1.05rem", color: "rgba(255,255,255,.78)", lineHeight: 1.8, marginBottom: 40, maxWidth: 520, margin: "0 auto 40px" }}>
+            <p style={{ fontSize: "1.05rem", color: "rgba(255,255,255,.78)", lineHeight: 1.8, maxWidth: 520, margin: "0 auto 20px" }}>
               The UAE&apos;s first all-in-one platform for luxury furniture, accessories, and interior design. List your products, showcase your portfolio, and connect with Dubai&apos;s most affluent clientele.
             </p>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
@@ -349,7 +349,7 @@ export default function PartnerWrapper() {
       </section>
 
       {/* BRANDS,use existing PartnersMarquee */}
-      <PartnersMarquee />
+      <PartnersSection />
 
       {/* TESTIMONIALS */}
       <section id="testimonials" style={{ padding: "50px 0", background: "#faf9f7" }}>

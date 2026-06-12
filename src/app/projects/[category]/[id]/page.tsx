@@ -361,7 +361,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                 <Building2 size={18} style={{ color: "#888", flexShrink: 0 }} />
                 <span style={{ fontWeight: 700, fontSize: "1rem", color: "#111" }}>
-                  {project.supplier?.name || "—"}
+                  {project.supplier?.name || "N/A"}
                 </span>
               </div>
 
@@ -479,7 +479,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                   <User size={16} style={{ color: "#bbb", flexShrink: 0 }} />
                   <span style={{ fontSize: "0.8rem", color: "#aaa", marginRight: 6, flexShrink: 0 }}>Supplier</span>
                   <span style={{ fontSize: "0.875rem", color: "#333", fontWeight: 500 }}>
-                    {project.supplier?.name || "—"}
+                    {project.supplier?.name || "N/A"}
                   </span>
                 </div>
 

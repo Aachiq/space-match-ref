@@ -148,32 +148,42 @@ export default function CompletedProjectsSection() {
   const { open } = useConsultationModal();
 
   return (
-    <section id="projects" className="py-20 md:py-28 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <RevealWrapper className="text-center mb-14">
-          <p className="text-xs font-semibold tracking-[3px] uppercase mb-4 text-[#c9a96e]">
+    <section id="projects" className="py-8 md:py-12 bg-white">
+      <div className="max-w-7xl mx-auto">
+        <RevealWrapper className="text-center mb-8 md:mb-10 px-6">
+          <p className="text-xs font-semibold tracking-[3px] uppercase mb-3 text-[#c9a96e]">
             FEATURED WORK
           </p>
-          <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-[#111]">
+          <h2 className="font-playfair text-3xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-4">
             Inspiration from{" "}
             <em className="projects-heading-italic text-[#c9a96e]">
               Completed Projects
             </em>
           </h2>
-          <p className="text-gray-500 max-w-2xl mx-auto">
+          <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">
             Explore real examples of custom projects we&apos;ve coordinated,
             showcasing the seamless collaboration between multiple premium
             vendors.
           </p>
         </RevealWrapper>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Mobile: horizontal carousel */}
+        <div className="md:hidden flex gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-hide px-4 scroll-pl-4 pb-2">
+          {projects.map((project, i) => (
+            <div key={project.title} className="flex-shrink-0 w-[85vw] snap-start">
+              <ProjectCard project={project} index={i} />
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop: 3-column grid */}
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 px-6">
           {projects.map((project, i) => (
             <ProjectCard key={project.title} project={project} index={i} />
           ))}
         </div>
 
-        <RevealWrapper className="text-center mt-14" delay={300}>
+        <RevealWrapper className="text-center mt-8 md:mt-10 px-6" delay={300}>
           <p className="text-gray-500 text-sm mb-4">
             Ready to start your own custom project?
           </p>

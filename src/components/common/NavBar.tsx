@@ -1238,6 +1238,18 @@ export default function NavBar() {
         {isMenuOpen && (
           <div className="nav:hidden bg-white border-t border-gray-100">
             <div className="py-6 px-4 space-y-6 overflow-y-auto max-h-[calc(100vh-80px)]">
+              {/* Search - at top of mobile menu */}
+              <button
+                onClick={() => {
+                  toggleMenu();
+                  setIsSearchOpen(true);
+                }}
+                className="w-full flex items-center gap-3 pl-3 pr-4 py-3 border border-gray-200 text-sm text-gray-400 hover:border-black transition-colors text-left"
+              >
+                <Search size={16} className="shrink-0 text-gray-400" />
+                <span>Search products...</span>
+              </button>
+
               {/* Mobile Shop - Expandable with all categories */}
               <div className="space-y-1">
                 <button
@@ -1375,7 +1387,7 @@ export default function NavBar() {
                 {isMobileMoreOpen && (
                   <div className="pl-4 border-l border-gray-200 space-y-1 mt-1">
                     <Link
-                      href="/about"
+                      href="/about-us"
                       className="mobile-nav-subitem"
                       onClick={toggleMenu}
                     >
@@ -1405,18 +1417,6 @@ export default function NavBar() {
                   </div>
                 )}
               </div>
-
-              {/* Search - opens full SearchDrawer with live results */}
-              <button
-                onClick={() => {
-                  toggleMenu();
-                  setIsSearchOpen(true);
-                }}
-                className="w-full flex items-center gap-3 pl-3 pr-4 py-3 border border-gray-200 text-sm text-gray-400 hover:border-black transition-colors text-left"
-              >
-                <Search size={16} className="shrink-0 text-gray-400" />
-                <span>Search products...</span>
-              </button>
 
               {/* Mobile Auth Links with Loading State */}
               <MobileUserSection />

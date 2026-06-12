@@ -38,7 +38,7 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
   }, []);
 
   return (
-    <section className="bg-[#f8f6f2] py-[clamp(72px,8vw,112px)] px-[clamp(24px,6vw,80px)]" id="profile">
+    <section className="bg-[#f8f6f2] py-8 md:py-12 px-[clamp(24px,6vw,80px)]" id="profile">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[72px] items-center max-w-[1200px] mx-auto">
 
         <div className="max-w-[480px]">
@@ -49,7 +49,7 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
           </Reveal>
           <Reveal
             as="h2"
-            className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-[#0d0d0d] leading-[1.15] mb-7 [&>em]:italic [&>em]:text-[#c9973e]"
+            className="font-playfair text-3xl md:text-4xl font-semibold text-[#0d0d0d] leading-[1.15] mb-5 [&>em]:italic [&>em]:text-[#c9973e]"
             delay={100}
           >
             A profile that<br /><em>works for you.</em>

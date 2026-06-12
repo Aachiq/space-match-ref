@@ -24,12 +24,12 @@ export default function CtaSplitSection() {
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.7 }}
-        className="bg-white px-10 md:px-16 py-20"
+        className="bg-white px-8 md:px-12 py-8 md:py-12"
       >
-        <h2 className="font-playfair font-bold text-3xl md:text-4xl text-gray-900 leading-snug mb-8">
+        <h2 className="font-playfair font-semibold text-3xl md:text-4xl text-gray-900 leading-snug mb-6">
           Your Vision, Realized.
         </h2>
-        <ul className="space-y-3 mb-10">
+        <ul className="space-y-3 mb-8">
           {leftBullets.map((item) => (
             <li key={item} className="flex items-start gap-3 text-gray-600 text-sm">
               <span
@@ -54,12 +54,12 @@ export default function CtaSplitSection() {
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.7, delay: 0.1 }}
-        className="bg-[#111110] px-10 md:px-16 py-20"
+        className="bg-[#111110] px-8 md:px-12 py-8 md:py-12"
       >
-        <h2 className="font-playfair font-bold text-3xl md:text-4xl text-white leading-snug mb-8">
+        <h2 className="font-playfair font-semibold text-3xl md:text-4xl text-white leading-snug mb-6">
           Elevate Every Project.
         </h2>
-        <ul className="space-y-3 mb-10">
+        <ul className="space-y-3 mb-8">
           {rightBullets.map((item) => (
             <li key={item} className="flex items-start gap-3 text-gray-400 text-sm">
               <span

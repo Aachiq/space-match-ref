@@ -55,7 +55,7 @@ export default function CategoriesSlider({ categories }: { categories: Category[
   const isAtEnd = pos >= maxPos;
 
   return (
-    <div className="relative w-full px-5">
+    <div className="relative w-full">
       <div className="overflow-hidden">
         <div
           className="flex"

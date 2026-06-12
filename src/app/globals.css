@@ -323,6 +323,11 @@
   100% { transform: translateX(-25%); }
 }
 
+.partners-track {
+  width: max-content;
+  animation: partners-logo-scroll 18s linear infinite;
+}
+
 /* ── Projects page ── */
 .projects-page .projects-heading-italic {
   position: relative;
@@ -419,6 +424,29 @@
 
 .projects-page .projects-hero-height {
   height: calc(100vh - 88px);
+}
+@media (max-width: 767px) {
+  .projects-page .projects-hero-height {
+    height: 72vh;
+    min-height: 360px;
+    max-height: 520px;
+  }
+}
+/* Shared hero height for all inner-page heroes */
+.page-hero-standard {
+  min-height: 75vh;
+}
+@media (min-width: 768px) {
+  .page-hero-standard {
+    min-height: 80vh;
+  }
+}
+@media (max-width: 767px) {
+  .page-hero-standard {
+    height: 72vh;
+    min-height: 360px;
+    max-height: 520px;
+  }
 }
 
 .projects-page .projects-hero-overlay {

@@ -67,15 +67,15 @@ export default function Footer() {
       <div className="container-custom py-10 md:py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
           {/* Company info */}
-          <div className="col-span-2 md:col-span-1 space-y-6">
-            <div>
+          <div className="col-span-2 md:col-span-1 space-y-6 text-center md:text-left">
+            <div className="flex justify-center md:justify-start">
               <Logo className="h-8 md:h-9 w-auto" />
             </div>
-            <p className="text-gray-600 max-w-xs leading-relaxed text-sm">
+            <p className="text-gray-600 max-w-xs leading-relaxed text-sm mx-auto md:mx-0">
               Curating the finest furniture designs from around the world,
               bringing elegance and sophistication to your home.
             </p>
-            <div className="flex space-x-4">
+            <div className="flex space-x-4 justify-center md:justify-start">
               <a
                 href="https://www.instagram.com/spacematch.ae/"
                 target="_blank"

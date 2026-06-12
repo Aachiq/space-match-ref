@@ -89,27 +89,33 @@ export default function CategoriesSection() {
   return (
     <section
       id="categories"
-      className="py-20 md:py-28 bg-[#f7f7f7]"
+      className="py-8 md:py-12 bg-[#f7f7f7]"
     >
-      <div className="max-w-7xl mx-auto px-6">
-        <RevealWrapper className="text-center mb-14">
-          <p
-            className="text-xs font-semibold tracking-[3px] uppercase mb-4 text-[#c9a96e]"
-          >
+      <div className="max-w-7xl mx-auto">
+        <RevealWrapper className="text-center mb-8 md:mb-10 px-6">
+          <p className="text-xs font-semibold tracking-[3px] uppercase mb-3 text-[#c9a96e]">
             OUR EXPERTISE
           </p>
-          <h2
-            className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-[#111]"
-          >
+          <h2 className="font-playfair text-3xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-4">
             What We Create Together
           </h2>
-          <p className="text-gray-500 max-w-2xl mx-auto">
+          <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto">
             From intimate private spaces to grand residences, we bring vision
             and craftsmanship to every category of interior design.
           </p>
         </RevealWrapper>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Mobile: horizontal scroll carousel */}
+        <div className="md:hidden flex gap-4 overflow-x-auto px-4 pb-4 snap-x snap-mandatory scrollbar-hide scroll-pl-4">
+          {categories.map((cat, i) => (
+            <div key={cat.title} className="flex-shrink-0 w-[72vw] snap-start">
+              <CategoryCard category={cat} index={i} />
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop: grid */}
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
           {categories.map((cat, i) => (
             <CategoryCard key={cat.title} category={cat} index={i} />
           ))}

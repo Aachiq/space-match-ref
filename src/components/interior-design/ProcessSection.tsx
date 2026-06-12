@@ -1,18 +1,12 @@
 import { Fragment } from "react";
-import { FileEdit, Search, CheckCircle2, Mail, ArrowRight } from "lucide-react";
+import { Mail, ArrowRight } from "lucide-react";
 import { PROCESS_STEPS } from "@/data/interiorDesign";
 import Reveal from "./Reveal";
 
-const ICON_MAP: Record<string, React.ElementType> = {
-  "fa-solid fa-file-pen": FileEdit,
-  "fa-solid fa-magnifying-glass": Search,
-  "fa-solid fa-circle-check": CheckCircle2,
-};
-
 export default function ProcessSection() {
   return (
-    <section className="bg-white py-[clamp(72px,8vw,112px)] px-[clamp(24px,6vw,80px)]" id="process">
-      <div className="text-center max-w-[660px] mx-auto mb-[60px]">
+    <section className="bg-white py-8 md:py-12 px-[clamp(24px,6vw,80px)]" id="process">
+      <div className="text-center max-w-[660px] mx-auto mb-8 md:mb-10">
         <Reveal
           className="inline-flex items-center gap-2.5 text-[0.65rem] font-semibold tracking-[0.22em] uppercase text-[#c9973e] mb-[18px] before:content-[''] before:block before:w-[26px] before:h-px before:bg-current before:flex-shrink-0"
         >
@@ -20,14 +14,14 @@ export default function ProcessSection() {
         </Reveal>
         <Reveal
           as="h2"
-          className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-[#0d0d0d] leading-[1.15] mb-7 [&>em]:italic [&>em]:text-[#c9973e]"
+          className="font-playfair text-3xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-4 [&>em]:italic [&>em]:text-[#c9973e]"
           delay={100}
         >
           Join in <em>three steps.</em>
         </Reveal>
         <Reveal
           as="p"
-          className="text-[0.9rem] text-[#7a7a94] leading-[1.8] m-0"
+          className="text-gray-500 text-sm md:text-base leading-relaxed m-0"
           delay={200}
         >
           Joining SpaceMatch is a straightforward process. We review every application
@@ -38,18 +32,14 @@ export default function ProcessSection() {
 
       <div className="flex flex-col md:flex-row justify-between items-start gap-6 max-w-[1100px] mx-auto mb-12">
         {PROCESS_STEPS.map((step, i) => {
-          const Icon = ICON_MAP[step.icon] ?? FileEdit;
           return (
             <Fragment key={i}>
               <Reveal
                 className="flex-1 flex flex-col items-center text-center relative cursor-default group max-w-[320px] mx-auto md:mx-0"
                 delay={i * 150}
               >
-                <div className={`w-14 h-14 rounded-full flex items-center justify-center font-playfair text-[1.1rem] mb-3 border-2 transition-all duration-[260ms] group-hover:scale-[1.08] ${step.gold ? "bg-[#f1c975] border-[#f1c975] text-[#0d0d0d]" : "bg-[#eeeceb] border-black/8 text-[#0d0d0d] group-hover:bg-[#0d0d0d] group-hover:border-[#0d0d0d] group-hover:text-[#f1c975]"}`}>
+                <div className={`w-14 h-14 rounded-full flex items-center justify-center font-playfair text-[1.1rem] mb-4 border-2 transition-all duration-[260ms] group-hover:scale-[1.08] ${step.gold ? "bg-[#f1c975] border-[#f1c975] text-[#0d0d0d]" : "bg-[#eeeceb] border-black/8 text-[#0d0d0d] group-hover:bg-[#0d0d0d] group-hover:border-[#0d0d0d] group-hover:text-[#f1c975]"}`}>
                   {step.num}
-                </div>
-                <div className={`w-[38px] h-[38px] rounded-lg flex items-center justify-center text-[0.9rem] mx-auto mb-3.5 transition-all duration-[260ms] group-hover:bg-[#0d0d0d] group-hover:text-[#f1c975] ${step.gold ? "bg-[#f1c975]/12 text-[#c9973e]" : "bg-black/5 text-[#444]"}`}>
-                  <Icon className="w-4 h-4" />
                 </div>
                 <h3 className="font-playfair text-[1.08rem] text-[#0d0d0d] mb-2">{step.title}</h3>
                 <p className="text-[0.82rem] text-[#7a7a94] leading-[1.7] m-0">{step.desc}</p>

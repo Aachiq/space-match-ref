@@ -11,7 +11,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 
 export default function BenefitsSection() {
   return (
-    <section className="bg-[#111111] py-[clamp(72px,8vw,112px)] px-[clamp(24px,6vw,80px)]" id="benefits">
+    <section className="bg-[#111111] py-8 md:py-12 px-[clamp(24px,6vw,80px)]" id="benefits">
       <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-[clamp(48px,6vw,72px)] items-start max-w-[1200px] mx-auto">
 
         <div className="lg:sticky lg:top-[100px]">
@@ -22,14 +22,14 @@ export default function BenefitsSection() {
           </Reveal>
           <Reveal
             as="h2"
-            className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-white leading-[1.15] mb-7 [&>em]:italic [&>em]:text-[#f1c975]"
+            className="font-playfair text-3xl md:text-4xl font-semibold text-white leading-[1.15] mb-5 [&>em]:italic [&>em]:text-[#f1c975]"
             delay={100}
           >
             Built for designers who<br /><em>mean business.</em>
           </Reveal>
           <Reveal
             as="p"
-            className="text-[0.9rem] text-[#ffffff85] leading-[1.82] max-w-[380px]"
+            className="text-sm md:text-base text-[#ffffff85] leading-relaxed max-w-[380px]"
             delay={200}
           >
             Every feature is designed to move your practice forward, not to add complexity to

@@ -656,7 +656,7 @@ export default function ProjectReviewsModal({
                     <p className="text-sm text-gray-400 py-6 text-center">
                       {fetchError
                         ? "Could not load reviews. Please try again later."
-                        : "No reviews yet — be the first to share your experience."}
+                        : "No reviews yet. Be the first to share your experience."}
                     </p>
                   )}
 

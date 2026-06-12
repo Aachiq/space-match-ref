@@ -5,7 +5,7 @@ import AboutSection from "@/components/projects/AboutSection";
 import CategoriesSection from "@/components/projects/CategoriesSection";
 import CompletedProjectsSection from "@/components/projects/CompletedProjectsSection";
 import ProcessSection from "@/components/projects/ProcessSection";
-import PartnersSection from "@/components/projects/PartnersSection";
+import PartnersSection from "@/components/common/PartnersSection";
 import CTASection from "@/components/projects/CTASection";
 import ConsultationModalPortal from "@/components/projects/ConsultationModalPortal";
 import PartnerModalPortal from "@/components/projects/PartnerModalPortal";

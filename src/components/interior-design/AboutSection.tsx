@@ -11,7 +11,7 @@ const ABOUT_CARDS = [
 
 export default function AboutSection() {
   return (
-    <section className="bg-white py-[clamp(72px,8vw,112px)] px-[clamp(24px,6vw,80px)]" id="about">
+    <section className="bg-white py-8 md:py-12 px-[clamp(24px,6vw,80px)]" id="about">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[72px] items-center max-w-[1200px] mx-auto">
 
         <Reveal className="relative">
@@ -49,7 +49,7 @@ export default function AboutSection() {
             THE PLATFORM
           </Reveal>
           <h2
-            className="font-playfair text-[clamp(2.1rem,4.2vw,3.6rem)] font-light text-[#0d0d0d] leading-[1.15] mb-7 [&>em]:font-playfair [&>em]:font-[400] [&>em]:italic [&>em]:text-[#c9973e]"
+            className="font-playfair text-3xl md:text-4xl font-semibold text-[#0d0d0d] leading-[1.15] mb-5 [&>em]:italic [&>em]:text-[#c9973e]"
           >
             More than a marketplace.
             <br />

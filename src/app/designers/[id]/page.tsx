@@ -694,7 +694,7 @@ export default function DesignerDetailPage() {
                               <p className="text-sm text-gray-700 italic">
                                 "{look.description || "A carefully curated design look."}"
                               </p>
-                              <p className="text-xs text-gray-600 mt-2">— {designer.display_name}</p>
+                              <p className="text-xs text-gray-600 mt-2">{designer.display_name}</p>
                             </div>
                           </div>
 

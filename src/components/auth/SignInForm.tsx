@@ -143,8 +143,8 @@ export default function SignInForm() {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-md w-full space-y-5">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -152,8 +152,8 @@ export default function SignInForm() {
           transition={{ duration: 0.6 }}
           className="text-center"
         >
-          <Link href="/" className="inline-block mb-8">
-            <Logo className="h-12 md:h-14 w-auto mx-auto" />
+          <Link href="/" className="inline-block mb-4">
+            <Logo className="h-10 md:h-12 w-auto mx-auto" />
           </Link>
           <h2 className="font-didot text-3xl text-gray-900 mb-2">
             Welcome Back
@@ -186,7 +186,7 @@ export default function SignInForm() {
               onVerified={handleOtpVerified}
               onCancel={() => setUseOtp(false)}
               title="Sign in with an email code"
-              subtitle="We'll email you a 6-digit code. No password required — and if you don't have an account yet, we'll create one for you."
+              subtitle="We'll email you a 6-digit code. No password required, and if you don't have an account yet, we'll create one for you."
               showPasswordLink={false}
               cancelLabel="Use password instead"
             />
@@ -215,7 +215,7 @@ export default function SignInForm() {
           </button>
 
           {/* Divider */}
-          <div className="relative my-6">
+          <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-300" />
             </div>
@@ -233,7 +233,7 @@ export default function SignInForm() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
           onSubmit={handleSubmit}
-          className="space-y-6"
+          className="space-y-4"
         >
           {/* Email Field */}
           <div>

@@ -24,7 +24,7 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
+                    className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 flex flex-col"
                 >
                     <div className="relative aspect-[4/3] overflow-hidden bg-white-100 flex items-center justify-center p-8">
                         <Image
@@ -42,16 +42,16 @@ export default function VirtualStoresList({ stores }: IVirtualStoresListProps) {
                             Virtual Tour
                         </div>
                     </div>
-                    <div className="p-6">
-                        <h3 className="font-medium text-xl mb-2 text-gray-900">
+                    <div className="p-6 flex flex-col flex-1">
+                        <h3 className="font-bold text-xl mb-2 text-gray-900">
                             {store.name}
                         </h3>
-                        <p className="text-gray-600 mb-4 min-h-[72px]">
+                        <p className="text-gray-600 mb-4 flex-1">
                             {store.description}
                         </p>
                         <Link
                             href={`/virtual-stores/${store.id}`}
-                            className="w-full bg-gradient-to-r from-stone-700 to-stone-800 hover:from-stone-800 hover:to-stone-900 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg transform hover:scale-[1.02]"
+                            className="mt-auto w-full bg-gradient-to-r from-stone-700 to-stone-800 hover:from-stone-800 hover:to-stone-900 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg transform hover:scale-[1.02]"
                         >
                             <span>Explore Store</span>
                             <ArrowRight className="w-4 h-4 ml-2" />

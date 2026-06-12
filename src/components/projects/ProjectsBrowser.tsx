@@ -212,7 +212,7 @@ export default function ProjectsBrowser({
             style={{ borderTop: "1px solid #f0f0f0", color: "#aaa", fontSize: "0.8rem" }}
           >
             <Filter size={13} />
-            <span>{isPending ? "—" : `${total} Project${total !== 1 ? "s" : ""}`}</span>
+            <span>{isPending ? "..." : `${total} Project${total !== 1 ? "s" : ""}`}</span>
           </div>
         </div>
       </section>

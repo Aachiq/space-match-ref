@@ -72,8 +72,8 @@ function validateField(field: keyof FormData, value: string): string {
     case "phone": {
       if (!value.trim()) return "Phone number is required";
       const digits = value.replace(/\D/g, "");
-      if (digits.length < 7) return "Phone number is too short — please enter at least 7 digits";
-      if (digits.length > 15) return "Phone number is too long — please check and try again";
+      if (digits.length < 7) return "Phone number is too short, please enter at least 7 digits";
+      if (digits.length > 15) return "Phone number is too long, please check and try again";
       if (!/^\+?[\d\s\-().]+$/.test(value)) return "Please enter a valid phone number";
       return "";
     }

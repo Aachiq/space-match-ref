@@ -128,7 +128,7 @@ export default function ProductActions({ product }: Props) {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-500">Color</h3>
-            <span className="text-sm text-gray-700">— {product.is_fabric ? "Sample" : product.colors[selectedColor]?.name}</span>
+            <span className="text-sm text-gray-700">: {product.is_fabric ? "Sample" : product.colors[selectedColor]?.name}</span>
           </div>
           <div className="flex space-x-2.5">
             {product.colors.map((color, index) => (

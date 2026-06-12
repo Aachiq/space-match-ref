@@ -25,9 +25,9 @@ const pillars = [
 
 export default function DubaiSection() {
   return (
-    <section className="py-24 bg-[#F8F5F2]">
+    <section className="py-8 md:py-12 bg-[#F8F5F2]">
       <div className="container-custom">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           {/* LEFT */}
           <FramerMotion
             initial={{ opacity: 0, x: -30 }}
@@ -35,7 +35,7 @@ export default function DubaiSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            <h2 className="font-playfair font-bold text-3xl md:text-4xl text-gray-900 leading-snug mb-10">
+            <h2 className="font-playfair font-semibold text-3xl md:text-4xl text-gray-900 leading-snug mb-6">
               Rooted in Dubai, Serving a Design-Driven Market
             </h2>
 

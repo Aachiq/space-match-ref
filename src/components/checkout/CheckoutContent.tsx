@@ -786,8 +786,8 @@ export default function CheckoutContent() {
                               <li key={i} className="text-xs text-red-600">
                                 <span className="font-medium">{issue.name}</span>
                                 {issue.available === 0
-                                  ? ' — out of stock'
-                                  : ` — requested ${issue.requested}, only ${issue.available} available`}
+                                  ? ': out of stock'
+                                  : `: requested ${issue.requested}, only ${issue.available} available`}
                               </li>
                             ))}
                           </ul>
@@ -1170,8 +1170,8 @@ export default function CheckoutContent() {
                               <li key={i} className="text-xs text-red-600">
                                 <span className="font-medium">{issue.name}</span>
                                 {issue.available === 0
-                                  ? ' — out of stock'
-                                  : ` — requested ${issue.requested}, only ${issue.available} available`}
+                                  ? ': out of stock'
+                                  : `: requested ${issue.requested}, only ${issue.available} available`}
                               </li>
                             ))}
                           </ul>
@@ -1248,7 +1248,7 @@ export default function CheckoutContent() {
                             {orderCreationFailed.items.map((item, i) => (
                               <li key={i}>
                                 <span className="font-medium">{item.productName}</span>
-                                {' '}— requested {item.requestedQty}, only {item.availableStock} in stock
+                                {': '}requested {item.requestedQty}, only {item.availableStock} in stock
                               </li>
                             ))}
                           </ul>

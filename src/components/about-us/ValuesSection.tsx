@@ -2,7 +2,7 @@ import FramerMotion from "@/components/common/FramerMotion";
 
 export default function ValuesSection() {
   return (
-    <section className="py-28 bg-white">
+    <section className="py-8 md:py-12 bg-white">
       <div className="container-custom">
         <FramerMotion
           initial={{ opacity: 0, y: 20 }}
@@ -11,14 +11,14 @@ export default function ValuesSection() {
           transition={{ duration: 0.7 }}
           className="text-center max-w-3xl mx-auto"
         >
-          <h2 className="font-playfair font-bold text-4xl md:text-5xl lg:text-6xl text-gray-900 mb-6">
+          <h2 className="font-playfair font-semibold text-3xl md:text-4xl text-gray-900 mb-4">
             Precision. Elegance. Trust.
           </h2>
           <div
-            className="w-12 h-0.5 mx-auto mb-8"
+            className="w-12 h-0.5 mx-auto mb-6"
             style={{ backgroundColor: "#d6ac60" }}
           />
-          <p className="text-gray-500 text-base md:text-lg leading-relaxed">
+          <p className="text-gray-500 text-sm md:text-base leading-relaxed">
             These are not aspirations. They are the standards by which we
             measure every decision, every partnership, every space.
           </p>

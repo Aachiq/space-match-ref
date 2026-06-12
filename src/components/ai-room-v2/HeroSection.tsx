@@ -38,7 +38,7 @@ export default function HeroSection() {
   }, []);
 
   return (
-    <section className="relative w-full overflow-hidden" style={{ height: "100vh", minHeight: 600 }}>
+    <section className="relative w-full overflow-hidden page-hero-standard">
       <AnimatePresence initial={false}>
         <motion.div
           key={current}
@@ -75,22 +75,22 @@ export default function HeroSection() {
           className="max-w-3xl w-full"
         >
           <p
-            className="text-xs uppercase tracking-[0.3em] mb-5 font-medium"
+            className="text-xs uppercase tracking-[0.3em] mb-3 md:mb-5 font-medium"
             style={{ color: GOLD }}
           >
             AI-Powered Design Tool
           </p>
           <h1
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight"
+            className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-3 md:mb-6 leading-tight"
             style={{ fontFamily: "var(--font-playfair), serif" }}
           >
             Redesign Any Room,
             <br />
             In Under{" "}
-            <em style={{ color: GOLD, fontStyle: "italic" }}><span className="text-[70px]" style={{ lineHeight: 1 }}>1</span> Minute.</em>
+            <em style={{ color: GOLD, fontStyle: "italic" }}><span className="text-[36px] sm:text-[70px]" style={{ lineHeight: 1 }}>1</span> Minute.</em>
           </h1>
           <p
-            className="text-base md:text-lg mb-10 leading-relaxed mx-auto"
+            className="text-sm md:text-lg mb-5 md:mb-10 leading-relaxed mx-auto"
             style={{ color: "rgba(255,255,255,0.8)", maxWidth: 540 }}
           >
             Upload a photo of any room. Select your preferred style. AI Room
@@ -101,7 +101,7 @@ export default function HeroSection() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               onClick={scrollToTool}
-              className="px-8 py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:opacity-90 hover:scale-105"
+              className="px-5 py-3 md:px-8 md:py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:opacity-90 hover:scale-105"
               style={{
                 backgroundColor: GOLD,
                 color: "#fff",
@@ -112,7 +112,7 @@ export default function HeroSection() {
             </button>
             <button
               onClick={scrollToProcess}
-              className="px-8 py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:bg-white/10"
+              className="px-5 py-3 md:px-8 md:py-4 font-semibold text-sm tracking-wide transition-all duration-300 hover:bg-white/10"
               style={{
                 backgroundColor: "transparent",
                 color: "#fff",

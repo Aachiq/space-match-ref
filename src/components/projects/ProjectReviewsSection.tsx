@@ -67,7 +67,7 @@ export default function ProjectReviewsSection({
           </div>
         ) : (
           <p style={{ fontSize: "0.8rem", color: "#aaa", marginBottom: 14 }}>
-            No reviews yet — be the first.
+            No reviews yet. Be the first.
           </p>
         )}
 

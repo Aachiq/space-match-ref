@@ -89,7 +89,7 @@ export default async function page({ searchParams }: IBestsellersPageParams) {
                 <div className="text-gray-300">Bestsellers</div>
               </FramerMotion>
               <FramerMotion initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
-                <div className="text-3xl font-bold mb-2">{totalFills > 0 ? totalFills.toLocaleString() : "—"}</div>
+                <div className="text-3xl font-bold mb-2">{totalFills > 0 ? totalFills.toLocaleString() : "0"}</div>
                 <div className="text-gray-300">{totalFills > 0 ? "Curated Picks" : "Top Selections"}</div>
               </FramerMotion>
               <FramerMotion initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}>

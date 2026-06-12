@@ -87,7 +87,7 @@ export default async function page({ searchParams }: INewPageParams) {
                 <div className="text-gray-300">New Arrivals</div>
               </FramerMotion>
               <FramerMotion initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
-                <div className="text-3xl font-bold mb-2">{uniqueCategories > 0 ? uniqueCategories : "—"}</div>
+                <div className="text-3xl font-bold mb-2">{uniqueCategories > 0 ? uniqueCategories : "0"}</div>
                 <div className="text-gray-300">{uniqueCategories > 0 ? "Categories" : "Latest Additions"}</div>
               </FramerMotion>
               <FramerMotion initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}>

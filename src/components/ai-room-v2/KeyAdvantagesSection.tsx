@@ -10,7 +10,7 @@ const advantages = [
   {
     badge: "96% FASTER",
     title: "Instant Results",
-    desc: "Traditional interior design takes 2–6 weeks of back-and-forth. AI Room Design delivers a complete photorealistic concept in under 30 seconds from a single uploaded photo.",
+    desc: "Generate a full interior concept in under 60 seconds from a single photo. Skip weeks of revisions and get instant, ready-to-visualize results.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
@@ -20,7 +20,7 @@ const advantages = [
   {
     badge: "PHOTOREALISTIC",
     title: "True-to-Life Visualisation",
-    desc: "Every AI render accounts for your room's actual dimensions, natural light, and wall finish, producing results that accurately reflect how your space will look when furnished.",
+    desc: "See your actual space rendered with precise lighting, dimensions, and materials for a realistic preview before making any decision.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="3"/>
@@ -31,7 +31,7 @@ const advantages = [
   {
     badge: "REAL PRODUCTS",
     title: "Shoppable Furniture Matches",
-    desc: "Every piece shown in your AI design is matched to a real product in the SpaceMatch.ae catalogue. Dimensions, pricing, and vendor information are available at a click.",
+    desc: "Every element in your design is linked to real, purchasable furniture with clear pricing and specifications in one click.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 9V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/>
@@ -44,7 +44,7 @@ const advantages = [
   {
     badge: "PROFESSIONAL GRADE",
     title: "Designer-Quality Output",
-    desc: "The AI model is trained on thousands of award-winning Gulf interiors, producing concepts that reflect current design standards across Dubai, Abu Dhabi, and the wider GCC.",
+    desc: "Access high-end interior concepts inspired by top-tier Gulf design standards, crafted to feel premium and modern.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="8" r="4"/>
@@ -56,7 +56,7 @@ const advantages = [
   {
     badge: "SPATIAL INTELLIGENCE",
     title: "Room-Specific Analysis",
-    desc: "Rather than applying a generic template, the AI reads structural cues from your photo, including ceiling height, window placement, and floor type, and generates a concept tailored to your actual space.",
+    desc: "Your room is analyzed in detail to generate a layout that respects its real structure, proportions, and architectural elements.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="11" cy="11" r="7"/>
@@ -68,7 +68,7 @@ const advantages = [
   {
     badge: "FULLY ADJUSTABLE",
     title: "Style & Budget Control",
-    desc: "Select from six curated design styles and set your AED budget range before generating. The AI adapts its furniture selections and design approach to your stated parameters.",
+    desc: "Customize your design style and budget, and let the AI generate a concept that aligns perfectly with your preferences.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <line x1="4" y1="6" x2="20" y2="6"/>
