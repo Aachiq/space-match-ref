@@ -1,5 +1,4 @@
 export const dynamic = 'force-dynamic';
-import type { Metadata } from "next";
 import HeroSection from "@/components/ai-room-v2/HeroSection";
 import IntroSection from "@/components/ai-room-v2/IntroSection";
 import KeyAdvantagesSection from "@/components/ai-room-v2/KeyAdvantagesSection";
@@ -8,13 +7,14 @@ import BeforeAfterSection from "@/components/ai-room-v2/BeforeAfterSection";
 import TestimonialsSection from "@/components/ai-room-v2/TestimonialsSection";
 import PartnersSection from "@/components/common/PartnersSection";
 import AiRoomInlineSection from "@/components/ai-room-v2/AiRoomInlineSection";
+import { generatePageMetadata } from "@/utils/seo";
 
-export const metadata: Metadata = {
-  title: "Smart AI Design | SpaceMatch",
-  description:
+export async function generateMetadata() {
+  return generatePageMetadata(
+    "Smart AI Design | SpaceMatch",
     "Upload a photo of any room. Select your preferred style. Get a photorealistic redesign with real furniture from SpaceMatch's verified catalogue — in under 60 seconds.",
-};
-
+  );
+}
 export default function SmartAiDesignPage() {
   return (
     <main>

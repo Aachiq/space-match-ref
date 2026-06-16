@@ -13,6 +13,15 @@ const FEATURES = [
   { Icon: CheckCircle2, title: "Verified Badge", desc: "A trust signal that sets you apart in a competitive market" },
 ];
 
+const GALLERIES = [
+  "/images/interiorDesign/gallery1.webp",
+  "/images/interiorDesign/gallery2.webp",
+  "/images/interiorDesign/gallery3.webp",
+  "/images/interiorDesign/gallery4.webp",
+]
+
+const designSpecializations = ["Residential", "Hospitality", "FF&E", "Luxury Fit-Out"]
+
 export default function ProfileSection({ scrollValue }: { scrollValue: string }) {
   const profileCardRef = useRef<HTMLDivElement>(null);
 
@@ -139,7 +148,7 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
             </div>
 
             <div className="flex flex-wrap gap-1.5 px-3.5 pb-2.5">
-              {["Residential", "Hospitality", "FF&E", "Luxury Fit-Out"].map((t) => (
+              {designSpecializations.map((t) => (
                 <span key={t} className="bg-[#f8f6f2] text-[#3d3d55] text-[0.62rem] px-2 py-0.5 rounded">
                   {t}
                 </span>
@@ -147,12 +156,7 @@ export default function ProfileSection({ scrollValue }: { scrollValue: string })
             </div>
 
             <div className="grid grid-cols-4 gap-0.5 px-3.5 pb-3.5">
-              {[
-                "/images/interiorDesign/gallery1.webp",
-                "/images/interiorDesign/gallery2.webp",
-                "/images/interiorDesign/gallery3.webp",
-                "/images/interiorDesign/gallery4.webp",
-              ].map((src, i) => (
+              {GALLERIES.map((src, i) => (
                 <Image
                   key={i}
                   src={src}

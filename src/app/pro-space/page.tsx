@@ -18,12 +18,12 @@ export function generateMetadata() {
 export default function ProSpacePage() {
   return (
     <>
-     <SchemaMarkup
+      <SchemaMarkup
         schema={[generateOrganizationSchema(), generateWebsiteSchema()]}
       />
-    <Suspense fallback={<div>Loading...</div>}>
-      <ProSpaceWrapper />
-    </Suspense>
+      <Suspense fallback={<div>Loading...</div>}>
+        <ProSpaceWrapper />
+      </Suspense>
     </>
   );
 }
