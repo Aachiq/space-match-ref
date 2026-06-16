@@ -11,6 +11,8 @@ import ConsultationModalPortal from "@/components/projects/ConsultationModalPort
 import PartnerModalPortal from "@/components/projects/PartnerModalPortal";
 import TestimonialsSectionLazy from "@/components/projects/TestimonialsSectionLazy";
 import { generatePageMetadata } from "@/utils/seo";
+import SchemaMarkup from "@/components/common/SchemaMarkup";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/utils/schema";
 
 export async function generateMetadata() {
 
@@ -23,21 +25,29 @@ export async function generateMetadata() {
 
 export default function ProjectsPage() {
   return (
-    <ConsultationModalProvider>
-      <PartnerModalProvider>
-        <div className="projects-page">
-          <HeroSection />
-          <AboutSection />
-          <CategoriesSection />
-          <CompletedProjectsSection />
-          <ProcessSection />
-          <PartnersSection />
-          <TestimonialsSectionLazy />
-          <CTASection />
-          <ConsultationModalPortal />
-          <PartnerModalPortal />
-        </div>
-      </PartnerModalProvider>
-    </ConsultationModalProvider>
+    <>
+      <SchemaMarkup
+        schema={[
+          generateOrganizationSchema(),
+          generateWebsiteSchema()
+        ]}
+      />
+      <ConsultationModalProvider>
+        <PartnerModalProvider>
+          <div className="projects-page">
+            <HeroSection />
+            <AboutSection />
+            <CategoriesSection />
+            <CompletedProjectsSection />
+            <ProcessSection />
+            <PartnersSection />
+            <TestimonialsSectionLazy />
+            <CTASection />
+            <ConsultationModalPortal />
+            <PartnerModalPortal />
+          </div>
+        </PartnerModalProvider>
+      </ConsultationModalProvider>
+    </>
   );
 }
